@@ -190,12 +190,9 @@ public class BuildingController implements MiniModelObserver, Initializable {
             for (int i = 0; i < boardController.getDeckControllers().size(); i++) {
                 int finalI = i;
                 boardController.getDeckControllers().get(i).getParent().setOnMouseClicked(_ -> {
-                    StatusEvent status = PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 0, finalI));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        MessageController.showErrorMessage(((Pota) status).errorMessage());
-                    } else {
-                        showDeckView(mm.getDeckViews().getValue0()[finalI], finalI);
-                    }
+                    Requests.send(
+                            () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 0, finalI)),
+                            () -> showDeckView(mm.getDeckViews().getValue0()[finalI], finalI));
                 });
             }
         }
@@ -298,12 +295,9 @@ public class BuildingController implements MiniModelObserver, Initializable {
         closeButton.setPrefSize(200, 60);
         closeButton.setStyle("-fx-background-color: #d32f2f; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;");
         closeButton.setOnAction(_ -> {
-            StatusEvent status = PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position));
-            if (status.get().equals(mm.getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            } else {
-                hideOverlay(deckViewPane);
-            }
+            Requests.send(
+                    () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position)),
+                    () -> hideOverlay(deckViewPane));
         });
 
         deckVBox.getChildren().addAll(titleLabel, cardsHBox, closeButton);
@@ -400,16 +394,12 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * @param position the position where the marker should be placed (0-based index)
      */
     private void placeMarkerAtPosition(int position) {
-        StatusEvent status = PlaceMarker.requester(Client.transceiver, new Object())
-                .request(new PlaceMarker(MiniModel.getInstance().getUserID(), position));
-        if (status.get().equals(mm.getErrorCode())) {
-            MessageController.showErrorMessage(((Pota) status).errorMessage());
-        } else {
-            status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
-        }
+        // Two requests in a row: the turn only ends once the marker is down, so the second
+        // waits for the first to be agreed rather than for it to return.
+        Requests.send(
+                () -> PlaceMarker.requester(Client.transceiver, new Object())
+                        .request(new PlaceMarker(MiniModel.getInstance().getUserID(), position)),
+                () -> Requests.send(() -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()))));
     }
 
     /**
@@ -455,11 +445,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
                 });
             } else if (component.getComponentView().getID() == mm.getClientPlayer().getShip().peekLast().getID()) {
                 component.getParent().setOnMouseClicked(_ -> {
-                    StatusEvent status = PickTileFromSpaceship.requester(Client.transceiver, new Object())
-                            .request(new PickTileFromSpaceship(mm.getUserID()));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        MessageController.showErrorMessage(((Pota) status).errorMessage());
-                    }
+                    Requests.send(() -> PickTileFromSpaceship.requester(Client.transceiver, new Object())
+                            .request(new PickTileFromSpaceship(mm.getUserID())));
                 });
             } else {
                 component.getParent().setOnMouseClicked(null);
@@ -506,11 +493,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
                             .findFirst()
                             .orElse(-1);
 
-                    StatusEvent status = PickTileFromBoard.requester(Client.transceiver, new Object())
-                            .request(new PickTileFromBoard(mm.getUserID(), ID));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        MessageController.showErrorMessage(((Pota) status).errorMessage());
-                    }
+                    Requests.send(() -> PickTileFromBoard.requester(Client.transceiver, new Object())
+                            .request(new PickTileFromBoard(mm.getUserID(), ID)));
                 });
             }
         } else {
@@ -519,11 +503,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
             }
 
             upperRightStackPane.setOnMouseClicked(_ -> {
-                StatusEvent status = PlaceTileToBoard.requester(Client.transceiver, new Object())
-                        .request(new PlaceTileToBoard(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    MessageController.showErrorMessage(((Pota) status).errorMessage());
-                }
+                Requests.send(() -> PlaceTileToBoard.requester(Client.transceiver, new Object())
+                        .request(new PlaceTileToBoard(mm.getUserID())));
             });
         }
     }
