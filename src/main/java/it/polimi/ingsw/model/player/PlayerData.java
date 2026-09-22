@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.player;
 
 import it.polimi.ingsw.model.spaceship.SpaceShip;
-import it.polimi.ingsw.view.miniModel.MiniModel;
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -199,5 +198,19 @@ public class PlayerData implements Serializable {
             return this.uuid.equals(player.getUUID());
         }
         return false;
+    }
+
+    /**
+     * Two players are the same when their UUIDs are, so the hash has to come from the UUID too.
+     * <p>
+     * PlayerData is a HashMap key in fifteen places across the state machine. Without this it
+     * only worked because the very same instance was passed around every time: any player
+     * rebuilt rather than reused — on a reconnect, say — silently missed every lookup.
+     *
+     * @return the hash of this player's UUID
+     */
+    @Override
+    public int hashCode() {
+        return uuid.hashCode();
     }
 }

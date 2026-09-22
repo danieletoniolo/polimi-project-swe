@@ -10,7 +10,6 @@ import it.polimi.ingsw.model.state.exception.SynchronousStateException;
 import org.javatuples.Pair;
 import org.javatuples.Triplet;
 
-import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.*;
 
@@ -19,7 +18,7 @@ import java.util.*;
  * Implements the State pattern to manage different game phases.
  * @author Vittorio Sironi
  */
-public class GameController implements Serializable, StateTransitionHandler {
+public class GameController implements StateTransitionHandler {
     /** Current state of the game */
     private State state;
     /** Event manager for handling server-side events */

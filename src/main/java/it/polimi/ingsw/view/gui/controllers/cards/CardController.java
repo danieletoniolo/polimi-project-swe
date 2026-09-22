@@ -13,7 +13,6 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.StackPane;
 
-import java.awt.*;
 import java.net.URL;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -42,11 +41,6 @@ public class CardController implements MiniModelObserver, Initializable {
      */
     @FXML
     private ImageView cardImage;
-
-    /**
-     * The Rectangle used to clip the card image.
-     */
-    @FXML private Rectangle clipRect;
 
     /**
      * The CardView model associated with this controller.
