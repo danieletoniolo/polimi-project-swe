@@ -250,7 +250,11 @@ public class Handler {
         if (goodsToDiscardQueue.size() > requiredGoodLoss) {
             throw new IllegalStateException("We have set too many goods to discard");
         }
-        for (int i = 0; i < goodsToDiscardQueue.size(); i++) {
+        // The bound used to be re-read from a queue that the body shortens, so only half the
+        // selection was ever checked: a client could keep its most valuable goods by listing
+        // them in the second half.
+        int goodsToCheck = goodsToDiscardQueue.size();
+        for (int i = 0; i < goodsToCheck; i++) {
             if (goodsToDiscardQueue.peek().getValue() != mostValuableGoods.peek().getValue()) {
                 throw new IllegalStateException("The goods to discard are not the most valuable");
             }
