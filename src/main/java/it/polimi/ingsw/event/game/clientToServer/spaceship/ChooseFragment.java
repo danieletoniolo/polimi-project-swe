@@ -27,7 +27,7 @@ public record ChooseFragment(
      * @return            a Responder for the FragmentChoice event.
      */
     public static Responder<ChooseFragment> responder(EventTransceiver transceiver, Function<ChooseFragment, StatusEvent> response) {
-        Responder<ChooseFragment> responder =  new Responder<>(transceiver);
+        Responder<ChooseFragment> responder = new Responder<>(transceiver, ChooseFragment.class);
         responder.registerListenerStatus(response);
         return responder;
     }

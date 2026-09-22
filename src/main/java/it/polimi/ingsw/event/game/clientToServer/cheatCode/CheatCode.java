@@ -29,7 +29,7 @@ public record CheatCode(
      * @return            a Responder for the CheatCode event.
      */
     public static Responder<CheatCode> responder(EventTransceiver transceiver, Function<CheatCode, StatusEvent> response) {
-        Responder<CheatCode> responder =  new Responder<>(transceiver);
+        Responder<CheatCode> responder = new Responder<>(transceiver, CheatCode.class);
         responder.registerListenerStatus(response);
         return responder;
     }

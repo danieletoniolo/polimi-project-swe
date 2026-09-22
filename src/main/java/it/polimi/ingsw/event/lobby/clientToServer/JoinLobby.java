@@ -27,7 +27,7 @@ public record JoinLobby(
      * @return            a Responder for the JoinLobby event.
      */
     public static Responder<JoinLobby> responder(EventTransceiver transceiver, Function<JoinLobby, TransmitterEventWrapper> response) {
-        Responder<JoinLobby> responder =  new Responder<>(transceiver);
+        Responder<JoinLobby> responder = new Responder<>(transceiver, JoinLobby.class);
         responder.registerListener(response);
         return responder;
     }

@@ -29,7 +29,7 @@ public record ExchangeGoods(
      * @return            a Responder for the ExchangeGoods event.
      */
     public static Responder<ExchangeGoods> responder(EventTransceiver transceiver, Function<ExchangeGoods, StatusEvent> response) {
-        Responder<ExchangeGoods> responder =  new Responder<>(transceiver);
+        Responder<ExchangeGoods> responder = new Responder<>(transceiver, ExchangeGoods.class);
         responder.registerListenerStatus(response);
         return responder;
     }

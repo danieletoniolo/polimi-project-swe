@@ -27,7 +27,7 @@ public record RotateTile(
      * @return            a Responder for the RotateTile event.
      */
     public static Responder<RotateTile> responder(EventTransceiver transceiver, Function<RotateTile, StatusEvent> response) {
-        Responder<RotateTile> responder =  new Responder<>(transceiver);
+        Responder<RotateTile> responder = new Responder<>(transceiver, RotateTile.class);
         responder.registerListenerStatus(response);
         return responder;
     }

@@ -27,7 +27,7 @@ public record EndTurn(
      * @return            a Responder for the EndTurn event.
      */
     public static Responder<EndTurn> responder(EventTransceiver transceiver, Function<EndTurn, StatusEvent> response) {
-        Responder<EndTurn> responder =  new Responder<>(transceiver);
+        Responder<EndTurn> responder = new Responder<>(transceiver, EndTurn.class);
         responder.registerListenerStatus(response);
         return responder;
     }

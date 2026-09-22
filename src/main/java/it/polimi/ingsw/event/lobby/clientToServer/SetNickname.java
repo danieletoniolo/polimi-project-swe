@@ -26,7 +26,7 @@ public record SetNickname(
      * @return            a Responder for the SetNickname event.
      */
     public static Responder<SetNickname> responder(EventTransceiver transceiver, Function<SetNickname, StatusEvent> response) {
-        Responder<SetNickname> responder =  new Responder<>(transceiver);
+        Responder<SetNickname> responder = new Responder<>(transceiver, SetNickname.class);
         responder.registerListenerStatus(response);
         return responder;
     }

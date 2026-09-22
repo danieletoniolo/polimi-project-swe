@@ -25,6 +25,6 @@ public record ConnectionLost(
      * @param listener the event listener that will handle ConnectionLost events
      */
     public static void registerHandler(EventTransceiver transceiver, EventListener<ConnectionLost> listener) {
-        new CastEventReceiver<ConnectionLost>(transceiver).registerListener(listener);
+        new CastEventReceiver<ConnectionLost>(transceiver, ConnectionLost.class).registerListener(listener);
     }
 }

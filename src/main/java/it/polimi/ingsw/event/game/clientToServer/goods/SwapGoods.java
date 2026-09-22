@@ -34,7 +34,7 @@ public record SwapGoods(
      * @return            a Responder for the SwapGoods event.
      */
     public static Responder<SwapGoods> responder(EventTransceiver transceiver, Function<SwapGoods, StatusEvent> response) {
-        Responder<SwapGoods> responder =  new Responder<>(transceiver);
+        Responder<SwapGoods> responder = new Responder<>(transceiver, SwapGoods.class);
         responder.registerListenerStatus(response);
         return responder;
     }

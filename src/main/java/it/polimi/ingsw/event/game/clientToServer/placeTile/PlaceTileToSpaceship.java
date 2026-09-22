@@ -28,7 +28,7 @@ public record PlaceTileToSpaceship(
      * @return            a Responder for the PlaceTileToSpaceship event.
      */
     public static Responder<PlaceTileToSpaceship> responder(EventTransceiver transceiver, Function<PlaceTileToSpaceship, StatusEvent> response) {
-        Responder<PlaceTileToSpaceship> responder =  new Responder<>(transceiver);
+        Responder<PlaceTileToSpaceship> responder = new Responder<>(transceiver, PlaceTileToSpaceship.class);
         responder.registerListenerStatus(response);
         return responder;
     }

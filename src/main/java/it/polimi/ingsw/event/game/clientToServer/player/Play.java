@@ -25,7 +25,7 @@ public record Play(
      * @return            a Responder for the Play event.
      */
     public static Responder<Play> responder(EventTransceiver transceiver, Function<Play, StatusEvent> response) {
-        Responder<Play> responder =  new Responder<>(transceiver);
+        Responder<Play> responder = new Responder<>(transceiver, Play.class);
         responder.registerListenerStatus(response);
         return responder;
     }

@@ -33,6 +33,14 @@ public class CastEventReceiver<T extends Event> implements EventReceiver<T> {
     private final EventReceiver<Event> receiver;
 
     /**
+     * The event type this receiver is interested in. Every listener is offered every event, so
+     * something has to decide which are its own. That used to be a catch on ClassCastException,
+     * which also swallowed a genuine cast error raised anywhere inside the listener: those
+     * failures vanished without a trace.
+     */
+    private final Class<T> eventType;
+
+    /**
      * A synchronization lock used to ensure thread safety when accessing or modifying shared resources within the class.
      */
     private final Object lock = new Object();
@@ -62,8 +70,9 @@ public class CastEventReceiver<T extends Event> implements EventReceiver<T> {
      *                 {@link Event} and will be used as the delegation target for all
      *                 listener operations.
      */
-    public CastEventReceiver(EventReceiver<Event> receiver) {
+    public CastEventReceiver(EventReceiver<Event> receiver, Class<T> eventType) {
         this.receiver = receiver;
+        this.eventType = eventType;
     }
 
     /**
@@ -80,10 +89,8 @@ public class CastEventReceiver<T extends Event> implements EventReceiver<T> {
     public void registerListener(EventListener<T> listener) {
         synchronized (lock) {
             listeners.put(listener, data -> {
-                try {
-                    listener.handle((T) data);
-                } catch (ClassCastException e) {
-                    // Ignore the exception if the event type does not match the listener's expected type
+                if (eventType.isInstance(data)) {
+                    listener.handle(eventType.cast(data));
                 }
             });
             receiver.registerListener(listeners.get(listener));

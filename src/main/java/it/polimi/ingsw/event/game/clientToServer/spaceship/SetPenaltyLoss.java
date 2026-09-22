@@ -32,7 +32,7 @@ public record SetPenaltyLoss(
      * @return            a Responder for the SetPenaltyLoss event.
      */
     public static Responder<SetPenaltyLoss> responder(EventTransceiver transceiver, Function<SetPenaltyLoss, StatusEvent> response) {
-        Responder<SetPenaltyLoss> responder =  new Responder<>(transceiver);
+        Responder<SetPenaltyLoss> responder = new Responder<>(transceiver, SetPenaltyLoss.class);
         responder.registerListenerStatus(response);
         return responder;
     }

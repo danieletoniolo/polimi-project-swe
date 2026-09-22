@@ -26,7 +26,7 @@ public record PlayerReady(
      * @return            a Responder for the PlayerReady event.
      */
     public static Responder<PlayerReady> responder(EventTransceiver transceiver, Function<PlayerReady, StatusEvent> response) {
-        Responder<PlayerReady> responder =  new Responder<>(transceiver);
+        Responder<PlayerReady> responder = new Responder<>(transceiver, PlayerReady.class);
         responder.registerListenerStatus(response);
         return responder;
     }

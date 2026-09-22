@@ -31,7 +31,7 @@ public record UseCannons(
      * @return            a Responder for the UseCannons event.
      */
     public static Responder<UseCannons> responder(EventTransceiver transceiver, Function<UseCannons, StatusEvent> response) {
-        Responder<UseCannons> responder =  new Responder<>(transceiver);
+        Responder<UseCannons> responder = new Responder<>(transceiver, UseCannons.class);
         responder.registerListenerStatus(response);
         return responder;
     }

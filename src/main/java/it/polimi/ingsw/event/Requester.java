@@ -42,8 +42,8 @@ public class Requester<S extends Event> {
      */
     public Requester(EventTransceiver transceiver, Object responseLock) {
         this.transmitter = transceiver;
-        this.receiverTac = new CastEventReceiver<>(transceiver);
-        this.receiverPota = new CastEventReceiver<>(transceiver);
+        this.receiverTac = new CastEventReceiver<>(transceiver, Tac.class);
+        this.receiverPota = new CastEventReceiver<>(transceiver, Pota.class);
         this.responseLock = responseLock;
     }
 

@@ -27,7 +27,7 @@ public record PlaceMarker(
      * @return            a Responder for the PlaceMarker event.
      */
     public static Responder<PlaceMarker> responder(EventTransceiver transceiver, Function<PlaceMarker, StatusEvent> response) {
-        Responder<PlaceMarker> responder =  new Responder<>(transceiver);
+        Responder<PlaceMarker> responder = new Responder<>(transceiver, PlaceMarker.class);
         responder.registerListenerStatus(response);
         return responder;
     }

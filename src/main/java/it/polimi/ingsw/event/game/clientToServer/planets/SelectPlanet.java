@@ -27,7 +27,7 @@ public record SelectPlanet(
      * @return            a Responder for the SelectPlanet event.
      */
     public static Responder<SelectPlanet> responder(EventTransceiver transceiver, Function<SelectPlanet, StatusEvent> response) {
-        Responder<SelectPlanet> responder =  new Responder<>(transceiver);
+        Responder<SelectPlanet> responder = new Responder<>(transceiver, SelectPlanet.class);
         responder.registerListenerStatus(response);
         return responder;
     }

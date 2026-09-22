@@ -31,7 +31,7 @@ public record ManageCrewMember(
      * @return            a Responder for the ManageCrewMember event.
      */
     public static Responder<ManageCrewMember> responder(EventTransceiver transceiver, Function<ManageCrewMember, StatusEvent> response) {
-        Responder<ManageCrewMember> responder =  new Responder<>(transceiver);
+        Responder<ManageCrewMember> responder = new Responder<>(transceiver, ManageCrewMember.class);
         responder.registerListenerStatus(response);
         return responder;
     }

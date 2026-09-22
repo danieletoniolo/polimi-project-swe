@@ -29,7 +29,7 @@ public record DestroyComponents(
      * @return            a Responder for the DestroyComponents event.
      */
     public static Responder<DestroyComponents> responder(EventTransceiver transceiver, Function<DestroyComponents, StatusEvent> response) {
-        Responder<DestroyComponents> responder =  new Responder<>(transceiver);
+        Responder<DestroyComponents> responder = new Responder<>(transceiver, DestroyComponents.class);
         responder.registerListenerStatus(response);
         return responder;
     }

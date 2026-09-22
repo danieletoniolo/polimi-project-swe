@@ -27,7 +27,7 @@ public record LeaveLobby(
      * @return            a Responder for the LeaveLobby event.
      */
     public static Responder<LeaveLobby> responder(EventTransceiver transceiver, Function<LeaveLobby, TransmitterEventWrapper> response) {
-        Responder<LeaveLobby> responder =  new Responder<>(transceiver);
+        Responder<LeaveLobby> responder = new Responder<>(transceiver, LeaveLobby.class);
         responder.registerListener(response);
         return responder;
     }

@@ -26,9 +26,9 @@ public class Responder<R extends Event> {
      *
      * @param transceiver the event transceiver that acts as both transmitter and receiver
      */
-    public Responder(EventTransceiver transceiver) {
+    public Responder(EventTransceiver transceiver, Class<R> eventType) {
         this.transmitter = transceiver;
-        this.receiver = new CastEventReceiver<>(transceiver);
+        this.receiver = new CastEventReceiver<>(transceiver, eventType);
     }
 
     /**

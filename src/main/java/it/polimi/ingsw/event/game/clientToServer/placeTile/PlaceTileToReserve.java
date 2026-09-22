@@ -25,7 +25,7 @@ public record PlaceTileToReserve(
      * @return            a Responder for the PlaceTileToReserve event.
      */
     public static Responder<PlaceTileToReserve> responder(EventTransceiver transceiver, Function<PlaceTileToReserve, StatusEvent> response) {
-        Responder<PlaceTileToReserve> responder =  new Responder<>(transceiver);
+        Responder<PlaceTileToReserve> responder = new Responder<>(transceiver, PlaceTileToReserve.class);
         responder.registerListenerStatus(response);
         return responder;
     }

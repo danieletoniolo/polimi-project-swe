@@ -31,7 +31,7 @@ public record UseEngines(
      * @return            a Responder for the UseEngines event.
      */
     public static Responder<UseEngines> responder(EventTransceiver transceiver, Function<UseEngines, StatusEvent> response) {
-        Responder<UseEngines> responder =  new Responder<>(transceiver);
+        Responder<UseEngines> responder = new Responder<>(transceiver, UseEngines.class);
         responder.registerListenerStatus(response);
         return responder;
     }

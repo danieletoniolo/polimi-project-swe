@@ -26,7 +26,7 @@ public record GiveUp(
      * @return            a Responder for the GiveUp event.
      */
     public static Responder<GiveUp> responder(EventTransceiver transceiver, Function<GiveUp, StatusEvent> response) {
-        Responder<GiveUp> responder =  new Responder<>(transceiver);
+        Responder<GiveUp> responder = new Responder<>(transceiver, GiveUp.class);
         responder.registerListenerStatus(response);
         return responder;
     }

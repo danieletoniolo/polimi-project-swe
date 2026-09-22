@@ -261,7 +261,7 @@ public class EventHandlerClient {
         /*
          * Set the userID of the client
          */
-        CastEventReceiver<UserIDSet> userIDSetReceiver = new CastEventReceiver<>(this.transceiver);
+        CastEventReceiver<UserIDSet> userIDSetReceiver = new CastEventReceiver<>(this.transceiver, UserIDSet.class);
         EventListener<UserIDSet> userIDSetListener = data -> {
             MiniModel.getInstance().setUserID(data.userID());
         };
@@ -270,7 +270,7 @@ public class EventHandlerClient {
         /*
          * Set the nickname of the player
          */
-        CastEventReceiver<NicknameSet> nicknameSetReceiver = new CastEventReceiver<>(this.transceiver);
+        CastEventReceiver<NicknameSet> nicknameSetReceiver = new CastEventReceiver<>(this.transceiver, NicknameSet.class);
         EventListener<NicknameSet> nicknameSetListener = data -> {
             MiniModel.getInstance().setNickname(data.nickname());
             manager.notifyNicknameSet(data);
@@ -279,7 +279,7 @@ public class EventHandlerClient {
         nicknameSetReceiver.registerListener(nicknameSetListener);
 
         // Internal events
-        CastEventReceiver<ConnectionLost> connectionLostReceiver = new CastEventReceiver<>(this.transceiver);
+        CastEventReceiver<ConnectionLost> connectionLostReceiver = new CastEventReceiver<>(this.transceiver, ConnectionLost.class);
         EventListener<ConnectionLost> connectionLostListener = data -> {
             manager.notifyConnectionLost();
             System.exit(1);
@@ -290,7 +290,7 @@ public class EventHandlerClient {
         /*
          * Set all the lobbies
          */
-        lobbiesReceiver = new CastEventReceiver<>(this.transceiver);
+        lobbiesReceiver = new CastEventReceiver<>(this.transceiver, Lobbies.class);
         lobbiesListener = data -> {
             MiniModel.getInstance().getLobbiesView().clear();
             for (int i = 0; i < data.lobbiesNames().size(); i++) {
@@ -304,7 +304,7 @@ public class EventHandlerClient {
         /*
          * Create a new lobby, if it is created by this client it is set as tha main current lobby
          */
-        lobbyCreatedReceiver = new CastEventReceiver<>(this.transceiver);
+        lobbyCreatedReceiver = new CastEventReceiver<>(this.transceiver, LobbyCreated.class);
         lobbyCreatedListener = data -> {
             LobbyView lobby = new LobbyView(data.lobbyID(), 0, data.maxPlayers(), LevelView.fromValue(data.level()));
             MiniModel.getInstance().getLobbiesView().add(lobby);
@@ -320,7 +320,7 @@ public class EventHandlerClient {
         /*
          * Add a new player inside a specific lobby
          */
-        lobbyJoinedReceiver = new CastEventReceiver<>(this.transceiver);
+        lobbyJoinedReceiver = new CastEventReceiver<>(this.transceiver, LobbyJoined.class);
         lobbyJoinedListener = data -> {
             LobbyView lobbyView = MiniModel.getInstance().getLobbiesView().stream()
                     .filter(lobby -> lobby.getLobbyName().equals(data.lobbyID()))
@@ -341,7 +341,7 @@ public class EventHandlerClient {
         /*
          * Remove a player from a specific lobby
          */
-        lobbyLeftReceiver = new CastEventReceiver<>(this.transceiver);
+        lobbyLeftReceiver = new CastEventReceiver<>(this.transceiver, LobbyLeft.class);
         lobbyLeftListener = data -> {
             if (MiniModel.getInstance().getNickname().equals(data.nickname())) {
                 MiniModel.getInstance().getOtherPlayers().clear();
@@ -368,7 +368,7 @@ public class EventHandlerClient {
         /*
          * Remove a lobby
          */
-        lobbyRemovedReceiver = new CastEventReceiver<>(this.transceiver);
+        lobbyRemovedReceiver = new CastEventReceiver<>(this.transceiver, LobbyRemoved.class);
         lobbyRemovedListener = data -> {
             MiniModel.getInstance().getLobbiesView().stream()
                     .filter(lobby -> lobby.getLobbyName().equals(data.lobbyID()))
@@ -385,7 +385,7 @@ public class EventHandlerClient {
         /*
          * Initialize playersDataView
          */
-        playerAddedReceiver = new CastEventReceiver<>(this.transceiver);
+        playerAddedReceiver = new CastEventReceiver<>(this.transceiver, PlayerAdded.class);
         playerAddedListener = data -> {
             PlayerDataView player = new PlayerDataView(data.nickname(), MarkerView.fromValue(data.color()), new SpaceShipView(MiniModel.getInstance().getBoardView().getLevel()));
             player.setHand(new GenericComponentView(-1, -1));
@@ -400,7 +400,7 @@ public class EventHandlerClient {
         /*
          * Set status player in the lobby
          */
-        readyPlayerReceiver = new CastEventReceiver<>(this.transceiver);
+        readyPlayerReceiver = new CastEventReceiver<>(this.transceiver, ReadyPlayer.class);
         readyPlayerListener = data -> {
             MiniModel.getInstance().getCurrentLobby().setPlayerStatus(data.nickname(), data.isReady());
 
@@ -410,7 +410,7 @@ public class EventHandlerClient {
         /*
          * Start a countdown to announce that the game is starting
          */
-        startingGameReceiver = new CastEventReceiver<>(this.transceiver);
+        startingGameReceiver = new CastEventReceiver<>(this.transceiver, StartingGame.class);
         startingGameListener = data -> {
             new Thread(() -> {
                 LocalTime serverTime = LocalTime.parse(data.startingTime());
@@ -436,7 +436,7 @@ public class EventHandlerClient {
         /*
          * Initialize AbandonedShip card and add it to the shuffledDeck
          */
-        getCardAbandonedShipReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardAbandonedShipReceiver = new CastEventReceiver<>(this.transceiver, GetCardAbandonedShip.class);
         getCardAbandonedShipListener = data -> {
             AbandonedShipView card = new AbandonedShipView(data.ID(), true, data.level(), data.crewRequired(), data.credit(), data.flightDays());
             MiniModel.getInstance().getShuffledDeckView().addCard(card);
@@ -445,7 +445,7 @@ public class EventHandlerClient {
         /*
          * Initialize AbandonedStation card and add it to the shuffledDeck
          */
-        getCardAbandonedStationReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardAbandonedStationReceiver = new CastEventReceiver<>(this.transceiver, GetCardAbandonedStation.class);
         getCardAbandonedStationListener = data -> {
             List<GoodView> goods = new ArrayList<>();
             for (Integer integer : data.goods()) {
@@ -458,7 +458,7 @@ public class EventHandlerClient {
         /*
          * Initialize CombatZone card and add it to the shuffledDeck
          */
-        getCardCombatZoneReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardCombatZoneReceiver = new CastEventReceiver<>(this.transceiver, GetCardCombatZone.class);
         getCardCombatZoneListener = data -> {
             List<HitView> hits = new ArrayList<>();
             for (Pair<Integer, Integer> pair : data.fires()) {
@@ -471,7 +471,7 @@ public class EventHandlerClient {
         /*
          * Initialize Epidemic card and add it to the shuffledDeck
          */
-        getCardEpidemicReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardEpidemicReceiver = new CastEventReceiver<>(this.transceiver, GetCardEpidemic.class);
         getCardEpidemicListener = data -> {
             EpidemicView card = new EpidemicView(data.ID(), true, data.level());
             MiniModel.getInstance().getShuffledDeckView().addCard(card);
@@ -480,7 +480,7 @@ public class EventHandlerClient {
         /*
          * Initialize MeteorSwarm card and add it to the shuffledDeck
          */
-        getCardMeteorSwarmReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardMeteorSwarmReceiver = new CastEventReceiver<>(this.transceiver, GetCardMeteorSwarm.class);
         getCardMeteorSwarmListener = data -> {
             List<HitView> hits = new ArrayList<>();
             for (Pair<Integer, Integer> pair : data.meteors()) {
@@ -494,7 +494,7 @@ public class EventHandlerClient {
         /*
          * Initialize OpenSpace card and add it to the shuffledDeck
          */
-        getCardOpenSpaceReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardOpenSpaceReceiver = new CastEventReceiver<>(this.transceiver, GetCardOpenSpace.class);
         getCardOpenSpaceListener = data -> {
             OpenSpaceView card = new OpenSpaceView(data.ID(), true, data.level());
             MiniModel.getInstance().getShuffledDeckView().addCard(card);
@@ -503,7 +503,7 @@ public class EventHandlerClient {
         /*
          * Initialize Pirates card and add it to the shuffledDeck
          */
-        getCardPiratesReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardPiratesReceiver = new CastEventReceiver<>(this.transceiver, GetCardPirates.class);
         getCardPiratesListener = data -> {
             List<HitView> hits = new ArrayList<>();
             for (Pair<Integer, Integer> pair : data.fires()) {
@@ -517,7 +517,7 @@ public class EventHandlerClient {
         /*
          * Initialize Pirates card and add it to the shuffledDeck
          */
-        getCardPlanetsReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardPlanetsReceiver = new CastEventReceiver<>(this.transceiver, GetCardPlanets.class);
         getCardPlanetsListener = data -> {
             List<List<GoodView>> planets = new ArrayList<>();
             for(List<Integer> planet : data.planets()) {
@@ -535,7 +535,7 @@ public class EventHandlerClient {
         /*
          * Initialize Slavers card and add it to the shuffledDeck
          */
-        getCardSlaversReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardSlaversReceiver = new CastEventReceiver<>(this.transceiver, GetCardSlavers.class);
         getCardSlaversListener = data -> {
             SlaversView card = new SlaversView(data.ID(), true, data.level(), data.cannonStrengthRequired(), data.credit(), data.flightDays(), data.crewLost());
             MiniModel.getInstance().getShuffledDeckView().addCard(card);
@@ -544,7 +544,7 @@ public class EventHandlerClient {
         /*
          * Initialize Smugglers card and add it to the shuffledDeck
          */
-        getCardSmugglersReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardSmugglersReceiver = new CastEventReceiver<>(this.transceiver, GetCardSmugglers.class);
         getCardSmugglersListener = data -> {
             List<GoodView> goods = new ArrayList<>();
             for (Integer integer : data.goodsReward()) {
@@ -557,7 +557,7 @@ public class EventHandlerClient {
         /*
          * Initialize StarDust card and add it to the shuffledDeck
          */
-        getCardStardustReceiver = new CastEventReceiver<>(this.transceiver);
+        getCardStardustReceiver = new CastEventReceiver<>(this.transceiver, GetCardStardust.class);
         getCardStardustListener = data -> {
             StarDustView card = new StarDustView(data.ID(), true, data.level());
             MiniModel.getInstance().getShuffledDeckView().addCard(card);
@@ -568,7 +568,7 @@ public class EventHandlerClient {
         /*
          * Initialize Decks in the MiniModel
          */
-        getDecksReceiver = new CastEventReceiver<>(this.transceiver);
+        getDecksReceiver = new CastEventReceiver<>(this.transceiver, GetDecks.class);
         getDecksListener = data -> {
             for (int i = 0; i < data.decks().size(); i++) {
                 DeckView deck = new DeckView();
@@ -587,7 +587,7 @@ public class EventHandlerClient {
         /*
          * Order the shuffled deck
          */
-        getShuffledDeckReceiver = new CastEventReceiver<>(this.transceiver);
+        getShuffledDeckReceiver = new CastEventReceiver<>(this.transceiver, GetShuffledDeck.class);
         getShuffledDeckListener = data -> {
             MiniModel.getInstance().getShuffledDeckView().order(data.shuffledDeck());
             for (CardView card : MiniModel.getInstance().getShuffledDeckView().getDeck()) {
@@ -599,7 +599,7 @@ public class EventHandlerClient {
         /*
          * Set the viewable status of the deck. If deck == false it is not viewable in the building screen
          */
-        pickedLeftDeckReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedLeftDeckReceiver = new CastEventReceiver<>(this.transceiver, PickedLeftDeck.class);
         pickedLeftDeckListener = data -> {
             /* The decks are stored in a Pair: The first element is the deck views, and the second element is a boolean array.
              If boolean[i] == true the deck[i] is not taken by a player, else deck is taken and not viewable in the building screen*/
@@ -620,7 +620,7 @@ public class EventHandlerClient {
         };
 
         // DICE
-        diceRolledReceiver = new CastEventReceiver<DiceRolled>(this.transceiver);
+        diceRolledReceiver = new CastEventReceiver<DiceRolled>(this.transceiver, DiceRolled.class);
         diceRolledListener = data -> {
             MiniModel.getInstance().setDice(new Pair<>(data.diceValue1(), data.diceValue2()));
 
@@ -628,7 +628,7 @@ public class EventHandlerClient {
         };
 
         // ENERGY USED events
-        batteriesLossReceiver = new CastEventReceiver<>(this.transceiver);
+        batteriesLossReceiver = new CastEventReceiver<>(this.transceiver, BatteriesLoss.class);
         getBatteriesLossListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             for (Pair<Integer, Integer> pair : data.batteriesIDs()) {
@@ -641,7 +641,7 @@ public class EventHandlerClient {
         /*
          * Force the player to do giveUp
          */
-        forcingGiveUpReceiver = new CastEventReceiver<>(this.transceiver);
+        forcingGiveUpReceiver = new CastEventReceiver<>(this.transceiver, ForcingGiveUp.class);
         forcingGiveUpListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -649,7 +649,7 @@ public class EventHandlerClient {
             manager.notifyForcingGiveUp(data);
         };
 
-        forcingPenaltyReceiver = new CastEventReceiver<>(this.transceiver);
+        forcingPenaltyReceiver = new CastEventReceiver<>(this.transceiver, ForcingPenalty.class);
         forcingPenaltyListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -666,7 +666,7 @@ public class EventHandlerClient {
              manager.notifyForcingPenalty(data);
         };
 
-        forcingPlaceMarkerReceiver = new CastEventReceiver<>(this.transceiver);
+        forcingPlaceMarkerReceiver = new CastEventReceiver<>(this.transceiver, ForcingPlaceMarker.class);
         forcingPlaceMarkerListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             manager.notifyForcingPlaceMarker(data);
@@ -676,7 +676,7 @@ public class EventHandlerClient {
         /*
          * Update status of storages
          */
-        updateGoodsExchangeReceiver = new CastEventReceiver<>(this.transceiver);
+        updateGoodsExchangeReceiver = new CastEventReceiver<>(this.transceiver, UpdateGoodsExchange.class);
         updateGoodsExchangeListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             for (Pair<Integer, List<Integer>> pair : data.exchangeData()) {
@@ -697,7 +697,7 @@ public class EventHandlerClient {
         /*
          * Set the hidden tiles in the MiniModel
          */
-        numberHiddenTilesReceiver = new CastEventReceiver<>(this.transceiver);
+        numberHiddenTilesReceiver = new CastEventReceiver<>(this.transceiver, NumberHiddenTiles.class);
         numberHiddenTilesListener = data -> {
             MiniModel.getInstance().setNumberHiddenComponents(data.hiddenTilesCount());
         };
@@ -705,7 +705,7 @@ public class EventHandlerClient {
         /*
          * Create a new BatteryView and set it in the player's hand
          */
-        pickedBatteryFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedBatteryFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedBatteryFromBoard.class);
         pickedBatteryFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -718,7 +718,7 @@ public class EventHandlerClient {
         /*
          * Create a new CabinView and set it in the player's hand
          */
-        pickedCabinFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedCabinFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedCabinFromBoard.class);
         pickedCabinFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -731,7 +731,7 @@ public class EventHandlerClient {
         /*
          * Create a new CannonView and set it in the player's hand
          */
-        pickedCannonFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedCannonFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedCannonFromBoard.class);
         pickedCannonFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -744,7 +744,7 @@ public class EventHandlerClient {
         /*
          * Create a new ConnectorsView and set it in the player's hand
          */
-        pickedConnectorsFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedConnectorsFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedConnectorsFromBoard.class);
         pickedConnectorsFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -757,7 +757,7 @@ public class EventHandlerClient {
         /*
          * Create a new EngineView and set it in the player's hand
          */
-        pickedEngineFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedEngineFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedEngineFromBoard.class);
         pickedEngineFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -770,7 +770,7 @@ public class EventHandlerClient {
         /*
          * Create a new LifeSupportView and set it in the player's hand
          */
-        pickedLifeSupportFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedLifeSupportFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedLifeSupportFromBoard.class);
         pickedLifeSupportFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             ComponentView lifeSupport;
@@ -788,7 +788,7 @@ public class EventHandlerClient {
         /*
          * Create a new ShieldView and set it in the player's hand
          */
-        pickedShieldFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedShieldFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedShieldFromBoard.class);
         pickedShieldFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             boolean[] shields = new boolean[data.connectors().length];
@@ -803,7 +803,7 @@ public class EventHandlerClient {
         /*
          * Create a new StorageView and set it in the player's hand
          */
-        pickedStorageFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedStorageFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedStorageFromBoard.class);
         pickedStorageFromBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -816,7 +816,7 @@ public class EventHandlerClient {
         /*
          * Picked tile from board
          */
-        pickedTileFromBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedTileFromBoardReceiver = new CastEventReceiver<>(this.transceiver, PickedTileFromBoard.class);
         pickedTileFromBoardListener = data -> {
             ComponentView tile = MiniModel.getInstance().getViewablePile().getViewableComponents().stream()
                     .filter(component -> component.getID() == data.tileID())
@@ -837,7 +837,7 @@ public class EventHandlerClient {
         /*
          * Remove a tile from the reserved list and add it into the hand
          */
-        pickedTileFromReserveReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedTileFromReserveReceiver = new CastEventReceiver<>(this.transceiver, PickedTileFromReserve.class);
         pickedTileFromReserveListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -850,7 +850,7 @@ public class EventHandlerClient {
         /*
          * Remove the last tile on the ship and add it into the hand
          */
-        pickedTileFromSpaceshipReceiver = new CastEventReceiver<>(this.transceiver);
+        pickedTileFromSpaceshipReceiver = new CastEventReceiver<>(this.transceiver, PickedTileFromSpaceship.class);
         pickedTileFromSpaceshipListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             player.setHand(player.getShip().removeLast());
@@ -860,7 +860,7 @@ public class EventHandlerClient {
 
 
         // PLACED TILE events
-        placedMainCabinReceiver = new CastEventReceiver<>(this.transceiver);
+        placedMainCabinReceiver = new CastEventReceiver<>(this.transceiver, PlacedMainCabin.class);
         placedMainCabinListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             CabinView cabin = new CabinView(data.tileID(), data.connectors(), 0);
@@ -871,7 +871,7 @@ public class EventHandlerClient {
         /*
          * Remove the tile from the player's hand and add it to the viewable components
          */
-        placedTileToBoardReceiver = new CastEventReceiver<>(this.transceiver);
+        placedTileToBoardReceiver = new CastEventReceiver<>(this.transceiver, PlacedTileToBoard.class);
         placedTileToBoardListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -884,7 +884,7 @@ public class EventHandlerClient {
         /*
          * Remove tile from the player's hand and add it to the reserved pile
          */
-        placedTileToReserveReceiver = new CastEventReceiver<>(this.transceiver);
+        placedTileToReserveReceiver = new CastEventReceiver<>(this.transceiver, PlacedTileToReserve.class);
         placedTileToReserveListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -897,7 +897,7 @@ public class EventHandlerClient {
         /*
          * Remove tile from the player's hand and add it to the spaceship
          */
-        placedTileToSpaceshipReceiver = new CastEventReceiver<>(this.transceiver);
+        placedTileToSpaceshipReceiver = new CastEventReceiver<>(this.transceiver, PlacedTileToSpaceship.class);
         placedTileToSpaceshipListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -912,7 +912,7 @@ public class EventHandlerClient {
         /*
          * Set the select planet and add the player's marker on the card
          */
-        planetSelectedReceiver = new CastEventReceiver<>(this.transceiver);
+        planetSelectedReceiver = new CastEventReceiver<>(this.transceiver, PlanetSelected.class);
         planetSelectedListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             PlanetsView card = (PlanetsView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek();
@@ -924,12 +924,12 @@ public class EventHandlerClient {
 
 
         // PLAYER events
-        enemyDefeatReceiver = new CastEventReceiver<>(this.transceiver);
+        enemyDefeatReceiver = new CastEventReceiver<>(this.transceiver, EnemyDefeat.class);
         enemyDefeatListener = data -> {
             manager.notifyEnemyDefeat(data);
         };
 
-        minPlayerReceiver = new CastEventReceiver<>(this.transceiver);
+        minPlayerReceiver = new CastEventReceiver<>(this.transceiver, MinPlayer.class);
         minPlayerListener = data -> {
 
         };
@@ -937,7 +937,7 @@ public class EventHandlerClient {
         /*
          * Move the marker of the player on the board
          */
-        moveMarkerReceiver = new CastEventReceiver<>(this.transceiver);
+        moveMarkerReceiver = new CastEventReceiver<>(this.transceiver, MoveMarker.class);
         moveMarkerListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -949,7 +949,7 @@ public class EventHandlerClient {
         /*
          * Remove the marker of the player from the board
          */
-        removeMarkerReceiver = new CastEventReceiver<>(this.transceiver);
+        removeMarkerReceiver = new CastEventReceiver<>(this.transceiver, RemoveMarker.class);
         removeMarkerListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -961,16 +961,16 @@ public class EventHandlerClient {
         /*
          * Notify the player has given up
          */
-        playerGaveUpReceiver = new CastEventReceiver<>(this.transceiver);
+        playerGaveUpReceiver = new CastEventReceiver<>(this.transceiver, PlayerGaveUp.class);
         playerGaveUpListener = manager::notifyPlayerGaveUp;
 
         /*
          * Notify the player has played a card
          */
-        cardPlayedReceiver = new CastEventReceiver<>(this.transceiver);
+        cardPlayedReceiver = new CastEventReceiver<>(this.transceiver, CardPlayed.class);
         cardPlayedListener = manager::notifyCardPlayed;
 
-        combatZonePhaseReceiver = new CastEventReceiver<>(this.transceiver);
+        combatZonePhaseReceiver = new CastEventReceiver<>(this.transceiver, CombatZonePhase.class);
         combatZonePhaseListener = data -> {
             CombatZoneView card = (CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek();
             card.setCont(data.phaseNumber());
@@ -981,7 +981,7 @@ public class EventHandlerClient {
         /*
          * Notify who is the player who is playing
          */
-        currentPlayerReceiver = new CastEventReceiver<>(this.transceiver);
+        currentPlayerReceiver = new CastEventReceiver<>(this.transceiver, CurrentPlayer.class);
         currentPlayerListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             MiniModel.getInstance().setCurrentPlayer(player);
@@ -989,7 +989,7 @@ public class EventHandlerClient {
             manager.notifyCurrentPlayer(data);
         };
 
-        scoreReceiver = new CastEventReceiver<>(this.transceiver);
+        scoreReceiver = new CastEventReceiver<>(this.transceiver, Score.class);
         scoreListener = data -> {
             MiniModel.getInstance().setRewardPhase(data.rewardPhase());
             for (Pair<String, Integer> p : data.playerScores()) {
@@ -1003,7 +1003,7 @@ public class EventHandlerClient {
         /*
          * Set the number if coins to the player
          */
-        updateCoinsReceiver = new CastEventReceiver<>(this.transceiver);
+        updateCoinsReceiver = new CastEventReceiver<>(this.transceiver, UpdateCoins.class);
         updateCoinsListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1017,7 +1017,7 @@ public class EventHandlerClient {
         /*
          * Rotate tiles
          */
-        rotatedGenericReceiver = new CastEventReceiver<>(this.transceiver);
+        rotatedGenericReceiver = new CastEventReceiver<>(this.transceiver, RotatedTile.class);
         rotatedGenericTileListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             ComponentView tile = player.getHand();
@@ -1038,13 +1038,13 @@ public class EventHandlerClient {
         /*
          * Notify the best looking ships
          */
-        bestLookingShipsReceiver = new CastEventReceiver<>(this.transceiver);
+        bestLookingShipsReceiver = new CastEventReceiver<>(this.transceiver, BestLookingShips.class);
         bestLookingShipsListener = manager::notifyBestLookingShips;
 
         /*
          *
          */
-        canProtectReceiver = new CastEventReceiver<>(this.transceiver);
+        canProtectReceiver = new CastEventReceiver<>(this.transceiver, CanProtect.class);
         canProtectListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1056,7 +1056,7 @@ public class EventHandlerClient {
         /*
          * Move the tiles from the board to the discard pile
          */
-        componentDestroyedReceiver = new CastEventReceiver<>(this.transceiver);
+        componentDestroyedReceiver = new CastEventReceiver<>(this.transceiver, ComponentDestroyed.class);
         componentDestroyedListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1073,7 +1073,7 @@ public class EventHandlerClient {
         /*
          * Set the fragments of the ship
          */
-        fragmentsReceiver = new CastEventReceiver<>(this.transceiver);
+        fragmentsReceiver = new CastEventReceiver<>(this.transceiver, Fragments.class);
         fragmentsListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1087,7 +1087,7 @@ public class EventHandlerClient {
         /*
          * Set wrong tiles
          */
-        invalidComponentsReceiver = new CastEventReceiver<>(this.transceiver);
+        invalidComponentsReceiver = new CastEventReceiver<>(this.transceiver, InvalidComponents.class);
         invalidComponentsListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
             ComponentView[][] ship = player.getShip().getSpaceShip();
@@ -1108,7 +1108,7 @@ public class EventHandlerClient {
         /*
          * Update cannons strength
          */
-        setCannonStrengthReceiver = new CastEventReceiver<>(this.transceiver);
+        setCannonStrengthReceiver = new CastEventReceiver<>(this.transceiver, SetCannonStrength.class);
         setCannonStrengthListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1120,7 +1120,7 @@ public class EventHandlerClient {
         /*
          * Update engine strength
          */
-        setEngineStrengthReceiver = new CastEventReceiver<>(this.transceiver);
+        setEngineStrengthReceiver = new CastEventReceiver<>(this.transceiver, SetEngineStrength.class);
         setEngineStrengthListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1133,7 +1133,7 @@ public class EventHandlerClient {
         /*
          * Update crew members
          */
-        updateCrewMembersReceiver = new CastEventReceiver<>(this.transceiver);
+        updateCrewMembersReceiver = new CastEventReceiver<>(this.transceiver, UpdateCrewMembers.class);
         updateCrewMembersListener = data -> {
             PlayerDataView player = getPlayerDataView(data.nickname());
 
@@ -1146,14 +1146,14 @@ public class EventHandlerClient {
             manager.notifyUpdateCrewMembers(data);
         };
 
-        lastTimerFinishedReceiver = new CastEventReceiver<>(this.transceiver);
+        lastTimerFinishedReceiver = new CastEventReceiver<>(this.transceiver, LastTimerFinished.class);
         lastTimerFinishedListener = _ -> manager.notifyLastTimerFlipped();
 
 
         /*
          * Start the timer for the building phase
          */
-        timerFlippedReceiver = new CastEventReceiver<>(this.transceiver);
+        timerFlippedReceiver = new CastEventReceiver<>(this.transceiver, TimerFlipped.class);
         timerFlippedListener = data -> {
             TimerView timer = MiniModel.getInstance().getTimerView();
             timer.setNumberOfFlips(data.numberOfFlips());
@@ -1184,7 +1184,7 @@ public class EventHandlerClient {
             }).start();
         };
 
-        stateChangedReceiver = new CastEventReceiver<>(this.transceiver);
+        stateChangedReceiver = new CastEventReceiver<>(this.transceiver, StateChanged.class);
         stateChangedListener = data -> {
             if (data.newState() == GamePhases.CARDS.getValue() && MiniModel.getInstance().getGamePhase().getValue() == data.newState()) {
                 MiniModel.getInstance().getShuffledDeckView().popCard();

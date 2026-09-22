@@ -25,7 +25,7 @@ public record PlaceTileToBoard(
      * @return            a Responder for the PlaceTileToBoard event.
      */
     public static Responder<PlaceTileToBoard> responder(EventTransceiver transceiver, Function<PlaceTileToBoard, StatusEvent> response) {
-        Responder<PlaceTileToBoard> responder =  new Responder<>(transceiver);
+        Responder<PlaceTileToBoard> responder = new Responder<>(transceiver, PlaceTileToBoard.class);
         responder.registerListenerStatus(response);
         return responder;
     }

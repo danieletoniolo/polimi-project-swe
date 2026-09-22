@@ -29,7 +29,7 @@ public record UseShield(
      * @return            a Responder for the UseShield event.
      */
     public static Responder<UseShield> responder(EventTransceiver transceiver, Function<UseShield, StatusEvent> response) {
-        Responder<UseShield> responder =  new Responder<>(transceiver);
+        Responder<UseShield> responder = new Responder<>(transceiver, UseShield.class);
         responder.registerListenerStatus(response);
         return responder;
     }

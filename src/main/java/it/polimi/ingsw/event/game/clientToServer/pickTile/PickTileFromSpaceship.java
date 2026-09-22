@@ -25,7 +25,7 @@ public record PickTileFromSpaceship(
      * @return            a Responder for the PickTileFromSpaceship event.
      */
     public static Responder<PickTileFromSpaceship> responder(EventTransceiver transceiver, Function<PickTileFromSpaceship, StatusEvent> response) {
-        Responder<PickTileFromSpaceship> responder =  new Responder<>(transceiver);
+        Responder<PickTileFromSpaceship> responder = new Responder<>(transceiver, PickTileFromSpaceship.class);
         responder.registerListenerStatus(response);
         return responder;
     }

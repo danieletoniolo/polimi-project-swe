@@ -26,7 +26,7 @@ public record FlipTimer(
      * @return            a Responder for the FlipTimer event.
      */
     public static Responder<FlipTimer> responder(EventTransceiver transceiver, Function<FlipTimer, StatusEvent> response) {
-        Responder<FlipTimer> responder =  new Responder<>(transceiver);
+        Responder<FlipTimer> responder = new Responder<>(transceiver, FlipTimer.class);
         responder.registerListenerStatus(response);
         return responder;
     }

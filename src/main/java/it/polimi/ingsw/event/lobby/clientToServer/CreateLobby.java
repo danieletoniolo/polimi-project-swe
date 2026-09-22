@@ -29,7 +29,7 @@ public record CreateLobby(
      * @return            a Responder for the CreateLobby event.
      */
     public static Responder<CreateLobby> responder(EventTransceiver transceiver, Function<CreateLobby, TransmitterEventWrapper> response) {
-        Responder<CreateLobby> responder =  new Responder<>(transceiver);
+        Responder<CreateLobby> responder = new Responder<>(transceiver, CreateLobby.class);
         responder.registerListener(response);
         return responder;
     }

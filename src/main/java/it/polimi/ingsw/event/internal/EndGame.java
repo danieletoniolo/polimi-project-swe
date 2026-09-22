@@ -28,6 +28,6 @@ public record EndGame(
      * @param listener the event listener that will handle EndGame events
      */
     public static void registerHandler(EventTransceiver transceiver, EventListener<EndGame> listener) {
-        new CastEventReceiver<EndGame>(transceiver).registerListener(listener);
+        new CastEventReceiver<EndGame>(transceiver, EndGame.class).registerListener(listener);
     }
 }

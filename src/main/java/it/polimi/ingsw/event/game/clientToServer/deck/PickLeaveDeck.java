@@ -32,7 +32,7 @@ public record PickLeaveDeck(
      * @return            a Responder for the PickLeaveDeck event.
      */
     public static Responder<PickLeaveDeck> responder(EventTransceiver transceiver, Function<PickLeaveDeck, StatusEvent> response) {
-        Responder<PickLeaveDeck> responder =  new Responder<>(transceiver);
+        Responder<PickLeaveDeck> responder = new Responder<>(transceiver, PickLeaveDeck.class);
         responder.registerListenerStatus(response);
         return responder;
     }

@@ -26,7 +26,7 @@ public record PickTileFromBoard(
      * @return            a Responder for the PickTileFromBoard event.
      */
     public static Responder<PickTileFromBoard> responder(EventTransceiver transceiver, Function<PickTileFromBoard, StatusEvent> response) {
-        Responder<PickTileFromBoard> responder =  new Responder<>(transceiver);
+        Responder<PickTileFromBoard> responder = new Responder<>(transceiver, PickTileFromBoard.class);
         responder.registerListenerStatus(response);
         return responder;
     }

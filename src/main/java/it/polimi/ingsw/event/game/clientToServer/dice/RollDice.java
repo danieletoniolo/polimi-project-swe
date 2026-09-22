@@ -25,7 +25,7 @@ public record RollDice(
      * @return            a Responder for the RollDice event.
      */
     public static Responder<RollDice> responder(EventTransceiver transceiver, Function<RollDice, StatusEvent> response) {
-        Responder<RollDice> responder =  new Responder<>(transceiver);
+        Responder<RollDice> responder = new Responder<>(transceiver, RollDice.class);
         responder.registerListenerStatus(response);
         return responder;
     }
