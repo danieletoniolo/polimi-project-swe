@@ -127,10 +127,15 @@ public class Storage extends Component{
         if (goods.isEmpty()) {
             return null;
         }
-        if (depth < 0 || depth > goods.size()) {
+        // ">" let depth == size through, and the array access below then threw an
+        // ArrayIndexOutOfBoundsException instead of the documented IllegalArgumentException.
+        if (depth < 0 || depth >= goods.size()) {
             throw new IllegalArgumentException("Depth is out of bounds");
         }
-        return (Good) goods.toArray()[depth];
+        // A PriorityQueue's toArray gives heap order, not sorted order: only element 0 is
+        // guaranteed to be the most valuable. Reading by depth needs the goods actually sorted,
+        // which is what "discard the most valuable first" is checked against.
+        return goods.stream().sorted(new ValueDescendingComparator()).toList().get(depth);
     }
 
     /**
