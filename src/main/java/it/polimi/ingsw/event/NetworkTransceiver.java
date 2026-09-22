@@ -54,7 +54,25 @@ public class NetworkTransceiver implements EventTransceiver {
      * {@link NetworkTransceiver#connect(UUID, Connection)} has the producer thread; the consumer thread
      * receives the events from the connection.
      */
-    private final Queue<Event> receivedQueue = new ArrayDeque<>();
+    private final Queue<Pair<UUID, Event>> receivedQueue = new ArrayDeque<>();
+
+    /**
+     * Who sent the event currently being handled, or null when the server raised it itself.
+     * <p>
+     * The identity used to come from the message body, so a client could name someone else and
+     * act for them. The dispatch loop is single-threaded, so the reader that took the event off
+     * a connection can leave the connection's id here for the handler to read.
+     */
+    private static final ThreadLocal<UUID> CURRENT_SOURCE = new ThreadLocal<>();
+
+    /**
+     * The connection the event being handled arrived on.
+     *
+     * @return the sender's id, or null for an event the server raised itself
+     */
+    public static UUID currentSource() {
+        return CURRENT_SOURCE.get();
+    }
 
     /**
      * It is a queue used to implement a producer/consumer pattern for outgoing events.
@@ -94,7 +112,9 @@ public class NetworkTransceiver implements EventTransceiver {
                     if (!running) {
                         return;
                     }
-                    event = receivedQueue.poll();
+                    Pair<UUID, Event> incoming = receivedQueue.poll();
+                    event = incoming.getValue1();
+                    CURRENT_SOURCE.set(incoming.getValue0());
 
                     Logger.getInstance().logDebug("Received event: " + event.getClass().getSimpleName(), true);
                     synchronized (lockListeners) {
@@ -112,6 +132,7 @@ public class NetworkTransceiver implements EventTransceiver {
                             }
                         }
                     }
+                    CURRENT_SOURCE.remove();
                 }
             }
         }).start();
@@ -219,7 +240,7 @@ public class NetworkTransceiver implements EventTransceiver {
                 }
 
                 synchronized (receivedQueue) {
-                    receivedQueue.add(event);
+                    receivedQueue.add(new Pair<>(userID, event));
                     receivedQueue.notifyAll();
                 }
 
@@ -289,7 +310,8 @@ public class NetworkTransceiver implements EventTransceiver {
     public void sendInternalEvent(Event data) {
         new Thread(() -> {
             synchronized (receivedQueue) {
-                receivedQueue.add(data);
+                // No sender: this one came from the server itself, and a handler can tell.
+                receivedQueue.add(new Pair<>(null, data));
                 receivedQueue.notifyAll();
             }
         }).start();

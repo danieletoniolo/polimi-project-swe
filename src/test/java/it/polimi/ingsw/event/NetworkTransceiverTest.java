@@ -127,4 +127,71 @@ class NetworkTransceiverTest {
         assertTrue(Thread.activeCount() <= before,
                 "threads outlived the transceivers: " + Thread.activeCount() + " against " + before);
     }
+
+    /** Hands over one event, then blocks so the reader thread parks instead of spinning. */
+    private static final class DeliversOnce implements Connection {
+        private final Event event;
+        private boolean delivered;
+
+        DeliversOnce(Event event) {
+            this.event = event;
+        }
+
+        @Override
+        public void send(Event message) {
+        }
+
+        @Override
+        public synchronized Event receive() throws InterruptedException {
+            if (!delivered) {
+                delivered = true;
+                return event;
+            }
+            Thread.sleep(Long.MAX_VALUE);
+            return null;
+        }
+
+        @Override
+        public void disconnect() {
+        }
+    }
+
+    @Test
+    void aHandlerSeesTheConnectionAnEventCameFrom() throws InterruptedException {
+        NetworkTransceiver transceiver = new NetworkTransceiver();
+        UUID sender = UUID.randomUUID();
+        List<UUID> seen = new CopyOnWriteArrayList<>();
+        CountDownLatch handled = new CountDownLatch(1);
+
+        transceiver.registerListener(event -> {
+            // The identity used to be read out of the message body, so a client could name
+            // someone else and act for them.
+            seen.add(NetworkTransceiver.currentSource());
+            handled.countDown();
+        });
+        transceiver.connect(sender, new DeliversOnce(new Ping(1)));
+
+        assertTrue(handled.await(5, TimeUnit.SECONDS));
+        assertEquals(List.of(sender), seen);
+        transceiver.shutdown();
+    }
+
+    @Test
+    void anEventTheServerRaisesItselfHasNoSender() throws InterruptedException {
+        NetworkTransceiver transceiver = new NetworkTransceiver();
+        List<Object> seen = new CopyOnWriteArrayList<>();
+        CountDownLatch handled = new CountDownLatch(1);
+
+        transceiver.registerListener(event -> {
+            seen.add(String.valueOf(NetworkTransceiver.currentSource()));
+            handled.countDown();
+        });
+        transceiver.sendInternalEvent(new Ping(1));
+
+        // That null is what tells a handler nobody on the wire asked for this, which is how a
+        // forged ConnectionLost or EndGame is turned away.
+        assertTrue(handled.await(5, TimeUnit.SECONDS));
+        assertEquals(List.of("null"), seen);
+        transceiver.shutdown();
+    }
 }
