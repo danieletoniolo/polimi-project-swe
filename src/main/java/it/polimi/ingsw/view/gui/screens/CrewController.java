@@ -131,14 +131,9 @@ public class CrewController implements MiniModelObserver, Initializable {
             lowerHBox.getChildren().add(otherButtonPlayer);
         }
         endTurnButton.setOnMouseClicked(_ -> {
-            StatusEvent status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-            Platform.runLater(() -> {
-                if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                    MessageController.showErrorMessage(((Pota) status).errorMessage());
-                } else {
-                    MessageController.showInfoMessage("Waiting for other players to end their turn...");
-                }
-            });
+            Requests.send(
+                    () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                    () -> MessageController.showInfoMessage("Waiting for other players to end their turn..."));
         });
         endTurnButton.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold");
     }

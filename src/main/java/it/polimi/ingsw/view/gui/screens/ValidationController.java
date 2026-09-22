@@ -15,6 +15,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -221,11 +222,13 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
                             int finalI = i;
                             node.setOnMouseClicked(_ -> {
-                                StatusEvent status = ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), finalI));
-                                if (status.get().equals(mm.getErrorCode())) {
-                                    error(status);
-                                }
-                                resetHandlers();
+                                Requests.send(
+                                        () -> ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), finalI)),
+                                        this::resetHandlers,
+                                        status -> {
+                                            error(status);
+                                            resetHandlers();
+                                        });
                             });
                         }
                         i++;
@@ -258,15 +261,17 @@ public class ValidationController implements MiniModelObserver, Initializable {
                 placeMarkerButton.setOnMouseClicked(_ -> showMarkerPositionSelector());
 
                 destroyComponentsButton.setOnMouseClicked(_ -> {
-                    StatusEvent status = DestroyComponents.requester(Client.transceiver, new Object()).request(new DestroyComponents(mm.getUserID(), componentsToDestroy));
+                    // The event keeps a reference to this list, and the next line empties it:
+                    // sending it as it was needs a copy now that the reply is awaited elsewhere.
+                    List<Pair<Integer, Integer>> chosen = new ArrayList<>(componentsToDestroy);
                     componentsToDestroy.clear();
-                    if (status.get().equals(mm.getErrorCode())) {
-                        error(status);
-                    }
-                    else {
-                        resetHandlers();
-                        react();
-                    }
+                    Requests.send(
+                            () -> DestroyComponents.requester(Client.transceiver, new Object()).request(new DestroyComponents(mm.getUserID(), chosen)),
+                            () -> {
+                                resetHandlers();
+                                react();
+                            },
+                            this::error);
                 });
 
                 cancelSelectionButton.setOnMouseClicked(_ -> {
@@ -320,12 +325,10 @@ public class ValidationController implements MiniModelObserver, Initializable {
                 if (!placedMarker && !found) {
                     MessageController.showErrorMessage("You need to place the marker");
                 } else {
-                    StatusEvent status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        error(status);
-                    } else {
-                        MessageController.showInfoMessage("Confirmed changes");
-                    }
+                    Requests.send(
+                            () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                            () -> MessageController.showInfoMessage("Confirmed changes"),
+                            this::error);
                 }
             });
 
@@ -422,13 +425,11 @@ public class ValidationController implements MiniModelObserver, Initializable {
      * @param position the position index (0-based) where the marker should be placed
      */
     private void placeMarkerAtPosition(int position) {
-        StatusEvent status = PlaceMarker.requester(Client.transceiver, new Object())
-                .request(new PlaceMarker(MiniModel.getInstance().getUserID(), position));
-        if (status.get().equals(mm.getErrorCode())) {
-            error(status);
-        } else {
-            placedMarker = true;
-        }
+        Requests.send(
+                () -> PlaceMarker.requester(Client.transceiver, new Object())
+                        .request(new PlaceMarker(MiniModel.getInstance().getUserID(), position)),
+                () -> placedMarker = true,
+                this::error);
     }
 
     /**

@@ -211,16 +211,9 @@ public class LobbyController implements MiniModelObserver, Initializable {
 
         readyOrNotButton.setOnAction(_ -> {
             boolean tryingToBeReady = readyOrNotButton.getText().equals("READY");
-            StatusEvent status = PlayerReady.requester(Client.transceiver, new Object()).request(new PlayerReady(MiniModel.getInstance().getUserID(), tryingToBeReady));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            } else {
-                if (tryingToBeReady) {
-                    readyOrNotButton.setText("NOT READY");
-                } else {
-                    readyOrNotButton.setText("READY");
-                }
-            }
+            Requests.send(
+                    () -> PlayerReady.requester(Client.transceiver, new Object()).request(new PlayerReady(MiniModel.getInstance().getUserID(), tryingToBeReady)),
+                    () -> readyOrNotButton.setText(tryingToBeReady ? "NOT READY" : "READY"));
         });
 
         leaveLobbyButton.setOnAction(_ -> {

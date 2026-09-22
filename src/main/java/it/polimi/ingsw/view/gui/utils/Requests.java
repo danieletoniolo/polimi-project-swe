@@ -10,6 +10,7 @@ import javafx.application.Platform;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -81,6 +82,36 @@ public final class Requests {
      * @param call      the request to make, off the interface thread
      * @param onSuccess what to do once the server has agreed
      */
+    /**
+     * Sends a request and hands a refusal to {@code onFailure} instead of just showing it.
+     * <p>
+     * Some screens do more on a refusal than say so — they put their buttons back and redraw —
+     * so they need the reply rather than the default message.
+     *
+     * @param call      the request to make, off the interface thread
+     * @param onSuccess what to do once the server has agreed
+     * @param onFailure what to do when it refuses; it is given the reply
+     */
+    public static void send(Supplier<StatusEvent> call, Runnable onSuccess, Consumer<StatusEvent> onFailure) {
+        SENDER.submit(() -> {
+            StatusEvent status;
+            try {
+                status = call.get();
+            } catch (Throwable t) {
+                Logger.getInstance().logError("Request failed: " + t, true);
+                Platform.runLater(() -> MessageController.showErrorMessage("The server could not be reached"));
+                return;
+            }
+            Platform.runLater(() -> {
+                if (status != null && ERROR_CODE.equals(status.get())) {
+                    onFailure.accept(status);
+                } else {
+                    onSuccess.run();
+                }
+            });
+        });
+    }
+
     public static void send(Supplier<StatusEvent> call, Runnable onSuccess) {
         SENDER.submit(() -> {
             StatusEvent status;

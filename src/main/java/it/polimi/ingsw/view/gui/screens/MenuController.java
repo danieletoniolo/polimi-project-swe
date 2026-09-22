@@ -304,11 +304,8 @@ public class MenuController implements MiniModelObserver, Initializable {
                     lobbyBoxVBox.getChildren().add(lobbyBoxNode);
                     lobbyBoxNode.setOnMouseClicked(
                             _ -> {
-                                StatusEvent status = JoinLobby.requester(Client.transceiver, new Object())
-                                        .request(new JoinLobby(MiniModel.getInstance().getUserID(), lv.getLobbyName()));
-                                if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                                    MessageController.showErrorMessage(((Pota) status).errorMessage());
-                                }
+                                Requests.send(() -> JoinLobby.requester(Client.transceiver, new Object())
+                                        .request(new JoinLobby(MiniModel.getInstance().getUserID(), lv.getLobbyName())));
                             }
                     );
                 }

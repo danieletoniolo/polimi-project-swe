@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -132,11 +133,8 @@ public class RewardController implements MiniModelObserver, Initializable{
 
         nextRankButton.setText("Next ranking");
         nextRankButton.setOnAction(_ -> {
-            StatusEvent status = EndTurn.requester(Client.transceiver, new Object())
-                    .request(new EndTurn(MiniModel.getInstance().getUserID()));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> EndTurn.requester(Client.transceiver, new Object())
+                    .request(new EndTurn(MiniModel.getInstance().getUserID())));
         });
     }
 
