@@ -10,6 +10,11 @@ import it.polimi.ingsw.utils.Logger;
 import java.net.ServerSocket;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.rmi.NotBoundException;
+import java.rmi.NoSuchObjectException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
@@ -60,6 +65,14 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
     private final Queue<Connection> connectionQueue = new LinkedList<>();
 
     /**
+     * The queue objects created for each RMI pairing, so they can be given back.
+     * <p>
+     * They used to be bound and exported and then forgotten: a server that had served a hundred
+     * RMI clients still held two hundred registry entries and two hundred exported objects.
+     */
+    private final Map<String, List<RemoteLinkedList>> boundQueues = new HashMap<>();
+
+    /**
      * Constructor of the class. Initializes the inner lock, the connection object, and the
      * @param TCPPort is the port used for TCP connections.
      * @param RMIPort is the port used for RMI connections.
@@ -76,6 +89,37 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
         } catch (Exception exception) {
             throw new ConnectionException();
         }
+
+        startTcpAcceptor();
+    }
+
+    /**
+     * One thread accepts TCP connections for the life of the server and feeds the queue.
+     * <p>
+     * accept() used to start a fresh thread on every call. An RMI connection also satisfies a
+     * waiting accept(), since getBoundName pushes onto the same queue, so the thread spawned for
+     * that round stayed blocked in serverSocket.accept() for good — and the next call started
+     * another. Parked threads piled up one per RMI connection.
+     */
+    private void startTcpAcceptor() {
+        Thread acceptor = new Thread(() -> {
+            while (!serverSocket.isClosed()) {
+                try {
+                    TCPConnection tcpConnection = new TCPConnection(serverSocket.accept());
+                    synchronized (lock) {
+                        connectionQueue.add(tcpConnection);
+                        lock.notifyAll();
+                    }
+                } catch (Exception exception) {
+                    if (serverSocket.isClosed()) {
+                        return;
+                    }
+                    Logger.getInstance().logWarning(exception.getMessage(), true);
+                }
+            }
+        }, "tcp-acceptor");
+        acceptor.setDaemon(true);
+        acceptor.start();
     }
 
     /**
@@ -91,20 +135,8 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
      * @return a {@link Connection} object that represents the accepted connection.
      */
     public Connection accept() {
-        // Thread that will accept a TCP connection
-        Thread tcpThread = new Thread(() -> {
-            try {
-                TCPConnection tcpConnection = new TCPConnection(serverSocket.accept());
-                synchronized (lock) {
-                    connectionQueue.add(tcpConnection);
-                    lock.notifyAll();
-                }
-            } catch (Exception exception) {
-                Logger.getInstance().logWarning(exception.getMessage(), true);
-            }
-        });
-        tcpThread.start();
-
+        // The TCP acceptor started in the constructor feeds this queue; RMI pairings push onto
+        // it too. This just waits for whichever arrives first.
         synchronized (lock) {
             while (connectionQueue.isEmpty()) {
                 try {
@@ -127,8 +159,11 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
             String boundName = "QUEUE" + nextBoundIndex++;
 
             try {
-                registry.bind("SENDER_" + boundName, new RemoteLinkedList());
-                registry.bind("RECEIVER_" + boundName, new RemoteLinkedList());
+                RemoteLinkedList sender = new RemoteLinkedList();
+                RemoteLinkedList receiver = new RemoteLinkedList();
+                registry.bind("SENDER_" + boundName, sender);
+                registry.bind("RECEIVER_" + boundName, receiver);
+                boundQueues.put(boundName, List.of(sender, receiver));
             } catch (AlreadyBoundException alreadyBoundException) {
                 throw new RuntimeException("queue already bound");
             } catch (RemoteException remoteException) {
@@ -137,6 +172,7 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
 
             try {
                 RMIConnection rmiConnection = new RMIConnection("localhost", RMIPort, boundName);
+                rmiConnection.setOnDisconnect(() -> releaseBoundName(boundName));
                 connectionQueue.add(rmiConnection);
                 lock.notifyAll();
             } catch (Exception e) {
@@ -144,6 +180,35 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
             }
 
             return boundName;
+        }
+    }
+
+    /**
+     * Gives back the registry entries and exported objects made for one RMI pairing.
+     *
+     * @param boundName the name handed out by {@link #getBoundName()}
+     */
+    private void releaseBoundName(String boundName) {
+        List<RemoteLinkedList> queues;
+        synchronized (lock) {
+            queues = boundQueues.remove(boundName);
+        }
+        if (queues == null) {
+            return;
+        }
+        for (String prefix : List.of("SENDER_", "RECEIVER_")) {
+            try {
+                registry.unbind(prefix + boundName);
+            } catch (RemoteException | NotBoundException e) {
+                Logger.getInstance().logWarning("Could not unbind " + prefix + boundName + ": " + e, false);
+            }
+        }
+        for (RemoteLinkedList queue : queues) {
+            try {
+                UnicastRemoteObject.unexportObject(queue, true);
+            } catch (NoSuchObjectException e) {
+                Logger.getInstance().logWarning("Could not unexport a queue of " + boundName + ": " + e, false);
+            }
         }
     }
 }

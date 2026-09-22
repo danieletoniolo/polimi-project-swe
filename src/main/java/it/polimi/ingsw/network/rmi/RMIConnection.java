@@ -48,6 +48,9 @@ public class RMIConnection implements Connection {
      */
     private boolean disconnected;
 
+    /** Runs once when this connection is disconnected; see {@link #setOnDisconnect(Runnable)}. */
+    private Runnable onDisconnect;
+
     /**
      * Lock needed to protect portions of object state that need to be modified by threads, such as
      * the "disconnected" boolean, and both remote queues.
@@ -319,9 +322,33 @@ public class RMIConnection implements Connection {
      */
     @Override
     public void disconnect() {
+        Runnable cleanup;
         synchronized (lock) {
+            if (disconnected) {
+                return;
+            }
             disconnected = true;
+            cleanup = onDisconnect;
+            onDisconnect = null;
             lock.notifyAll();
+        }
+        if (cleanup != null) {
+            cleanup.run();
+        }
+    }
+
+    /**
+     * Sets what to run once when this connection is disconnected.
+     * <p>
+     * The server side uses it to give back the two registry entries and the two exported
+     * objects that were created for this connection: without it every RMI client left a pair
+     * bound and exported for as long as the server ran.
+     *
+     * @param onDisconnect the cleanup to run, or null for none
+     */
+    public void setOnDisconnect(Runnable onDisconnect) {
+        synchronized (lock) {
+            this.onDisconnect = onDisconnect;
         }
     }
 
