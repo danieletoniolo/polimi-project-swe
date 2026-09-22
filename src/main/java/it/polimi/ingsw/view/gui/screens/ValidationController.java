@@ -13,6 +13,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -447,61 +448,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
      * @param player the PlayerDataView representing the player whose spaceship is to be displayed
      */
     private void showOtherPlayer(PlayerDataView player) {
-        newOtherPlayerPane = new StackPane();
-        newOtherPlayerPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
-
-        newOtherPlayerPane.prefWidthProperty().bind(parent.widthProperty());
-        newOtherPlayerPane.prefHeightProperty().bind(parent.heightProperty());
-        newOtherPlayerPane.maxWidthProperty().bind(parent.widthProperty());
-        newOtherPlayerPane.maxHeightProperty().bind(parent.heightProperty());
-
-        VBox newOtherPlayerVBox = new VBox(15);
-        newOtherPlayerVBox.setAlignment(Pos.CENTER);
-
-        newOtherPlayerVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.8));
-        newOtherPlayerVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.8));
-        newOtherPlayerVBox.maxWidthProperty().bind(mainVBox.widthProperty().multiply(0.8));
-        newOtherPlayerVBox.maxHeightProperty().bind(mainVBox.heightProperty().multiply(0.8));
-        newOtherPlayerVBox.setStyle("-fx-background-color: transparent;");
-
-        Label titleLabel = new Label(player.getUsername() + "'s spaceship");
-        titleLabel.setStyle("-fx-font-size: 48px; -fx-font-weight: bold; -fx-text-fill: #f2ff00;");
-        titleLabel.setEffect(new DropShadow());
-
-
-        StackPane otherShip = new StackPane();
-        otherShip.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.6));
-        otherShip.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.5));
-        otherShip.setStyle("-fx-background-color: transparent;");
-        otherShip.getChildren().add(player.getShip().getNode().getValue0());
-
-        Button backButton = new Button("Back");
-        backButton.setPrefSize(200, 60);
-        backButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;");
-        backButton.setOnAction(_ -> hideOverlay(newOtherPlayerPane));
-
-        newOtherPlayerVBox.getChildren().addAll(titleLabel, otherShip, backButton);
-        newOtherPlayerPane.getChildren().add(newOtherPlayerVBox);
-        StackPane.setAlignment(newOtherPlayerVBox, Pos.CENTER);
-
-        parent.getChildren().add(newOtherPlayerPane);
-        newOtherPlayerPane.setVisible(false);
-
-        Platform.runLater(() -> {
-
-            newOtherPlayerPane.setVisible(true);
-            newOtherPlayerPane.toFront(); // Poi il popup va davanti al background
-
-            parent.layout();
-
-            newOtherPlayerPane.setOpacity(0);
-
-            FadeTransition fadeInContent = new FadeTransition(Duration.millis(300), newOtherPlayerPane);
-            fadeInContent.setFromValue(0);
-            fadeInContent.setToValue(1);
-
-            fadeInContent.play();
-        });
+        newOtherPlayerPane = OtherPlayerOverlay.show(parent, mainVBox, player, this::hideOverlay);
     }
 
     /**
