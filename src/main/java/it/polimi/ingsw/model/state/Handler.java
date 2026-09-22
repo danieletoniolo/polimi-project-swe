@@ -313,8 +313,9 @@ public class Handler {
         if (batteriesID.size() > requiredBatteryLoss) {
             throw new IllegalStateException("We have set too many batteries to discard");
         }
-        // Remove the batteries from the ship
-        for (int batteryID : batteriesID) {
+        // Remove the batteries from the ship. Iterating the list rather than its distinct keys
+        // drained the count squared: [3, 3] took four cells out of battery 3 instead of two.
+        for (int batteryID : batteriesMap.keySet()) {
             for (int i = 0; i < batteriesMap.get(batteryID); i++) {
                 ship.useEnergy(batteryID);
             }
