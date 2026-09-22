@@ -25,6 +25,7 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.CardViewType;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -60,14 +61,20 @@ public class GuiManager extends Application implements Manager {
      * Enum representing the different scenes in the GUI.
      */
     private enum GuiScene {
-        LOGIN,
-        MENU,
-        LOBBY,
-        BUILDING,
-        VALIDATION,
-        CREW,
-        CARDS,
-        REWARD
+        LOGIN("/fxml/screens/login.fxml"),
+        MENU("/fxml/screens/menu.fxml"),
+        LOBBY("/fxml/screens/lobby.fxml"),
+        BUILDING("/fxml/screens/building.fxml"),
+        VALIDATION("/fxml/screens/validation.fxml"),
+        CREW("/fxml/screens/crew.fxml"),
+        CARDS("/fxml/screens/cardsGame.fxml"),
+        REWARD("/fxml/screens/reward.fxml");
+
+        private final String fxml;
+
+        GuiScene(String fxml) {
+            this.fxml = fxml;
+        }
     }
 
     private GuiScene currentScene;
@@ -123,7 +130,7 @@ public class GuiManager extends Application implements Manager {
      */
     @Override
     public void notifyNicknameSet(NicknameSet data) {
-        this.setMenuScene();
+        this.navigateTo(GuiScene.MENU);
     }
 
     /**
@@ -131,7 +138,7 @@ public class GuiManager extends Application implements Manager {
      */
     @Override
     public void notifyConnectionLost() {
-        this.setMenuScene();
+        this.navigateTo(GuiScene.MENU);
     }
 
     /**
@@ -154,7 +161,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyCreatedLobby(LobbyCreated data) {
         if (mm.getNickname().equals(data.nickname())) {
-            this.setLobbyScene();
+            this.navigateTo(GuiScene.LOBBY);
         }
         else {
             Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has created a new lobby"));
@@ -173,7 +180,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyLobbyJoined(LobbyJoined data) {
         if (mm.getNickname().equals(data.nickname())) {
-            this.setLobbyScene();
+            this.navigateTo(GuiScene.LOBBY);
         }
         else {
             Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has joined the lobby"));
@@ -191,7 +198,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyLobbyLeft(LobbyLeft data) {
         if (mm.getNickname().equals(data.nickname())) {
-            this.setMenuScene();
+            this.navigateTo(GuiScene.MENU);
         }
         else {
             Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has left the lobby"));
@@ -209,7 +216,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyLobbyRemoved(LobbyRemoved data) {
         if (currentScene == GuiScene.LOBBY) {
-            this.setMenuScene();
+            this.navigateTo(GuiScene.MENU);
         }
         else {
             controller.react();
@@ -856,24 +863,24 @@ public class GuiManager extends Application implements Manager {
             case LOBBY:
                 break;
             case BUILDING:
-                this.setBuildingScene();
+                this.navigateTo(GuiScene.BUILDING);
                 break;
             case VALIDATION:
-                this.setValidationScene();
+                this.navigateTo(GuiScene.VALIDATION);
                 break;
             case CREW:
-                this.setCrewScene();
+                this.navigateTo(GuiScene.CREW);
                 break;
             case CARDS:
                 if (currentScene != GuiScene.CARDS) {
-                    this.setCardsGameScene();
+                    this.navigateTo(GuiScene.CARDS);
                 }
                 break;
             case REWARD:
-                this.setRewardScene();
+                this.navigateTo(GuiScene.REWARD);
                 break;
             case FINISHED:
-                this.setMenuScene();
+                this.navigateTo(GuiScene.MENU);
                 countDownStarted = false;
                 Platform.runLater(() -> MessageController.showInfoMessage("You are back to the lobbies menu, a player disconnected or the game is over"));
                 break;
@@ -881,149 +888,26 @@ public class GuiManager extends Application implements Manager {
     }
 
     /**
-     * Sets the scene to the main menu.
-     * Loads the menu FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to MENU.
+     * Opens a screen, replacing whatever is showing.
+     * <p>
+     * There were seven of these, identical but for the file they loaded. They also ran straight
+     * off whichever thread asked — usually the network one — while touching the scene graph,
+     * which only the JavaFX thread may do.
+     *
+     * @param target the screen to open
      */
-    private void setMenuScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/menu.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.MENU;
-    }
-
-    /**
-     * Sets the scene to the lobby view.
-     * Loads the lobby FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to LOBBY.
-     */
-    private void setLobbyScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/lobby.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.LOBBY;
-    }
-
-    /**
-     * Sets the scene to the building phase.
-     * Loads the building FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to BUILDING.
-     */
-    private void setBuildingScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/building.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.BUILDING;
-    }
-
-    /**
-     * Sets the scene to the validation phase.
-     * Loads the validation FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to VALIDATION.
-     */
-    private void setValidationScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/validation.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.VALIDATION;
-    }
-
-    /**
-     * Sets the scene to the crew phase.
-     * Loads the crew FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to CREW.
-     */
-    private void setCrewScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/crew.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.CREW;
-    }
-
-    /**
-     * Sets the scene to the cards game phase.
-     * Loads the cards game FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to CARDS.
-     */
-    private void setCardsGameScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/cardsGame.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.CARDS;
-    }
-
-    /**
-     * Sets the scene to the reward phase.
-     * Loads the reward FXML, updates the root node, initializes the controller,
-     * and updates the current scene state to REWARD.
-     */
-    private void setRewardScene() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/reward.fxml"));
-            root = loader.load();
-
-            controller = loader.getController();
-            controller.react();
-
-            scene.setRoot(root);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return;
-        }
-        currentScene = GuiScene.REWARD;
+    private void navigateTo(GuiScene target) {
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(target.fxml));
+                root = loader.load();
+                controller = loader.getController();
+                controller.react();
+                scene.setRoot(root);
+                currentScene = target;
+            } catch (IOException e) {
+                Logger.getInstance().logError("Could not open " + target + ": " + e, true);
+            }
+        });
     }
 }
