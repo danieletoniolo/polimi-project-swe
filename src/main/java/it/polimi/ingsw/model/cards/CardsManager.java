@@ -72,23 +72,12 @@ public class CardsManager {
         ArrayList<Card> deck4 = new ArrayList<>();
         ArrayList<Card> selectedCards = new ArrayList<>();
 
-        Random random = Rng.get();
-        int i = 0;
-        while (i < 4) {
-            int radomIndex = random.nextInt(cards.length/2);
-            if (!selectedCards.contains(cards[radomIndex])) {
-                selectedCards.add(cards[radomIndex]);
-                i++;
-            }
-        }
-        i = 0;
-        while (i < 8) {
-            int randomIndex = random.nextInt(cards.length/2, cards.length);
-            if (!selectedCards.contains(cards[randomIndex])) {
-                selectedCards.add(cards[randomIndex]);
-                i++;
-            }
-        }
+        // Draw by shuffling the halves and taking from the top. This used to keep picking at
+        // random until it had enough distinct cards, which never ends if a half holds fewer than
+        // it is asked for — and it runs on the dispatch thread, inside createLobby.
+        selectedCards.addAll(drawDistinct(cards, 0, cards.length / 2, 4));
+        selectedCards.addAll(drawDistinct(cards, cards.length / 2, cards.length, 8));
+        int i;
 
         // Distribute the selected cards into 4 decks
         Deck[] decks = new Deck[4];
@@ -150,11 +139,46 @@ public class CardsManager {
             ArrayList<Card> cards = deck.getCards();
             shuffledDeck.addAll(cards);
         }
-        do {
-            Collections.shuffle(shuffledDeck, Rng.get());
-        } while (shuffledDeck.peek().getCardLevel() != 2);
-        // Ensure the first card is a level 2 card
+        // The first card drawn has to be a level 2 one. This used to reshuffle the whole deck
+        // until it happened to land that way, which never ends if the deck holds no level 2 card.
+        Collections.shuffle(shuffledDeck, Rng.get());
+        if (shuffledDeck.peek().getCardLevel() != 2) {
+            int top = -1;
+            for (int j = shuffledDeck.size() - 1; j >= 0; j--) {
+                if (shuffledDeck.get(j).getCardLevel() == 2) {
+                    top = j;
+                    break;
+                }
+            }
+            if (top < 0) {
+                throw new IllegalStateException("The shuffled deck holds no level 2 card to draw first");
+            }
+            Collections.swap(shuffledDeck, top, shuffledDeck.size() - 1);
+        }
 
         return shuffledDeck;
+    }
+
+    /**
+     * Draws {@code count} distinct cards from {@code cards} between {@code from} and {@code to}.
+     * <p>
+     * Shuffling the range and taking from the top terminates by construction, where drawing at
+     * random and discarding repeats does not.
+     *
+     * @param cards the whole deck
+     * @param from  first index of the range, inclusive
+     * @param to    last index of the range, exclusive
+     * @param count how many to draw
+     * @return the drawn cards
+     * @throws IllegalArgumentException if the range holds fewer cards than asked for
+     */
+    private static List<Card> drawDistinct(Card[] cards, int from, int to, int count) {
+        List<Card> range = new ArrayList<>(Arrays.asList(cards).subList(from, to));
+        if (range.size() < count) {
+            throw new IllegalArgumentException(
+                    "Asked for " + count + " cards but the range holds only " + range.size());
+        }
+        Collections.shuffle(range, Rng.get());
+        return range.subList(0, count);
     }
 }
