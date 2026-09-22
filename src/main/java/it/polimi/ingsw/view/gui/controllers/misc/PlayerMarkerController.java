@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
@@ -54,7 +55,7 @@ public class PlayerMarkerController implements Initializable {
             case GREEN -> "/image/misc/greenMarker.png";
             case BLUE -> "/image/misc/blueMarker.png";
         };
-        Image img = new Image(Objects.requireNonNull(getClass().getResource(path)).toExternalForm());
+        Image img = Assets.image(path);
         markerImage.setImage(img);
     }
 }

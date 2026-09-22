@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.components;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -103,7 +104,7 @@ public class ComponentController implements MiniModelObserver, Initializable {
                 } else {
                     path = "/image/components/" + componentView.getID() + ".jpg";
                 }
-                Image img = new Image(Objects.requireNonNull(getClass().getResource(path)).toExternalForm());
+                Image img = Assets.image(path);
 
                 // Check the rotation of the component
                 componentImage.setRotate(componentView.getClockWise() * 90);

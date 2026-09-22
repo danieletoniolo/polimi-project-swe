@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.cards;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -121,7 +122,7 @@ public class CardController implements MiniModelObserver, Initializable {
                 } else {
                     path = "/image/card/" + CARD_LANGUAGE + "/" + cardView.getID() + ".jpg";
                 }
-                Image img = new Image(Objects.requireNonNull(getClass().getResource(path)).toExternalForm());
+                Image img = Assets.image(path);
                 cardImage.setImage(img);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
