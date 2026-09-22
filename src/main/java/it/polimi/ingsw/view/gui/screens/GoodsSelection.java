@@ -400,20 +400,13 @@ class GoodsSelection {
         Button sendGoodsPenalty = new Button("Send penalty goods");
 
         sendGoodsPenalty.setOnMouseClicked(_ -> {
-            StatusEvent status = SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(screen.mm.getUserID(), 0, penaltyGoods));
-            if (status.get().equals(screen.mm.getErrorCode())) {
-                screen.error(status);
-            }
-            else {
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(screen.mm.getUserID()));
-                if (status.get().equals(screen.mm.getErrorCode())) {
-                    screen.error(status);
-                }
-                else {
-                    screen.resetHandlers();
-                    screen.resetEffects();
-                }
-            }
+            Requests.send(
+                    () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(screen.mm.getUserID(), 0, penaltyGoods)),
+                    screen.thenEndTurn(() -> {
+                        screen.resetHandlers();
+                        screen.resetEffects();
+                    }),
+                    screen::error);
         });
 
         choosePenaltyGoods.setOnMouseClicked(_ -> screen.setEffectStorages(4));

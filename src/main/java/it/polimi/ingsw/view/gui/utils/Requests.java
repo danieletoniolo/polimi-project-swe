@@ -112,6 +112,17 @@ public final class Requests {
         });
     }
 
+    /**
+     * Sends a request and hands a refusal to {@code onFailure}. Nothing happens when the server
+     * agrees.
+     *
+     * @param call      the request to make, off the interface thread
+     * @param onFailure what to do when it refuses; it is given the reply
+     */
+    public static void sendOrElse(Supplier<StatusEvent> call, Consumer<StatusEvent> onFailure) {
+        send(call, () -> { }, onFailure);
+    }
+
     public static void send(Supplier<StatusEvent> call, Runnable onSuccess) {
         SENDER.submit(() -> {
             StatusEvent status;

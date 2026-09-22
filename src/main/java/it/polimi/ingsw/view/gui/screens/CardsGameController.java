@@ -29,6 +29,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -1155,20 +1156,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 selectedBatteriesList.add(-1);
             }
 
-            StatusEvent status = UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), selectedBatteriesList));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            }
-            else {
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    error(status);
-                }
-                else {
-                    resetHandlers();
-                    resetEffects();
-                }
-            }
+            Requests.send(
+                    () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), selectedBatteriesList)),
+                    thenEndTurn(() -> {
+                        resetHandlers();
+                        resetEffects();
+                    }),
+                    this::error);
         });
 
         onScreenButtons.add(activeShield);
@@ -1243,13 +1237,10 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // EndTurn event
         endTurn.setOnMouseClicked(_ -> {
-            StatusEvent status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            }
-            else {
-                displayMessageInfo("You have end your turn");
-            }
+            Requests.send(
+                    () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                    () -> displayMessageInfo("You have end your turn"),
+                    this::error);
         });
 
         onScreenButtons.add(endTurn);
@@ -1364,21 +1355,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                     int finalI = i;
                     node.setOnMouseClicked(_ -> {
-                        StatusEvent status = ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), finalI));
-                        if (status.get().equals(mm.getErrorCode())) {
-                            error(status);
-                        }
-                        else {
-                            status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                            if (status.get().equals(mm.getErrorCode())) {
-                                error(status);
-                            }
-                            else {
-                                resetHandlers();
-                                resetEffects();
-                                resetEffectFragments();
-                            }
-                        }
+                        Requests.send(
+                                () -> ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), finalI)),
+                                thenEndTurn(() -> {
+                                    resetHandlers();
+                                    resetEffects();
+                                    resetEffectFragments();
+                                }),
+                                this::error);
                     });
                 }
                 i++;
@@ -1432,5 +1416,21 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             button.prefWidthProperty().bind(lowerHBox.widthProperty().divide(onScreenButtons.size()));
             lowerHBox.getChildren().add(button);
         }
+    }
+
+    /**
+     * Ends the turn once the action before it was agreed, then runs {@code afterwards}.
+     * <p>
+     * Most actions on this screen are followed by ending the turn and putting the screen back,
+     * which was written out in full at every one of them, nested two ifs deep.
+     *
+     * @param afterwards what to do once the turn has ended
+     * @return the action to hand to {@link Requests} as the success path
+     */
+    Runnable thenEndTurn(Runnable afterwards) {
+        return () -> Requests.send(
+                () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                afterwards,
+                this::error);
     }
 }
