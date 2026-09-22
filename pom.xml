@@ -11,10 +11,12 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <main.class>it.polimi.ingsw.Server</main.class>
+        <!-- 25, not the 21 LTS: the source uses unnamed variables (`catch (Exception _)`),
+             which are only final from Java 22. -->
+        <maven.compiler.release>25</maven.compiler.release>
         <junit.version>5.10.2</junit.version>
         <jackson.version>2.15.0</jackson.version>
-        <javafx.version>24-ea+19</javafx.version>
+        <javafx.version>25.0.1</javafx.version>
     </properties>
 
     <dependencies>
@@ -23,6 +25,36 @@
             <artifactId>javatuples</artifactId>
             <version>1.2</version>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jline</groupId>
+            <artifactId>jline</artifactId>
+            <version>3.30.0</version>
+        </dependency>
+
+        <!-- javafx-controls pulls graphics, which pulls base; fxml is separate. The natives are
+             resolved by the OpenJFX POMs' own OS profiles, so the jar built here carries the
+             host platform's. Per-platform jars are a release concern, not a build one. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
@@ -36,225 +68,22 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-params</artifactId>
-            <version>5.10.2</version>
+            <version>${junit.version}</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
-            <version>${javafx.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-fxml</artifactId>
-            <version>${javafx.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.controlsfx</groupId>
-            <artifactId>controlsfx</artifactId>
-            <version>11.2.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.fusesource.jansi</groupId>
-            <artifactId>jansi</artifactId>
-            <version>2.4.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jline</groupId>
-            <artifactId>jline</artifactId>
-            <version>3.30.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-base</artifactId>
-            <version>24-ea+19</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-graphics</artifactId>
-            <version>24-ea+19</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
-            <version>24-ea+19</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-fxml</artifactId>
-            <version>24-ea+19</version>
         </dependency>
     </dependencies>
 
-    <profiles>
-        <profile>
-            <id>client</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>3.7.0</version>
-                        <executions>
-                            <execution>
-                                <id>package-client</id>
-                                <phase>package</phase>
-                                <goals><goal>single</goal></goals>
-                                <configuration>
-                                    <finalName>libs/Client</finalName>
-                                    <appendAssemblyId>false</appendAssemblyId>
-                                    <archive>
-                                        <manifest>
-                                            <mainClass>it.polimi.ingsw.Client</mainClass>
-                                        </manifest>
-                                    </archive>
-                                    <descriptorRefs>
-                                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                                    </descriptorRefs>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.1.0</version>
-                        <executions>
-                            <execution>
-                                <id>jpackage-client</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>exec</goal>
-                                </goals>
-                                <configuration>
-                                    <executable>jpackage</executable>
-                                    <arguments>
-                                        <argument>--input</argument>
-                                        <argument>target/libs</argument>
-                                        <argument>--main-jar</argument>
-                                        <argument>Client.jar</argument>
-                                        <argument>--main-class</argument>
-                                        <argument>it.polimi.ingsw.app.ApplicationClient</argument>
-                                        <argument>--type</argument>
-                                        <argument>app-image</argument>
-                                        <argument>--name</argument>
-                                        <argument>Galaxy Trucker</argument>
-                                        <argument>--app-version</argument>
-                                        <argument>1.0</argument>
-                                        <argument>--dest</argument>
-                                        <argument>target/jpackage</argument>
-                                        <argument>--java-options</argument>
-                                        <argument>-Xmx512m</argument>
-                                        <argument>--jlink-options</argument>
-                                        <argument>--bind-services</argument>
-                                        <argument>--module-path</argument>
-                                        <argument>java.base,java.sql,java.xml,java.rmi,java.desktop, javafx.controls, javafx.fxml, org.jline</argument>
-                                    </arguments>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>server</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>3.7.0</version>
-                        <executions>
-                            <execution>
-                                <id>package-server</id>
-                                <phase>package</phase>
-                                <goals><goal>single</goal></goals>
-                                <configuration>
-                                    <finalName>libs/Server</finalName>
-                                    <appendAssemblyId>false</appendAssemblyId>
-                                    <archive>
-                                        <manifest>
-                                            <mainClass>it.polimi.ingsw.Server</mainClass>
-                                        </manifest>
-                                    </archive>
-                                    <descriptorRefs>
-                                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                                    </descriptorRefs>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.1.0</version>
-                        <executions>
-                            <execution>
-                                <id>jpackage-server</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>exec</goal>
-                                </goals>
-                                <configuration>
-                                    <executable>jpackage</executable>
-                                    <arguments>
-                                        <argument>--input</argument>
-                                        <argument>target/libs</argument>
-                                        <argument>--main-jar</argument>
-                                        <argument>Server.jar</argument>
-                                        <argument>--main-class</argument>
-                                        <argument>it.polimi.ingsw.app.ApplicationServer</argument>
-                                        <argument>--type</argument>
-                                        <argument>app-image</argument>
-                                        <argument>--name</argument>
-                                        <argument>Galaxy Trucker Server</argument>
-                                        <argument>--app-version</argument>
-                                        <argument>1.0</argument>
-                                        <argument>--dest</argument>
-                                        <argument>target/jpackage</argument>
-                                        <argument>--java-options</argument>
-                                        <argument>-Xmx512m</argument>
-                                        <argument>--jlink-options</argument>
-                                        <argument>--bind-services</argument>
-                                        <argument>--add-modules</argument>
-                                        <argument>java.base,java.sql,java.xml,java.rmi,java.desktop</argument>
-                                    </arguments>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
     <build>
         <plugins>
-            <!-- Always use Java 23 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
-                <configuration>
-                    <source>23</source>
-                    <target>23</target>
-                    <compilerArgs>--enable-preview</compilerArgs>
-                </configuration>
             </plugin>
 
-            <!-- Disable default JAR build -->
+            <!-- The thin jar is of no use: both artifacts are the fat jars below. -->
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.3.0</version>
@@ -262,6 +91,52 @@
                     <execution>
                         <id>default-jar</id>
                         <phase>none</phase>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Both jars are built by a plain `mvn package`. They used to sit behind -Pclient
+                 and -Pserver profiles with no activation, so `mvn package` on its own produced
+                 no artifact at all. The slash in finalName lands them in target/libs, which is
+                 what jpackage is pointed at. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>package-client</id>
+                        <phase>package</phase>
+                        <goals><goal>single</goal></goals>
+                        <configuration>
+                            <finalName>libs/Client</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                            <archive>
+                                <manifest>
+                                    <mainClass>it.polimi.ingsw.Client</mainClass>
+                                </manifest>
+                            </archive>
+                            <descriptorRefs>
+                                <descriptorRef>jar-with-dependencies</descriptorRef>
+                            </descriptorRefs>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>package-server</id>
+                        <phase>package</phase>
+                        <goals><goal>single</goal></goals>
+                        <configuration>
+                            <finalName>libs/Server</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                            <archive>
+                                <manifest>
+                                    <mainClass>it.polimi.ingsw.Server</mainClass>
+                                </manifest>
+                            </archive>
+                            <descriptorRefs>
+                                <descriptorRef>jar-with-dependencies</descriptorRef>
+                            </descriptorRefs>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

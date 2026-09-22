@@ -2,7 +2,6 @@ module GalaxyTrucker {
     requires javafx.controls;
     requires javafx.fxml;
     requires javatuples;
-    requires org.controlsfx.controls;
     requires com.fasterxml.jackson.core;
     requires com.fasterxml.jackson.databind;
     requires java.rmi;
@@ -10,7 +9,6 @@ module GalaxyTrucker {
     requires com.fasterxml.jackson.datatype.jsr310;
     requires java.naming;
     requires java.desktop;
-    requires jdk.xml.dom;
 
     exports it.polimi.ingsw.model.spaceship;
     opens it.polimi.ingsw.model.spaceship to com.fasterxml.jackson.databind;
