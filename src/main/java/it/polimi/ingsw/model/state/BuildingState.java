@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.state;
 
 import it.polimi.ingsw.controller.StateTransitionHandler;
-import it.polimi.ingsw.event.game.serverToClient.deck.GetShuffledDeck;
 import it.polimi.ingsw.event.game.serverToClient.deck.PickedLeftDeck;
 import it.polimi.ingsw.event.game.serverToClient.pickedTile.*;
 import it.polimi.ingsw.event.game.serverToClient.placedTile.PlacedTileToBoard;
@@ -14,7 +13,6 @@ import it.polimi.ingsw.event.game.serverToClient.spaceship.SetEngineStrength;
 import it.polimi.ingsw.event.game.serverToClient.timer.LastTimerFinished;
 import it.polimi.ingsw.event.game.serverToClient.timer.TimerFlipped;
 import it.polimi.ingsw.event.type.Event;
-import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.game.board.Level;
 import it.polimi.ingsw.model.player.PlayerColor;
@@ -36,11 +34,15 @@ public class BuildingState extends State {
     /** Timer used to manage the duration of building phases */
     private final Timer timer;
     /** Flag indicating whether the timer is currently running */
-    private boolean timerRunning;
+    // Written by the Timer thread behind the hourglass, read by the dispatch thread. Without
+    // volatile there is no happens-before between them, so the dispatch thread can keep reading
+    // a stale value: players placing tiles after the last timer has run out, or a build phase
+    // that never ends.
+    private volatile boolean timerRunning;
     /** Counter tracking the number of times the timer has been flipped */
     private int numberOfTimerFlips;
     /** Flag indicating whether the final timer has finished */
-    private boolean lastTimerFinished;
+    private volatile boolean lastTimerFinished;
     /** Duration of each timer phase in milliseconds */
     private static final long timerDuration = 90000;
     /** Map storing the component currently held by each player */
