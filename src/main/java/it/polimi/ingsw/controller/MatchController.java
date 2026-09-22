@@ -654,9 +654,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.pickTile(player, 0, data.tileID());
+            if (gc == null) {
+                return new Pota(data.userID(), PickTileFromBoard.class, "You are not in a game");
             }
+            gc.pickTile(player, 0, data.tileID());
             return new Tac(data.userID(), PickTileFromBoard.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PickTileFromBoard.class, e.getMessage());
@@ -676,9 +677,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.pickTile(player, 1, data.tileID());
+            if (gc == null) {
+                return new Pota(data.userID(), PickTileFromReserve.class, "You are not in a game");
             }
+            gc.pickTile(player, 1, data.tileID());
             return new Tac(data.userID(), PickTileFromReserve.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PickTileFromReserve.class, e.getMessage());
@@ -698,9 +700,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.pickTile(player, 2, PLACEHOLDER);
+            if (gc == null) {
+                return new Pota(data.userID(), PickTileFromSpaceship.class, "You are not in a game");
             }
+            gc.pickTile(player, 2, PLACEHOLDER);
             return new Tac(data.userID(), PickTileFromSpaceship.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PickTileFromSpaceship.class, e.getMessage());
@@ -720,9 +723,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.placeTile(player, 0, PLACEHOLDER, PLACEHOLDER);
+            if (gc == null) {
+                return new Pota(data.userID(), PlaceTileToBoard.class, "You are not in a game");
             }
+            gc.placeTile(player, 0, PLACEHOLDER, PLACEHOLDER);
             return new Tac(data.userID(), PlaceTileToBoard.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PlaceTileToBoard.class, e.getMessage());
@@ -742,9 +746,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.placeTile(player, 1, PLACEHOLDER, PLACEHOLDER);
+            if (gc == null) {
+                return new Pota(data.userID(), PlaceTileToReserve.class, "You are not in a game");
             }
+            gc.placeTile(player, 1, PLACEHOLDER, PLACEHOLDER);
             return new Tac(data.userID(), PlaceTileToReserve.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PlaceTileToReserve.class, e.getMessage());
@@ -764,9 +769,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.placeTile(player, 2, data.row(), data.column());
+            if (gc == null) {
+                return new Pota(data.userID(), PlaceTileToSpaceship.class, "You are not in a game");
             }
+            gc.placeTile(player, 2, data.row(), data.column());
             return new Tac(data.userID(), PlaceTileToSpaceship.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PlaceTileToSpaceship.class, e.getMessage());
@@ -786,9 +792,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.useDeck(player, data.usage(), data.deckIndex());
+            if (gc == null) {
+                return new Pota(data.userID(), PickLeaveDeck.class, "You are not in a game");
             }
+            gc.useDeck(player, data.usage(), data.deckIndex());
             return new Tac(data.userID(), PickLeaveDeck.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PickLeaveDeck.class, e.getMessage());
@@ -808,9 +815,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.rotateTile(player);
+            if (gc == null) {
+                return new Pota(data.userID(), RotateTile.class, "You are not in a game");
             }
+            gc.rotateTile(player);
             return new Tac(data.userID(), RotateTile.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), RotateTile.class, e.getMessage());
@@ -830,9 +838,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.flipTimer(player);
+            if (gc == null) {
+                return new Pota(data.userID(), FlipTimer.class, "You are not in a game");
             }
+            gc.flipTimer(player);
             return new Tac(data.userID(), FlipTimer.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), FlipTimer.class, e.getMessage());
@@ -852,9 +861,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.placeMarker(player, data.position());
+            if (gc == null) {
+                return new Pota(data.userID(), PlaceMarker.class, "You are not in a game");
             }
+            gc.placeMarker(player, data.position());
             return new Tac(data.userID(), PlaceMarker.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), PlaceMarker.class, e.getMessage());
@@ -874,9 +884,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.manageCrewMember(player, data.mode(), data.crewType(), data.cabinID());
+            if (gc == null) {
+                return new Pota(data.userID(), ManageCrewMember.class, "You are not in a game");
             }
+            gc.manageCrewMember(player, data.mode(), data.crewType(), data.cabinID());
             return new Tac(data.userID(), ManageCrewMember.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), ManageCrewMember.class, e.getMessage());
@@ -895,9 +906,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.useExtraStrength(userID, 0, data.enginesIDs(), data.batteriesIDs());
+            if (gc == null) {
+                return new Pota(data.userID(), UseEngines.class, "You are not in a game");
             }
+            gc.useExtraStrength(userID, 0, data.enginesIDs(), data.batteriesIDs());
             return new Tac(data.userID(), UseEngines.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), UseEngines.class, e.getMessage());
@@ -916,9 +928,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.useExtraStrength(userID, 1, data.cannonsIDs(), data.batteriesIDs());
+            if (gc == null) {
+                return new Pota(data.userID(), UseCannons.class, "You are not in a game");
             }
+            gc.useExtraStrength(userID, 1, data.cannonsIDs(), data.batteriesIDs());
             return new Tac(data.userID(), UseCannons.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), UseCannons.class, e.getMessage());
@@ -937,9 +950,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.setPenaltyLoss(userID, data.type(), data.penaltyLoss());
+            if (gc == null) {
+                return new Pota(data.userID(), SetPenaltyLoss.class, "You are not in a game");
             }
+            gc.setPenaltyLoss(userID, data.type(), data.penaltyLoss());
             return new Tac(data.userID(), SetPenaltyLoss.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), SetPenaltyLoss.class, e.getMessage());
@@ -958,9 +972,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.selectPlanet(userID, data.planetNumber());
+            if (gc == null) {
+                return new Pota(data.userID(), SelectPlanet.class, "You are not in a game");
             }
+            gc.selectPlanet(userID, data.planetNumber());
             return new Tac(data.userID(), SelectPlanet.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), SelectPlanet.class, e.getMessage());
@@ -980,9 +995,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.setFragmentChoice(player, data.fragmentChoice());
+            if (gc == null) {
+                return new Pota(data.userID(), ChooseFragment.class, "You are not in a game");
             }
+            gc.setFragmentChoice(player, data.fragmentChoice());
             return new Tac(data.userID(), ChooseFragment.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), ChooseFragment.class, e.getMessage());
@@ -1002,9 +1018,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.setComponentToDestroy(player, data.componentsToDestroy());
+            if (gc == null) {
+                return new Pota(data.userID(), DestroyComponents.class, "You are not in a game");
             }
+            gc.setComponentToDestroy(player, data.componentsToDestroy());
             return new Tac(data.userID(), DestroyComponents.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), DestroyComponents.class, e.getMessage());
@@ -1024,9 +1041,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.rollDice(player);
+            if (gc == null) {
+                return new Pota(data.userID(), RollDice.class, "You are not in a game");
             }
+            gc.rollDice(player);
             return new Tac(data.userID(), RollDice.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), RollDice.class, e.getMessage());
@@ -1046,9 +1064,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.setProtect(player, data.batteryID());
+            if (gc == null) {
+                return new Pota(data.userID(), UseShield.class, "You are not in a game");
             }
+            gc.setProtect(player, data.batteryID());
             return new Tac(data.userID(), UseShield.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), UseShield.class, e.getMessage());
@@ -1067,7 +1086,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
+            if (gc == null) {
+                return new Pota(data.userID(), ExchangeGoods.class, "You are not in a game");
+            }
+            {
                 List<Triplet<List<Good>, List<Good>, Integer>> convertedData = data.exchangeData().stream()
                         .map(t -> new Triplet<>(
                                 t.getValue0().stream()
@@ -1100,9 +1122,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.swapGoods(userID, data.storageID1(), data.storageID2(), data.goods1to2().stream().map(t -> new Good(GoodType.fromInt(t))).toList(), data.goods2to1().stream().map(t -> new Good(GoodType.fromInt(t))).toList());
+            if (gc == null) {
+                return new Pota(data.userID(), SwapGoods.class, "You are not in a game");
             }
+            gc.swapGoods(userID, data.storageID1(), data.storageID2(), data.goods1to2().stream().map(t -> new Good(GoodType.fromInt(t))).toList(), data.goods2to1().stream().map(t -> new Good(GoodType.fromInt(t))).toList());
             return new Tac(data.userID(), SwapGoods.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), SwapGoods.class, e.getMessage());
@@ -1167,9 +1190,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.play(player);
+            if (gc == null) {
+                return new Pota(data.userID(), Play.class, "You are not in a game");
             }
+            gc.play(player);
             return new Tac(data.userID(), Play.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), Play.class, e.getMessage());
@@ -1191,9 +1215,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.endTurn(player);
+            if (gc == null) {
+                return new Pota(data.userID(), EndTurn.class, "You are not in a game");
             }
+            gc.endTurn(player);
             return new Tac(data.userID(), EndTurn.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), EndTurn.class, e.getMessage());
@@ -1214,9 +1239,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.giveUp(userID);
+            if (gc == null) {
+                return new Pota(data.userID(), GiveUp.class, "You are not in a game");
             }
+            gc.giveUp(userID);
 
             return new Tac(data.userID(), GiveUp.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
@@ -1236,9 +1262,10 @@ public class MatchController {
 
         GameController gc = gameControllers.get(lobby);
         try {
-            if (gc != null) {
-                gc.cheatCode(player, data.shipIndex());
+            if (gc == null) {
+                return new Pota(data.userID(), CheatCode.class, "You are not in a game");
             }
+            gc.cheatCode(player, data.shipIndex());
             return new Tac(data.userID(), CheatCode.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return new Pota(data.userID(), CheatCode.class, e.getMessage());
