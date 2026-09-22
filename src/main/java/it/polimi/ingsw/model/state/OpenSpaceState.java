@@ -20,6 +20,10 @@ import java.util.Map;
  * @author Vittorio Sironi
  */
 public class OpenSpaceState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** Map storing the accumulated engine strength for each player in this turn */
     private final Map<PlayerData, Float> stats;
     /** Flag indicating if a player has been forced to give up due to lack of engines */

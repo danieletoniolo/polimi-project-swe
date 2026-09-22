@@ -21,6 +21,10 @@ import java.util.Map;
  * @author Vittorio Sironi
  */
 public class SlaversState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The current internal state of the slavers encounter */
     private SlaversInternalState internalState;
     /** The slavers card that defines the encounter parameters */

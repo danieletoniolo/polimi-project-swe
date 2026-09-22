@@ -21,6 +21,10 @@ import java.util.List;
  * @author Daniele Toniolo
  */
 public class PlanetsState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The planet card containing planet data and flight days information */
     private final Planets card;
     /** Array tracking which player has selected each planet (null if unselected) */

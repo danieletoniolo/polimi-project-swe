@@ -23,6 +23,10 @@ import java.util.Map;
  * @author Vittorio Sironi
  */
 public class RewardState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** Map storing the current scores for each player during the reward calculation */
     private final Map<PlayerData, Integer> scores;
     /** The difficulty level of the current game board */

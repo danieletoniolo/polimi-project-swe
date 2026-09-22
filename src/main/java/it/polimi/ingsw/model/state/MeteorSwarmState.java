@@ -25,6 +25,10 @@ import java.util.*;
  * @author Vittorio Sironi
  */
 public class MeteorSwarmState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The MeteorSwarm card that triggered this state */
     private final MeteorSwarm card;
 

@@ -11,6 +11,10 @@ import java.util.List;
  * @author Lorenzo Trenti
  */
 public class AbandonedStation extends Card {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** Number of crew members required for the quest and not lost */
     private int crewRequired;
     /** Number of flight days lost for the quest */

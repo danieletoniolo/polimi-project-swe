@@ -20,6 +20,10 @@ import java.util.Map;
  * @author Vittorio Sironi
  */
 public class CastEventReceiver<T extends Event> implements EventReceiver<T> {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /**
      * Represents a generic it.polimi.ingsw.event receiver that is used to handle events conforming to the {@link Event} interface.
      * This is a final instance used as a delegation mechanism for managing it.polimi.ingsw.event listeners or handling events of a

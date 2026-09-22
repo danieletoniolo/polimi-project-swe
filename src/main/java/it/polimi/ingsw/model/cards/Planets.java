@@ -12,6 +12,10 @@ import java.util.List;
  * @author Lorenzo Trenti
  */
 public class Planets extends Card {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** List of planets, where each planet contains a list of goods */
     @JsonProperty("planets")
     private List<List<Good>> planets;

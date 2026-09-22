@@ -35,6 +35,10 @@ import java.io.Serializable;
  * @author Lorenzo Trenti
  */
 public abstract class Card implements Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /**
      * The level of the card, indicating its tier or difficulty.
      */

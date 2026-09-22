@@ -12,6 +12,10 @@ import java.util.UUID;
  * @author Vittorio Sironi
  */
 public class ServerEventManager implements EventCallback, Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The lobby information associated with this event manager */
     private final LobbyInfo lobbyInfo;
 

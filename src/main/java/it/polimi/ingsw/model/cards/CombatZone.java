@@ -11,6 +11,10 @@ import java.util.ArrayList;
  * @author Lorenzo Trenti
  */
 public class CombatZone extends Card {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** Number of flight days lost when this combat zone is encountered */
     private int flightDays;
     /** Number of objects lost when this combat zone is encountered */

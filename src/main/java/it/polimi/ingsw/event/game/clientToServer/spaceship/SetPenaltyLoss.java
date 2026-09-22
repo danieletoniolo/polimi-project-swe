@@ -24,6 +24,10 @@ public record SetPenaltyLoss(
         int type,
         List<Integer> penaltyLoss
 ) implements Event, Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /**
      * This method is used to create a responder for the SetPenaltyLoss event.
      * @param transceiver is the EventTransceiver that will be used to send the event.

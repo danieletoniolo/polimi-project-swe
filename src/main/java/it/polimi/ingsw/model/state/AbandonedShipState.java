@@ -21,6 +21,10 @@ import java.util.List;
  * @author Vittorio Sironi
  */
 public class AbandonedShipState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The Abandoned Ship card associated with this state */
     private final AbandonedShip card;
     /** Indicates whether the player has to give up their turn after playing the card */

@@ -13,6 +13,10 @@ import java.util.UUID;
  * @author Vittorio Sironi
  */
 public class LobbyInfo implements Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The name of the lobby */
     private String name;
     /** The nickname of the player who founded the lobby */

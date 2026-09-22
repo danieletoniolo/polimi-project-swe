@@ -10,6 +10,10 @@ import java.util.List;
  * @author Lorenzo Trenti
  */
 public class Smugglers extends Card {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The minimum cannon strength required to successfully complete this smugglers encounter */
     private int cannonStrengthRequired;
     /** The number of flight days lost when engaging with this card */

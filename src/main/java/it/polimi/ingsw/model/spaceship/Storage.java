@@ -14,6 +14,10 @@ import java.util.*;
  * @author Daniele Toniolo
  */
 public class Storage extends Component{
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** Flag indicating if this storage can hold dangerous (red) goods */
     private boolean dangerous;
     /** Maximum number of goods this storage can hold */

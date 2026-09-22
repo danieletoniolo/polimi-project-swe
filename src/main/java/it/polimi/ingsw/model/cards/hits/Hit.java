@@ -8,6 +8,10 @@ import java.io.Serializable;
  * @author Lorenzo Trenti
  */
 public class Hit implements Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The type of the hit */
     private HitType type;
     /** The direction of the hit */

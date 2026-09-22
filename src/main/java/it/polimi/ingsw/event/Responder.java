@@ -16,6 +16,10 @@ import java.util.function.Function;
  * @author Vittorio Sironi
  */
 public class Responder<R extends Event> {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The transmitter used to send response events */
     private EventTransmitter transmitter;
     /** The receiver that listens for incoming events */

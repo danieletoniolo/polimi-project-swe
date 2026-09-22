@@ -17,6 +17,10 @@ import it.polimi.ingsw.utils.Rng;
  * @author Vittorio Sironi
  */
 public class Board implements Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The difficulty level of the current game */
     private final Level level;
     /** The number of steps required to complete one lap around the board */

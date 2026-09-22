@@ -26,6 +26,10 @@ import java.util.*;
  * @author Vittorio Sironi
  */
 public class CombatZoneState extends State {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The current internal state of the combat zone phase */
     private CombatZoneInternalState internalState;
     /** The combat zone card that defines the rules and parameters for this combat */

@@ -14,4 +14,8 @@ import java.io.Serializable;
 public record StateChanged(
     Integer newState
 ) implements Event, Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
 }

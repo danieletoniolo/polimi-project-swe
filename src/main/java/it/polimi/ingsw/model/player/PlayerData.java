@@ -12,6 +12,10 @@ import java.util.UUID;
  * @author Vittorio Sironi
  */
 public class PlayerData implements Serializable {
+    /** Client and server ship as separate jars: a computed id would differ between
+     * two builds of the same type and fail deserialization at runtime. */
+    private static final long serialVersionUID = 1L;
+
     /** The unique username of the player */
     private final String username;
     /** The unique identifier for the player */
