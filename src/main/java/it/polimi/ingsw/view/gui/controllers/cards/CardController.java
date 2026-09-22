@@ -106,6 +106,11 @@ public class CardController implements MiniModelObserver, Initializable {
      * Reacts to changes in the CardView model.
      * This method updates the card image based on the current state of the card.
      */
+    // The card artwork exists per language because the titles are painted into it. Only the
+    // backs are shared, since they carry no text. This becomes a setting rather than a constant
+    // once the interface itself is translated.
+    private static final String CARD_LANGUAGE = "en";
+
     @Override
     public void react() {
         Platform.runLater(() -> {
@@ -119,7 +124,7 @@ public class CardController implements MiniModelObserver, Initializable {
                         default -> throw new IllegalStateException("Unexpected value: " + cardView.getLevel());
                     };
                 } else {
-                    path = "/image/card/" + cardView.getID() + ".jpg";
+                    path = "/image/card/" + CARD_LANGUAGE + "/" + cardView.getID() + ".jpg";
                 }
                 Image img = new Image(Objects.requireNonNull(getClass().getResource(path)).toExternalForm());
                 cardImage.setImage(img);
