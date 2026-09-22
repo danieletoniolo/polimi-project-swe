@@ -101,11 +101,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     static private ActionState actionState = ActionState.RESET;
 
     /** Main parent container for the game screen. */
-    @FXML private StackPane parent;
+    @FXML StackPane parent;
+
+    /** What the player is picking from the current card; see {@link GoodsSelection}. */
+    final GoodsSelection goods = new GoodsSelection(this);
     /** Group used for resizing the main content. */
     @FXML private Group resizeGroup;
     /** Main vertical box layout for the game UI. */
-    @FXML private VBox mainVBox;
+    @FXML VBox mainVBox;
     /** StackPane displaying the current card. */
     @FXML private StackPane currentCard;
     /** StackPane displaying the game board. */
@@ -119,14 +122,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Pane for displaying another player's spaceship. */
     private StackPane newOtherPlayerPane;
 
-    /** Pane for selecting goods in the UI. */
-    private StackPane newSelectGoodsPane;
 
     /** Pane for planet selection options. */
     private StackPane newPlanetPane;
 
     /** Reference to the MiniModel singleton instance. */
-    private final MiniModel mm = MiniModel.getInstance();
+    final MiniModel mm = MiniModel.getInstance();
 
     /** List of selected battery IDs. */
     private final List<Integer> selectedBatteriesList = new ArrayList<>();
@@ -140,25 +141,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** List of selected cabin IDs. */
     private final List<Integer> selectedCabinsList = new ArrayList<>();
 
-    /** List of goods selected as penalty. */
-    private final List<Integer> penaltyGoods = new ArrayList<>();
 
     // Exchange goods
 
-    /** List of exchanges, each as a triplet: goods to get, goods to leave, and storage ID. */
-    private final List<Triplet<List<Integer>, List<Integer>, Integer>> exchanges = new ArrayList<>();
 
-    /** List of goods to get during an exchange. */
-    private final List<Integer> goodsToGet = new ArrayList<>();
 
-    /** List of goods to leave during an exchange. */
-    private final List<Integer> goodsToLeave = new ArrayList<>();
 
-    /** ID of the storage currently being used for exchange. */
-    private int storageID;
 
-    /** List of goods currently on the card. */
-    private final List<GoodView> cardGoods = new ArrayList<>();
 
     /** Flag indicating if card goods need to be updated. */
     private boolean changeCardGoods = true;
@@ -168,20 +157,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
     // Swap goods
 
-    /** ID of the storage to swap from. */
-    private int fromStorage = -1;
 
-    /** List of goods to swap from the first storage. */
-    private final ArrayList<Integer> fromList = new ArrayList<>();
 
-    /** ID of the storage to swap with. */
-    private int withStorage = -1;
 
-    /** List of goods to swap from the second storage. */
-    private final ArrayList<Integer> withList = new ArrayList<>();
 
     /** List of buttons currently displayed on the screen. */
-    private ArrayList<Button> onScreenButtons = new ArrayList<>();
+    ArrayList<Button> onScreenButtons = new ArrayList<>();
 
     /**
      * Enum representing the type of list for component selection.
@@ -308,7 +289,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                         activeFragmentsButtons();
                         break;
                     case DISCARD_GOODS:
-                        activePenaltyGoods();
+                        goods.activePenaltyGoods();
                         if (card.getCardViewType() != CardViewType.SLAVERS) {
                             break;
                         }
@@ -335,16 +316,16 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 }
 
                 if (changeCardGoods) {
-                    cardGoods.clear();
+                    goods.cardGoods().clear();
                     switch (card.getCardViewType()) {
                         case PLANETS:
-                            cardGoods.addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
+                            goods.cardGoods().addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
                             break;
                         case SMUGGLERS:
-                            cardGoods.addAll(((SmugglersView) card).getGoods());
+                            goods.cardGoods().addAll(((SmugglersView) card).getGoods());
                             break;
                         case ABANDONEDSTATION:
-                            cardGoods.addAll(((AbandonedStationView) card).getGoods());
+                            goods.cardGoods().addAll(((AbandonedStationView) card).getGoods());
                             break;
                     }
                     changeCardGoods = false;
@@ -534,7 +515,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      *
      * @param mode Selection/effect mode to apply to storages.
      */
-    private void setEffectStorages(int mode) {
+    void setEffectStorages(int mode) {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null) {
@@ -552,313 +533,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                         node.setEffect(glow);
 
                         node.setOnMouseClicked(_ -> {
-                            showGoodsToSelect(((StorageView) component), mode);
+                            goods.showGoodsToSelect(((StorageView) component), mode);
                         });
                     }
                 }
             }
         }
-    }
-
-    /**
-     * Displays the UI for selecting goods from a given storage, based on the specified mode.
-     * This method creates and shows the options pane for the user to interact with goods selection.
-     *
-     * @param storage the StorageView from which goods can be selected
-     * @param mode the selection mode (determines the type of selection UI to display)
-     */
-    private void showGoodsToSelect(StorageView storage, int mode) {
-        createGoodsToSelectOptionsPane(storage, mode);
-
-        Platform.runLater(() -> {
-            newSelectGoodsPane.setVisible(true);
-            newSelectGoodsPane.toFront();
-            parent.layout();
-
-            newSelectGoodsPane.setOpacity(0);
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), newSelectGoodsPane);
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
-    }
-
-    /**
-     * Creates the options pane for selecting goods from a given storage.
-     * The UI and behavior depend on the specified mode.
-     *
-     * @param storage the StorageView from which goods can be selected
-     * @param mode the selection mode (determines the type of selection UI to display)
-     */
-    private void createGoodsToSelectOptionsPane(StorageView storage, int mode) {
-        newSelectGoodsPane = new StackPane();
-        newSelectGoodsPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
-
-        StackPane.setAlignment(newSelectGoodsPane, Pos.CENTER);
-
-        newSelectGoodsPane.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        newSelectGoodsPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-
-        // Create a VBox to hold the new lobby options
-        VBox newSelectGoodsVBox = new VBox(15);
-        newSelectGoodsVBox.setAlignment(Pos.CENTER);
-        newSelectGoodsVBox.setStyle("-fx-background-color: rgba(251,197,9, 0.8); " +
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgb(251,197,9); " +
-                "-fx-border-width: 3; " +
-                "-fx-border-radius: 10; " +
-                "-fx-padding: 20;");
-
-        // Bind the size of the VBox to the main HBox
-        newSelectGoodsVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.3));
-        newSelectGoodsVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.5));
-        newSelectGoodsVBox.minWidthProperty().bind(newSelectGoodsVBox.prefWidthProperty());
-        newSelectGoodsVBox.minHeightProperty().bind(newSelectGoodsVBox.prefHeightProperty());
-        newSelectGoodsVBox.maxWidthProperty().bind(newSelectGoodsVBox.prefWidthProperty());
-        newSelectGoodsVBox.maxHeightProperty().bind(newSelectGoodsVBox.prefHeightProperty());
-
-
-        if (mode == 0 || mode == 1) {
-            // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods from " + (mode == 0 ? "first" : "second") + " cabin:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
-            titleLabel.setEffect(new DropShadow());
-
-            VBox goods = new VBox(15);
-            for (GoodView good : storage.getGoods()) {
-                if (good != null) {
-                    CheckBox goodCheck = new CheckBox(good.toString());
-                    goods.getChildren().add(goodCheck);
-                }
-            }
-
-            goods.setMaxWidth(newSelectGoodsVBox.getMaxWidth() * 0.8);
-
-            // Buttons box to hold the confirm and cancel buttons
-            HBox buttonsBox = new HBox(15);
-            buttonsBox.setAlignment(Pos.CENTER);
-
-            // Create confirm button
-            Button confirmButton = new Button("Confirm");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
-            confirmButton.setOnMouseClicked(_ -> {
-                if (mode == 0) {
-                    fromStorage = storage.getID();
-                    int i = 0;
-                    for (Node node : goods.getChildren()) {
-                        if (node instanceof CheckBox check && check.isSelected()) {
-                            fromList.add(storage.getGoods()[i].getValue());
-                        }
-                        i++;
-                    }
-                    setEffectStorages(1);
-                } else {
-                    withStorage = storage.getID();
-                    int i = 0;
-                    for (Node node : goods.getChildren()) {
-                        if (node instanceof CheckBox check && check.isSelected()) {
-                            withList.add(storage.getGoods()[i].getValue());
-                        }
-                        i++;
-                    }
-
-                    StatusEvent status = SwapGoods.requester(Client.transceiver, new Object()).request(new SwapGoods(mm.getUserID(), fromStorage, withStorage, fromList, withList));
-                    fromList.clear();
-                    withList.clear();
-                    if (status.get().equals(mm.getErrorCode())) {
-                        error(status);
-                    }
-                    else {
-                        resetEffects();
-                        resetEffects();
-                    }
-
-                }
-                hideOptions(newSelectGoodsPane);
-            });
-            // Create cancel button
-            Button cancelButton = new Button("Cancel");
-            cancelButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
-            cancelButton.setOnAction(_ -> hideOptions(newSelectGoodsPane));
-
-            buttonsBox.getChildren().addAll(confirmButton, cancelButton);
-
-            // Add all components to the VBox
-            newSelectGoodsVBox.getChildren().addAll(titleLabel,
-                    goods,
-                    buttonsBox);
-        }
-
-        if (mode == 2) {
-            // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to DROP:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
-            titleLabel.setEffect(new DropShadow());
-
-            VBox goods = new VBox(15);
-            for (GoodView good : storage.getGoods()) {
-                if (good != null) {
-                    CheckBox goodCheck = new CheckBox(good.toString());
-                    goods.getChildren().add(goodCheck);
-                }
-            }
-
-            goods.setMaxWidth(newSelectGoodsVBox.getMaxWidth() * 0.8);
-
-            // Buttons box to hold the confirm and cancel buttons
-            HBox buttonsBox = new HBox(15);
-            buttonsBox.setAlignment(Pos.CENTER);
-
-            // Create confirm button
-            Button confirmButton = new Button("Drop");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
-            confirmButton.setOnMouseClicked(_ -> {
-                storageID = storage.getID();
-                int i = 0;
-                for (Node node : goods.getChildren()) {
-                    if (node instanceof CheckBox check) {
-                        if (check.isSelected()) {
-                            goodsToLeave.add(i);
-                        }
-                        i++;
-                    }
-                }
-            });
-            confirmButton.setOnAction(_ -> {
-                hideOptions(newSelectGoodsPane);
-                showGoodsToSelect(null, 3);
-            });
-
-            buttonsBox.getChildren().addAll(confirmButton);
-
-            // Add all components to the VBox
-            newSelectGoodsVBox.getChildren().addAll(titleLabel,
-                    goods,
-                    buttonsBox);
-        }
-
-        if (mode == 3) {
-            // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to GET:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
-            titleLabel.setEffect(new DropShadow());
-
-            VBox goods = new VBox(15);
-            for (GoodView good : cardGoods) {
-                if (good != null) {
-                    CheckBox goodCheck = new CheckBox(good.toString());
-                    goods.getChildren().add(goodCheck);
-                }
-            }
-
-            goods.setMaxWidth(newSelectGoodsVBox.getMaxWidth() * 0.8);
-
-            // Buttons box to hold the confirm and cancel buttons
-            HBox buttonsBox = new HBox(15);
-            buttonsBox.setAlignment(Pos.CENTER);
-
-            // Create confirm button
-            Button confirmButton = new Button("Pick");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
-            confirmButton.setOnMouseClicked(_ -> {
-                int i = 0;
-                for (Node node : goods.getChildren()) {
-                    if (node instanceof CheckBox check) {
-                        if (check.isSelected()) {
-                            goodsToGet.add(cardGoods.get(i).getValue());
-                        }
-                        i++;
-                    }
-                }
-
-                exchanges.add(new Triplet<>(goodsToGet, goodsToLeave, storageID));
-                StatusEvent status = ExchangeGoods.requester(Client.transceiver, new Object()).request(new ExchangeGoods(mm.getUserID(), exchanges));
-                if (status.get().equals(mm.getErrorCode())) {
-                    error(status);
-                }
-                else {
-                    resetEffects();
-                    resetHandlers();
-                    List<GoodView> toRemove = new ArrayList<>();
-                    for (Integer good : goodsToGet) {
-                        toRemove.add(GoodView.fromValue(good));
-                    }
-                    cardGoods.removeAll(toRemove);
-                }
-
-                exchanges.clear();
-                goodsToLeave.clear();
-                goodsToGet.clear();
-            });
-            confirmButton.setOnAction(_ -> hideOptions(newSelectGoodsPane));
-
-            buttonsBox.getChildren().addAll(confirmButton);
-
-            // Add all components to the VBox
-            newSelectGoodsVBox.getChildren().addAll(titleLabel,
-                    goods,
-                    buttonsBox);
-        }
-
-        if (mode == 4) {
-            // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to GET:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
-            titleLabel.setEffect(new DropShadow());
-
-            VBox goods = new VBox(15);
-            for (GoodView good : storage.getGoods()) {
-                if (good != null) {
-                    CheckBox goodCheck = new CheckBox(good.toString());
-                    goods.getChildren().add(goodCheck);
-                }
-            }
-
-            goods.setMaxWidth(newSelectGoodsVBox.getMaxWidth() * 0.8);
-
-            // Buttons box to hold the confirm and cancel buttons
-            HBox buttonsBox = new HBox(15);
-            buttonsBox.setAlignment(Pos.CENTER);
-
-            // Create confirm button
-            Button confirmButton = new Button("Pick");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
-            confirmButton.setOnMouseClicked(_ -> {
-                for (Node node : goods.getChildren()) {
-                    if (node instanceof CheckBox check && check.isSelected()) {
-                        penaltyGoods.add(storage.getID());
-                    }
-                }
-            });
-            confirmButton.setOnAction(_ -> hideOptions(newSelectGoodsPane));
-
-            buttonsBox.getChildren().addAll(confirmButton);
-
-            // Add all components to the VBox
-            newSelectGoodsVBox.getChildren().addAll(titleLabel,
-                    goods,
-                    buttonsBox);
-        }
-
-        newSelectGoodsPane.getChildren().add(newSelectGoodsVBox);
-        StackPane.setAlignment(newSelectGoodsVBox, Pos.CENTER);
-
-        // Add the new lobby options pane to the parent StackPane
-        parent.getChildren().add(newSelectGoodsPane);
-        newSelectGoodsPane.setVisible(false);
-
-        // Force the layout to update and bring the new pane to the front
-        Platform.runLater(() -> {
-            newSelectGoodsPane.toFront();
-            parent.layout();
-        });
-
-        // Update the sizes of the new lobby options controls
-        Platform.runLater(() -> {
-            newSelectGoodsPane.toFront();
-            parent.layout();
-            //updateNewLobbyOptionsSizes();
-        });
     }
 
     /**
@@ -960,7 +640,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      *
      * @param pane The StackPane to hide.
      */
-    private void hideOptions(StackPane pane) {
+    void hideOptions(StackPane pane) {
         FadeTransition fadeOut = new FadeTransition(Duration.millis(300), pane);
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0);
@@ -973,7 +653,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * This method is typically called to clear previous handlers before setting new ones,
      * ensuring that only the appropriate handlers are active for the current game state.
      */
-    private void resetHandlers() {
+    void resetHandlers() {
         resetHandlersBatteries();
         resetHandlersCannons();
         resetHandlersEngines();
@@ -986,7 +666,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * This method is typically called to clear previous effects before applying new ones,
      * ensuring that only the appropriate visual cues are active for the current game state.
      */
-    private void resetEffects() {
+    void resetEffects() {
         resetEffectCannons();
         resetEffectEngines();
         resetEffectBatteries();
@@ -1133,7 +813,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      *
      * @param status the StatusEvent containing the error information
      */
-    private void error(StatusEvent status) {
+    void error(StatusEvent status) {
         MessageController.showErrorMessage(((Pota) status).errorMessage());
         resetEffects();
     }
@@ -1221,9 +901,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             if (status.get().equals(mm.getErrorCode())) {
                 error(status);
             } else {
-                cardGoods.clear();
+                goods.cardGoods().clear();
                 CardView card = mm.getShuffledDeckView().getDeck().peek();
-                cardGoods.addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
+                goods.cardGoods().addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
 
                 resetEffects();
                 resetHandlers();
@@ -1629,37 +1309,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         });
 
         onScreenButtons.add(acceptCard);
-    }
-
-    /**
-     * Activates the button for selecting penalty goods.
-     * Creates and displays the UI element that allows the user to choose goods to be penalized.
-     */
-    private void activePenaltyGoods() {
-        Button choosePenaltyGoods = new Button("Choose penalty goods");
-        Button sendGoodsPenalty = new Button("Send penalty goods");
-
-        sendGoodsPenalty.setOnMouseClicked(_ -> {
-            StatusEvent status = SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 0, penaltyGoods));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            }
-            else {
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    error(status);
-                }
-                else {
-                    resetHandlers();
-                    resetEffects();
-                }
-            }
-        });
-
-        choosePenaltyGoods.setOnMouseClicked(_ -> setEffectStorages(4));
-
-        onScreenButtons.add(choosePenaltyGoods);
-        onScreenButtons.add(sendGoodsPenalty);
     }
 
     /**
