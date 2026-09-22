@@ -6,6 +6,7 @@ import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -359,7 +360,7 @@ public class BoardController implements MiniModelObserver, Initializable {
                 // Reset the marker in the waiting area - place all player markers at the end positions
                 for (int i = 0; i < numPlayers; i++) {
                     StackPane stepNode = (StackPane) stepsNodes.get(numberOfSteps - i - 1);
-                    stepNode.getChildren().add(MarkerView.fromValue(i).getNode());
+                    stepNode.getChildren().add(Nodes.of(MarkerView.fromValue(i)));
                 }
 
                 // Place each player's marker on the corresponding step based on current positions
@@ -369,7 +370,7 @@ public class BoardController implements MiniModelObserver, Initializable {
 
                     // Add marker to the current step position
                     StackPane stepNode = (StackPane) stepsNodes.get(step);
-                    stepNode.getChildren().add(marker.getNode());
+                    stepNode.getChildren().add(Nodes.of(marker));
 
                     // Remove marker from the waiting area
                     ((StackPane) stepsNodes.get(numberOfSteps - marker.getValue() - 1)).getChildren().clear();
@@ -390,7 +391,7 @@ public class BoardController implements MiniModelObserver, Initializable {
                     case 3 -> (StackPane) timerNodes.get(2);
                     default -> throw new IllegalStateException("Unexpected value: " + numberOfFlip);
                 };
-                stackPane.getChildren().add(boardView.getTimerView().getNode().getValue0());
+                stackPane.getChildren().add(Nodes.of(boardView.getTimerView()).getValue0());
             }
 
                 // Update the decks if they exist
@@ -402,7 +403,7 @@ public class BoardController implements MiniModelObserver, Initializable {
                         if (deck != null) {
                             StackPane deckNode = (StackPane) decksNodes.get(i);
                             deckNode.getChildren().clear();
-                            deckNode.getChildren().add(deck.getNode().getValue0());
+                            deckNode.getChildren().add(Nodes.of(deck).getValue0());
                             i++;
                         }
                     }
@@ -425,7 +426,7 @@ public class BoardController implements MiniModelObserver, Initializable {
         List<DeckController> deckControllers = new ArrayList<>();
         for (DeckView deck : boardView.getDecksView().getValue0()) {
             if (deck != null) {
-                Pair<Node, DeckController> pair = deck.getNode();
+                Pair<Node, DeckController> pair = Nodes.of(deck);
                 if (pair != null) {
                     deckControllers.add(pair.getValue1());
                 }

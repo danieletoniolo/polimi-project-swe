@@ -15,6 +15,7 @@ import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -191,7 +192,7 @@ public class CrewController implements MiniModelObserver, Initializable {
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
                         if (component != null && component.getType() == ComponentTypeView.CABIN) {
-                            Node node = component.getNode().getValue0();
+                            Node node = Nodes.of(component).getValue0();
 
                             DropShadow redGlow = new DropShadow();
                             redGlow.setColor(Color.BLUE);
@@ -209,7 +210,7 @@ public class CrewController implements MiniModelObserver, Initializable {
                 }
 
                 spaceShipStackPane.getChildren().clear();
-                spaceShipStackPane.getChildren().add(mm.getClientPlayer().getShip().getNode().getValue0());
+                spaceShipStackPane.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -382,7 +383,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null) {
-                    Node node = component.getNode().getValue0();
+                    Node node = Nodes.of(component).getValue0();
                     node.setOnMouseClicked(null);
                     node.setEffect(null);
                 }

@@ -1,14 +1,7 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
-import it.polimi.ingsw.view.gui.controllers.components.StorageController;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 
 /**
  * Represents a storage component in the mini model view.
@@ -34,7 +27,6 @@ public class StorageView extends ComponentView {
 
     /** ANSI escape code to reset color. */
     private static final String reset = "\033[0m";
-    private Pair<Node, ComponentController> storagePair;
 
     /**
      * Constructs a StorageView with the specified parameters.
@@ -138,26 +130,6 @@ public class StorageView extends ComponentView {
         return capacity;
     }
 
-    @Override
-    public Pair<Node, ComponentController> getNode() {
-        try {
-            if (storagePair != null) return storagePair;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/components/storage.fxml"));
-            Parent root = loader.load();
-
-            StorageController controller = loader.getController();
-            controller.setModel(this);
-
-            storagePair = new Pair<>(root, controller);
-            return storagePair;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
     // TUI methods
     /**
      * Draws a specific line of the storage for the TUI.
@@ -231,3 +203,4 @@ public class StorageView extends ComponentView {
         return copy;
     }
 }
+

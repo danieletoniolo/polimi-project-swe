@@ -4,6 +4,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -107,7 +108,7 @@ public class DeckController implements MiniModelObserver, Initializable {
                     for (CardView cv : deckView.getDeck()) {
                         StackPane cardPane = (StackPane) cardPanes.get(i);
                         cardPane.getChildren().clear();
-                        cardPane.getChildren().add(cv.getNode().getValue0());
+                        cardPane.getChildren().add(Nodes.of(cv).getValue0());
                         i++;
                     }
                 }

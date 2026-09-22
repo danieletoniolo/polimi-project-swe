@@ -11,6 +11,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -295,7 +296,7 @@ public class MenuController implements MiniModelObserver, Initializable {
                 // Update the lobbies in the lobby box VBox
                 lobbyBoxVBox.getChildren().clear();
                 for (LobbyView lv : mm.getLobbiesView()) {
-                    Node lobbyBoxNode = lv.getNode();
+                    Node lobbyBoxNode = Nodes.of(lv);
                     // Bind the width of the lobby box to the VBox width minus some padding
                     if (lobbyBoxNode instanceof StackPane sp) {
                         sp.prefHeightProperty().bind(lobbyBoxVBox.heightProperty().multiply(0.15));

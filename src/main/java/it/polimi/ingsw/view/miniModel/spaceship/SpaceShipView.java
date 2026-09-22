@@ -1,12 +1,8 @@
 package it.polimi.ingsw.view.miniModel.spaceship;
 
-import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.*;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
 import org.javatuples.Pair;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
@@ -50,8 +46,6 @@ public class SpaceShipView implements Structure, MiniModelObservable {
     /** List of fragments representing disconnected parts of the spaceship. */
     private List<List<Pair<Integer, Integer>>> fragments;
 
-    /** Pair containing the JavaFX node and its controller for the spaceship view. */
-    private Pair<Node, SpaceShipController> spaceShipNode;
 
     // Converter model spaceship to view -> row 6 -> 2, col 6 -> 3
     /** Offset used to convert model spaceship row indices to view indices. */
@@ -94,37 +88,6 @@ public class SpaceShipView implements Structure, MiniModelObservable {
         }
         this.discardReservedPile = new DiscardReservedPileView();
         this.observers = new ArrayList<>();
-    }
-
-    /**
-     * Returns the JavaFX node and its controller for the spaceship view.
-     * Loads the appropriate FXML file based on the spaceship level.
-     * Caches the result for future calls.
-     *
-     * @return a Pair containing the JavaFX Node and its SpaceShipController, or null if loading fails
-     */
-    public Pair<Node, SpaceShipController> getNode() {
-        try {
-            if (spaceShipNode != null) return spaceShipNode;
-
-            String path;
-            if (level == LevelView.SECOND) {
-                path = "/fxml/ship/secondShip.fxml";
-            } else {
-                path = "/fxml/ship/learningShip.fxml";
-            }
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
-            Parent root = loader.load();
-
-            SpaceShipController controller = loader.getController();
-            controller.setModel(this);
-
-            spaceShipNode = new Pair<>(root, controller);
-            return spaceShipNode;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
     }
 
     /**
@@ -443,3 +406,4 @@ public class SpaceShipView implements Structure, MiniModelObservable {
         return copy;
     }
 }
+

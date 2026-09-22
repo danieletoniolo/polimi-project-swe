@@ -1,15 +1,10 @@
 package it.polimi.ingsw.view.miniModel.timer;
 
-import it.polimi.ingsw.view.gui.controllers.misc.TimerCountdownController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,10 +43,6 @@ public class TimerView implements Structure, MiniModelObservable {
      */
     private final List<MiniModelObserver> observers;
 
-    /**
-     * Pair containing the timer node and its controller for the GUI.
-     */
-    private Pair<Node, TimerCountdownController> timerNode;
 
     /**
      * Flag indicating whether the timer is currently running.
@@ -175,31 +166,6 @@ public class TimerView implements Structure, MiniModelObservable {
      */
     public void setFlippedTimer(PlayerDataView playerWhoFlipped) {
         this.playerWhoFlipped = playerWhoFlipped;
-    }
-
-    /**
-     * Loads and returns the timer node and its controller for the GUI.
-     * If already loaded, returns the cached pair.
-     *
-     * @return a Pair containing the Node and its TimerCountdownController, or null if loading fails
-     */
-    public Pair<Node, TimerCountdownController> getNode() {
-        try {
-            if (timerNode != null) return timerNode;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/misc/timerCountdown.fxml"));
-            Node root = loader.load();
-
-            TimerCountdownController controller = loader.getController();
-            controller.setModel(this);
-
-            timerNode = new Pair<>(root, controller);
-            return timerNode;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
     }
 
     /**

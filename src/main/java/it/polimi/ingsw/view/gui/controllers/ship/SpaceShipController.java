@@ -6,6 +6,7 @@ import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -319,7 +320,7 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                     for (int j = 0; j < GRID_ROWS; j++) {
                         ComponentView component = spaceShipModel.getComponent(j + rowOffset, i + colOffset);
                         if (component != null) {
-                            Node node = component.getNode().getValue0();
+                            Node node = Nodes.of(component).getValue0();
                             if (node.getParent() != null) {
                                 ((Pane) node.getParent()).getChildren().remove(node);
                             }
@@ -338,14 +339,14 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                 ArrayList<ComponentView> reservedDiscardedList = spaceShipModel.getDiscardReservedPile().getReserved();
                 int size = reservedDiscardedList.size();
                 if (size > 0 && reservedDiscardedList.get(size - 1) != null) {
-                    Node node = reservedDiscardedList.get(size - 1).getNode().getValue0();
+                    Node node = Nodes.of(reservedDiscardedList.get(size - 1)).getValue0();
                     if (node.getParent() != null) {
                         ((Pane) node.getParent()).getChildren().remove(node);
                     }
                     reserveLostGrid.add(node, 0, 0);
                 }
                 if (size > 1 && reservedDiscardedList.get(size - 2) != null) {
-                    Node node = reservedDiscardedList.get(size - 2).getNode().getValue0();
+                    Node node = Nodes.of(reservedDiscardedList.get(size - 2)).getValue0();
                     if (node.getParent() != null) {
                         ((Pane) node.getParent()).getChildren().remove(node);
                     }
@@ -372,7 +373,7 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
         for (ComponentView[] row : spaceShipModel.getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null) {
-                    controllers.add(component.getNode().getValue1());
+                    controllers.add(Nodes.of(component).getValue1());
                 }
             }
         }
@@ -391,7 +392,7 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
         List<ComponentController> controllers = new ArrayList<>();
         for (ComponentView component : spaceShipModel.getDiscardReservedPile().getReserved()) {
             if (component != null) {
-                controllers.add(component.getNode().getValue1());
+                controllers.add(Nodes.of(component).getValue1());
             }
         }
         return controllers;

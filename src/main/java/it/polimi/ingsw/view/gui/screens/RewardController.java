@@ -11,6 +11,7 @@ import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -179,7 +180,7 @@ public class RewardController implements MiniModelObserver, Initializable{
 
                 // Add the player's marker view and name label to the player box
                 if (mv != null) {
-                    playerBox.getChildren().add(mv.getNode());
+                    playerBox.getChildren().add(Nodes.of(mv));
                 }
                 playerBox.getChildren().add(playerNameLabel);
 

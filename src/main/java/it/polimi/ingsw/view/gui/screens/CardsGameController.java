@@ -30,6 +30,7 @@ import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -346,13 +347,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 showButtons();
 
                 clientSpaceShip.getChildren().clear();
-                clientSpaceShip.getChildren().add(mm.getClientPlayer().getShip().getNode().getValue0());
+                clientSpaceShip.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
 
                 board.getChildren().clear();
-                board.getChildren().add(mm.getBoardView().getNode().getValue0());
+                board.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
 
                 currentCard.getChildren().clear();
-                currentCard.getChildren().add(mm.getShuffledDeckView().getDeck().peek().getNode().getValue0());
+                currentCard.getChildren().add(Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -488,7 +489,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null && component.getType() == ComponentTypeView.CABIN) {
-                    Node node = component.getNode().getValue0();
+                    Node node = Nodes.of(component).getValue0();
 
                     DropShadow redGlow = new DropShadow();
                     redGlow.setColor(Color.BLUE);
@@ -500,7 +501,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                     node.setEffect(glow);
 
-                    CabinController cabinController = (CabinController) component.getNode().getValue1();
+                    CabinController cabinController = (CabinController) Nodes.of(component).getValue1();
 
                     node.setOnMouseClicked(_ -> {
                         selectedCabinsList.add(component.getID());
@@ -522,7 +523,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             for (ComponentView component : row) {
                 if (component != null) {
                     if (component.getType() == ComponentTypeView.STORAGE) {
-                        Node node = component.getNode().getValue0();
+                        Node node = Nodes.of(component).getValue0();
 
                         DropShadow redGlow = new DropShadow();
                         redGlow.setColor(Color.WHITE);
@@ -551,7 +552,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null && component.getType() == ComponentTypeView.BATTERY) {
-                    Node node = component.getNode().getValue0();
+                    Node node = Nodes.of(component).getValue0();
 
                     DropShadow redGlow = new DropShadow();
                     redGlow.setColor(Color.GREEN);
@@ -563,7 +564,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                     node.setEffect(glow);
 
-                    BatteryController batteryController = (BatteryController) component.getNode().getValue1();
+                    BatteryController batteryController = (BatteryController) Nodes.of(component).getValue1();
 
                     node.setOnMouseClicked(_ -> {
                         selectedBatteriesList.add(component.getID());
@@ -603,7 +604,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             for (ComponentView component : row) {
                 if (component != null) {
                     if (component.getType() == componentTypeView) {
-                        Node node = component.getNode().getValue0();
+                        Node node = Nodes.of(component).getValue0();
 
                         DropShadow redGlow = new DropShadow();
                         redGlow.setColor(color);
@@ -682,7 +683,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     private void resetEffectFragments() {
         for (List<Pair<Integer, Integer>> group : mm.getClientPlayer().getShip().getFragments()) {
             for (Pair<Integer, Integer> pair : group) {
-                Node fragment = mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1()).getNode().getValue0();
+                Node fragment = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
                 if (fragment != null) {
                     fragment.setOpacity(1.0);
                     fragment.setOnMouseClicked(null);
@@ -700,7 +701,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetEffectCannons() {
         mm.getClientPlayer().getShip().getMapDoubleCannons().values().forEach(cannon -> {
-            Node node = cannon.getNode().getValue0();
+            Node node = Nodes.of(cannon).getValue0();
             node.setOpacity(1.0);
         });
         selectedCannonsList.clear();
@@ -713,7 +714,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetEffectEngines() {
         mm.getClientPlayer().getShip().getMapDoubleEngines().values().forEach(engine -> {
-            Node node = engine.getNode().getValue0();
+            Node node = Nodes.of(engine).getValue0();
             node.setOpacity(1.0);
         });
         selectedEnginesList.clear();
@@ -725,7 +726,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetEffectBatteries() {
         mm.getClientPlayer().getShip().getMapBatteries().values().forEach(battery -> {
-            BatteryController batteryController = (BatteryController) battery.getNode().getValue1();
+            BatteryController batteryController = (BatteryController) Nodes.of(battery).getValue1();
             batteryController.removeOpacity();
         });
         selectedBatteriesList.clear();
@@ -737,7 +738,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetEffectCabins() {
         mm.getClientPlayer().getShip().getMapCabins().values().forEach(cabin -> {
-            CabinController cabinController = (CabinController) cabin.getNode().getValue1();
+            CabinController cabinController = (CabinController) Nodes.of(cabin).getValue1();
             cabinController.removeOpacity();
         });
         selectedCabinsList.clear();
@@ -750,7 +751,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetHandlersCannons() {
         mm.getClientPlayer().getShip().getMapDoubleCannons().values().forEach(cannon -> {
-            Node node = cannon.getNode().getValue0();
+            Node node = Nodes.of(cannon).getValue0();
             node.setOnMouseClicked(null);
             node.setEffect(null);
             node.setDisable(false);
@@ -763,7 +764,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetHandlersEngines() {
         mm.getClientPlayer().getShip().getMapDoubleEngines().values().forEach(engine -> {
-            Node node = engine.getNode().getValue0();
+            Node node = Nodes.of(engine).getValue0();
             node.setOnMouseClicked(null);
             node.setEffect(null);
             node.setDisable(false);
@@ -776,7 +777,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetHandlersBatteries() {
         mm.getClientPlayer().getShip().getMapBatteries().values().forEach(battery -> {
-            Node node = battery.getNode().getValue0();
+            Node node = Nodes.of(battery).getValue0();
             node.setOnMouseClicked(null);
             node.setEffect(null);
             node.setDisable(false);
@@ -789,7 +790,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetHandlersCabins() {
         mm.getClientPlayer().getShip().getMapCabins().values().forEach(cabin -> {
-            Node node = cabin.getNode().getValue0();
+            Node node = Nodes.of(cabin).getValue0();
             node.setOnMouseClicked(null);
             node.setEffect(null);
             node.setDisable(false);
@@ -802,7 +803,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void resetHandlersStorages() {
         mm.getClientPlayer().getShip().getMapStorages().values().forEach(storage -> {
-            Node node = storage.getNode().getValue0();
+            Node node = Nodes.of(storage).getValue0();
             node.setOnMouseClicked(null);
             node.setEffect(null);
             node.setDisable(false);
@@ -982,7 +983,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                 for (ComponentView component : row) {
                     if (component != null && component.getType() == ComponentTypeView.DOUBLE_CANNON) {
-                        Node node = component.getNode().getValue0();
+                        Node node = Nodes.of(component).getValue0();
                         node.setOnMouseClicked(null);
                         node.setOpacity(1.0);
                         node.setEffect(null);
@@ -1327,7 +1328,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             int i = 0;
             for (List<Pair<Integer, Integer>> group : mm.getClientPlayer().getShip().getFragments()) {
                 for (Pair<Integer, Integer> pair : group) {
-                    Node node = mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1()).getNode().getValue0();
+                    Node node = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
 
                     DropShadow redGlow = new DropShadow();
                     redGlow.setColor(colors.get(i));

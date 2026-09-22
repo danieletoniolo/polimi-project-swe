@@ -1,15 +1,9 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
-import it.polimi.ingsw.view.gui.controllers.cards.CardController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,7 +61,6 @@ public abstract class CardView implements Structure, MiniModelObservable {
      * It is used to notify the observers when the model changes.
      */
     private final List<MiniModelObserver> listeners;
-    private Pair<Node, CardController> cardPair;
 
     /**
      * Constructs a new CardView with the specified properties.
@@ -161,32 +154,6 @@ public abstract class CardView implements Structure, MiniModelObservable {
     }
 
     /**
-     * Creates and returns a JavaFX Node paired with its controller for this card.
-     * Uses lazy initialization - if the node has already been created, returns the cached pair.
-     * Loads the card FXML template and sets up the controller with this CardView as the model.
-     *
-     * @return a Pair containing the JavaFX Node and its CardController, or null if loading fails
-     */
-    public Pair<Node, CardController> getNode() {
-        try {
-            if (cardPair != null) return cardPair;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/cards/card.fxml"));
-            Parent root = loader.load();
-
-            CardController controller = loader.getController();
-            controller.setModel(this);
-
-            cardPair = new Pair<>(root, controller);
-            return cardPair;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    /**
      * Gets the number of rows required to draw this card in the TUI.
      * This method returns a constant value representing the height of a card
      * in text-based user interface rendering.
@@ -272,3 +239,4 @@ public abstract class CardView implements Structure, MiniModelObservable {
      */
     public abstract CardViewType getCardViewType();
 }
+

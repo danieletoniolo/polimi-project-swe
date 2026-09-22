@@ -1,19 +1,9 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.image.Image;
-import javafx.scene.image.PixelReader;
-import javafx.scene.image.PixelWriter;
-import javafx.scene.image.WritableImage;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,8 +88,6 @@ public abstract class ComponentView implements Structure, MiniModelObservable {
     private int clockWise;
     /** List of registered observers */
     private final List<MiniModelObserver> observers;
-    /** Pair containing the graphical node and the associated controller */
-    private Pair<Node, ComponentController> componentPair;
 
     /**
      * Constructor for the ComponentView class.
@@ -147,51 +135,6 @@ public abstract class ComponentView implements Structure, MiniModelObservable {
                 observer.react();
             }
         }
-    }
-
-    /**
-     * Returns a pair containing the JavaFX Node representing the component and its associated controller.
-     * Loads the FXML if not already loaded and caches the result.
-     * @return Pair of Node and ComponentController, or null if loading fails
-     */
-    public Pair<Node, ComponentController> getNode() {
-        try {
-            if (componentPair != null) return componentPair;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/components/component.fxml"));
-            Parent root = loader.load();
-
-            ComponentController controller = loader.getController();
-            controller.setModel(this);
-
-            componentPair = new Pair<>(root, controller);
-            return componentPair;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    /**
-     * Rotates an image 90 degrees clockwise.
-     * @param inputImage the input image to rotate
-     * @return a new image rotated 90 degrees clockwise
-     */
-    public Image rotateImage(Image inputImage) {
-        int width = (int) inputImage.getWidth();
-        int height = (int) inputImage.getHeight();
-
-        WritableImage outputImage = new WritableImage(height, width);
-        PixelReader reader = inputImage.getPixelReader();
-        PixelWriter writer = outputImage.getPixelWriter();
-
-        // Ruota in senso orario
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                writer.setArgb(height - y - 1, x, reader.getArgb(x, y));
-            }
-        }
-        return outputImage;
     }
 
     /**
@@ -382,3 +325,5 @@ public abstract class ComponentView implements Structure, MiniModelObservable {
         return clockWise;
     }
 }
+
+

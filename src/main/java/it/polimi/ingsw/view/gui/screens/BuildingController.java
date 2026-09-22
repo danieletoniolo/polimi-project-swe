@@ -30,6 +30,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -183,7 +184,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         // Initialize the board logic
 
-        Pair<Node, BoardController> board = mm.getBoardView().getNode();
+        Pair<Node, BoardController> board = Nodes.of(mm.getBoardView());
         BoardController boardController = board.getValue1();
 
         if (mm.getBoardView().getLevel() == LevelView.SECOND) {
@@ -281,7 +282,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         int cardCount = Math.min(3, deck.getDeck().size());
         for (int i = 0; i < cardCount; i++) {
-            Node cardNode = deck.getDeck().get(i).getNode().getValue0();
+            Node cardNode = Nodes.of(deck.getDeck().get(i)).getValue0();
 
             StackPane cardContainer = new StackPane();
             cardContainer.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.2));
@@ -435,7 +436,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * Allows placing tiles on the spaceship or picking tiles from it based on the current hand component type.
      */
     private void setupSpaceShipInteraction() {
-        Pair<Node, SpaceShipController> spaceShipPair = mm.getClientPlayer().getShip().getNode();
+        Pair<Node, SpaceShipController> spaceShipPair = Nodes.of(mm.getClientPlayer().getShip());
         SpaceShipController spaceShipController = spaceShipPair.getValue1();
 
         for (ComponentController component : spaceShipController.getShipComponentControllers()) {
@@ -477,7 +478,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * Otherwise, allows placing the current hand component to the board.
      */
     private void setupPileInteraction() {
-        Pair<Node, ViewablePileController> viewablePile = mm.getViewablePile().getNode();
+        Pair<Node, ViewablePileController> viewablePile = Nodes.of(mm.getViewablePile());
         ViewablePileController viewablePileCtrl = viewablePile.getValue1();
 
         if (mm.getClientPlayer().getHand().getType() == ComponentTypeView.GENERIC) {
@@ -524,16 +525,16 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
             try {
                 lowerRightStackPane.getChildren().clear();
-                lowerRightStackPane.getChildren().add(mm.getClientPlayer().getShip().getNode().getValue0());
+                lowerRightStackPane.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
 
                 handComponent.getChildren().clear();
-                handComponent.getChildren().add(mm.getClientPlayer().getHand().getNode().getValue0());
+                handComponent.getChildren().add(Nodes.of(mm.getClientPlayer().getHand()).getValue0());
 
                 upperRightStackPane.getChildren().clear();
-                upperRightStackPane.getChildren().add(mm.getViewablePile().getNode().getValue0());
+                upperRightStackPane.getChildren().add(Nodes.of(mm.getViewablePile()).getValue0());
 
                 lowerLeftStackPane.getChildren().clear();
-                lowerLeftStackPane.getChildren().add(mm.getBoardView().getNode().getValue0());
+                lowerLeftStackPane.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
             } catch (Exception _) {
                 // Ignore any exceptions that may occur during the update
             }

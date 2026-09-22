@@ -1,14 +1,10 @@
 package it.polimi.ingsw.view.miniModel.lobby;
 
-import it.polimi.ingsw.view.gui.controllers.misc.LobbyBoxController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -85,26 +81,6 @@ public class LobbyView implements Structure, MiniModelObservable {
             for (MiniModelObserver observer : observers) {
                 observer.react();
             }
-        }
-    }
-
-    /**
-     * Loads and returns the JavaFX Node representing this lobby.
-     *
-     * @return the Node for the lobby, or null if loading fails
-     */
-    public Node getNode() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/misc/lobbyBox.fxml"));
-            Node root = loader.load();
-
-            LobbyBoxController controller = loader.getController();
-            controller.setModel(this);
-
-            return root;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
@@ -271,3 +247,4 @@ public class LobbyView implements Structure, MiniModelObservable {
         return str.toString();
     }
 }
+

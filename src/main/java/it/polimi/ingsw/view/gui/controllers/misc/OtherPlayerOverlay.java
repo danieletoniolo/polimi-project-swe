@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -62,7 +63,7 @@ public final class OtherPlayerOverlay {
         ship.prefWidthProperty().bind(mainBox.widthProperty().multiply(0.6));
         ship.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.5));
         ship.setStyle("-fx-background-color: transparent;");
-        ship.getChildren().add(player.getShip().getNode().getValue0());
+        ship.getChildren().add(Nodes.of(player.getShip()).getValue0());
 
         Button back = new Button("Back");
         back.setPrefSize(200, 60);

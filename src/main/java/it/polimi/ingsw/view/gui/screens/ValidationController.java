@@ -16,6 +16,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -166,7 +167,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
             onScreenButtons.clear();
 
             for (ComponentView component : mm.getClientPlayer().getShip().getDiscardReservedPile().getReserved()) {
-                Node node = component.getNode().getValue0();
+                Node node = Nodes.of(component).getValue0();
 
                 node.setOnMouseClicked(null);
                 node.setEffect(null);
@@ -208,7 +209,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
                     int i = 0;
                     for (List<Pair<Integer, Integer>> group : mm.getClientPlayer().getShip().getFragments()) {
                         for (Pair<Integer, Integer> pair : group) {
-                            Node node = mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1()).getNode().getValue0();
+                            Node node = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
 
                             DropShadow redGlow = new DropShadow();
                             redGlow.setColor(colors.get(i));
@@ -278,7 +279,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
                     for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                         for (ComponentView component : row) {
                             if (component != null) {
-                                Node node = component.getNode().getValue0();
+                                Node node = Nodes.of(component).getValue0();
 
                                 node.setDisable(false);
                                 node.setOpacity(1.0);
@@ -291,7 +292,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
                         if (component != null) {
-                            Node node = component.getNode().getValue0();
+                            Node node = Nodes.of(component).getValue0();
 
                             if (component.getIsWrong()) {
                                 DropShadow redGlow = new DropShadow();
@@ -344,10 +345,10 @@ public class ValidationController implements MiniModelObserver, Initializable {
             showButtons();
 
             board.getChildren().clear();
-            board.getChildren().add(mm.getBoardView().getNode().getValue0());
+            board.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
 
             clientShip.getChildren().clear();
-            clientShip.getChildren().add(mm.getClientPlayer().getShip().getNode().getValue0());
+            clientShip.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
         });
     }
 
@@ -484,7 +485,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null) {
-                    Node node = component.getNode().getValue0();
+                    Node node = Nodes.of(component).getValue0();
                     node.setEffect(null);
                     node.setDisable(false);
                     node.setOnMouseClicked(null);

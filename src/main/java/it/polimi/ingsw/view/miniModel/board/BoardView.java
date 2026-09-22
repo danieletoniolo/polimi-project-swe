@@ -1,15 +1,11 @@
 package it.polimi.ingsw.view.miniModel.board;
 
-import it.polimi.ingsw.view.gui.controllers.board.BoardController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.timer.TimerView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
 import org.javatuples.Pair;
 
 import java.util.ArrayList;
@@ -73,8 +69,6 @@ public class BoardView implements Structure, MiniModelObservable {
     /** List of observers that will be notified when the board state changes */
     private final List<MiniModelObserver> observers;
 
-    /** Cached JavaFX node and controller pair for the board view to avoid reloading FXML */
-    private Pair<Node, BoardController> boardPair;
 
     /**
      * Constructs a new BoardView for the specified level and number of players.
@@ -138,31 +132,6 @@ public class BoardView implements Structure, MiniModelObservable {
             for (MiniModelObserver observer : observers) {
                 observer.react();
             }
-        }
-    }
-
-    /**
-     * Returns the Node representing the board view.
-     * This method loads the FXML file for the board and sets the controller with this model.
-     *
-     * @return Node representing the board view, or null if an error occurs during loading.
-     */
-    public Pair<Node, BoardController> getNode() {
-        try {
-            if (boardPair != null) return boardPair;
-
-            String path = level == LevelView.LEARNING ? "/fxml/board/learningBoard.fxml" : "/fxml/board/secondBoard.fxml";
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
-            Parent root = loader.load();
-
-            BoardController controller = loader.getController();
-            controller.setModel(this);
-
-            boardPair = new Pair<>(root, controller);
-            return boardPair;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
@@ -363,3 +332,4 @@ public class BoardView implements Structure, MiniModelObservable {
         return print.toString();
     }
 }
+

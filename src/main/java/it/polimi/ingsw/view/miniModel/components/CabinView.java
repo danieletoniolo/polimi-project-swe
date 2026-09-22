@@ -1,14 +1,7 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.components.CabinController;
-import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 
 /**
  * Represents a cabin component in the game view.
@@ -35,7 +28,6 @@ public class CabinView extends ComponentView {
     private int crewNumber;
     /** Type of crew member in this cabin */
     private CrewView crew;
-    private Pair<Node, ComponentController> cabinPair;
 
     /**
      * Constructs a new CabinView with the specified parameters.
@@ -115,32 +107,6 @@ public class CabinView extends ComponentView {
     }
 
     /**
-     * Returns a pair containing the JavaFX Node and its associated controller for this cabin.
-     * Loads the FXML layout if not already loaded and caches the result.
-     *
-     * @return a Pair containing the Node and ComponentController for this cabin
-     */
-    @Override
-    public Pair<Node, ComponentController> getNode() {
-        try {
-            if (cabinPair != null) return cabinPair;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/components/cabin.fxml"));
-            Parent root = loader.load();
-
-            CabinController controller = loader.getController();
-            controller.setModel(this);
-
-            cabinPair = new Pair<>(root, controller);
-            return cabinPair;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    /**
      * Draws a specific line of this cabin component for text-based UI display.
      * Returns the visual representation of the cabin including crew members
      * with appropriate coloring based on the cabin's assigned color.
@@ -206,3 +172,4 @@ public class CabinView extends ComponentView {
         return copy;
     }
 }
+

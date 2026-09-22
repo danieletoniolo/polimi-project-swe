@@ -1,14 +1,9 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,8 +19,6 @@ public class ViewablePileView implements Structure, MiniModelObservable {
     private final List<MiniModelObserver> observers;
     /** Number of columns for displaying components. */
     private final int cols = 21;
-    /** Cached pair of JavaFX node and its controller for the pile view. */
-    private Pair<Node, ViewablePileController> viewablePileNode;
 
     /**
      * Constructs an empty ViewablePileView.
@@ -66,29 +59,6 @@ public class ViewablePileView implements Structure, MiniModelObservable {
             for (MiniModelObserver observer : observers) {
                 observer.react();
             }
-        }
-    }
-
-    /**
-     * Returns the JavaFX node and its controller for this pile view.
-     * Loads the FXML if not already loaded.
-     * @return a Pair containing the Node and its ViewablePileController
-     */
-    public Pair<Node, ViewablePileController> getNode() {
-        try {
-            if (viewablePileNode != null) return viewablePileNode;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/misc/viewablePile.fxml"));
-            Node node = loader.load();
-
-            ViewablePileController controller = loader.getController();
-            controller.setModel(this);
-
-            viewablePileNode = new Pair<>(node, controller);
-            return viewablePileNode;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
@@ -187,3 +157,4 @@ public class ViewablePileView implements Structure, MiniModelObservable {
         return line.toString();
     }
 }
+

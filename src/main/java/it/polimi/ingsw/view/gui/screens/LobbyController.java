@@ -13,6 +13,7 @@ import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -539,7 +540,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
 
                         // Add the player's marker view and name label to the player box
                         if (mv != null) {
-                            playerBox.getChildren().add(mv.getNode());
+                            playerBox.getChildren().add(Nodes.of(mv));
                         }
                         playerBox.getChildren().add(playerNameLabel);
 

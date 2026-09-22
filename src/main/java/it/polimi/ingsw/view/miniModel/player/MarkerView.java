@@ -1,11 +1,6 @@
 package it.polimi.ingsw.view.miniModel.player;
 
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerMarkerController;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
 
-import java.io.IOException;
 
 /**
  * Enum representing the possible player marker colors for the view.
@@ -29,25 +24,6 @@ public enum MarkerView {
      */
     MarkerView(int value) {
         this.value = value;
-    }
-
-    /**
-     * Loads and returns the JavaFX Node representing this marker.
-     * @return the Node for the marker, or null if loading fails
-     */
-    public Node getNode() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/misc/playerMarker.fxml"));
-            Parent root = loader.load();
-
-            PlayerMarkerController controller = loader.getController();
-            controller.setModel(this);
-
-            return root;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
     }
 
     /**
@@ -90,3 +66,4 @@ public enum MarkerView {
         };
     }
 }
+

@@ -1,13 +1,6 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.components.BatteryController;
-import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 
 /**
  * Represents the view component for a battery in the application.
@@ -23,8 +16,6 @@ public class BatteryView extends ComponentView {
     private static final String green = "\033[32m";
     /** ANSI reset code to clear terminal formatting */
     private static final String reset = "\033[0m";
-    /** Cached JavaFX node and controller pair for GUI representation */
-    private Pair<Node, ComponentController> batteryPair;
 
     /**
      * Constructs a new BatteryView with the specified parameters.
@@ -65,35 +56,6 @@ public class BatteryView extends ComponentView {
      */
     public int getNumberOfBatteries() {
         return numberOfBatteries;
-    }
-
-    /**
-     * Creates and returns the JavaFX node representation of this battery component
-     * along with its associated controller. Uses lazy initialization to cache the
-     * node and controller pair for subsequent calls.
-     *
-     * @return a Pair containing the JavaFX Node and its ComponentController,
-     *         or null if an IOException occurs during FXML loading
-     */
-    @Override
-    public Pair<Node, ComponentController> getNode() {
-        try {
-            if (batteryPair != null) return batteryPair;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/components/battery.fxml"));
-            Parent root = loader.load();
-
-            BatteryController controller = loader.getController();
-            controller.setModel(this);
-
-            batteryPair = new Pair<>(root, controller);
-            return batteryPair;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-
     }
 
     /**
@@ -140,3 +102,4 @@ public class BatteryView extends ComponentView {
         return copy;
     }
 }
+

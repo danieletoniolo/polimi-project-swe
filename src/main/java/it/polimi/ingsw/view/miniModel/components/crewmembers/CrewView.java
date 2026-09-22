@@ -1,11 +1,6 @@
 package it.polimi.ingsw.view.miniModel.components.crewmembers;
 
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
-import javafx.scene.image.WritableImage;
-import javafx.scene.paint.Color;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,56 +90,6 @@ public enum CrewView {
     }
 
     /**
-     * Renders the crew member(s) on a GUI canvas and returns the updated image.
-     * Draws colored circles representing crew members at the specified position.
-     * For human crew members with count of 2, draws two circles side by side.
-     * @param image the base image to draw on
-     * @param x the x-coordinate for the center position of the crew representation
-     * @param y the y-coordinate for the center position of the crew representation
-     * @param size the size parameter used to calculate the radius of the crew circles
-     * @param numberOfCrewMembers the number of crew members to draw (affects layout for humans)
-     * @return a new Image with the crew member(s) drawn on it
-     */
-    public Image drawGui(Image image, int x, int y, int size, int numberOfCrewMembers) {
-        Canvas canvas = new Canvas(image.getWidth(), image.getHeight());
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        gc.drawImage(image, 0, 0);
-
-        Color fillColor = switch (this) {
-            case HUMAN -> Color.WHITE;
-            case BROWALIEN -> Color.rgb(95, 75, 25);
-            case PURPLEALIEN -> Color.rgb(133, 25, 133);
-            case UNCOLOREDALIEN -> Color.rgb(150, 150, 150);
-        };
-
-        Color borderColor = Color.BLACK;
-        double radius = size / 8;
-
-        gc.setLineWidth(2);
-        gc.setStroke(borderColor);
-        gc.setFill(fillColor);
-
-        if (this == CrewView.HUMAN && numberOfCrewMembers == 2) {
-            double spacing = 5;
-            double offset = radius + (spacing / 2);
-
-            gc.fillOval(x - offset - radius, y - radius, radius * 2, radius * 2);
-            gc.strokeOval(x - offset - radius, y - radius, radius * 2, radius * 2);
-
-            gc.fillOval(x + offset - radius, y - radius, radius * 2, radius * 2);
-            gc.strokeOval(x + offset - radius, y - radius, radius * 2, radius * 2);
-        } else {
-            gc.fillOval(x - radius, y - radius, radius * 2, radius * 2);
-            gc.strokeOval(x - radius, y - radius, radius * 2, radius * 2);
-        }
-
-        // Scrivi il disegno finale in una nuova WritableImage
-        WritableImage result = new WritableImage((int) image.getWidth(), (int) image.getHeight());
-        canvas.snapshot(null, result);
-        return result;
-    }
-
-    /**
      * Renders the crew member as a text character for Terminal User Interface (TUI) display.
      * Returns colored ANSI text for aliens and a simple Unicode character for humans.
      * @return a string representation of the crew member with appropriate coloring for terminal display
@@ -158,3 +103,4 @@ public enum CrewView {
         };
     }
 }
+

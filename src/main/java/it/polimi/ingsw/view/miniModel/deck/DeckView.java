@@ -1,14 +1,9 @@
 package it.polimi.ingsw.view.miniModel.deck;
 
-import it.polimi.ingsw.view.gui.controllers.deck.DeckController;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import org.javatuples.Pair;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -27,8 +22,6 @@ public class DeckView implements MiniModelObservable {
     private boolean onlyLast;
     /** List of observers registered to this deck. */
     private final List<MiniModelObserver> observers;
-    /** Pair containing the JavaFX node and its controller for the deck. */
-    private Pair<Node, DeckController> deckNode;
 
     /**
      * Constructs an empty DeckView and initializes the observer list.
@@ -69,28 +62,6 @@ public class DeckView implements MiniModelObservable {
             for (MiniModelObserver observer : observers) {
                 observer.react();
             }
-        }
-    }
-
-    /**
-     * Returns the JavaFX node and controller for the deck, loading them if necessary.
-     * @return a Pair containing the Node and DeckController, or null if loading fails
-     */
-    public Pair<Node, DeckController> getNode() {
-        try {
-            if (deckNode != null) return deckNode;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/cards/deck.fxml"));
-            Node root = loader.load();
-
-            DeckController controller = loader.getController();
-            controller.setModel(this);
-
-            deckNode = new Pair<>(root, controller);
-            return deckNode;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
@@ -227,3 +198,4 @@ public class DeckView implements MiniModelObservable {
         return str.toString();
     }
 }
+
