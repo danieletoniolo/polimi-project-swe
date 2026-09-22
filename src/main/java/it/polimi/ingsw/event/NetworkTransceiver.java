@@ -85,7 +85,16 @@ public class NetworkTransceiver implements EventTransceiver {
                     synchronized (lockListeners) {
                         List<EventListener<Event>> listenersCopy = new ArrayList<>(listeners);
                         for (EventListener<Event> listener : listenersCopy) {
-                            listener.handle(event);
+                            // This loop is the only consumer of receivedQueue. An exception
+                            // escaping a handler used to kill the thread, and the lobby — or the
+                            // whole server, on the shared transceiver — went quiet with nothing
+                            // logged. One bad handler must not silence the rest either.
+                            try {
+                                listener.handle(event);
+                            } catch (Throwable t) {
+                                Logger.getInstance().logError("Listener " + listener.getClass().getName()
+                                        + " failed on " + event.getClass().getSimpleName() + ": " + t, true);
+                            }
                         }
                     }
                 }
