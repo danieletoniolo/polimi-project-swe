@@ -9,6 +9,7 @@ import it.polimi.ingsw.utils.Logger;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import it.polimi.ingsw.utils.Rng;
 
 /**
  * Manages cards for the game by loading them from a JSON file and providing
@@ -71,7 +72,7 @@ public class CardsManager {
         ArrayList<Card> deck4 = new ArrayList<>();
         ArrayList<Card> selectedCards = new ArrayList<>();
 
-        Random random = new Random();
+        Random random = Rng.get();
         int i = 0;
         while (i < 4) {
             int radomIndex = random.nextInt(cards.length/2);
@@ -128,7 +129,7 @@ public class CardsManager {
         learningDeck.push(cards[17]);
         learningDeck.push(cards[18]);
 
-        Collections.shuffle(learningDeck);
+        Collections.shuffle(learningDeck, Rng.get());
 
         return learningDeck;
     }
@@ -150,7 +151,7 @@ public class CardsManager {
             shuffledDeck.addAll(cards);
         }
         do {
-            Collections.shuffle(shuffledDeck);
+            Collections.shuffle(shuffledDeck, Rng.get());
         } while (shuffledDeck.peek().getCardLevel() != 2);
         // Ensure the first card is a level 2 card
 

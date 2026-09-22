@@ -10,6 +10,7 @@ import it.polimi.ingsw.utils.Logger;
 
 import java.io.Serializable;
 import java.util.*;
+import it.polimi.ingsw.utils.Rng;
 
 /**
  * Represents a game board that manages the game state, including players, cards, and tiles.
@@ -182,7 +183,7 @@ public class Board implements Serializable {
             if (hiddenTiles.isEmpty()) {
                 throw new IndexOutOfBoundsException("There are no more hidden tiles");
             }
-            Random random = new Random();
+            Random random = Rng.get();
             tileID = random.nextInt(hiddenTiles.size());
             return hiddenTiles.remove(tileID);
         }

@@ -17,6 +17,7 @@ import org.javatuples.Pair;
 import org.javatuples.Triplet;
 
 import java.util.*;
+import it.polimi.ingsw.utils.Rng;
 
 /**
  * Handler class to manage the actions related to the {@link State} of the game.
@@ -147,8 +148,8 @@ public class Handler {
      * @return A DiceRolled event containing the player's username and both dice values
      */
     static Event rollDice(PlayerData player, MutablePair<Integer, Integer> dice) {
-        int firstDice = (int) (Math.random() * 6) + 1;
-        int secondDice = (int) (Math.random() * 6) + 1;
+        int firstDice = Rng.rollDie();
+        int secondDice = Rng.rollDie();
         dice.setFirst(firstDice);
         dice.setSecond(secondDice);
 

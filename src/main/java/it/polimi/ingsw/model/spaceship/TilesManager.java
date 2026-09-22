@@ -6,6 +6,7 @@ import it.polimi.ingsw.model.player.PlayerColor;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import it.polimi.ingsw.utils.Rng;
 
 /**
  * Manager class for handling spaceship tiles and components.
@@ -81,13 +82,13 @@ public class TilesManager {
      */
     public static ArrayList<Component> getTiles() {
         ArrayList<Component> copy = new ArrayList<>(tiles.length);
-        Random random = new Random();
+        Random random = Rng.get();
 
         for(Component tile : tiles) {
             copy.add(deepClone(tile));
         }
 
-        Collections.shuffle(copy);
+        Collections.shuffle(copy, Rng.get());
         for (Component tile : copy) {
             int randomIndex = random.nextInt(4);
             for (int j = 0; j < randomIndex; j++) {

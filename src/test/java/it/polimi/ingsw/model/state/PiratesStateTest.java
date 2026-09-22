@@ -15,6 +15,7 @@ import org.javatuples.Pair;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import it.polimi.ingsw.model.state.utils.MutablePair;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,7 @@ class PiratesStateTest {
     Field piratesDefeatField = PiratesState.class.getDeclaredField("piratesDefeat");
     Field playersDefeatedField = PiratesState.class.getDeclaredField("playersDefeated");
     Field hitIndexField = PiratesState.class.getDeclaredField("hitIndex");
+    Field diceField = PiratesState.class.getDeclaredField("dice");
 
     PiratesState state;
     EventCallback ecb = new EventCallback() {;
@@ -119,21 +121,33 @@ class PiratesStateTest {
     }
 
     @Test
-    void setProtect() throws IllegalAccessException {
+    void setProtect_refusesAShieldWhenTheShipCannotProtect() throws IllegalAccessException {
         internalStateField.set(state, PiratesState.PiratesInternalState.CAN_PROTECT);
         PlayerData player = state.board.getInGamePlayers().getFirst();
         ConnectorType[] c = new ConnectorType[]{ConnectorType.SINGLE, ConnectorType.SINGLE, ConnectorType.SINGLE, ConnectorType.SINGLE};
         player.getSpaceShip().placeComponent(new Battery(1, c, 3), 6, 7);
-        player.getSpaceShip().placeComponent(new Connectors(2, c), 6, 8);
-        player.getSpaceShip().placeComponent(new Connectors(2, c), 6, 5);
-        player.getSpaceShip().placeComponent(new Connectors(2, c), 6, 4);
-        player.getSpaceShip().placeComponent(new Connectors(2, c), 6, 9);
-        player.getSpaceShip().placeComponent(new Connectors(2, c), 6, 3);
         ((List<List<Pair<Integer, Integer>>>) fragmentsField.get(state)).add(List.of(Pair.with(6, 7)));
+
+        // Spell out the hit and the roll rather than hoping for them: this used to depend on an
+        // unseeded die and on how far incidental state had advanced hitIndex, and so passed or
+        // failed at random. The card's third fire is a small meteor from the east; the roll
+        // picks row 6, where the main cabin sits.
         state.rollDice(player);
+        diceField.setAccessible(true);
+        MutablePair<Integer, Integer> dice = (MutablePair<Integer, Integer>) diceField.get(state);
+        dice.setFirst(3);
+        dice.setSecond(4);
+        hitIndexField.set(state, 2);
+
         internalStateField.set(state, PiratesState.PiratesInternalState.PENALTY);
         state.execute(player);
-        assertDoesNotThrow(() -> state.setProtect(player, List.of(1)));
+
+        // The cabin is struck on a connected side and the ship carries no shield, so there is
+        // nothing to power: asking to spend a battery has to be refused.
+        assertThrows(IllegalArgumentException.class, () -> state.setProtect(player, List.of(1)));
+
+        // Declining to protect is always allowed, and it is what clears the fragment choice.
+        assertDoesNotThrow(() -> state.setProtect(player, List.of(-1)));
         state.setFragmentChoice(player, 0);
         assertTrue(((List<List<Pair<Integer, Integer>>>) fragmentsField.get(state)).isEmpty());
     }
@@ -295,6 +309,16 @@ class PiratesStateTest {
         internalStateField.set(state, PiratesState.PiratesInternalState.CAN_PROTECT);
         PlayerData player = state.board.getInGamePlayers().getFirst();
         state.rollDice(player);
+        // Spell out the hit and the roll instead of hoping for them. The card's first fire is a
+        // heavy one, which nothing protects against, so this used to pass only when incidental
+        // state had already advanced hitIndex to the small meteor — a coin toss in practice.
+        // Third fire: a small meteor from the east. The roll picks row 6, where the connectors
+        // are, so the ship can protect.
+        hitIndexField.set(state, 2);
+        diceField.setAccessible(true);
+        MutablePair<Integer, Integer> dice = (MutablePair<Integer, Integer>) diceField.get(state);
+        dice.setFirst(3);
+        dice.setSecond(4);
         internalStateField.set(state, PiratesState.PiratesInternalState.PENALTY);
         ((ArrayList<PlayerData>) playersDefeatedField.get(state)).add(player);
         assertDoesNotThrow(() -> state.execute(player));

@@ -95,6 +95,13 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- Card draws, the tile pile and the dice all come from one generator.
+                             Fixing its seed is what stops a test passing or failing on a roll. -->
+                        <galaxytrucker.seed>20250830</galaxytrucker.seed>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
 
             <!-- The thin jar is of no use: both artifacts are the fat jars below. -->
