@@ -118,12 +118,20 @@ public class MatchController {
      *                                communication with clients not in specific lobbies
      */
     private MatchController(NetworkTransceiver serverNetworkTransceiver) {
-        this.gameControllers = new HashMap<>();
-        this.users = new HashMap<>();
-        this.userPlayers = new HashMap<>();
-        this.userLobbyInfo = new HashMap<>();
-        this.lobbies = new HashMap<>();
-        this.networkTransceivers = new HashMap<>();
+        // These six are read and written by every lobby's dispatch thread and by the Timer
+        // threads behind the building and lobby countdowns, with no lock anywhere: a put during
+        // a resize can corrupt a bucket chain outright.
+        //
+        // Not ConcurrentHashMap: it rejects null keys, and twenty-nine lookups here pass a lobby
+        // that is null for a user who is not in one. synchronizedMap keeps that behaviour.
+        // Compound read-then-write sequences are still not atomic; that needs a real lock and is
+        // a separate change.
+        this.gameControllers = Collections.synchronizedMap(new HashMap<>());
+        this.users = Collections.synchronizedMap(new HashMap<>());
+        this.userPlayers = Collections.synchronizedMap(new HashMap<>());
+        this.userLobbyInfo = Collections.synchronizedMap(new HashMap<>());
+        this.lobbies = Collections.synchronizedMap(new HashMap<>());
+        this.networkTransceivers = Collections.synchronizedMap(new HashMap<>());
         this.serverNetworkTransceiver = serverNetworkTransceiver;
         this.registerAllLobbyListeners();
     }
