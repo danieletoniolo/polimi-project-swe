@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.player;
 
-import it.polimi.ingsw.model.good.GoodType;
 import it.polimi.ingsw.model.spaceship.SpaceShip;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -8,6 +7,9 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.UUID;
+import it.polimi.ingsw.model.game.board.Level;
+import java.util.Map;
+import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -330,4 +332,23 @@ class PlayerDataTest {
     }
 
      */
+
+    @Test
+    void aRebuiltPlayerStillFindsItsEntryInAMap() {
+        String uuid = "123e4567-e89b-12d3-a456-426614174099";
+        PlayerData original = new PlayerData("p", uuid, PlayerColor.BLUE,
+                new SpaceShip(Level.SECOND, PlayerColor.BLUE));
+        PlayerData rebuilt = new PlayerData("p", uuid, PlayerColor.BLUE,
+                new SpaceShip(Level.SECOND, PlayerColor.BLUE));
+
+        Map<PlayerData, String> byPlayer = new HashMap<>();
+        byPlayer.put(original, "kept");
+
+        // equals says these are the same player. Without a matching hashCode the map disagreed,
+        // and PlayerData is a key in fifteen places across the state machine — it only ever
+        // worked because the same instance was passed around.
+        assertEquals(original, rebuilt);
+        assertEquals(original.hashCode(), rebuilt.hashCode());
+        assertEquals("kept", byPlayer.get(rebuilt));
+    }
 }

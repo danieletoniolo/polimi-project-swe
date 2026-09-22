@@ -60,4 +60,14 @@ public class Good implements Serializable {
         }
         return false;
     }
+
+    /**
+     * Goods are equal when their colour is, so the hash follows the colour.
+     *
+     * @return the hash of this good's colour
+     */
+    @Override
+    public int hashCode() {
+        return color.hashCode();
+    }
 }
