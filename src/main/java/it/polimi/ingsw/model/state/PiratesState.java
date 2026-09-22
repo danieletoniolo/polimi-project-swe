@@ -298,6 +298,12 @@ public class PiratesState extends State {
                     break;
                 }
             case CAN_PROTECT:
+                // The dice start at (-1, -1), which works out to an index of -3 and an
+                // ArrayIndexOutOfBounds inside canProtect. MeteorSwarmState guards its whole
+                // execute the same way; this one guards the branch that actually reads them.
+                if (dice.getFirst() < 1 || dice.getSecond() < 1) {
+                    throw new IllegalStateException("Dice not rolled yet");
+                }
                 int diceValue = dice.getFirst() + dice.getSecond() - 1;
                 protectionResult = new MutablePair<>(currentPlayerCanProtect.getSpaceShip().canProtect(diceValue, card.getFires().get(hitIndex)));
                 Component component = protectionResult.getFirst();
