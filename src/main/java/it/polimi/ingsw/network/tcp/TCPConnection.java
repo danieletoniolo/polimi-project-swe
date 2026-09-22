@@ -62,6 +62,7 @@ public class TCPConnection implements Connection {
             socket = new Socket(address, port);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
+            in.setObjectInputFilter(EVENT_FILTER);
         } catch(IllegalArgumentException e) {
             throw new BadHostException("address is null", e);
         } catch(UnknownHostException e) {
@@ -78,6 +79,20 @@ public class TCPConnection implements Connection {
     }
 
     /**
+     * What a peer is allowed to send us.
+     * <p>
+     * readObject builds the whole object graph before anything checks its type, so any class on
+     * the classpath — jackson, javafx, jline — was reachable from the wire. The filter runs
+     * during deserialization instead: the game's own types and the handful of JDK ones they are
+     * made of, and nothing else.
+     */
+    private static final ObjectInputFilter EVENT_FILTER = ObjectInputFilter.Config.createFilter(
+            "it.polimi.ingsw.**;"
+                    + "org.javatuples.**;"
+                    + "java.lang.*;java.lang.reflect.*;java.util.*;java.time.*;java.math.*;"
+                    + "!*");
+
+    /**
      * Creates a TCPConnection object from an already created socket. This constructor is used server-side.
      * @param socket Socket object to be used for the connection
      * @throws SocketCreationException if an error occurs while setting the input and output streams for the socket
@@ -90,6 +105,7 @@ public class TCPConnection implements Connection {
 
         try {
             in = new ObjectInputStream(socket.getInputStream());
+            in.setObjectInputFilter(EVENT_FILTER);
             out = new ObjectOutputStream(socket.getOutputStream());
             socket.setSoTimeout(5000);
         } catch (IOException ioException) {
