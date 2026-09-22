@@ -64,20 +64,31 @@ public class NetworkTransceiver implements EventTransceiver {
      */
     // private boolean hasToSend = true;
 
+    /**
+     * False once {@link #shutdown()} has been called: the two loops below watch it so they can
+     * end. Without it a transceiver's threads outlived the lobby that owned them — two per
+     * finished game, forever.
+     */
+    private volatile boolean running = true;
+
     public NetworkTransceiver() {
         this.lockListeners = new Object();
         this.connections = new HashMap<>();
 
         new Thread(() -> {
             Event event;
-            while (true) {
+            while (running) {
                 synchronized (receivedQueue) {
-                    while (receivedQueue.isEmpty()) {
+                    while (running && receivedQueue.isEmpty()) {
                         try {
                             receivedQueue.wait();
                         } catch (InterruptedException e) {
-                            // TODO: Test to see if we need to do something
+                            Thread.currentThread().interrupt();
+                            return;
                         }
+                    }
+                    if (!running) {
+                        return;
                     }
                     event = receivedQueue.poll();
 
@@ -103,14 +114,18 @@ public class NetworkTransceiver implements EventTransceiver {
 
         new Thread(() -> {
             Pair<UUID, Event> event;
-            while (true) {
+            while (running) {
                 synchronized (sendQueue) {
-                    while (sendQueue.isEmpty()) {
+                    while (running && sendQueue.isEmpty()) {
                         try {
                             sendQueue.wait();
                         } catch (InterruptedException e) {
-                            // TODO: handle exception
+                            Thread.currentThread().interrupt();
+                            return;
                         }
+                    }
+                    if (!running) {
+                        return;
                     }
                     event = sendQueue.poll();
                 }
@@ -153,7 +168,9 @@ public class NetworkTransceiver implements EventTransceiver {
      * @return The {@link Connection} associated with the nickname.
      */
     public Connection getConnection(UUID userID) {
-        return connections.get(userID).getValue0();
+        synchronized (lockConnectionSend) {
+            return connections.get(userID).getValue0();
+        }
     }
 
     /**
@@ -208,7 +225,11 @@ public class NetworkTransceiver implements EventTransceiver {
             }
         });
 
-        connections.put(userID, new Pair<>(connection, receiveThread));
+        // The send thread iterates this map inside lockConnectionSend, so putting outside it
+        // means a structural change concurrent with an iteration — which is every lobby join.
+        synchronized (lockConnectionSend) {
+            connections.put(userID, new Pair<>(connection, receiveThread));
+        }
         receiveThread.start();
     }
 
@@ -268,5 +289,30 @@ public class NetworkTransceiver implements EventTransceiver {
                 receivedQueue.notifyAll();
             }
         }).start();
+    }
+
+    /**
+     * Stops this transceiver: its two loops end and every per-connection reader is interrupted.
+     * <p>
+     * A lobby used to be dropped from the map and nothing else, so its threads stayed parked on
+     * queues nobody would ever fill again — two per finished game, plus one reader per player.
+     */
+    public void shutdown() {
+        running = false;
+        synchronized (receivedQueue) {
+            receivedQueue.notifyAll();
+        }
+        synchronized (sendQueue) {
+            sendQueue.notifyAll();
+        }
+        synchronized (lockConnectionSend) {
+            for (Pair<Connection, Thread> connection : connections.values()) {
+                Thread receiveThread = connection.getValue1();
+                if (receiveThread != null) {
+                    receiveThread.interrupt();
+                }
+            }
+            connections.clear();
+        }
     }
 }

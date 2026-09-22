@@ -105,4 +105,26 @@ class NetworkTransceiverTest {
         }
         assertEquals(5, attempts.size(), "the broadcast stopped at the first dead connection");
     }
+
+    @Test
+    void shutdownEndsTheThreadsTheTransceiverStarted() throws InterruptedException {
+        int before = Thread.activeCount();
+
+        List<NetworkTransceiver> transceivers = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            transceivers.add(new NetworkTransceiver());
+        }
+        // Two loops each: a lobby's worth of threads.
+        assertTrue(Thread.activeCount() >= before + 10,
+                "the transceivers did not start the threads this test is about");
+
+        transceivers.forEach(NetworkTransceiver::shutdown);
+
+        // Every finished game used to leave its two behind for the life of the server.
+        for (int i = 0; i < 50 && Thread.activeCount() > before; i++) {
+            Thread.sleep(100);
+        }
+        assertTrue(Thread.activeCount() <= before,
+                "threads outlived the transceivers: " + Thread.activeCount() + " against " + before);
+    }
 }

@@ -48,7 +48,6 @@ import it.polimi.ingsw.utils.Logger;
 import org.javatuples.Pair;
 import org.javatuples.Triplet;
 
-import java.io.IOException;
 import java.time.LocalTime;
 import java.util.*;
 
@@ -309,7 +308,12 @@ public class MatchController {
                         serverNetworkTransceiver.send(u.getUUID(), lobbiesEvent);
                     }
                 }
-                networkTransceivers.remove(lobby);
+                NetworkTransceiver removed = networkTransceivers.remove(lobby);
+                if (removed != null) {
+                    // Dropping the reference left its two loops and every reader parked
+                    // on queues nobody would fill again.
+                    removed.shutdown();
+                }
 
                 // Removing the user from the User to LobbyInfo and User to PlayerData maps
                 for (User u : lobbyUsers) {
@@ -475,7 +479,12 @@ public class MatchController {
                     }
                 }
 
-                networkTransceivers.remove(lobby);
+                NetworkTransceiver removed = networkTransceivers.remove(lobby);
+                if (removed != null) {
+                    // Dropping the reference left its two loops and every reader parked
+                    // on queues nobody would fill again.
+                    removed.shutdown();
+                }
 
                 // Removing the user from the User to LobbyInfo and User to PlayerData maps
                 for (User u : lobbyUsers) {
@@ -631,7 +640,12 @@ public class MatchController {
             serverNetworkTransceiver.connect(u.getUUID(), u.getConnection());
             serverNetworkTransceiver.send(u.getUUID(), lobbiesEvent);
         }
-        networkTransceivers.remove(lobby);
+        NetworkTransceiver removed = networkTransceivers.remove(lobby);
+        if (removed != null) {
+            // Dropping the reference left its two loops and every reader parked
+            // on queues nobody would fill again.
+            removed.shutdown();
+        }
 
         // Removing the user from the User to LobbyInfo and User to PlayerData maps
         for (User u : lobbyUsers) {
