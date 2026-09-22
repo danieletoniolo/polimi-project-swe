@@ -670,12 +670,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent pickTileFromBoard(PickTileFromBoard data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PickTileFromBoard.class, "You are not in a game");
             }
@@ -693,12 +695,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent pickTileFromReserve(PickTileFromReserve data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PickTileFromReserve.class, "You are not in a game");
             }
@@ -716,12 +720,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent pickTileFromSpaceship(PickTileFromSpaceship data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PickTileFromSpaceship.class, "You are not in a game");
             }
@@ -739,12 +745,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent placeTileToBoard(PlaceTileToBoard data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PlaceTileToBoard.class, "You are not in a game");
             }
@@ -762,12 +770,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent placeTileToReserve(PlaceTileToReserve data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PlaceTileToReserve.class, "You are not in a game");
             }
@@ -785,12 +795,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent placeTileToSpaceship(PlaceTileToSpaceship data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PlaceTileToSpaceship.class, "You are not in a game");
             }
@@ -808,12 +820,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent useDeck(PickLeaveDeck data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PickLeaveDeck.class, "You are not in a game");
             }
@@ -831,12 +845,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent rotateTile(RotateTile data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), RotateTile.class, "You are not in a game");
             }
@@ -854,12 +870,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent flipTimer(FlipTimer data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), FlipTimer.class, "You are not in a game");
             }
@@ -877,12 +895,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent placeMarker(PlaceMarker data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), PlaceMarker.class, "You are not in a game");
             }
@@ -900,12 +920,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent manageCrewMember(ManageCrewMember data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), ManageCrewMember.class, "You are not in a game");
             }
@@ -923,11 +945,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent useEngines(UseEngines data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), UseEngines.class, "You are not in a game");
             }
@@ -945,11 +969,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent useCannons(UseCannons data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), UseCannons.class, "You are not in a game");
             }
@@ -967,11 +993,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent setPenaltyLoss(SetPenaltyLoss data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), SetPenaltyLoss.class, "You are not in a game");
             }
@@ -989,11 +1017,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent selectPlanet(SelectPlanet data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), SelectPlanet.class, "You are not in a game");
             }
@@ -1011,12 +1041,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent setFragmentChoice(ChooseFragment data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), ChooseFragment.class, "You are not in a game");
             }
@@ -1034,12 +1066,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent setComponentToDestroy(DestroyComponents data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), DestroyComponents.class, "You are not in a game");
             }
@@ -1057,12 +1091,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent rollDice(RollDice data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-        PlayerData player = userPlayers.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+            PlayerData player = userPlayers.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), RollDice.class, "You are not in a game");
             }
@@ -1080,12 +1116,14 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent setProtect(UseShield data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-        PlayerData player = userPlayers.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+            PlayerData player = userPlayers.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), UseShield.class, "You are not in a game");
             }
@@ -1103,11 +1141,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent setGoodsToExchange(ExchangeGoods data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), ExchangeGoods.class, "You are not in a game");
             }
@@ -1139,11 +1179,13 @@ public class MatchController {
      *             This event is used to notify the client that the operation has been completed or not.
      */
     private StatusEvent swapGoods(SwapGoods data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), SwapGoods.class, "You are not in a game");
             }
@@ -1206,12 +1248,14 @@ public class MatchController {
      *             if the play action is successful, or a Pota object if an exception occurs.
      */
     private StatusEvent play(Play data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), Play.class, "You are not in a game");
             }
@@ -1231,12 +1275,14 @@ public class MatchController {
      * @return An Event object indicating the result of the operation.
      */
     private StatusEvent endTurn(EndTurn data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), EndTurn.class, "You are not in a game");
             }
@@ -1256,11 +1302,13 @@ public class MatchController {
      * @return An Event object indicating the result of the operation.
      */
     private StatusEvent giveUp(GiveUp data) {
-        UUID userID = UUID.fromString(data.userID());
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), GiveUp.class, "You are not in a game");
             }
@@ -1278,12 +1326,14 @@ public class MatchController {
      * @return     An Event object indicating the result of the operation.
      */
     private StatusEvent cheatCode(CheatCode data) {
-        UUID userID = UUID.fromString(data.userID());
-        PlayerData player = userPlayers.get(users.get(userID));
-        LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
-
-        GameController gc = gameControllers.get(lobby);
         try {
+            // Outside the try, a malformed id escaped the handler entirely and left the
+            // client waiting for a reply that never came.
+            UUID userID = UUID.fromString(data.userID());
+            PlayerData player = userPlayers.get(users.get(userID));
+            LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
+
+            GameController gc = gameControllers.get(lobby);
             if (gc == null) {
                 return new Pota(data.userID(), CheatCode.class, "You are not in a game");
             }
