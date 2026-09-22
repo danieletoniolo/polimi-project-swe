@@ -14,6 +14,7 @@ import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -147,18 +148,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
      * @return a ChangeListener for Number properties to handle resizing logic
      */
     private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double scaleX = parent.getWidth() / ORIGINAL_MAIN_VBOX_WIDTH;
-            double scaleY = parent.getHeight() / ORIGINAL_MAIN_VBOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            resizeGroup.setScaleX(scale);
-            resizeGroup.setScaleY(scale);
-        };
+        return Scaling.fitToParent(parent, resizeGroup);
     }
 
     /**

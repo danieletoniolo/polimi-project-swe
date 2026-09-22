@@ -28,6 +28,7 @@ import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -114,8 +115,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** HBox containing the lower action buttons. */
     @FXML private HBox lowerHBox;
 
-    private final double ORIGINAL_MAIN_BOX_WIDTH = 1600;
-    private final double ORIGINAL_MAIN_BOX_HEIGHT = 900;
 
     /** Pane for displaying another player's spaceship. */
     private StackPane newOtherPlayerPane;
@@ -238,18 +237,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * @return a ChangeListener that updates the UI scale on width or height changes
      */
     private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double scaleX = parent.getWidth() / ORIGINAL_MAIN_BOX_WIDTH;
-            double scaleY = parent.getHeight() / ORIGINAL_MAIN_BOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            resizeGroup.setScaleX(scale);
-            resizeGroup.setScaleY(scale);
-        };
+        return Scaling.fitToParent(parent, resizeGroup);
     }
 
     /**

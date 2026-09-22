@@ -9,6 +9,7 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -74,12 +75,10 @@ public class RewardController implements MiniModelObserver, Initializable{
     /**
      * The original width of the main VBox, used for scaling.
      */
-    private final double ORIGINAL_MAIN_BOX_WIDTH = 1600;
 
     /**
      * The original height of the main box, used for scaling.
      */
-    private final double ORIGINAL_MAIN_BOX_HEIGHT = 900;
 
     private final static String[] rankings = {
         "1st Place: ",
@@ -149,18 +148,7 @@ public class RewardController implements MiniModelObserver, Initializable{
      * @return a ChangeListener for Number properties to handle resizing
      */
     private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double scaleX = parent.getWidth() / ORIGINAL_MAIN_BOX_WIDTH;
-            double scaleY = parent.getHeight() / ORIGINAL_MAIN_BOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            resizeGroup.setScaleX(scale);
-            resizeGroup.setScaleY(scale);
-        };
+        return Scaling.fitToParent(parent, resizeGroup);
     }
 
     /**

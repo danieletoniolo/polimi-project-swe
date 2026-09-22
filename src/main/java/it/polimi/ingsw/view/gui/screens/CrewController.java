@@ -14,6 +14,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -74,10 +75,6 @@ public class CrewController implements MiniModelObserver, Initializable {
     /** VBox containing other player's spaceship UI. */
     private VBox newOtherPlayerVBox;
 
-    /** Original width of the main box for scaling calculations. */
-    private final double ORIGINAL_MAIN_BOX_WIDTH = 1600;
-    /** Original height of the main box for scaling calculations. */
-    private final double ORIGINAL_MAIN_BOX_HEIGHT = 900;
 
     /** Reference to the MiniModel singleton instance. */
     private final MiniModel mm = MiniModel.getInstance();
@@ -153,18 +150,7 @@ public class CrewController implements MiniModelObserver, Initializable {
      * @return a ChangeListener that updates the scale of the resizeGroup
      */
     private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double scaleX = parent.getWidth() / ORIGINAL_MAIN_BOX_WIDTH;
-            double scaleY = parent.getHeight() / ORIGINAL_MAIN_BOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            resizeGroup.setScaleX(scale);
-            resizeGroup.setScaleY(scale);
-        };
+        return Scaling.fitToParent(parent, resizeGroup);
     }
 
     /**
