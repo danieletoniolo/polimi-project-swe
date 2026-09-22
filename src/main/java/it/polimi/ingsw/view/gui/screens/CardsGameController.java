@@ -26,6 +26,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -380,7 +381,11 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                 currentCard.getChildren().clear();
                 currentCard.getChildren().add(mm.getShuffledDeckView().getDeck().peek().getNode().getValue0());
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("CardsGameController.react() failed: " + e, true);
+            }
         });
     }
 

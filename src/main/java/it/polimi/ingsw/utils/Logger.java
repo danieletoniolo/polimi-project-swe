@@ -295,9 +295,8 @@ public class Logger {
                         }
                     });
         } catch (IOException e) {
-            // Critical error, log it and exit
+            // Housekeeping: failing to tidy old logs is no reason to end every game in progress.
             System.err.println("Error cleaning up log files: " + e.getMessage());
-            System.exit(1);
         }
     }
 
@@ -311,9 +310,14 @@ public class Logger {
             try {
                 logger = new Logger(true, true);
             } catch (IOException e) {
-                // Critical error, log it and exit
-                System.err.println("Error initializing logger: " + e.getMessage());
-                System.exit(1);
+                // If the log file cannot be opened, carry on writing to the console. A utility
+                // class taking the server down with every game on it was never the right trade.
+                System.err.println("Error initializing logger, falling back to the console: " + e.getMessage());
+                try {
+                    logger = new Logger(true, false);
+                } catch (IOException fatal) {
+                    throw new IllegalStateException("Cannot create a console-only logger", fatal);
+                }
             }
         }
         return logger;
@@ -329,9 +333,14 @@ public class Logger {
             try {
                 logger = new Logger(writeToConsole, writeToFile);
             } catch (IOException e) {
-                // Critical error, log it and exit
-                System.err.println("Error initializing logger: " + e.getMessage());
-                System.exit(1);
+                // If the log file cannot be opened, carry on writing to the console. A utility
+                // class taking the server down with every game on it was never the right trade.
+                System.err.println("Error initializing logger, falling back to the console: " + e.getMessage());
+                try {
+                    logger = new Logger(true, false);
+                } catch (IOException fatal) {
+                    throw new IllegalStateException("Cannot create a console-only logger", fatal);
+                }
             }
         }
         return logger;

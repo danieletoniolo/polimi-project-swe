@@ -4,6 +4,7 @@ import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.ViewablePileView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -114,7 +115,11 @@ public class ViewablePileController implements MiniModelObserver, Initializable 
                 if (vBox != null) {
                     hBox.getChildren().add(vBox);
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("ViewablePileController.react() failed: " + e, true);
+            }
         });
     }
 

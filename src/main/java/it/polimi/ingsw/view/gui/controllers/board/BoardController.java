@@ -5,6 +5,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -406,7 +407,11 @@ public class BoardController implements MiniModelObserver, Initializable {
                         }
                     }
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("BoardController.react() failed: " + e, true);
+            }
         });
     }
 

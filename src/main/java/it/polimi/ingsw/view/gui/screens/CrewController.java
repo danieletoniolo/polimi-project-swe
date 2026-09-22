@@ -11,6 +11,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -281,7 +282,11 @@ public class CrewController implements MiniModelObserver, Initializable {
 
                 spaceShipStackPane.getChildren().clear();
                 spaceShipStackPane.getChildren().add(mm.getClientPlayer().getShip().getNode().getValue0());
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("CrewController.react() failed: " + e, true);
+            }
         });
     }
 

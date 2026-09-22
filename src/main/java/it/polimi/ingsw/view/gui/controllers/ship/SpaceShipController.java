@@ -6,6 +6,7 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -351,7 +352,11 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                     }
                     reserveLostGrid.add(node, 1, 0);
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("SpaceShipController.react() failed: " + e, true);
+            }
         });
     }
 

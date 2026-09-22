@@ -9,6 +9,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -311,7 +312,11 @@ public class MenuController implements MiniModelObserver, Initializable {
                             }
                     );
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("MenuController.react() failed: " + e, true);
+            }
         });
     }
 

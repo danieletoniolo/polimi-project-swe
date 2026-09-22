@@ -179,16 +179,17 @@ public class RMIConnection implements Connection {
                     sent = true;
                     lockSendTimeout.notifyAll();
                 }
-            } catch (RemoteException _) {
-
+            } catch (RemoteException e) {
+                // Swallowed, so the waiter below only ever saw a timeout with no reason attached.
+                Logger.getInstance().logError("RMI call failed: " + e, true);
             }
         }).start();
 
         synchronized (lockSendTimeout) {
             try {
                 lockSendTimeout.wait(TIMEOUT);
-            } catch (InterruptedException _) {
-
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
 
             return sent;
@@ -213,8 +214,9 @@ public class RMIConnection implements Connection {
                     read = message;
                     lockReadTimeout.notifyAll();
                 }
-            } catch (RemoteException _) {
-
+            } catch (RemoteException e) {
+                // Swallowed, so the waiter below only ever saw a timeout with no reason attached.
+                Logger.getInstance().logError("RMI call failed: " + e, true);
             }
         }).start();
 

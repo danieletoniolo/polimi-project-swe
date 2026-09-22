@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.deck;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -110,7 +111,11 @@ public class DeckController implements MiniModelObserver, Initializable {
                         i++;
                     }
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("DeckController.react() failed: " + e, true);
+            }
         });
     }
 

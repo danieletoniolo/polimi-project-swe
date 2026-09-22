@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.gui.controllers.cards;
 
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -128,7 +129,11 @@ public class CardController implements MiniModelObserver, Initializable {
                 }
                 Image img = new Image(Objects.requireNonNull(getClass().getResource(path)).toExternalForm());
                 cardImage.setImage(img);
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("CardController.react() failed: " + e, true);
+            }
         });
     }
 }

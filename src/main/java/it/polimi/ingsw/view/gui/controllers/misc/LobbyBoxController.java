@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.gui.controllers.misc;
 
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -146,7 +147,11 @@ public class LobbyBoxController implements MiniModelObserver, Initializable {
                     lobbyLevel.setText(lobbyView.getLevel().toString());
                     numberOfPlayer.setText(lobbyView.getNumberOfPlayers() + "/" + lobbyView.getMaxPlayer());
                 }
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("LobbyBoxController.react() failed: " + e, true);
+            }
         });
     }
 }

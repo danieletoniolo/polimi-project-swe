@@ -4,6 +4,7 @@ import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
+import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -128,7 +129,11 @@ public class StorageController extends ComponentController implements Initializa
                 }
 
                 //cabinPane.setRotate(super.componentView.getClockWise() * 90);
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                // These wrap a whole react(): swallowing them made every
+                // rendering failure invisible, including the ones worth fixing.
+                Logger.getInstance().logError("StorageController.react() failed: " + e, true);
+            }
         });
     }
 }
