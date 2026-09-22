@@ -4,6 +4,7 @@ import org.javatuples.Pair;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.util.stream.Stream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
@@ -283,17 +284,20 @@ public class Logger {
     private void cleanUp() {
         // Clean up old log files
         try {
-            Files.list(logsFolder)
-                    .filter(path -> path.toString().endsWith(".txt"))
-                    .sorted((p1, p2) -> Long.compare(p2.toFile().lastModified(), p1.toFile().lastModified()))
-                    .skip(9) // Keep the 9 most recent log files
-                    .forEach(path -> {
-                        try {
-                            Files.delete(path);
-                        } catch (IOException e) {
-                            System.err.println("Error deleting log file: " + e.getMessage());
-                        }
-                    });
+            // Files.list holds an open directory stream: left unclosed it leaks a file
+            // descriptor every time the logger starts.
+            try (Stream<Path> logFiles = Files.list(logsFolder)) {
+                logFiles.filter(path -> path.toString().endsWith(".txt"))
+                        .sorted((p1, p2) -> Long.compare(p2.toFile().lastModified(), p1.toFile().lastModified()))
+                        .skip(9) // Keep the 9 most recent log files
+                        .forEach(path -> {
+                            try {
+                                Files.delete(path);
+                            } catch (IOException e) {
+                                System.err.println("Error deleting log file: " + e.getMessage());
+                            }
+                        });
+            }
         } catch (IOException e) {
             // Housekeeping: failing to tidy old logs is no reason to end every game in progress.
             System.err.println("Error cleaning up log files: " + e.getMessage());
