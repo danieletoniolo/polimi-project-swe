@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -406,10 +407,7 @@ public class MenuController implements MiniModelObserver, Initializable {
             String selectedLevel = levelCombo.getValue();
             int level = selectedLevel.equals("Learning") ? 1 : 2;
             Integer selectedPlayers = playersCombo.getValue();
-            StatusEvent status = CreateLobby.requester(Client.transceiver, new Object()).request(new CreateLobby(MiniModel.getInstance().getUserID(), selectedPlayers, level));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> CreateLobby.requester(Client.transceiver, new Object()).request(new CreateLobby(MiniModel.getInstance().getUserID(), selectedPlayers, level)));
         });
 
         // Create cancel button

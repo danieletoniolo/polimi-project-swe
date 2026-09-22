@@ -12,6 +12,7 @@ import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -223,10 +224,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
         });
 
         leaveLobbyButton.setOnAction(_ -> {
-            StatusEvent status = LeaveLobby.requester(Client.transceiver, new Object()).request(new LeaveLobby(MiniModel.getInstance().getUserID(), MiniModel.getInstance().getCurrentLobby().getLobbyName()));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> LeaveLobby.requester(Client.transceiver, new Object()).request(new LeaveLobby(MiniModel.getInstance().getUserID(), MiniModel.getInstance().getCurrentLobby().getLobbyName())));
         });
 
         scheduleDelayedInitialization(resizeListener);

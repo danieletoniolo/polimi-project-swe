@@ -12,6 +12,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -378,10 +379,7 @@ public class CrewController implements MiniModelObserver, Initializable {
             String selectedLevel = crewType.getValue();
             int type = selectedLevel.equals("Human") ? 0 : selectedLevel.equals("Brown alien") ? 1 : 2;
             int mode = modeChose.getValue().equals("Add crew member") ? 0 : 1;
-            StatusEvent status = ManageCrewMember.requester(Client.transceiver, new Object()).request(new ManageCrewMember(mm.getUserID(), mode, type, component.getID()));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object()).request(new ManageCrewMember(mm.getUserID(), mode, type, component.getID())));
         });
         confirmButton.setOnAction(_ -> hideOptions());
 

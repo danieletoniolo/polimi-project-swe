@@ -7,6 +7,7 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
@@ -68,10 +69,7 @@ public class LogInController implements MiniModelObserver, Initializable {
         usernameField.setOnAction(_ -> {
             String username = usernameField.getText().trim();
             if (!username.isEmpty()) {
-                StatusEvent status = SetNickname.requester(Client.transceiver, new Object()).request(new SetNickname(MiniModel.getInstance().getUserID(), username));
-                if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                    MessageController.showErrorMessage(((Pota) status).errorMessage());
-                }
+                Requests.send(() -> SetNickname.requester(Client.transceiver, new Object()).request(new SetNickname(MiniModel.getInstance().getUserID(), username)));
             }
         });
 

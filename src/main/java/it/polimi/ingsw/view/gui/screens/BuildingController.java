@@ -27,6 +27,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.gui.utils.Requests;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -163,7 +164,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
                         }
 
                         if (cheatIndex != -1) {
-                            CheatCode.requester(Client.transceiver, new Object()).request(new CheatCode(mm.getUserID(), cheatIndex));
+                            Requests.send(CheatCode.requester(Client.transceiver, new Object()), new CheatCode(mm.getUserID(), cheatIndex));
                         }
                         pKeyPressed = false; // Reset after any key press following 'P'
                     }
@@ -209,10 +210,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         Button flipTimerButton = new Button("Flip timer");
         flipTimerButton.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold");
         flipTimerButton.setOnMouseClicked(_ -> {
-            StatusEvent status = FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID())));
         });
         lowerHBox.getChildren().add(flipTimerButton);
 
@@ -231,17 +229,11 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         rotateButton.setText("Rotate component");
         rotateButton.setOnMouseClicked(_ -> {
-            StatusEvent status = RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(MiniModel.getInstance().getUserID(), mm.getClientPlayer().getHand().getID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(MiniModel.getInstance().getUserID(), mm.getClientPlayer().getHand().getID())));
         });
 
         pickNewTile.setOnAction(_ -> {
-            StatusEvent status = PickTileFromBoard.requester(Client.transceiver, new Object()).request(new PickTileFromBoard(MiniModel.getInstance().getUserID(), -1));
-            if (status.get().equals(mm.getErrorCode())) {
-                MessageController.showErrorMessage(((Pota) status).errorMessage());
-            }
+            Requests.send(() -> PickTileFromBoard.requester(Client.transceiver, new Object()).request(new PickTileFromBoard(MiniModel.getInstance().getUserID(), -1)));
         });
 
         if (parent.getScene() != null && parent.getWidth() > 0) {
@@ -524,10 +516,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         for (ComponentController component : spaceShipController.getShipComponentControllers()) {
             if (component.getComponentView().getType() == ComponentTypeView.GENERIC) {
                 component.getParent().setOnMouseClicked(_ -> {
-                    StatusEvent status = PlaceTileToSpaceship.requester(Client.transceiver, new Object()).request(new PlaceTileToSpaceship(mm.getUserID(), component.getComponentView().getRow() - 1, component.getComponentView().getCol() - 1));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        MessageController.showErrorMessage(((Pota) status).errorMessage());
-                    }
+                    Requests.send(() -> PlaceTileToSpaceship.requester(Client.transceiver, new Object()).request(new PlaceTileToSpaceship(mm.getUserID(), component.getComponentView().getRow() - 1, component.getComponentView().getCol() - 1)));
                 });
             } else if (component.getComponentView().getID() == mm.getClientPlayer().getShip().peekLast().getID()) {
                 component.getParent().setOnMouseClicked(_ -> {
@@ -546,10 +535,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
             spaceShipController.getReserveLostGrid().setOnMouseClicked(null);
             for (ComponentController component : spaceShipController.getReservedComponentControllers()) {
                 component.getParent().setOnMouseClicked(_ -> {
-                    StatusEvent status = PickTileFromReserve.requester(Client.transceiver, new Object()).request(new PickTileFromReserve(mm.getUserID(), component.getComponentView().getID()));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        MessageController.showErrorMessage(((Pota) status).errorMessage());
-                    }
+                    Requests.send(() -> PickTileFromReserve.requester(Client.transceiver, new Object()).request(new PickTileFromReserve(mm.getUserID(), component.getComponentView().getID())));
                 });
             }
         } else {
@@ -557,10 +543,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
                 component.getParent().setOnMouseClicked(null);
             }
             spaceShipController.getReserveLostGrid().setOnMouseClicked(_ -> {
-                StatusEvent status = PlaceTileToReserve.requester(Client.transceiver, new Object()).request(new PlaceTileToReserve(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    MessageController.showErrorMessage(((Pota) status).errorMessage());
-                }
+                Requests.send(() -> PlaceTileToReserve.requester(Client.transceiver, new Object()).request(new PlaceTileToReserve(mm.getUserID())));
             });
         }
     }
