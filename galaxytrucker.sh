@@ -1,0 +1,107 @@
+#!/bin/bash
+#
+# Runner for the local toolchain. Everything it needs lives inside this directory; run ./setup.sh
+# once after cloning to populate it.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Prefer the toolchain setup.sh vendored into tools/; fall back to whatever is on PATH. The
+# fallback is what lets CI run these exact commands after actions/setup-java, instead of
+# maintaining a second way to build that can drift from this one.
+case "$(uname -s)" in
+    Darwin) LOCAL_JDK="${SCRIPT_DIR}/tools/jdk/Contents/Home" ;;
+    *)      LOCAL_JDK="${SCRIPT_DIR}/tools/jdk" ;;
+esac
+
+if [ -x "${LOCAL_JDK}/bin/java" ]; then
+    export JAVA_HOME="${LOCAL_JDK}"
+    export PATH="${JAVA_HOME}/bin:${PATH}"
+elif ! command -v java >/dev/null 2>&1; then
+    echo "No JDK found: run ./setup.sh, or install one and put java on PATH." >&2
+    exit 1
+fi
+
+if [ -x "${SCRIPT_DIR}/tools/maven/bin/mvn" ]; then
+    export PATH="${SCRIPT_DIR}/tools/maven/bin:${PATH}"
+elif ! command -v mvn >/dev/null 2>&1; then
+    echo "No Maven found: run ./setup.sh, or install one and put mvn on PATH." >&2
+    exit 1
+fi
+
+cd "${SCRIPT_DIR}"
+
+CLIENT_JAR="${SCRIPT_DIR}/target/libs/Client.jar"
+SERVER_JAR="${SCRIPT_DIR}/target/libs/Server.jar"
+
+# Rebuilds when a jar is missing *or* older than anything it was built from. Checking only for
+# existence meant that after editing a file and running the tests — which compile classes but do
+# not repackage — `server` and `client` silently kept running the previous build.
+ensure_jars() {
+    if [ ! -f "${CLIENT_JAR}" ] || [ ! -f "${SERVER_JAR}" ] \
+        || [ -n "$(find "${SCRIPT_DIR}/src" "${SCRIPT_DIR}/pom.xml" -newer "${CLIENT_JAR}" -print -quit 2>/dev/null)" ]; then
+        echo "Building..."
+        mvn -q -DskipTests package
+    fi
+}
+
+COMMAND="${1:-}"
+[ $# -gt 0 ] && shift
+
+case "${COMMAND}" in
+    build)
+        mvn clean package -DskipTests "$@"
+        ;;
+    test)
+        mvn test "$@"
+        ;;
+    server)
+        ensure_jars
+        java -jar "${SERVER_JAR}" "$@"
+        ;;
+    client)
+        ensure_jars
+        java -jar "${CLIENT_JAR}" "$@"
+        ;;
+    package)
+        # jpackage wraps a fat jar together with a trimmed runtime. It only ever produces an image
+        # for the host platform, which is why this lives here and not in the POM: the build stays
+        # the same everywhere and only this step is platform-shaped.
+        ensure_jars
+        OUT="${SCRIPT_DIR}/target/jpackage"
+        rm -rf "${OUT}"
+        mkdir -p "${OUT}"
+        for app in Client Server; do
+            echo "Packaging ${app}..."
+            jpackage \
+                --input "${SCRIPT_DIR}/target/libs" \
+                --main-jar "${app}.jar" \
+                --main-class "it.polimi.ingsw.${app}" \
+                --type app-image \
+                --name "Galaxy Trucker${app:+ ${app}}" \
+                --app-version 1.0 \
+                --dest "${OUT}" \
+                --java-options -Xmx512m
+        done
+        echo "App images in target/jpackage/"
+        ;;
+    clean)
+        mvn clean
+        ;;
+    *)
+        cat >&2 <<USAGE
+Usage: ./galaxytrucker.sh <command>
+
+  build      compile and package both jars
+  test       run the test suite
+  server     start a server (asks for the hostname, then listens on TCP 2550 / RMI 2551)
+  client     start a client (asks for TUI/GUI, RMI/TCP and the server address)
+  package    build a native app image for this platform
+  clean      remove target/
+
+Run ./setup.sh once after cloning to fetch the JDK and Maven into tools/.
+USAGE
+        exit 1
+        ;;
+esac
