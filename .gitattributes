@@ -1,0 +1,12 @@
+# Shell scripts must keep LF even when checked out on Windows: CI runs them under bash.
+*.sh text eol=lf
+
+# Artwork and fonts are bytes, not text. The card images in particular are generated, and a
+# line-ending rewrite would silently corrupt them.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.pdf binary
+
+# Vendored as published, including its CRLF line endings.
+tools/cards/OFL.txt -text
