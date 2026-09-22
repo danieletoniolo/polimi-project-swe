@@ -59,4 +59,50 @@ class NetworkTransceiverTest {
         assertTrue(seen.await(5, TimeUnit.SECONDS),
                 "a listener registered after a failing one never ran");
     }
+
+    /** Blocks in receive() so the transceiver's per-connection thread parks instead of spinning. */
+    private static final class DeadOnSend implements Connection {
+        private final List<String> attempts;
+        private final String name;
+
+        DeadOnSend(List<String> attempts, String name) {
+            this.attempts = attempts;
+            this.name = name;
+        }
+
+        @Override
+        public void send(Event message) {
+            attempts.add(name);
+            throw new DisconnectedConnection();
+        }
+
+        @Override
+        public Event receive() throws InterruptedException {
+            Thread.sleep(Long.MAX_VALUE);
+            return null;
+        }
+
+        @Override
+        public void disconnect() {
+        }
+    }
+
+    @Test
+    void oneDeadClientDoesNotCutTheBroadcastShort() throws InterruptedException {
+        NetworkTransceiver transceiver = new NetworkTransceiver();
+        List<String> attempts = new CopyOnWriteArrayList<>();
+
+        for (int i = 0; i < 5; i++) {
+            transceiver.connect(UUID.randomUUID(), new DeadOnSend(attempts, "c" + i));
+        }
+
+        transceiver.broadcast(new Ping(1));
+
+        // Every connection must have been tried. The catch used to sit outside the loop, so the
+        // first dead one ended the broadcast and the rest never heard the event.
+        for (int i = 0; i < 50 && attempts.size() < 5; i++) {
+            Thread.sleep(100);
+        }
+        assertEquals(5, attempts.size(), "the broadcast stopped at the first dead connection");
+    }
 }

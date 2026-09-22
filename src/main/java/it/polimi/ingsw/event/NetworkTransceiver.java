@@ -130,12 +130,15 @@ public class NetworkTransceiver implements EventTransceiver {
                     }
                 } else {
                     synchronized (lockConnectionSend) {
-                        try {
-                            for (Pair<Connection, Thread> connection : connections.values()) {
+                        for (Pair<Connection, Thread> connection : connections.values()) {
+                            // The catch used to sit outside this loop, so the first dead client
+                            // aborted the broadcast and everyone after it in iteration order
+                            // never saw the event — desynced clients, and no error anywhere.
+                            try {
                                 connection.getValue0().send(event.getValue1());
+                            } catch (DisconnectedConnection e) {
+                                // Ignored on purpose: the receiver thread handles the disconnection.
                             }
-                        } catch (DisconnectedConnection e) {
-                            // We can ignore this since the disconnection will be handled by the receiver thread
                         }
                     }
                 }
