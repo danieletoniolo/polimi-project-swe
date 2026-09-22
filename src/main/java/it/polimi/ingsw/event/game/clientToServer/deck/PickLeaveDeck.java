@@ -1,7 +1,6 @@
 package it.polimi.ingsw.event.game.clientToServer.deck;
 
 import it.polimi.ingsw.event.Requester;
-import it.polimi.ingsw.event.lobby.clientToServer.SetNickname;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.event.EventTransceiver;
 import it.polimi.ingsw.event.Responder;

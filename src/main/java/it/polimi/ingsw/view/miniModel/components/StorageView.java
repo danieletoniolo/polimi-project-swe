@@ -1,6 +1,5 @@
 package it.polimi.ingsw.view.miniModel.components;
 
-import it.polimi.ingsw.view.gui.controllers.components.CabinController;
 import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.gui.controllers.components.StorageController;
 import it.polimi.ingsw.view.miniModel.good.GoodView;

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.enemyActions;
 
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
-import it.polimi.ingsw.event.game.clientToServer.player.Play;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;

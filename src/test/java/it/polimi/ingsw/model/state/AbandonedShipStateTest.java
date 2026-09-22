@@ -8,12 +8,8 @@ import it.polimi.ingsw.model.game.board.*;
 import it.polimi.ingsw.model.player.*;
 import it.polimi.ingsw.model.spaceship.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import javafx.util.Pair;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.lang.reflect.Field;
 import java.time.LocalTime;

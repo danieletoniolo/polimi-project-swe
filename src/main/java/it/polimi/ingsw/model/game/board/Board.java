@@ -6,7 +6,6 @@ import it.polimi.ingsw.model.player.PlayerData;
 import it.polimi.ingsw.model.spaceship.Component;
 import it.polimi.ingsw.model.spaceship.TilesManager;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import it.polimi.ingsw.utils.Logger;
 
 import java.io.Serializable;
 import java.util.*;

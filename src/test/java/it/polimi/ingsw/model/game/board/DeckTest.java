@@ -2,7 +2,6 @@ package it.polimi.ingsw.model.game.board;
 
 import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.model.cards.Epidemic;
-import it.polimi.ingsw.model.good.GoodType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.params.ParameterizedTest;

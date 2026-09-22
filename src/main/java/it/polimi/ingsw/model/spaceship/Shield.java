@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.spaceship;
 
-import java.util.ArrayList;
 
 /**
  * Shield component that can protect the spaceship from attacks coming from specific directions.

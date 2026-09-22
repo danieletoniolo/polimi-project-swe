@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.good;
 
-import it.polimi.ingsw.model.cards.hits.HitType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

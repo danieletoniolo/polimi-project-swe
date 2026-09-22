@@ -14,7 +14,6 @@ import it.polimi.ingsw.model.spaceship.Component;
 import it.polimi.ingsw.model.spaceship.SpaceShip;
 import it.polimi.ingsw.model.state.exception.SynchronousStateException;
 import it.polimi.ingsw.model.state.utils.MutablePair;
-import it.polimi.ingsw.utils.Logger;
 import org.javatuples.Pair;
 
 import java.util.*;

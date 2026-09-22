@@ -1,6 +1,5 @@
 package it.polimi.ingsw.view.miniModel.good;
 
-import it.polimi.ingsw.view.miniModel.board.LevelView;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;

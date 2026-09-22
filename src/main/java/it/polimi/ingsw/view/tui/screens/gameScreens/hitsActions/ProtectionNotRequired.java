@@ -1,7 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.hitsActions;
 
 import it.polimi.ingsw.Client;
-import it.polimi.ingsw.event.game.clientToServer.energyUse.UseShield;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;

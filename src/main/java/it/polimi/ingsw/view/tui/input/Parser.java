@@ -6,7 +6,6 @@ import org.jline.terminal.Terminal;
 import it.polimi.ingsw.view.tui.TerminalUtils;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;

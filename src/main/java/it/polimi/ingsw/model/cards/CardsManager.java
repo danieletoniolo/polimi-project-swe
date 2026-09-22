@@ -4,7 +4,6 @@ import it.polimi.ingsw.model.game.board.Deck;
 import it.polimi.ingsw.model.game.board.Level;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.utils.Logger;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

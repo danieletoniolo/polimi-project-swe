@@ -4,7 +4,6 @@ import it.polimi.ingsw.model.good.Good;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.model.good.GoodType;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 

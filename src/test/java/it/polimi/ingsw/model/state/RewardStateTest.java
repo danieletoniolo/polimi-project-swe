@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.state;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
-import it.polimi.ingsw.model.cards.Planets;
 import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.game.board.Level;
 import it.polimi.ingsw.model.good.Good;
@@ -16,7 +15,6 @@ import it.polimi.ingsw.model.spaceship.Storage;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.model.state.exception.SynchronousStateException;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;

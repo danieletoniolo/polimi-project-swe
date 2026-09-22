@@ -1,7 +1,6 @@
 package it.polimi.ingsw.event.game.serverToClient.spaceship;
 
 import it.polimi.ingsw.event.type.Event;
-import it.polimi.ingsw.model.player.PlayerData;
 import org.javatuples.Pair;
 
 import java.io.Serializable;

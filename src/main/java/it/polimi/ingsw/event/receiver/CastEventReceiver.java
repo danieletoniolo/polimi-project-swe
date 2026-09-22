@@ -2,7 +2,6 @@ package it.polimi.ingsw.event.receiver;
 
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.event.EventListener;
-import it.polimi.ingsw.utils.Logger;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -3,7 +3,6 @@ package it.polimi.ingsw.event.game.serverToClient.pickedTile;
 import it.polimi.ingsw.event.type.Event;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 
 /**
  * This event is triggered when a player picks a shield from the board.

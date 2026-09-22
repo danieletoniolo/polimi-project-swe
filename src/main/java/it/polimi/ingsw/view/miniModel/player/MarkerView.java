@@ -1,6 +1,5 @@
 package it.polimi.ingsw.view.miniModel.player;
 
-import it.polimi.ingsw.model.player.PlayerColor;
 import it.polimi.ingsw.view.gui.controllers.misc.PlayerMarkerController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;

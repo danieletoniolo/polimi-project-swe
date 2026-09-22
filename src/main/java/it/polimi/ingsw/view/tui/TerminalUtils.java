@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.tui;
 
 import org.jline.terminal.Terminal;
 
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 

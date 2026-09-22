@@ -1,7 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.ship;
 
 import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
-import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;

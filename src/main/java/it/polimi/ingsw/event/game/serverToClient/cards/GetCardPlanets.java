@@ -1,7 +1,6 @@
 package it.polimi.ingsw.event.game.serverToClient.cards;
 
 import it.polimi.ingsw.event.type.Event;
-import it.polimi.ingsw.model.good.Good;
 
 import java.io.Serializable;
 import java.util.List;
