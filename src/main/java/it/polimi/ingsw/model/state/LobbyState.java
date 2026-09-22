@@ -177,6 +177,11 @@ public class LobbyState extends State {
      */
     @Override
     public void startGame(LocalTime startTime, int timerDuration) {
+        // A negative duration is bad input and stays refused. It used to be caught two hundred
+        // lines below by Timer.schedule, as the unhelpful "Negative delay.".
+        if (timerDuration < 0) {
+            throw new IllegalArgumentException("Timer duration cannot be negative: " + timerDuration);
+        }
         loadCards();
 
         if (board.getBoardLevel() == Level.SECOND) {
@@ -208,12 +213,17 @@ public class LobbyState extends State {
         eventCallback.trigger(numberHiddenTiles);
 
         LocalTime localTime = LocalTime.now();
+        // A deadline that has already gone by means "now", not "refuse to start the game": once
+        // more than timerDuration has passed since startTime the subtraction turns negative, and
+        // Timer.schedule rejects that.
+        long elapsed = Math.max(0, Duration.between(startTime, localTime).toMillis());
+        long delay = Math.max(0, timerDuration - elapsed);
         (new Timer()).schedule(new TimerTask() {
             @Override
             public void run() {
                 nextState(GameState.BUILDING);
             }
-        }, timerDuration - Math.max(0, (int) Duration.between(startTime, localTime).toMillis()));
+        }, delay);
     }
 
     /**

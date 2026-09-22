@@ -49,12 +49,17 @@ class GameControllerTest {
         assertDoesNotThrow(() -> gameController.changeState(new CrewState(b, new ServerEventManager(li), null)));
     }
 
+    // The offsets are minutes back from now, not wall-clock times. They used to be "10:00" and
+    // "23:59", which made the case pass only during the 30 ms after 10:00 and the 1 ms after
+    // 23:59 — every other moment of the day the delay went negative and startGame threw.
+    // -120 is the case that matters: a deadline that has already gone by must still start.
     @ParameterizedTest
     @CsvSource({
-            "10:00, 30",
-            "23:59, 1"
+            "0, 30",
+            "1, 1",
+            "120, 30"
     })
-    void startGame_initializesGameWithValidStartTimeAndTimerDuration(String startTime, int timerDuration) throws JsonProcessingException, NoSuchFieldException, IllegalAccessException {
+    void startGame_initializesGameWithValidStartTimeAndTimerDuration(int minutesAgo, int timerDuration) throws JsonProcessingException, NoSuchFieldException, IllegalAccessException {
         instanceField.setAccessible(true);
         instanceField.set(MatchController.getInstance(), null);
         NetworkTransceiver serverTransceiver = new NetworkTransceiver();
@@ -70,8 +75,8 @@ class GameControllerTest {
         a.put(li, clientTransceiver);
         networkTransceiversField.set(MatchController.getInstance(), a);
 
-        LocalTime time = LocalTime.parse(startTime);
-        gameController.startGame(time, timerDuration);
+        LocalTime time = LocalTime.now().minusMinutes(minutesAgo);
+        assertDoesNotThrow(() -> gameController.startGame(time, timerDuration));
     }
 
     @ParameterizedTest
