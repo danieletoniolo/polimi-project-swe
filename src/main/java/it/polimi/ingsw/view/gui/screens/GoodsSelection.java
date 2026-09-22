@@ -191,16 +191,21 @@ class GoodsSelection {
                         i++;
                     }
 
-                    StatusEvent status = SwapGoods.requester(Client.transceiver, new Object()).request(new SwapGoods(screen.mm.getUserID(), fromStorage, withStorage, fromList, withList));
+                    // The event holds these lists, and the two lines below empty them: the
+                    // send has to carry its own copies now that the reply is awaited elsewhere.
+                    List<Integer> from = new ArrayList<>(fromList);
+                    List<Integer> with = new ArrayList<>(withList);
+                    int fromId = fromStorage;
+                    int withId = withStorage;
                     fromList.clear();
                     withList.clear();
-                    if (status.get().equals(screen.mm.getErrorCode())) {
-                        screen.error(status);
-                    }
-                    else {
-                        screen.resetEffects();
-                        screen.resetEffects();
-                    }
+                    Requests.send(
+                            () -> SwapGoods.requester(Client.transceiver, new Object()).request(new SwapGoods(screen.mm.getUserID(), fromId, withId, from, with)),
+                            () -> {
+                                screen.resetEffects();
+                                screen.resetEffects();
+                            },
+                            screen::error);
 
                 }
                 screen.hideOptions(newSelectGoodsPane);
@@ -300,24 +305,26 @@ class GoodsSelection {
                     }
                 }
 
-                exchanges.add(new Triplet<>(goodsToGet, goodsToLeave, storageID));
-                StatusEvent status = ExchangeGoods.requester(Client.transceiver, new Object()).request(new ExchangeGoods(screen.mm.getUserID(), exchanges));
-                if (status.get().equals(screen.mm.getErrorCode())) {
-                    screen.error(status);
-                }
-                else {
-                    screen.resetEffects();
-                    screen.resetHandlers();
-                    List<GoodView> toRemove = new ArrayList<>();
-                    for (Integer good : goodsToGet) {
-                        toRemove.add(GoodView.fromValue(good));
-                    }
-                    cardGoods.removeAll(toRemove);
-                }
-
+                // The triplet used to hold the live lists, which the three lines below empty.
+                // It carries copies now, so what is sent is what was chosen.
+                exchanges.add(new Triplet<>(new ArrayList<>(goodsToGet), new ArrayList<>(goodsToLeave), storageID));
+                List<Triplet<List<Integer>, List<Integer>, Integer>> toSend = new ArrayList<>(exchanges);
+                List<Integer> taken = new ArrayList<>(goodsToGet);
                 exchanges.clear();
                 goodsToLeave.clear();
                 goodsToGet.clear();
+                Requests.send(
+                        () -> ExchangeGoods.requester(Client.transceiver, new Object()).request(new ExchangeGoods(screen.mm.getUserID(), toSend)),
+                        () -> {
+                            screen.resetEffects();
+                            screen.resetHandlers();
+                            List<GoodView> toRemove = new ArrayList<>();
+                            for (Integer good : taken) {
+                                toRemove.add(GoodView.fromValue(good));
+                            }
+                            cardGoods.removeAll(toRemove);
+                        },
+                        screen::error);
             });
             confirmButton.setOnAction(_ -> screen.hideOptions(newSelectGoodsPane));
 

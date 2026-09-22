@@ -54,6 +54,7 @@ import org.javatuples.Triplet;
 
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.function.Supplier;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -898,10 +899,11 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         Button confirmButton = new Button("Confirm");
         confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
         confirmButton.setOnMouseClicked(_ -> {
-            StatusEvent status = SelectPlanet.requester(Client.transceiver, new Object()).request(new SelectPlanet(mm.getUserID(), plantNumbers.getValue() - 1));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            } else {
+            // Read the spinner now: by the time the reply lands the player may have moved it.
+            int selectedPlanet = plantNumbers.getValue() - 1;
+            Requests.send(
+                    () -> SelectPlanet.requester(Client.transceiver, new Object()).request(new SelectPlanet(mm.getUserID(), selectedPlanet)),
+                    () -> {
                 goods.cardGoods().clear();
                 CardView card = mm.getShuffledDeckView().getDeck().peek();
                 goods.cardGoods().addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
@@ -913,7 +915,8 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 react();
 
                 displayMessageInfo("Now you can swap or exchange goods!");
-            }
+                    },
+                    this::error);
         });
         confirmButton.setOnAction(_ -> hideOptions(newPlanetPane));
 
@@ -1038,7 +1041,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 // Use engine event
                 useBatteriesButton.setOnMouseClicked(_ -> {
                     CardView card = mm.getShuffledDeckView().getDeck().peek();
-                    StatusEvent status = null;
+                    // The switch used to make the call; now it only decides which one to make,
+                    // so the reply can be awaited off this thread.
+                    Supplier<StatusEvent> action = null;
                     switch (card.getCardViewType()) {
                         case SLAVERS:
                         case SMUGGLERS:
@@ -1048,37 +1053,35 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                             if ((combatZonePhase == 0 && card.getLevel() == 2) ||
                                 (combatZonePhase == 2 && card.getLevel() == 1) ||
                                 (card.getCardViewType() != CardViewType.COMBATZONE)) {
-                                status = UseCannons.requester(Client.transceiver, new Object()).request(new UseCannons(mm.getUserID(), selectedCannonsList, selectedBatteriesList));
+                                action = () -> UseCannons.requester(Client.transceiver, new Object()).request(new UseCannons(mm.getUserID(), selectedCannonsList, selectedBatteriesList));
                                 break;
                             }
                         case OPENSPACE:
-                            status = UseEngines.requester(Client.transceiver, new Object()).request(new UseEngines(mm.getUserID(), selectedEnginesList, selectedBatteriesList));
+                            action = () -> UseEngines.requester(Client.transceiver, new Object()).request(new UseEngines(mm.getUserID(), selectedEnginesList, selectedBatteriesList));
                             break;
-                    };
-                    if (status != null && status.get().equals(mm.getErrorCode())) {
-                        error(status);
+                    }
+                    Runnable endTurn = thenEndTurn(() -> {
+                        resetHandlers();
+                        resetEffects();
+                    });
+                    // No branch matched: the turn still ended, as it did before.
+                    if (action == null) {
+                        endTurn.run();
                     } else {
-                        status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                        if (status != null && status.get().equals(mm.getErrorCode())) {
-                            error(status);
-                        }
-                        else {
-                            resetHandlers();
-                            resetEffects();
-                        }
+                        Requests.send(action, endTurn, this::error);
                     }
                 });
             }
             case DISCARD -> {
                 sendPenaltyBatteries = new Button("Send batteries");
                 sendPenaltyBatteries.setOnMouseClicked(_ -> {
-                    StatusEvent status = SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, selectedBatteriesList));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        error(status);
-                    } else {
-                        resetHandlers();
-                        resetEffects();
-                    }
+                    Requests.send(
+                            () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, selectedBatteriesList)),
+                            () -> {
+                                resetHandlers();
+                                resetEffects();
+                            },
+                            this::error);
                 });
             }
         }
@@ -1125,18 +1128,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         });
 
         sendCrewPenalty.setOnMouseClicked(_ -> {
-            StatusEvent status = SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 2, selectedCabinsList));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            } else {
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    error(status);
-                } else {
-                    resetEffects();
-                    resetHandlers();
-                }
-            }
+            Requests.send(
+                    () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 2, selectedCabinsList)),
+                    thenEndTurn(() -> {
+                        resetEffects();
+                        resetHandlers();
+                    }),
+                    this::error);
         });
 
         onScreenButtons.add(cancelCabinsButton);
@@ -1178,20 +1176,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // Roll dice event
         rollDiceButton.setOnMouseClicked(_ -> {
-            StatusEvent status = RollDice.requester(Client.transceiver, new Object()).request(new RollDice(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            }
-            else {
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                if (status.get().equals(mm.getErrorCode())) {
-                    error(status);
-                }
-                else {
-                    resetHandlers();
-                    resetEffects();
-                }
-            }
+            Requests.send(
+                    () -> RollDice.requester(Client.transceiver, new Object()).request(new RollDice(mm.getUserID())),
+                    thenEndTurn(() -> {
+                        resetHandlers();
+                        resetEffects();
+                    }),
+                    this::error);
         });
 
         onScreenButtons.add(rollDiceButton);
@@ -1208,19 +1199,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         cantProtectButton.setOnMouseClicked(_ -> {
             List<Integer> batteries = new ArrayList<>();
             batteries.add(-1);
-            StatusEvent status = UseShield.requester(Client.transceiver, new Object()).request(new UseShield(MiniModel.getInstance().getUserID(), batteries));
-            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                error(status);
-            } else {
-                // Player is ready for the next hit, so we end the turn
-                status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(MiniModel.getInstance().getUserID()));
-                if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
-                    error(status);
-                } else {
-                    resetHandlers();
-                    resetEffects();
-                }
-            }
+            // Declining to protect ends the turn: the player is ready for the next hit.
+            Requests.send(
+                    () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(MiniModel.getInstance().getUserID(), batteries)),
+                    thenEndTurn(() -> {
+                        resetHandlers();
+                        resetEffects();
+                    }),
+                    this::error);
 
         });
 
@@ -1289,14 +1275,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         Button acceptCard = new Button("Accept");
 
         acceptCard.setOnMouseClicked(_ -> {
-            StatusEvent status = Play.requester(Client.transceiver, new Object()).request(new Play(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            } else {
-                resetHandlers();
-                resetEffects();
-                onSuccess.run();
-            }
+            Requests.send(
+                    () -> Play.requester(Client.transceiver, new Object()).request(new Play(mm.getUserID())),
+                    () -> {
+                        resetHandlers();
+                        resetEffects();
+                        onSuccess.run();
+                    },
+                    this::error);
         });
 
         onScreenButtons.add(acceptCard);
@@ -1382,24 +1368,15 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         Button giveUp = new Button("Give up");
 
         giveUp.setOnMouseClicked(_ -> {
-            StatusEvent status = GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID()));
-            if (status.get().equals(mm.getErrorCode())) {
-                error(status);
-            }
-            else {
-                if (forceGiveUp) {
-                    status = EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()));
-                    if (status.get().equals(mm.getErrorCode())) {
-                        error(status);
-                    } else {
-                        resetHandlers();
-                        resetEffects();
-                    }
-                } else {
-                    resetHandlers();
-                    resetEffects();
-                }
-            }
+            Runnable putTheScreenBack = () -> {
+                resetHandlers();
+                resetEffects();
+            };
+            Requests.send(
+                    () -> GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID())),
+                    // Giving up under duress also ends the turn; giving up by choice does not.
+                    forceGiveUp ? thenEndTurn(putTheScreenBack) : putTheScreenBack,
+                    this::error);
         });
 
         onScreenButtons.add(giveUp);
