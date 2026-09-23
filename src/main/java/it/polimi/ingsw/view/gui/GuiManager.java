@@ -39,7 +39,9 @@ import java.io.IOException;
 import java.util.Objects;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Screen;
+import javafx.scene.text.Font;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.gui.utils.Animations;
 
 /**
  * Main GUI manager class for the application.
@@ -113,6 +115,10 @@ public class GuiManager extends Application implements Manager {
         }
 
         scene = new Scene(root);
+        // The same face the card titles are drawn in, so the window and the artwork agree.
+        Font.loadFont(Objects.requireNonNull(
+                getClass().getResourceAsStream("/font/Anton-Regular.ttf")), 12);
+
         scene.getStylesheets().add(Objects.requireNonNull(
                 getClass().getResource("/css/theme.css")).toExternalForm());
 
@@ -912,10 +918,11 @@ public class GuiManager extends Application implements Manager {
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource(target.fxml));
-                root = loader.load();
+                Parent next = loader.load();
                 controller = loader.getController();
                 controller.react();
-                scene.setRoot(root);
+                Animations.crossFade(scene, next);
+                root = next;
                 currentScene = target;
             } catch (IOException e) {
                 Logger.getInstance().logError("Could not open " + target + ": " + e, true);

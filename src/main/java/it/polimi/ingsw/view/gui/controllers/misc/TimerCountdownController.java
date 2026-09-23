@@ -15,6 +15,10 @@ import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import it.polimi.ingsw.view.gui.utils.Animations;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyValue;
+import javafx.animation.ScaleTransition;
 
 /**
  * Controller for the countdown timer in the GUI.
@@ -61,6 +65,15 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
      * It is decremented every second until it reaches zero.
      */
     private int remainingSeconds;
+
+    /** Sweeps the arc between one second and the next, instead of jumping a whole step. */
+    private Timeline arcSweep;
+
+    /** Breathes once time is nearly up; see {@link #LAST_SECONDS}. */
+    private ScaleTransition pulse;
+
+    /** When the countdown starts drawing attention to itself. */
+    private static final int LAST_SECONDS = 10;
 
     /**
      * The TimerView model associated with this controller.
@@ -138,6 +151,8 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
         if (timeline != null) {
             timeline.stop();
         }
+        // A fresh countdown starts calm, whatever the last one ended like.
+        stopPulse();
 
         this.totalSeconds = seconds;
         this.remainingSeconds = seconds;
@@ -162,15 +177,41 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
      */
     private void updateUI() {
         labelTimer.setText(String.valueOf(remainingSeconds));
-        double progress = (double)(totalSeconds - remainingSeconds) / totalSeconds;
-        arcProgress.setLength(-progress * 360);
+
+        // The arc used to jump a whole step once a second. It now travels there over the second
+        // it represents, which is what makes a countdown read as time passing.
+        double progress = (double) (totalSeconds - remainingSeconds) / totalSeconds;
+        if (arcSweep != null) {
+            arcSweep.stop();
+        }
+        arcSweep = new Timeline(new KeyFrame(Duration.seconds(1),
+                new KeyValue(arcProgress.lengthProperty(), -progress * 360, Interpolator.LINEAR)));
+        arcSweep.play();
+
+        if (remainingSeconds <= LAST_SECONDS && pulse == null) {
+            pulse = Animations.pulse(timerGroup);
+            pulse.play();
+        }
+    }
+
+    /** Stops the pulse and leaves the timer at its own size. */
+    private void stopPulse() {
+        if (pulse != null) {
+            pulse.stop();
+            timerGroup.setScaleX(1);
+            timerGroup.setScaleY(1);
+            pulse = null;
+        }
     }
 
     /**
      * Callback when the countdown finishes.
      */
     private void onFinished() {
-        // TODO: We could trigger something here or make a nice animation
+        stopPulse();
+        if (arcSweep != null) {
+            arcSweep.stop();
+        }
         labelTimer.setText("!");
         if (timerView.getNumberOfFlips() == 3) {
             parent.setVisible(false);

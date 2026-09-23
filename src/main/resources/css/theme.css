@@ -100,15 +100,17 @@
 
 /* ---- Text ---------------------------------------------------------------------------------- */
 
+/* Anton: the face the card titles are drawn in, so the window matches the artwork. */
+
 .gt-title {
-    -fx-font-size: 48px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Anton";
+    -fx-font-size: 52px;
     -fx-text-fill: -gt-gold;
 }
 
 .gt-title-small {
-    -fx-font-size: 36px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Anton";
+    -fx-font-size: 38px;
     -fx-text-fill: -gt-gold;
 }
 
@@ -228,6 +230,7 @@
 }
 
 .gt-countdown {
+    -fx-font-family: "Anton";
     -fx-font-size: 96;
     -fx-font-weight: bold;
     -fx-text-fill: -gt-violet;
