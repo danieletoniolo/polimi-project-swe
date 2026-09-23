@@ -28,6 +28,11 @@ public class Preview {
     private static final List<String> SCREENS = List.of(
             "login", "menu", "lobby", "building", "validation", "crew", "cardsGame", "reward");
 
+    /** Single pieces, rendered at their own size on a dark ground. */
+    private static final List<String> PARTS = List.of(
+            "misc/timerCountdown", "misc/messageInfo", "misc/messageError", "misc/lobbyBox",
+            "cards/card", "components/battery", "components/cabin", "components/storage");
+
     public static void main(String[] args) throws Exception {
         File out = new File(args.length > 0 ? args[0] : "/tmp/preview");
         out.mkdirs();
@@ -49,32 +54,40 @@ public class Preview {
      * invisible stage, given a moment to settle, and only then photographed.
      */
     private static void next(File out, int index, CountDownLatch done) {
-        if (index >= SCREENS.size()) {
+        if (index >= SCREENS.size() + PARTS.size()) {
             done.countDown();
             return;
         }
-        String screen = SCREENS.get(index);
+        boolean isScreen = index < SCREENS.size();
+        String screen = isScreen ? SCREENS.get(index) : PARTS.get(index - SCREENS.size());
+        String path = isScreen ? "/fxml/screens/" + screen + ".fxml" : "/fxml/" + screen + ".fxml";
+        String name = screen.contains("/") ? screen.substring(screen.indexOf('/') + 1) : screen;
         Stage stage = new Stage();
         try {
-            Parent root = FXMLLoader.load(Preview.class.getResource("/fxml/screens/" + screen + ".fxml"));
-            Scene scene = new Scene(root, 1600, 900);
+            Parent root = FXMLLoader.load(Preview.class.getResource(path));
+            Scene scene = isScreen ? new Scene(root, 1600, 900) : new Scene(root);
+            if (!isScreen) {
+                scene.setFill(javafx.scene.paint.Color.web("#1A1240"));
+            }
             URL theme = Preview.class.getResource("/css/theme.css");
             if (theme != null) {
                 scene.getStylesheets().add(theme.toExternalForm());
             }
             stage.setScene(scene);
             stage.setOpacity(0);
-            stage.setWidth(1600);
-            stage.setHeight(900);
+            if (isScreen) {
+                stage.setWidth(1600);
+                stage.setHeight(900);
+            }
             stage.show();
 
             PauseTransition settle = new PauseTransition(Duration.millis(1400));
             settle.setOnFinished(_ -> {
                 try {
-                    write(scene.snapshot(null), new File(out, screen + ".png"));
-                    System.out.println("  reso    " + screen);
+                    write(scene.snapshot(null), new File(out, name + ".png"));
+                    System.out.println("  reso    " + name);
                 } catch (Throwable t) {
-                    System.out.println("  fallito " + screen + " — " + t);
+                    System.out.println("  fallito " + name + " — " + t);
                 } finally {
                     stage.close();
                     next(out, index + 1, done);
@@ -83,7 +96,7 @@ public class Preview {
             settle.play();
         } catch (Throwable t) {
             String why = t.getCause() != null ? String.valueOf(t.getCause()) : String.valueOf(t);
-            System.out.println("  saltato " + screen + " — " + why.replaceAll("\\s+", " "));
+            System.out.println("  saltato " + name + " — " + why.replaceAll("\\s+", " "));
             stage.close();
             next(out, index + 1, done);
         }

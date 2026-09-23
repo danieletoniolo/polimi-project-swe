@@ -206,10 +206,14 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
             arcProgress.setStroke(Color.web("#C4241A"));
             labelTimer.setStyle("-fx-text-fill: #C4241A;");
             if (pulse == null) {
-                pulse = Animations.pulse(timerGroup);
+                // Not timerGroup: its scale is the layout's, set by updateTimerPositionAndScale.
+                // Animating the same property fought it, and stopping the pulse reset the scale
+                // to 1 — which is why the timer stayed the wrong size for the whole next flip.
+                pulse = Animations.pulse(labelTimer);
                 pulse.play();
             }
         } else {
+            stopPulse();
             arcProgress.setStroke(Color.web("#FECD0A"));
             labelTimer.setStyle(null);
         }
@@ -219,8 +223,8 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
     private void stopPulse() {
         if (pulse != null) {
             pulse.stop();
-            timerGroup.setScaleX(1);
-            timerGroup.setScaleY(1);
+            labelTimer.setScaleX(1);
+            labelTimer.setScaleY(1);
             pulse = null;
         }
     }

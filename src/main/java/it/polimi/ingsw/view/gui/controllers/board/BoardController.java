@@ -86,6 +86,9 @@ public class BoardController implements MiniModelObserver, Initializable {
      */
     private BoardView boardView;
 
+    /** Which flip the hourglass was last placed for, so it is only moved when it changes. */
+    private int placedTimerFlip = -1;
+
     /**
      * The original dimensions of the background image.
      */
@@ -378,21 +381,24 @@ public class BoardController implements MiniModelObserver, Initializable {
 
                 // Update the timer if it exists
                 if (boardView.getTimerView() != null && !timerNodes.isEmpty()) {
-                    // Clear all timer nodes first
-                    for (Node timerStep : timerNodes) {
-                        ((StackPane) timerStep).getChildren().clear();
+                    int numberOfFlip = boardView.getTimerView().getNumberOfFlips();
+                    // This runs once a second, and it used to take the timer out of the scene
+                    // and put it back every time — which is what made it flicker. It only has
+                    // to move when the hourglass is actually flipped.
+                    if (numberOfFlip != placedTimerFlip) {
+                        for (Node timerStep : timerNodes) {
+                            ((StackPane) timerStep).getChildren().clear();
+                        }
+                        StackPane stackPane = switch (numberOfFlip) {
+                            case 0, 1 -> (StackPane) timerNodes.get(0);
+                            case 2 -> (StackPane) timerNodes.get(1);
+                            case 3 -> (StackPane) timerNodes.get(2);
+                            default -> throw new IllegalStateException("Unexpected value: " + numberOfFlip);
+                        };
+                        stackPane.getChildren().add(Nodes.of(boardView.getTimerView()).getValue0());
+                        placedTimerFlip = numberOfFlip;
                     }
-
-                // Place timer indicator based on number of flips
-                int numberOfFlip = boardView.getTimerView().getNumberOfFlips();
-                StackPane stackPane = switch (numberOfFlip) {
-                    case 0, 1 -> (StackPane) timerNodes.get(0);
-                    case 2 -> (StackPane) timerNodes.get(1);
-                    case 3 -> (StackPane) timerNodes.get(2);
-                    default -> throw new IllegalStateException("Unexpected value: " + numberOfFlip);
-                };
-                stackPane.getChildren().add(Nodes.of(boardView.getTimerView()).getValue0());
-            }
+                }
 
                 // Update the decks if they exist
                 if (!decksNodes.isEmpty()) {
