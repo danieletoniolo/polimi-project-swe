@@ -12,6 +12,7 @@ import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -120,15 +121,7 @@ public class MenuController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Set the background image for the parent StackPane
-        URL imageUrl = getClass().getResource("/image/background/background1.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.MENU);
 
         // Load default values for ratios and dimensions from the FXML layout
         this.setDefaultValue();
@@ -348,7 +341,7 @@ public class MenuController implements MiniModelObserver, Initializable {
      */
     private void createNewLobbyOptionsPane() {
         newLobbyOptionsPane = new StackPane();
-        newLobbyOptionsPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
+        newLobbyOptionsPane.getStyleClass().add("gt-scrim");
 
         StackPane.setAlignment(newLobbyOptionsPane, Pos.CENTER);
 
@@ -358,12 +351,7 @@ public class MenuController implements MiniModelObserver, Initializable {
         // Create a VBox to hold the new lobby options
         newLobbyOptionsVBox = new VBox(15);
         newLobbyOptionsVBox.setAlignment(javafx.geometry.Pos.CENTER);
-        newLobbyOptionsVBox.setStyle("-fx-background-color: rgba(251,197,9, 0.8); " +
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgb(251,197,9); " +
-                "-fx-border-width: 3; " +
-                "-fx-border-radius: 10; " +
-                "-fx-padding: 20;");
+        newLobbyOptionsVBox.getStyleClass().add("gt-dialog");
 
         // Bind the size of the VBox to the main HBox
         newLobbyOptionsVBox.prefWidthProperty().bind(mainHBox.widthProperty().multiply(0.3));
@@ -376,7 +364,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
         // Create a title label with a drop shadow effect
         Label titleLabel = new Label("Create New Lobby");
-        titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+        titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
 
@@ -400,7 +388,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
         // Create confirm button
         Button confirmButton = new Button("Create");
-        confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+        confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnAction(_ -> {
             String selectedLevel = levelCombo.getValue();
             int level = selectedLevel.equals("Learning") ? 1 : 2;
@@ -410,7 +398,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
         // Create cancel button
         Button cancelButton = new Button("Cancel");
-        cancelButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
+        cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideNewLobbyOptions());
 
         buttonsBox.getChildren().addAll(confirmButton, cancelButton);

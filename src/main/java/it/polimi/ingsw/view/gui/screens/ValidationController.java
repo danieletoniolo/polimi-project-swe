@@ -17,6 +17,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -109,14 +110,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        URL imageUrl = getClass().getResource("/image/background/background2.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.GAME);
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
@@ -359,7 +353,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
      */
     private void showMarkerPositionSelector() {
         StackPane markerSelectorPane = new StackPane();
-        markerSelectorPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        markerSelectorPane.getStyleClass().add("gt-scrim");
 
         markerSelectorPane.prefWidthProperty().bind(parent.widthProperty());
         markerSelectorPane.prefHeightProperty().bind(parent.heightProperty());
@@ -373,7 +367,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
         selectorVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.6));
 
         Label titleLabel = new Label("Select Marker Position");
-        titleLabel.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #f2ff00;");
+        titleLabel.getStyleClass().add("gt-title-small");
         titleLabel.setEffect(new DropShadow());
 
         VBox buttonsVBox = new VBox(15);
@@ -382,7 +376,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
         for (int i = 1; i <= 4; i++) {
             Button positionButton = new Button("Position " + i);
             positionButton.setPrefSize(300, 60);
-            positionButton.setStyle("-fx-background-color: rgba(251,197,9, 0.8); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold; -fx-font-size: 18px;");
+            positionButton.getStyleClass().add("gt-button");
 
             int position = i - 1;
             positionButton.setOnAction(_ -> {
@@ -395,7 +389,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
         Button cancelButton = new Button("Cancel");
         cancelButton.setPrefSize(300, 60);
-        cancelButton.setStyle("-fx-background-color: #d32f2f; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;");
+        cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOverlay(markerSelectorPane));
 
         selectorVBox.getChildren().addAll(titleLabel, buttonsVBox, cancelButton);
@@ -509,7 +503,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
     private void showButtons() {
         lowerHBox.getChildren().clear();
         for (Button button : onScreenButtons) {
-            button.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold; textAlignment: CENTER; textFill: white");
+            button.getStyleClass().add("gt-button");
             button.prefWidthProperty().bind(lowerHBox.widthProperty().divide(onScreenButtons.size()));
             lowerHBox.getChildren().add(button);
         }

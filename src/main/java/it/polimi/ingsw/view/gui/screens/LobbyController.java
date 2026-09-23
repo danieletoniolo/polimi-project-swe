@@ -14,6 +14,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -175,15 +176,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Set the background image for the parent StackPane
-        URL imageUrl = getClass().getResource("/image/background/background1.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.MENU);
 
         // Load default values for ratios and dimensions from the FXML layout
         this.setDefaultValue();
@@ -442,7 +435,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
         StackPane overlay = new StackPane();
         overlay.prefWidthProperty().bind(parent.widthProperty());
         overlay.prefHeightProperty().bind(parent.heightProperty());
-        overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        overlay.getStyleClass().add("gt-scrim");
         overlay.getChildren().add(countdownLabel);
 
         // Add the overlay to the scene
@@ -529,9 +522,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                         HBox playerBox = new HBox(10);
                         playerBox.setAlignment(Pos.CENTER_LEFT);
                         playerBox.setSpacing(10);
-                        playerBox.setStyle("-fx-background-color: white; " +
-                                "-fx-background-radius: 10; " +
-                                "-fx-text-fill: black; ");
+                        playerBox.getStyleClass().add("gt-row");
 
                         // Create a Label for the player's name and status
                         Label playerNameLabel = new Label(entry.getKey() + ": " + (entry.getValue() ? "READY" : "NOT READY"));

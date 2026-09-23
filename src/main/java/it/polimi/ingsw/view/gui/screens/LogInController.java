@@ -8,6 +8,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
@@ -96,15 +97,7 @@ public class LogInController implements MiniModelObserver, Initializable {
      * for the login box relative to its parent container.
      */
     private void setDefaultValue() {
-        // Load the background image from resources
-        URL imageUrl = getClass().getResource("/image/background/background1.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.MENU);
 
         LOGIN_BOX_WIDTH_RATIO = loginBox.getPrefWidth() / parent.getPrefWidth();
         LOGIN_BOX_HEIGHT_RATIO = loginBox.getPrefHeight() / parent.getPrefHeight();

@@ -17,7 +17,7 @@
              radiusX="140.0" radiusY="140.0" startAngle="90" stroke="#442282" strokeWidth="10" type="ROUND" />
         <Circle id="circleFill" centerX="150" centerY="150" fill="#d8e0f1" layoutY="1.0" radius="90.0" />
         <Label fx:id="labelTimer" alignment="CENTER" graphicTextGap="0.0" layoutX="75.0" layoutY="76.0"
-               prefHeight="150.0" prefWidth="150.0" style="-fx-font-size: 96; -fx-text-fill: #442282; -fx-font-weight: bold;"
+               prefHeight="150.0" prefWidth="150.0" styleClass="gt-countdown"
                text="00" textAlignment="CENTER" textFill="#442282" textOverrun="CENTER_ELLIPSIS">
             <font>
                 <Font name="System Bold" size="96.0" />

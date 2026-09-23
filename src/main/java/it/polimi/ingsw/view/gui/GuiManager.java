@@ -37,6 +37,9 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.Objects;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 
 /**
  * Main GUI manager class for the application.
@@ -110,8 +113,17 @@ public class GuiManager extends Application implements Manager {
         }
 
         scene = new Scene(root);
-        stage.setWidth(1024);
-        stage.setHeight(768);
+        scene.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/css/theme.css")).toExternalForm());
+
+        // Open at the size the screens are drawn for, so the game does not start permanently
+        // shrunk to two thirds — but never larger than the display it has to fit on.
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        stage.setWidth(Math.min(Scaling.DESIGN_WIDTH, screen.getWidth()));
+        stage.setHeight(Math.min(Scaling.DESIGN_HEIGHT, screen.getHeight()));
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
+        stage.centerOnScreen();
         stage.setTitle("Galaxy Trucker");
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/image/background/galaxyTruckerIcon.png")));
         stage.setScene(scene);

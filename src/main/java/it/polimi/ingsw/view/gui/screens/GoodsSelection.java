@@ -121,7 +121,7 @@ class GoodsSelection {
      */
     void open(StorageView storage, int mode) {
         newSelectGoodsPane = new StackPane();
-        newSelectGoodsPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
+        newSelectGoodsPane.getStyleClass().add("gt-scrim");
 
         StackPane.setAlignment(newSelectGoodsPane, Pos.CENTER);
 
@@ -131,12 +131,7 @@ class GoodsSelection {
         // Create a VBox to hold the new lobby options
         VBox newSelectGoodsVBox = new VBox(15);
         newSelectGoodsVBox.setAlignment(Pos.CENTER);
-        newSelectGoodsVBox.setStyle("-fx-background-color: rgba(251,197,9, 0.8); " +
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgb(251,197,9); " +
-                "-fx-border-width: 3; " +
-                "-fx-border-radius: 10; " +
-                "-fx-padding: 20;");
+        newSelectGoodsVBox.getStyleClass().add("gt-dialog");
 
         // Bind the size of the VBox to the main HBox
         newSelectGoodsVBox.prefWidthProperty().bind(screen.mainVBox.widthProperty().multiply(0.3));
@@ -150,7 +145,7 @@ class GoodsSelection {
         if (mode == 0 || mode == 1) {
             // Create a title label with a drop shadow effect
             Label titleLabel = new Label("Select goods from " + (mode == 0 ? "first" : "second") + " cabin:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+            titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
             VBox goods = new VBox(15);
@@ -169,7 +164,7 @@ class GoodsSelection {
 
             // Create confirm button
             Button confirmButton = new Button("Confirm");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+            confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 if (mode == 0) {
                     fromStorage = storage.getID();
@@ -212,7 +207,7 @@ class GoodsSelection {
             });
             // Create cancel button
             Button cancelButton = new Button("Cancel");
-            cancelButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
+            cancelButton.getStyleClass().add("gt-button-danger");
             cancelButton.setOnAction(_ -> screen.hideOptions(newSelectGoodsPane));
 
             buttonsBox.getChildren().addAll(confirmButton, cancelButton);
@@ -226,7 +221,7 @@ class GoodsSelection {
         if (mode == 2) {
             // Create a title label with a drop shadow effect
             Label titleLabel = new Label("Select goods to DROP:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+            titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
             VBox goods = new VBox(15);
@@ -245,7 +240,7 @@ class GoodsSelection {
 
             // Create confirm button
             Button confirmButton = new Button("Drop");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+            confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 storageID = storage.getID();
                 int i = 0;
@@ -274,7 +269,7 @@ class GoodsSelection {
         if (mode == 3) {
             // Create a title label with a drop shadow effect
             Label titleLabel = new Label("Select goods to GET:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+            titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
             VBox goods = new VBox(15);
@@ -293,7 +288,7 @@ class GoodsSelection {
 
             // Create confirm button
             Button confirmButton = new Button("Pick");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+            confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 int i = 0;
                 for (Node node : goods.getChildren()) {
@@ -339,7 +334,7 @@ class GoodsSelection {
         if (mode == 4) {
             // Create a title label with a drop shadow effect
             Label titleLabel = new Label("Select goods to GET:");
-            titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+            titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
             VBox goods = new VBox(15);
@@ -358,7 +353,7 @@ class GoodsSelection {
 
             // Create confirm button
             Button confirmButton = new Button("Pick");
-            confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+            confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 for (Node node : goods.getChildren()) {
                     if (node instanceof CheckBox check && check.isSelected()) {

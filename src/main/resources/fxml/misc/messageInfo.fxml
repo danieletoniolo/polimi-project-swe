@@ -15,7 +15,7 @@
    <opaqueInsets>
       <Insets />
    </opaqueInsets>
-   <HBox fx:id="messageBox" alignment="CENTER_LEFT" minHeight="80.0" prefHeight="80.0" prefWidth="642.0" spacing="20.0" style="-fx-background-color: lightblue; -fx-background-radius: 15;">
+   <HBox fx:id="messageBox" alignment="CENTER_LEFT" minHeight="80.0" prefHeight="80.0" prefWidth="642.0" spacing="20.0" styleClass="gt-toast-info">
       <opaqueInsets>
          <Insets />
       </opaqueInsets>
@@ -30,7 +30,7 @@
             <Font name="System Bold" size="18.0" />
          </font>
       </Label>
-      <Button fx:id="closeButton" mnemonicParsing="false" style="-fx-border-color: white; -fx-border-radius: 10; -fx-border-width: 2; -fx-background-color: transparent;" text="Chiudi" textFill="WHITE">
+      <Button fx:id="closeButton" mnemonicParsing="false" styleClass="gt-outline" text="Chiudi" textFill="WHITE">
          <font>
             <Font name="System Bold" size="13.0" />
          </font>

@@ -31,6 +31,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -184,14 +185,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        URL imageUrl = getClass().getResource("/image/background/background2.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.GAME);
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
@@ -851,7 +845,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void createPlanetPane(PlanetsView planets) {
         newPlanetPane = new StackPane();
-        newPlanetPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
+        newPlanetPane.getStyleClass().add("gt-scrim");
 
         StackPane.setAlignment(newPlanetPane, Pos.CENTER);
 
@@ -861,12 +855,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         // Create a VBox to hold the new lobby options
         VBox newPlanetVBox = new VBox(15);
         newPlanetVBox.setAlignment(Pos.CENTER);
-        newPlanetVBox.setStyle("-fx-background-color: rgba(251,197,9, 0.8); " +
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgb(251,197,9); " +
-                "-fx-border-width: 3; " +
-                "-fx-border-radius: 10; " +
-                "-fx-padding: 20;");
+        newPlanetVBox.getStyleClass().add("gt-dialog");
 
         // Bind the size of the VBox to the main HBox
         newPlanetVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.3));
@@ -879,7 +868,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // Create a title label with a drop shadow effect
         Label titleLabel = new Label("Select planet");
-        titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+        titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
 
@@ -898,7 +887,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // Create confirm button
         Button confirmButton = new Button("Confirm");
-        confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+        confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnMouseClicked(_ -> {
             // Read the spinner now: by the time the reply lands the player may have moved it.
             int selectedPlanet = plantNumbers.getValue() - 1;
@@ -923,7 +912,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // Create cancel button
         Button cancelButton = new Button("Cancel");
-        cancelButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
+        cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOptions(newPlanetPane));
 
         buttonsBox.getChildren().addAll(confirmButton, cancelButton);
@@ -1390,7 +1379,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     private void showButtons() {
         lowerHBox.getChildren().clear();
         for (Button button : onScreenButtons) {
-            button.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold; textAlignment: CENTER; textFill: white");
+            button.getStyleClass().add("gt-button");
             button.prefWidthProperty().bind(lowerHBox.widthProperty().divide(onScreenButtons.size()));
             lowerHBox.getChildren().add(button);
         }

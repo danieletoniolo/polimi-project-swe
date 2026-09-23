@@ -12,6 +12,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
@@ -99,14 +100,7 @@ public class RewardController implements MiniModelObserver, Initializable{
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        URL imageUrl = getClass().getResource("/image/background/background2.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.GAME);
 
         StackPane.setAlignment(mainBox, Pos.CENTER);
 
@@ -169,9 +163,7 @@ public class RewardController implements MiniModelObserver, Initializable{
                 HBox playerBox = new HBox(10);
                 playerBox.setAlignment(Pos.CENTER_LEFT);
                 playerBox.setSpacing(10);
-                playerBox.setStyle("-fx-background-color: white; " +
-                        "-fx-background-radius: 10; " +
-                        "-fx-text-fill: black; ");
+                playerBox.getStyleClass().add("gt-row");
 
                 // Create a Label for the player's name and status
                 Label playerNameLabel = new Label(rankings[i] + player.getUsername() + " with " + player.getCoins() + " coins");

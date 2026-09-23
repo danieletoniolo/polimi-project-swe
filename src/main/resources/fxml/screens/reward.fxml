@@ -14,7 +14,7 @@
    <Group fx:id="resizeGroup">
       <StackPane fx:id="mainBox" layoutX="16.0" layoutY="16.0" prefHeight="600.0" prefWidth="1600.0">
          <VBox alignment="CENTER" prefHeight="100.0" prefWidth="1300.0" maxWidth="1000.0" spacing="50.0" StackPane.alignment="CENTER"
-               style="-fx-background-color: rgba(251,197,9, 0.5); -fx-background-radius: 10; -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10;">
+               styleClass="gt-surface">
             <Label fx:id="titleLabel" alignment="CENTER" graphicTextGap="5.0" prefWidth="1300.0"
                    text="Ranking" textAlignment="CENTER" textFill="#f2ff00">
                <font>

@@ -16,6 +16,7 @@ import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -90,14 +91,7 @@ public class CrewController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        URL imageUrl = getClass().getResource("/image/background/background2.png");
-        if (imageUrl != null) {
-            String cssBackground = "-fx-background-image: url('" + imageUrl.toExternalForm() + "'); " +
-                    "-fx-background-size: cover; " +
-                    "-fx-background-position: center center; " +
-                    "-fx-background-repeat: no-repeat;";
-            parent.setStyle(cssBackground);
-        }
+        Backdrop.apply(parent, Backdrop.GAME);
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
@@ -128,7 +122,7 @@ public class CrewController implements MiniModelObserver, Initializable {
             Button otherButtonPlayer = new Button("View " + player.getUsername() + "'s spaceship");
             otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
             otherButtonPlayer.prefWidthProperty().bind(lowerHBox.widthProperty().divide(HBoxTotalButtons));
-            otherButtonPlayer.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold");
+            otherButtonPlayer.getStyleClass().add("gt-button");
             lowerHBox.getChildren().add(otherButtonPlayer);
         }
         endTurnButton.setOnMouseClicked(_ -> {
@@ -136,7 +130,7 @@ public class CrewController implements MiniModelObserver, Initializable {
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
                     () -> MessageController.showInfoMessage("Waiting for other players to end their turn..."));
         });
-        endTurnButton.setStyle("-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold");
+        endTurnButton.getStyleClass().add("gt-button");
     }
 
     /**
@@ -252,7 +246,7 @@ public class CrewController implements MiniModelObserver, Initializable {
      */
     private void createNewCrewOptionsPane(ComponentView component) {
         newCrewOptionsPane = new StackPane();
-        newCrewOptionsPane.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
+        newCrewOptionsPane.getStyleClass().add("gt-scrim");
 
         StackPane.setAlignment(newCrewOptionsPane, Pos.CENTER);
 
@@ -262,12 +256,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         // Create a VBox to hold the new lobby options
         newCrewOptionsVBox = new VBox(15);
         newCrewOptionsVBox.setAlignment(javafx.geometry.Pos.CENTER);
-        newCrewOptionsVBox.setStyle("-fx-background-color: rgba(251,197,9, 0.8); " +
-                "-fx-background-radius: 10; " +
-                "-fx-border-color: rgb(251,197,9); " +
-                "-fx-border-width: 3; " +
-                "-fx-border-radius: 10; " +
-                "-fx-padding: 20;");
+        newCrewOptionsVBox.getStyleClass().add("gt-dialog");
 
         // Bind the size of the VBox to the main HBox
         newCrewOptionsVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.3));
@@ -279,7 +268,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         // Create a title label with a drop shadow effect
         Label titleLabel = new Label("Select crew type");
-        titleLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;");
+        titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
 
@@ -303,7 +292,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         // Create confirm button
         Button confirmButton = new Button("Confirm");
-        confirmButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+        confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnMouseClicked(_ -> {
             String selectedLevel = crewType.getValue();
             int type = selectedLevel.equals("Human") ? 0 : selectedLevel.equals("Brown alien") ? 1 : 2;
@@ -314,7 +303,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         // Create cancel button
         Button cancelButton = new Button("Cancel");
-        cancelButton.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
+        cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOptions());
 
         buttonsBox.getChildren().addAll(confirmButton, cancelButton);

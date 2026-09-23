@@ -41,7 +41,7 @@ public final class OtherPlayerOverlay {
      */
     public static StackPane show(StackPane parent, VBox mainBox, PlayerDataView player, Consumer<StackPane> onClose) {
         StackPane overlay = new StackPane();
-        overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7);");
+        overlay.getStyleClass().add("gt-scrim");
         overlay.prefWidthProperty().bind(parent.widthProperty());
         overlay.prefHeightProperty().bind(parent.heightProperty());
         overlay.maxWidthProperty().bind(parent.widthProperty());
@@ -53,21 +53,21 @@ public final class OtherPlayerOverlay {
         content.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.8));
         content.maxWidthProperty().bind(mainBox.widthProperty().multiply(0.8));
         content.maxHeightProperty().bind(mainBox.heightProperty().multiply(0.8));
-        content.setStyle("-fx-background-color: transparent;");
+        content.getStyleClass().add("gt-transparent");
 
         Label title = new Label(player.getUsername() + "'s spaceship");
-        title.setStyle("-fx-font-size: 48px; -fx-font-weight: bold; -fx-text-fill: #f2ff00;");
+        title.getStyleClass().add("gt-title");
         title.setEffect(new DropShadow());
 
         StackPane ship = new StackPane();
         ship.prefWidthProperty().bind(mainBox.widthProperty().multiply(0.6));
         ship.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.5));
-        ship.setStyle("-fx-background-color: transparent;");
+        ship.getStyleClass().add("gt-transparent");
         ship.getChildren().add(Nodes.of(player.getShip()).getValue0());
 
         Button back = new Button("Back");
         back.setPrefSize(200, 60);
-        back.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;");
+        back.getStyleClass().add("gt-button-confirm");
         back.setOnAction(_ -> onClose.accept(overlay));
 
         content.getChildren().addAll(title, ship, back);

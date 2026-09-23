@@ -31,9 +31,9 @@
             <VBox fx:id="rightVBox" prefHeight="800.0" prefWidth="800.0" spacing="20.0">
                <HBox fx:id="upperRightHBox" prefHeight="300.0" prefWidth="800.0" spacing="10.0">
                   <VBox fx:id="handVBox" prefHeight="300.0" prefWidth="150.0" spacing="10.0">
-                     <StackPane fx:id="handComponent" prefHeight="150.0" prefWidth="150.0" style="-fx-border-color: rgb(251,197,9); -fx-border-radius: 10; -fx-border-width: 2; -fx-background-color: rgba(251,197,9, 0.5); -fx-background-radius: 10;" />
-                     <Button fx:id="rotateButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" style="-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold" text="Rotate component" />
-                     <Button fx:id="pickNewTile" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" style="-fx-background-color: rgba(251,197,9, 0.5); -fx-border-color: rgb(251,197,9); -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-font-weight: bold" text="Pick new tile" />
+                     <StackPane fx:id="handComponent" prefHeight="150.0" prefWidth="150.0" styleClass="gt-surface" />
+                     <Button fx:id="rotateButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" styleClass="gt-button" text="Rotate component" />
+                     <Button fx:id="pickNewTile" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" styleClass="gt-button" text="Pick new tile" />
                   </VBox>
                   <StackPane fx:id="upperRightStackPane" prefHeight="300.0" prefWidth="650.0" />
                </HBox>
