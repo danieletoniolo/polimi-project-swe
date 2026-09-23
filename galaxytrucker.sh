@@ -86,6 +86,15 @@ case "${COMMAND}" in
         done
         echo "App images in target/jpackage/"
         ;;
+    preview)
+        # JavaFX can photograph a scene without anyone watching, so the look of each screen can
+        # be checked from a script instead of by opening the game and describing what you see.
+        ensure_jars
+        OUT="${1:-${SCRIPT_DIR}/target/preview}"
+        mkdir -p "${OUT}"
+        java -cp "${CLIENT_JAR}" "${SCRIPT_DIR}/tools/preview/Preview.java" "${OUT}"
+        echo "Screens in ${OUT}"
+        ;;
     clean)
         mvn clean
         ;;
@@ -97,6 +106,7 @@ Usage: ./galaxytrucker.sh <command>
   test       run the test suite
   server     start a server (asks for the hostname, then listens on TCP 2550 / RMI 2551)
   client     start a client (asks for TUI/GUI, RMI/TCP and the server address)
+  preview    render every screen to a PNG, without opening a window
   package    build a native app image for this platform
   clean      remove target/
 

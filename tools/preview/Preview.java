@@ -1,0 +1,104 @@
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import javafx.scene.text.Font;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.net.URL;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+
+/**
+ * Renders the game's screens to PNG files without opening a window.
+ *
+ * JavaFX can photograph a scene on its own, so the look of a screen can be checked from a script
+ * instead of by opening the game and describing what you see.
+ *
+ *   java -cp target/libs/Client.jar tools/preview/Preview.java <output-directory>
+ */
+public class Preview {
+    private static final List<String> SCREENS = List.of(
+            "login", "menu", "lobby", "building", "validation", "crew", "cardsGame", "reward");
+
+    public static void main(String[] args) throws Exception {
+        File out = new File(args.length > 0 ? args[0] : "/tmp/preview");
+        out.mkdirs();
+
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.startup(() -> {
+            Font.loadFont(Preview.class.getResourceAsStream("/font/Anton-Regular.ttf"), 12);
+            next(out, 0, done);
+        });
+        done.await();
+        Platform.exit();
+    }
+
+    /**
+     * Renders one screen, then the next.
+     *
+     * A screen only fills itself in once it is on a stage: its contents are sized by listeners on
+     * the window and by initialisers that fire a moment after loading. So each one is shown on an
+     * invisible stage, given a moment to settle, and only then photographed.
+     */
+    private static void next(File out, int index, CountDownLatch done) {
+        if (index >= SCREENS.size()) {
+            done.countDown();
+            return;
+        }
+        String screen = SCREENS.get(index);
+        Stage stage = new Stage();
+        try {
+            Parent root = FXMLLoader.load(Preview.class.getResource("/fxml/screens/" + screen + ".fxml"));
+            Scene scene = new Scene(root, 1600, 900);
+            URL theme = Preview.class.getResource("/css/theme.css");
+            if (theme != null) {
+                scene.getStylesheets().add(theme.toExternalForm());
+            }
+            stage.setScene(scene);
+            stage.setOpacity(0);
+            stage.setWidth(1600);
+            stage.setHeight(900);
+            stage.show();
+
+            PauseTransition settle = new PauseTransition(Duration.millis(1400));
+            settle.setOnFinished(_ -> {
+                try {
+                    write(scene.snapshot(null), new File(out, screen + ".png"));
+                    System.out.println("  reso    " + screen);
+                } catch (Throwable t) {
+                    System.out.println("  fallito " + screen + " — " + t);
+                } finally {
+                    stage.close();
+                    next(out, index + 1, done);
+                }
+            });
+            settle.play();
+        } catch (Throwable t) {
+            String why = t.getCause() != null ? String.valueOf(t.getCause()) : String.valueOf(t);
+            System.out.println("  saltato " + screen + " — " + why.replaceAll("\\s+", " "));
+            stage.close();
+            next(out, index + 1, done);
+        }
+    }
+
+    private static void write(WritableImage shot, File file) throws Exception {
+        int w = (int) shot.getWidth();
+        int h = (int) shot.getHeight();
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        PixelReader reader = shot.getPixelReader();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                img.setRGB(x, y, reader.getArgb(x, y));
+            }
+        }
+        ImageIO.write(img, "png", file);
+    }
+}

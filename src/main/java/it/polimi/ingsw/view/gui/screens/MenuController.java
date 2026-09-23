@@ -236,16 +236,17 @@ public class MenuController implements MiniModelObserver, Initializable {
         double buttonHeight = mainHBox.getHeight() * BUTTON_SIZE_RATIO_HEIGHT;
         double buttonWidth = mainHBox.getWidth() * BUTTON_SIZE_RATIO_WIDTH;
 
-        createLobbyButton.setPrefSize(buttonWidth, buttonHeight);
-        createLobbyButton.setMinSize(buttonWidth, buttonHeight);
-        createLobbyButton.setMaxSize(buttonWidth, buttonHeight);
-        createLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;" +
-                "-fx-background-color: rgba(251,197,9, 0.5);;" +
-                "-fx-border-color: rgb(251,197,9);" +
-                "-fx-border-width: 2;" +
-                "-fx-border-radius: 10;" +
-                "-fx-background-radius: 10;" +
-                "-fx-font-weight: bold;");
+        // Height follows the window; width follows the label. Pinning both clipped "New lobby"
+        // to "New l...".
+        // Never shorter than the text needs, or the descenders get cut off.
+        double createLobbyButtonHeight = Math.max(buttonHeight, createLobbyButton.prefHeight(-1));
+        createLobbyButton.setPrefHeight(createLobbyButtonHeight);
+        createLobbyButton.setMinHeight(createLobbyButtonHeight);
+        createLobbyButton.setMaxHeight(createLobbyButtonHeight);
+        createLobbyButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        createLobbyButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+        createLobbyButton.setMaxWidth(Math.max(buttonWidth, createLobbyButton.prefWidth(-1)));
+        createLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
 
         // Update the title label font size based on the height of the main HBox
         double height = mainHBox.getHeight();

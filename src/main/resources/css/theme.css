@@ -142,7 +142,7 @@
 }
 
 .gt-panel {
-    -fx-background-color: -gt-indigo;
+    -fx-background-color: rgba(34, 48, 117, 0.82);
     -fx-background-radius: 16;
     -fx-border-radius: 16;
     -fx-border-color: -gt-bronze;
@@ -177,7 +177,7 @@
 /* The amber card that modal choices sit on, and the light row a ranking uses. */
 
 .gt-dialog {
-    -fx-background-color: -gt-amber;
+    -fx-background-color: rgba(11, 14, 36, 0.92);
     -fx-background-radius: 10;
     -fx-border-color: -gt-gold;
     -fx-border-width: 3;
@@ -186,7 +186,7 @@
 }
 
 .gt-row {
-    -fx-background-color: -gt-text;
+    -fx-background-color: rgba(232, 234, 246, 0.92);
     -fx-background-radius: 10;
     -fx-text-fill: -gt-ink;
 }
@@ -194,7 +194,9 @@
 /* Classes the layouts ask for by name, in place of styles written into the FXML. */
 
 .gt-surface {
-    -fx-background-color: -gt-amber;
+    /* A container, not a control: dark and translucent so the art stays behind it. It was
+       amber at half opacity; making it solid turned the lobby list into a slab of orange. */
+    -fx-background-color: rgba(11, 14, 36, 0.55);
     -fx-background-radius: 10;
     -fx-border-color: -gt-gold;
     -fx-border-width: 2;
@@ -220,7 +222,7 @@
     -fx-background: transparent;
     -fx-control-inner-background: transparent;
     -fx-viewport-border: transparent;
-    -fx-background-color: -gt-amber;
+    -fx-background-color: rgba(11, 14, 36, 0.55);
     -fx-background-radius: 10;
     -fx-border-color: -gt-gold;
     -fx-border-width: 2;

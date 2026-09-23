@@ -316,28 +316,26 @@ public class LobbyController implements MiniModelObserver, Initializable {
         buttonsHBox.setMinWidth(lobbyBoxScrollPane.getWidth());
         buttonsHBox.setSpacing(buttonWidth * 0.1);
 
-        leaveLobbyButton.setPrefSize(buttonWidth, buttonHeight);
-        leaveLobbyButton.setMinSize(buttonWidth, buttonHeight);
-        leaveLobbyButton.setMaxSize(buttonWidth, buttonHeight);
-        leaveLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;" +
-                "-fx-background-color: rgba(251,197,9, 0.5);;" +
-                "-fx-border-color: rgb(251,197,9);" +
-                "-fx-border-width: 2;" +
-                "-fx-border-radius: 10;" +
-                "-fx-background-radius: 10;" +
-                "-fx-font-weight: bold;");
+        // Never shorter than the text needs, or the descenders get cut off.
+        double leaveLobbyButtonHeight = Math.max(buttonHeight, leaveLobbyButton.prefHeight(-1));
+        leaveLobbyButton.setPrefHeight(leaveLobbyButtonHeight);
+        leaveLobbyButton.setMinHeight(leaveLobbyButtonHeight);
+        leaveLobbyButton.setMaxHeight(leaveLobbyButtonHeight);
+        leaveLobbyButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        leaveLobbyButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+        leaveLobbyButton.setMaxWidth(Math.max(buttonWidth, leaveLobbyButton.prefWidth(-1)));
+        leaveLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
 
 
-        readyOrNotButton.setPrefSize(buttonWidth, buttonHeight);
-        readyOrNotButton.setMinSize(buttonWidth, buttonHeight);
-        readyOrNotButton.setMaxSize(buttonWidth, buttonHeight);
-        readyOrNotButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;" +
-                "-fx-background-color: rgba(251,197,9, 0.5);;" +
-                "-fx-border-color: rgb(251,197,9);" +
-                "-fx-border-width: 2;" +
-                "-fx-border-radius: 10;" +
-                "-fx-background-radius: 10;" +
-                "-fx-font-weight: bold;");
+        // Never shorter than the text needs, or the descenders get cut off.
+        double readyOrNotButtonHeight = Math.max(buttonHeight, readyOrNotButton.prefHeight(-1));
+        readyOrNotButton.setPrefHeight(readyOrNotButtonHeight);
+        readyOrNotButton.setMinHeight(readyOrNotButtonHeight);
+        readyOrNotButton.setMaxHeight(readyOrNotButtonHeight);
+        readyOrNotButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        readyOrNotButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+        readyOrNotButton.setMaxWidth(Math.max(buttonWidth, readyOrNotButton.prefWidth(-1)));
+        readyOrNotButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
 
         // Update the title label font size based on the height of the main HBox
         double height = mainHBox.getHeight();
