@@ -19,10 +19,7 @@
          <Image url="@../../image/misc/title.png" />
       </ImageView>
       <VBox fx:id="rightVBox" alignment="TOP_RIGHT" prefHeight="800.0" prefWidth="750.0" spacing="20.0" styleClass="gt-transparent">
-         <Label fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="Available lobbies" textAlignment="CENTER" textFill="#f2ff00">
-            <font>
-               <Font name="System Bold" size="72.0" />
-            </font>
+         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="Available lobbies" textAlignment="CENTER">
             <effect>
                <DropShadow />
             </effect>

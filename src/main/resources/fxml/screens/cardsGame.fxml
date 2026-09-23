@@ -25,8 +25,8 @@
             <HBox fx:id="upperHBox" prefHeight="800.0" prefWidth="1560.0">
                <VBox fx:id="upperLeftVBox" prefHeight="780.0" prefWidth="800.0" spacing="20.0">
                   <HBox fx:id="titleCardHBox" prefHeight="240.0" prefWidth="280.0" spacing="30.0">
-                     <Label fx:id="titleLabel" prefHeight="95.0" prefWidth="366.0" text="Game phase"
-                            textFill="#f2ff00">
+                     <Label styleClass="gt-title" fx:id="titleLabel" prefHeight="95.0" prefWidth="366.0" text="Game phase"
+                           >
                         <font>
                            <Font name="System Bold" size="64.0"/>
                         </font>

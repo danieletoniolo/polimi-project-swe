@@ -2,26 +2,45 @@
 
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Arc?>
 <?import javafx.scene.shape.Circle?>
-<?import javafx.scene.text.Font?>
 
+<!--
+  The hourglass, as a ring that empties.
+
+  It used to be a filled pie slice with a lighter disc laid over it, which is why it read as a
+  flat purple coin: the arc was never visible as an arc.
+-->
 <StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="it.polimi.ingsw.view.gui.controllers.misc.TimerCountdownController"
            prefWidth="300.0" prefHeight="300.0">
     <Group fx:id="timerGroup" StackPane.alignment="CENTER">
-        <Circle id="circleBg" centerX="150" centerY="150" fill="#d8e0f1"
-                radius="140.0" stroke="#442282" strokeWidth="10" />
-        <Arc fx:id="arcProgress" centerX="150" centerY="150" fill="#442282"
-             radiusX="140.0" radiusY="140.0" startAngle="90" stroke="#442282" strokeWidth="10" type="ROUND" />
-        <Circle id="circleFill" centerX="150" centerY="150" fill="#d8e0f1" layoutY="1.0" radius="90.0" />
-        <Label fx:id="labelTimer" alignment="CENTER" graphicTextGap="0.0" layoutX="75.0" layoutY="76.0"
-               prefHeight="150.0" prefWidth="150.0" styleClass="gt-countdown"
-               text="00" textAlignment="CENTER" textFill="#442282" textOverrun="CENTER_ELLIPSIS">
-            <font>
-                <Font name="System Bold" size="96.0" />
-            </font>
-        </Label>
+        <!-- The well the ring sits in, dark enough for the board to stay readable behind it -->
+        <Circle centerX="150" centerY="150" radius="132.0"
+                fill="#0B0E24" opacity="0.82" stroke="#9E6815" strokeWidth="2" />
+
+        <!-- The track the remaining time is drawn on -->
+        <Arc centerX="150" centerY="150" radiusX="118.0" radiusY="118.0"
+             startAngle="90" length="360" type="OPEN"
+             fill="transparent" stroke="#2A2E48" strokeWidth="16" />
+
+        <!-- What is left of the flip -->
+        <Arc fx:id="arcProgress" centerX="150" centerY="150" radiusX="118.0" radiusY="118.0"
+             startAngle="90" length="-360" type="OPEN"
+             fill="transparent" stroke="#FECD0A" strokeWidth="16" strokeLineCap="ROUND">
+            <effect>
+                <DropShadow color="#F9AA07" radius="18" spread="0.25" />
+            </effect>
+        </Arc>
+
+        <VBox alignment="CENTER" layoutX="60.0" layoutY="92.0" prefWidth="180.0" spacing="-8.0">
+            <Label fx:id="labelTimer" alignment="CENTER" prefWidth="180.0"
+                   styleClass="gt-countdown" text="90" textAlignment="CENTER" />
+            <Label fx:id="labelFlips" alignment="CENTER" prefWidth="180.0"
+                   styleClass="gt-label-dim" text="" textAlignment="CENTER" />
+        </VBox>
     </Group>
 </StackPane>

@@ -19,6 +19,7 @@ import it.polimi.ingsw.view.gui.utils.Animations;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
+import javafx.scene.paint.Color;
 
 /**
  * Controller for the countdown timer in the GUI.
@@ -47,6 +48,9 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
      * It is updated every second during the countdown.
      */
     @FXML private Label labelTimer;
+
+    /** Which flip of the hourglass this is, out of how many. */
+    @FXML private Label labelFlips;
 
     /**
      * The Timeline that manages the countdown.
@@ -146,6 +150,11 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
      * @param seconds Total duration in seconds.
      */
     private void start(int seconds) {
+        if (seconds <= 0) {
+            // Nothing left to count: say so rather than counting down from below zero.
+            onFinished();
+            return;
+        }
         parent.setVisible(true);
 
         if (timeline != null) {
@@ -178,19 +187,31 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
     private void updateUI() {
         labelTimer.setText(String.valueOf(remainingSeconds));
 
-        // The arc used to jump a whole step once a second. It now travels there over the second
-        // it represents, which is what makes a countdown read as time passing.
-        double progress = (double) (totalSeconds - remainingSeconds) / totalSeconds;
+        if (timerView != null && timerView.getTotalFlips() > 0) {
+            labelFlips.setText(timerView.getNumberOfFlips() + " / " + timerView.getTotalFlips());
+        }
+
+        // The ring shows what is left, and travels there over the second it represents. It used
+        // to jump a whole step once a second, and to fill up rather than empty.
+        double left = Math.max(0, (double) remainingSeconds / totalSeconds);
         if (arcSweep != null) {
             arcSweep.stop();
         }
         arcSweep = new Timeline(new KeyFrame(Duration.seconds(1),
-                new KeyValue(arcProgress.lengthProperty(), -progress * 360, Interpolator.LINEAR)));
+                new KeyValue(arcProgress.lengthProperty(), -left * 360, Interpolator.LINEAR)));
         arcSweep.play();
 
-        if (remainingSeconds <= LAST_SECONDS && pulse == null) {
-            pulse = Animations.pulse(timerGroup);
-            pulse.play();
+        if (remainingSeconds <= LAST_SECONDS) {
+            // Running out: the ring turns and the whole thing breathes.
+            arcProgress.setStroke(Color.web("#C4241A"));
+            labelTimer.setStyle("-fx-text-fill: #C4241A;");
+            if (pulse == null) {
+                pulse = Animations.pulse(timerGroup);
+                pulse.play();
+            }
+        } else {
+            arcProgress.setStroke(Color.web("#FECD0A"));
+            labelTimer.setStyle(null);
         }
     }
 
@@ -212,7 +233,9 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
         if (arcSweep != null) {
             arcSweep.stop();
         }
-        labelTimer.setText("!");
+        // The ring is spent: leave it empty rather than wherever the last sweep stopped.
+        arcProgress.setLength(0);
+        labelTimer.setText("0");
         if (timerView.getNumberOfFlips() == 3) {
             parent.setVisible(false);
         }
@@ -221,6 +244,10 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
     public void setModel(TimerView timerView) {
         this.timerView = timerView;
         this.timerView.registerObserver(this);
+        // Catch up with a timer that is already running. The first flip of a building phase is
+        // announced before this screen has drawn itself, so the notification that starts the
+        // countdown arrived when nothing was listening yet.
+        react();
     }
 
     @Override

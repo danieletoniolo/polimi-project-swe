@@ -1167,15 +1167,19 @@ public class EventHandlerClient {
                 timer.setRunning(true);
                 while (time >= 0) {
                     try {
-                        if (MiniModel.getInstance().getGamePhase() == GamePhases.BUILDING) {
-                            timer.setSecondsRemaining(time);
-                            manager.notifyTimer(data, firstSecond);
-                            if (firstSecond) firstSecond = false;
-                            Thread.sleep(1000);
-                            time--;
+                        // The decrement used to sit inside this check, so outside the building
+                        // phase the loop spun on a core without ever sleeping or ending.
+                        if (MiniModel.getInstance().getGamePhase() != GamePhases.BUILDING) {
+                            break;
                         }
+                        timer.setSecondsRemaining(time);
+                        manager.notifyTimer(data, firstSecond);
+                        if (firstSecond) firstSecond = false;
+                        Thread.sleep(1000);
+                        time--;
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
+                        break;
                     }
                 }
                 timer.setRunning(false);

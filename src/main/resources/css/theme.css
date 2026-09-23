@@ -231,9 +231,8 @@
 
 .gt-countdown {
     -fx-font-family: "Anton";
-    -fx-font-size: 96;
-    -fx-font-weight: bold;
-    -fx-text-fill: -gt-violet;
+    -fx-font-size: 88;
+    -fx-text-fill: -gt-gold;
 }
 
 .gt-toast-info {
