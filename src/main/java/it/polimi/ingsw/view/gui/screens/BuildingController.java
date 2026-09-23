@@ -219,7 +219,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         // Initialize upper buttons and interactions
 
-        rotateButton.setText("Rotate component");
+        rotateButton.setText("Rotate");
         rotateButton.setOnMouseClicked(_ -> {
             Requests.send(() -> RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(MiniModel.getInstance().getUserID(), mm.getClientPlayer().getHand().getID())));
         });

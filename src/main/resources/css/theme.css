@@ -52,6 +52,7 @@
     -fx-border-width: 2;
     -fx-padding: 8 22 8 22;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0.2, 0, 2);
 }
 
 .gt-button:hover {
@@ -60,6 +61,9 @@
 
 .gt-button:pressed {
     -fx-background-color: -gt-bronze;
+    /* Pressed sits flatter against the surface, as a real key would. */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0.1, 0, 1);
+    -fx-translate-y: 1;
 }
 
 .gt-button:disabled {
@@ -106,12 +110,15 @@
     -fx-font-family: "Anton";
     -fx-font-size: 52px;
     -fx-text-fill: -gt-gold;
+    /* The titles sit straight on the illustration, so they need to cast against it. */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 14, 0.35, 0, 3);
 }
 
 .gt-title-small {
     -fx-font-family: "Anton";
     -fx-font-size: 38px;
     -fx-text-fill: -gt-gold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 12, 0.3, 0, 2);
 }
 
 .gt-heading {
@@ -243,4 +250,22 @@
 .gt-toast-error {
     -fx-background-color: -gt-danger;
     -fx-background-radius: 15;
+}
+
+/* A narrow button, where a full-width one would clip its own label. */
+
+.gt-button-compact {
+    -fx-font-size: 15px;
+    -fx-padding: 6 10 6 10;
+}
+
+/* An empty place a tile can go. Reads as a slot, not as a filled panel. */
+
+.gt-slot {
+    -fx-background-color: rgba(11, 14, 36, 0.55);
+    -fx-background-radius: 10;
+    -fx-border-color: -gt-bronze;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-border-style: segments(8, 6) line-cap round;
 }

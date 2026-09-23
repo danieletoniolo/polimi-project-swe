@@ -28,9 +28,9 @@
             <VBox fx:id="rightVBox" prefHeight="800.0" prefWidth="800.0" spacing="20.0">
                <HBox fx:id="upperRightHBox" prefHeight="300.0" prefWidth="800.0" spacing="10.0">
                   <VBox fx:id="handVBox" prefHeight="300.0" prefWidth="150.0" spacing="10.0">
-                     <StackPane fx:id="handComponent" prefHeight="150.0" prefWidth="150.0" styleClass="gt-surface" />
-                     <Button fx:id="rotateButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" styleClass="gt-button" text="Rotate component" />
-                     <Button fx:id="pickNewTile" mnemonicParsing="false" prefHeight="25.0" prefWidth="150.0" styleClass="gt-button" text="Pick new tile" />
+                     <StackPane fx:id="handComponent" prefHeight="150.0" prefWidth="150.0" styleClass="gt-slot" />
+                     <Button fx:id="rotateButton" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="Rotate" />
+                     <Button fx:id="pickNewTile" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="New tile" />
                   </VBox>
                   <StackPane fx:id="upperRightStackPane" prefHeight="300.0" prefWidth="650.0" />
                </HBox>
