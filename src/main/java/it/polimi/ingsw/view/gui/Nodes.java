@@ -23,6 +23,7 @@ import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.view.miniModel.timer.TimerView;
+import it.polimi.ingsw.utils.I18n;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -130,7 +131,7 @@ public final class Nodes {
             return (Pair<Node, C>) cached;
         }
         try {
-            FXMLLoader loader = new FXMLLoader(Nodes.class.getResource(fxml));
+            FXMLLoader loader = new FXMLLoader(Nodes.class.getResource(fxml), I18n.bundle());
             Parent root = loader.load();
             C controller = loader.getController();
             wire.accept(controller);

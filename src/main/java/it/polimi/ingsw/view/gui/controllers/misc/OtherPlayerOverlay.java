@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.gui.Nodes;
 import javafx.animation.FadeTransition;
@@ -55,7 +56,7 @@ public final class OtherPlayerOverlay {
         content.maxHeightProperty().bind(mainBox.heightProperty().multiply(0.8));
         content.getStyleClass().add("gt-transparent");
 
-        Label title = new Label(player.getUsername() + "'s spaceship");
+        Label title = new Label(I18n.get("overlay.shipOf", player.getUsername()));
         title.getStyleClass().add("gt-title");
         title.setEffect(new DropShadow());
 
@@ -65,7 +66,7 @@ public final class OtherPlayerOverlay {
         ship.getStyleClass().add("gt-transparent");
         ship.getChildren().add(Nodes.of(player.getShip()).getValue0());
 
-        Button back = new Button("Back");
+        Button back = new Button(I18n.get("common.back"));
         back.setPrefSize(200, 60);
         back.getStyleClass().add("gt-button-confirm");
         back.setOnAction(_ -> onClose.accept(overlay));

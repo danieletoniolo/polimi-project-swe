@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseCannons;
@@ -333,7 +334,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 }
 
                 for (PlayerDataView player : mm.getOtherPlayers()) {
-                    Button otherButtonPlayer = new Button("View " + player.getUsername() + "'s spaceship");
+                    Button otherButtonPlayer = new Button(I18n.get("common.viewShip", player.getUsername()));
                     otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
                     onScreenButtons.add(otherButtonPlayer);
                 }
@@ -867,7 +868,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
 
         // Create a title label with a drop shadow effect
-        Label titleLabel = new Label("Select planet");
+        Label titleLabel = new Label(I18n.get("cards.selectPlanet"));
         titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
@@ -878,7 +879,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
             plantNumbers.getItems().add(i + 1);
         }
         plantNumbers.setValue(1);
-        plantNumbers.setPromptText("Select planets");
+        plantNumbers.setPromptText(I18n.get("cards.selectPlanets"));
         plantNumbers.setMaxWidth(newPlanetVBox.getMaxWidth() * 0.8);
 
         // Buttons box to hold the confirm and cancel buttons
@@ -886,7 +887,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         buttonsBox.setAlignment(Pos.CENTER);
 
         // Create confirm button
-        Button confirmButton = new Button("Confirm");
+        Button confirmButton = new Button(I18n.get("common.confirm"));
         confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnMouseClicked(_ -> {
             // Read the spinner now: by the time the reply lands the player may have moved it.
@@ -911,7 +912,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         confirmButton.setOnAction(_ -> hideOptions(newPlanetPane));
 
         // Create cancel button
-        Button cancelButton = new Button("Cancel");
+        Button cancelButton = new Button(I18n.get("common.cancel"));
         cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOptions(newPlanetPane));
 
@@ -919,7 +920,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         // Add all components to the VBox
         newPlanetVBox.getChildren().addAll(titleLabel,
-                new Label("Select planet"),
+                new Label(I18n.get("cards.selectPlanet")),
                 plantNumbers,
                 buttonsBox);
 
@@ -958,8 +959,8 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeCannonsButton() {
         // Cannons buttons
-        Button selectCannonsButton = new Button("Select cannons");
-        Button cancelCannonsButton = new Button("Cancel cannons");
+        Button selectCannonsButton = new Button(I18n.get("cards.selectCannons"));
+        Button cancelCannonsButton = new Button(I18n.get("cards.cancelCannons"));
 
         // Select cannons to send
         selectCannonsButton.setOnMouseClicked(_ -> {
@@ -993,8 +994,8 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeEnginesButtons() {
         // Engines buttons
-        Button selectEnginesButton = new Button("Select engines");
-        Button cancelEnginesButton = new Button("Cancel engines");
+        Button selectEnginesButton = new Button(I18n.get("cards.selectEngines"));
+        Button cancelEnginesButton = new Button(I18n.get("cards.cancelEngines"));
 
         // Select engines to send
         selectEnginesButton.setOnMouseClicked(_ -> {
@@ -1020,14 +1021,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeBatteriesButtons(ActionOnBatteries actionOnBatteries) {
         // Batteries buttons
-        Button selectBatteriesButton = new Button("Select batteries");
-        Button cancelBatteriesButton = new Button("Cancel Batteries");
+        Button selectBatteriesButton = new Button(I18n.get("cards.selectBatteries"));
+        Button cancelBatteriesButton = new Button(I18n.get("cards.cancelBatteries"));
         Button useBatteriesButton = null;
         Button sendPenaltyBatteries = null;
 
         switch (actionOnBatteries) {
             case SELECTION -> {
-                useBatteriesButton = new Button("Active");
+                useBatteriesButton = new Button(I18n.get("cards.active"));
                 // Use engine event
                 useBatteriesButton.setOnMouseClicked(_ -> {
                     CardView card = mm.getShuffledDeckView().getDeck().peek();
@@ -1063,7 +1064,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 });
             }
             case DISCARD -> {
-                sendPenaltyBatteries = new Button("Send batteries");
+                sendPenaltyBatteries = new Button(I18n.get("cards.sendBatteries"));
                 sendPenaltyBatteries.setOnMouseClicked(_ -> {
                     Requests.send(
                             () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, selectedBatteriesList)),
@@ -1105,9 +1106,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeCabinsButtons() {
         // Cabins buttons
-        Button cancelCabinsButton = new Button("Cancel crew selected");
+        Button cancelCabinsButton = new Button(I18n.get("cards.cancelCrew"));
 
-        Button sendCrewPenalty = new Button("Send crew");
+        Button sendCrewPenalty = new Button(I18n.get("cards.sendCrew"));
 
         setEffectCabins();
 
@@ -1136,7 +1137,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * Creates and manages the button to activate the shield during the player's turn.
      */
     private void activeShieldButtons() {
-        Button activeShield = new Button("Active shield");
+        Button activeShield = new Button(I18n.get("cards.activeShield"));
 
         // Use shield event
         activeShield.setOnMouseClicked(_ -> {
@@ -1162,7 +1163,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeRollDiceButtons() {
         // Roll dice
-        Button rollDiceButton = new Button("Roll Dice");
+        Button rollDiceButton = new Button(I18n.get("cards.rollDice"));
 
         // Roll dice event
         rollDiceButton.setOnMouseClicked(_ -> {
@@ -1183,7 +1184,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * Creates and displays the "End turn" button for the user to proceed.
      */
     private void activeCantProtectButtons() {
-        Button cantProtectButton = new Button("End turn");
+        Button cantProtectButton = new Button(I18n.get("cards.endTurn"));
 
         // EndTurn event
         cantProtectButton.setOnMouseClicked(_ -> {
@@ -1209,7 +1210,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeEndTurnButtons() {
         // EndTurn
-        Button endTurn = new Button("End turn");
+        Button endTurn = new Button(I18n.get("cards.endTurn"));
 
         // EndTurn event
         endTurn.setOnMouseClicked(_ -> {
@@ -1228,8 +1229,8 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     public void activeGoodsButtons() {
         // ExchangeGoods
-        Button exchangeGoods = new Button("Exchange goods");
-        Button swapGoods = new Button("Swap goods");
+        Button exchangeGoods = new Button(I18n.get("cards.exchangeGoods"));
+        Button swapGoods = new Button(I18n.get("cards.swapGoods"));
 
         exchangeGoods.setOnMouseClicked(_ -> setEffectStorages(2));
 
@@ -1246,7 +1247,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     private void activeSelectPlanetButton() {
         // Select planets
-        Button selectPlanetButton = new Button("Open choose planet menu");
+        Button selectPlanetButton = new Button(I18n.get("cards.choosePlanetMenu"));
 
         selectPlanetButton.setOnMouseClicked(_ -> {
             showPlanetOptions(((PlanetsView) mm.getShuffledDeckView().getDeck().peek()));
@@ -1262,7 +1263,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * @param onSuccess Runnable to execute upon successful acceptance.
      */
     private void activeAcceptButton(Runnable onSuccess) {
-        Button acceptCard = new Button("Accept");
+        Button acceptCard = new Button(I18n.get("cards.accept"));
 
         acceptCard.setOnMouseClicked(_ -> {
             Requests.send(
@@ -1283,7 +1284,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * Creates and manages the UI elements that allow the user to choose fragments during their turn.
      */
     private void activeFragmentsButtons() {
-        Button chooseFragments = new Button("Choose fragments");
+        Button chooseFragments = new Button(I18n.get("cards.chooseFragments"));
 
         chooseFragments.setOnMouseClicked(_ -> {
             List<Color> colors = new ArrayList<>();
@@ -1355,7 +1356,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * @param forceGiveUp whether the give up action should be forced
      */
     private void activeGiveUpButton(boolean forceGiveUp) {
-        Button giveUp = new Button("Give up");
+        Button giveUp = new Button(I18n.get("cards.giveUp"));
 
         giveUp.setOnMouseClicked(_ -> {
             Runnable putTheScreenBack = () -> {

@@ -18,7 +18,7 @@
          </padding>
          <HBox fx:id="upperHBox" prefHeight="850.0" prefWidth="1600.0" spacing="20.0">
             <VBox fx:id="leftVBox" prefHeight="750.0" prefWidth="720.0">
-               <Label styleClass="gt-title" fx:id="titleLabel" alignment="TOP_LEFT" graphicTextGap="5.0" prefHeight="150.0" prefWidth="800.0" text="Building phase" textAlignment="CENTER">
+               <Label styleClass="gt-title" fx:id="titleLabel" alignment="TOP_LEFT" graphicTextGap="5.0" prefHeight="150.0" prefWidth="800.0" text="%phase.building" textAlignment="CENTER">
                   <effect>
                      <DropShadow />
                   </effect>
@@ -29,8 +29,8 @@
                <HBox fx:id="upperRightHBox" prefHeight="300.0" prefWidth="800.0" spacing="10.0">
                   <VBox fx:id="handVBox" prefHeight="300.0" prefWidth="150.0" spacing="10.0">
                      <StackPane fx:id="handComponent" prefHeight="150.0" prefWidth="150.0" styleClass="gt-slot" />
-                     <Button fx:id="rotateButton" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="Rotate" />
-                     <Button fx:id="pickNewTile" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="New tile" />
+                     <Button fx:id="rotateButton" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="%building.rotate" />
+                     <Button fx:id="pickNewTile" mnemonicParsing="false" maxWidth="Infinity" styleClass="gt-button, gt-button-compact" text="%building.newTile" />
                   </VBox>
                   <StackPane fx:id="upperRightStackPane" prefHeight="300.0" prefWidth="650.0" />
                </HBox>

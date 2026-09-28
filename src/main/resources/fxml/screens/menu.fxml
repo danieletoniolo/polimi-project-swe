@@ -19,12 +19,12 @@
          <Image url="@../../image/misc/title.png" />
       </ImageView>
       <VBox fx:id="rightVBox" alignment="TOP_RIGHT" prefHeight="800.0" prefWidth="750.0" spacing="20.0" styleClass="gt-transparent">
-         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="Available lobbies" textAlignment="CENTER">
+         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="%menu.lobbies" textAlignment="CENTER">
             <effect>
                <DropShadow />
             </effect>
          </Label>
-         <Button fx:id="createLobbyButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0" prefWidth="100.0" styleClass="gt-button" text="New lobby" textAlignment="CENTER" textFill="white">
+         <Button fx:id="createLobbyButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0" prefWidth="100.0" styleClass="gt-button" text="%menu.newLobby" textAlignment="CENTER" textFill="white">
             <effect>
                <DropShadow />
             </effect>

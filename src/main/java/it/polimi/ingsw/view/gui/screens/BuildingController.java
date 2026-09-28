@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.cheatCode.CheatCode;
 import it.polimi.ingsw.event.game.clientToServer.deck.PickLeaveDeck;
@@ -194,12 +195,12 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         // Initialize lower buttons and interactions
 
-        Button placeMarkerButton = new Button("Place marker");
+        Button placeMarkerButton = new Button(I18n.get("building.placeMarker"));
         placeMarkerButton.getStyleClass().add("gt-button");
         placeMarkerButton.setOnMouseClicked(_ -> showMarkerPositionSelector());
         lowerHBox.getChildren().add(placeMarkerButton);
 
-        Button flipTimerButton = new Button("Flip timer");
+        Button flipTimerButton = new Button(I18n.get("building.flipTimer"));
         flipTimerButton.getStyleClass().add("gt-button");
         flipTimerButton.setOnMouseClicked(_ -> {
             Requests.send(() -> FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID())));
@@ -208,7 +209,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         int numOfButtons = mm.getOtherPlayers().size() + 2;
         for (PlayerDataView playerDataView : mm.getOtherPlayers()) {
-            Button playerButton = new Button("View " + playerDataView.getUsername() + "'s spaceship");
+            Button playerButton = new Button(I18n.get("common.viewShip", playerDataView.getUsername()));
             playerButton.getStyleClass().add("gt-button");
             playerButton.setOnMouseClicked(_ -> showOtherPlayer(playerDataView));
             playerButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(numOfButtons));
@@ -219,7 +220,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         // Initialize upper buttons and interactions
 
-        rotateButton.setText("Rotate");
+        rotateButton.setText(I18n.get("building.rotate"));
         rotateButton.setOnMouseClicked(_ -> {
             Requests.send(() -> RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(MiniModel.getInstance().getUserID(), mm.getClientPlayer().getHand().getID())));
         });
@@ -267,7 +268,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         deckVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.8));
         deckVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.7));
 
-        Label titleLabel = new Label("Deck Cards");
+        Label titleLabel = new Label(I18n.get("building.deckCards"));
         titleLabel.getStyleClass().add("gt-title-small");
         titleLabel.setEffect(new DropShadow());
 
@@ -286,7 +287,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
             cardsHBox.getChildren().add(cardContainer);
         }
 
-        Button closeButton = new Button("Close");
+        Button closeButton = new Button(I18n.get("common.close"));
         closeButton.setPrefSize(200, 60);
         closeButton.getStyleClass().add("gt-button-danger");
         closeButton.setOnAction(_ -> {
@@ -335,7 +336,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         selectorVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.5));
         selectorVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.6));
 
-        Label titleLabel = new Label("Select Marker Position");
+        Label titleLabel = new Label(I18n.get("validation.selectMarkerPosition"));
         titleLabel.getStyleClass().add("gt-title-small");
         titleLabel.setEffect(new DropShadow());
 
@@ -343,7 +344,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         buttonsVBox.setAlignment(Pos.CENTER);
 
         for (int i = 1; i <= 4; i++) {
-            Button positionButton = new Button("Position " + i);
+            Button positionButton = new Button(I18n.get("common.position", i));
             positionButton.setPrefSize(300, 60);
             positionButton.getStyleClass().add("gt-button");
 
@@ -356,7 +357,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
             buttonsVBox.getChildren().add(positionButton);
         }
 
-        Button cancelButton = new Button("Cancel");
+        Button cancelButton = new Button(I18n.get("common.cancel"));
         cancelButton.setPrefSize(300, 60);
         cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOverlay(markerSelectorPane));

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.goods.ExchangeGoods;
 import it.polimi.ingsw.event.game.clientToServer.goods.SwapGoods;
@@ -144,7 +145,7 @@ class GoodsSelection {
 
         if (mode == 0 || mode == 1) {
             // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods from " + (mode == 0 ? "first" : "second") + " cabin:");
+            Label titleLabel = new Label(I18n.get(mode == 0 ? "goods.selectFromFirst" : "goods.selectFromSecond"));
             titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
@@ -163,7 +164,7 @@ class GoodsSelection {
             buttonsBox.setAlignment(Pos.CENTER);
 
             // Create confirm button
-            Button confirmButton = new Button("Confirm");
+            Button confirmButton = new Button(I18n.get("common.confirm"));
             confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 if (mode == 0) {
@@ -206,7 +207,7 @@ class GoodsSelection {
                 screen.hideOptions(newSelectGoodsPane);
             });
             // Create cancel button
-            Button cancelButton = new Button("Cancel");
+            Button cancelButton = new Button(I18n.get("common.cancel"));
             cancelButton.getStyleClass().add("gt-button-danger");
             cancelButton.setOnAction(_ -> screen.hideOptions(newSelectGoodsPane));
 
@@ -220,7 +221,7 @@ class GoodsSelection {
 
         if (mode == 2) {
             // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to DROP:");
+            Label titleLabel = new Label(I18n.get("goods.selectDrop"));
             titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
@@ -239,7 +240,7 @@ class GoodsSelection {
             buttonsBox.setAlignment(Pos.CENTER);
 
             // Create confirm button
-            Button confirmButton = new Button("Drop");
+            Button confirmButton = new Button(I18n.get("goods.drop"));
             confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 storageID = storage.getID();
@@ -268,7 +269,7 @@ class GoodsSelection {
 
         if (mode == 3) {
             // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to GET:");
+            Label titleLabel = new Label(I18n.get("goods.selectGet"));
             titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
@@ -287,7 +288,7 @@ class GoodsSelection {
             buttonsBox.setAlignment(Pos.CENTER);
 
             // Create confirm button
-            Button confirmButton = new Button("Pick");
+            Button confirmButton = new Button(I18n.get("goods.pick"));
             confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 int i = 0;
@@ -333,7 +334,7 @@ class GoodsSelection {
 
         if (mode == 4) {
             // Create a title label with a drop shadow effect
-            Label titleLabel = new Label("Select goods to GET:");
+            Label titleLabel = new Label(I18n.get("goods.selectGet"));
             titleLabel.getStyleClass().add("gt-heading");
             titleLabel.setEffect(new DropShadow());
 
@@ -352,7 +353,7 @@ class GoodsSelection {
             buttonsBox.setAlignment(Pos.CENTER);
 
             // Create confirm button
-            Button confirmButton = new Button("Pick");
+            Button confirmButton = new Button(I18n.get("goods.pick"));
             confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 for (Node node : goods.getChildren()) {
@@ -398,8 +399,8 @@ class GoodsSelection {
      * Creates and displays the UI element that allows the user to choose goods to be penalized.
      */
     void activePenaltyGoods() {
-        Button choosePenaltyGoods = new Button("Choose penalty goods");
-        Button sendGoodsPenalty = new Button("Send penalty goods");
+        Button choosePenaltyGoods = new Button(I18n.get("goods.choosePenalty"));
+        Button sendGoodsPenalty = new Button(I18n.get("goods.sendPenalty"));
 
         sendGoodsPenalty.setOnMouseClicked(_ -> {
             Requests.send(

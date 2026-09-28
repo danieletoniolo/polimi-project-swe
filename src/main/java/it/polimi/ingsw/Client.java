@@ -5,6 +5,7 @@ import it.polimi.ingsw.event.NetworkTransceiver;
 import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.network.rmi.RMIConnection;
 import it.polimi.ingsw.network.tcp.TCPConnection;
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.EventHandlerClient;
 import it.polimi.ingsw.view.Manager;
@@ -39,13 +40,16 @@ public class Client {
      * @throws IOException if an I/O error occurs during terminal initialization
      */
     public static void main(String[] args) throws IOException {
+        // Before anything is printed: the very first prompt is already a translated string.
+        I18n.fromArguments(args);
+
         Terminal terminal;
         try {
             terminal = TerminalBuilder.builder()
                     .system(true)
                     .build();
         } catch (Exception e) {
-            System.err.println("Creation terminal error: " + e.getMessage());
+            System.err.println(I18n.get("client.terminalError", e.getMessage()));
             return;
         }
         Parser parser = new Parser(terminal);
@@ -66,17 +70,17 @@ public class Client {
 
         String tuiOrGui;
         do {
-            tuiOrGui = parser.readNickname("Choose 'tui' or 'gui': ", row++);
+            tuiOrGui = parser.readNickname(I18n.get("client.chooseInterface"), row++);
             if (!tuiOrGui.equals("tui") && !tuiOrGui.equals("gui")) {
-                TerminalUtils.printLine("Invalid input. Please enter 'tui' or 'gui'.", row--);
+                TerminalUtils.printLine(I18n.get("client.invalidInterface"), row--);
             }
         } while (!tuiOrGui.equals("tui") && !tuiOrGui.equals("gui"));
 
         String rmiOrSocket;
         do {
-            rmiOrSocket = parser.readNickname("Choose 'rmi' or 'tcp': ", row++);
+            rmiOrSocket = parser.readNickname(I18n.get("client.chooseTransport"), row++);
             if (!rmiOrSocket.equals("rmi") && !rmiOrSocket.equals("tcp")) {
-                TerminalUtils.printLine("Invalid input. Please enter 'rmi' or 'tcp'.", row--);
+                TerminalUtils.printLine(I18n.get("client.invalidTransport"), row--);
             }
         } while (!rmiOrSocket.equals("rmi") && !rmiOrSocket.equals("tcp"));
 
@@ -90,7 +94,7 @@ public class Client {
 
         new EventHandlerClient(transceiver, ui);
 
-        String address = parser.readNickname("IP Address: ", row++);
+        String address = parser.readNickname(I18n.get("client.address"), row++);
         /*
         System.out.print("Enter IP: ");
         String address = sc.nextLine();

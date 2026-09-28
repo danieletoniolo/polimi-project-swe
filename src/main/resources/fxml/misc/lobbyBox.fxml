@@ -20,7 +20,7 @@
          <Label fx:id="lobbyLevel" text="LOBBY_LEVEL" textFill="black"/>
       </VBox>
       <VBox fx:id="leftVBox" alignment="TOP_RIGHT">
-         <Label fx:id="numberOfPlayerDescription" text="Number of player" textFill="black"/>
+         <Label fx:id="numberOfPlayerDescription" text="%lobby.playerCount" textFill="black"/>
          <Label fx:id="numberOfPlayer" prefHeight="29.0" prefWidth="39.0" text="0/4" textFill="black">
          </Label>
       </VBox>

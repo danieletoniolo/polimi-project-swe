@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -126,7 +127,7 @@ public class RewardController implements MiniModelObserver, Initializable{
         allPlayers.addAll(MiniModel.getInstance().getOtherPlayers());
         allPlayers.sort((p1, p2) -> Integer.compare(p2.getCoins(), p1.getCoins()));
 
-        nextRankButton.setText("Next ranking");
+        nextRankButton.setText(I18n.get("reward.nextRanking"));
         nextRankButton.setOnAction(_ -> {
             Requests.send(() -> EndTurn.requester(Client.transceiver, new Object())
                     .request(new EndTurn(MiniModel.getInstance().getUserID())));

@@ -7,6 +7,7 @@ import it.polimi.ingsw.view.gui.GuiManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import it.polimi.ingsw.utils.I18n;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -96,7 +97,7 @@ public class MessageController implements Initializable {
         try {
             Window owner = GuiManager.getScene().getWindow();
             // Load the FXML file for the message popup
-            FXMLLoader loader = new FXMLLoader(MessageController.class.getResource(path));
+            FXMLLoader loader = new FXMLLoader(MessageController.class.getResource(path), I18n.bundle());
             StackPane messagePane = loader.load();
             MessageController controller = loader.getController();
             controller.setMessage(message);

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.CreateLobby;
@@ -364,7 +365,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
 
         // Create a title label with a drop shadow effect
-        Label titleLabel = new Label("Create New Lobby");
+        Label titleLabel = new Label(I18n.get("menu.createLobby"));
         titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
@@ -373,14 +374,14 @@ public class MenuController implements MiniModelObserver, Initializable {
         ComboBox<String> levelCombo = new ComboBox<>();
         levelCombo.getItems().addAll("Learning", "Second");
         levelCombo.setValue("Learning");
-        levelCombo.setPromptText("Select Level");
+        levelCombo.setPromptText(I18n.get("menu.selectLevel"));
         levelCombo.setMaxWidth(newLobbyOptionsVBox.getMaxWidth() * 0.8);
 
         // ComboBox for number of players
         ComboBox<Integer> playersCombo = new ComboBox<>();
         playersCombo.getItems().addAll(2, 3, 4);
         playersCombo.setValue(4);
-        playersCombo.setPromptText("Number of Players");
+        playersCombo.setPromptText(I18n.get("menu.numberOfPlayers"));
         playersCombo.setMaxWidth(newLobbyOptionsVBox.getMaxWidth() * 0.8);
 
         // Buttons box to hold the confirm and cancel buttons
@@ -388,7 +389,7 @@ public class MenuController implements MiniModelObserver, Initializable {
         buttonsBox.setAlignment(Pos.CENTER);
 
         // Create confirm button
-        Button confirmButton = new Button("Create");
+        Button confirmButton = new Button(I18n.get("common.create"));
         confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnAction(_ -> {
             String selectedLevel = levelCombo.getValue();
@@ -398,7 +399,7 @@ public class MenuController implements MiniModelObserver, Initializable {
         });
 
         // Create cancel button
-        Button cancelButton = new Button("Cancel");
+        Button cancelButton = new Button(I18n.get("common.cancel"));
         cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideNewLobbyOptions());
 
@@ -406,9 +407,9 @@ public class MenuController implements MiniModelObserver, Initializable {
 
         // Add all components to the VBox
         newLobbyOptionsVBox.getChildren().addAll(titleLabel,
-                new Label("Level:"),
+                new Label(I18n.get("menu.levelLabel")),
                 levelCombo,
-                new Label("Number of Players:"),
+                new Label(I18n.get("common.numberOfPlayers")),
                 playersCombo,
                 buttonsBox);
 

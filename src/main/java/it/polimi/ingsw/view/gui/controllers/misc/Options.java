@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Animations;
@@ -39,6 +40,9 @@ public final class Options {
     /** The width every setting's name gets, so the controls beside them line up. */
     private static final double LABEL_WIDTH = 90;
 
+    /** Set when the language changes, so the panel survives the screen being loaded again. */
+    private static boolean reopen;
+
     private Options() {
     }
 
@@ -55,6 +59,11 @@ public final class Options {
         cog.setOnAction(_ -> show(root));
 
         root.getChildren().add(cog);
+        if (reopen) {
+            // The language changed a moment ago and the screen was rebuilt underneath the panel.
+            reopen = false;
+            show(root);
+        }
         StackPane.setAlignment(cog, Pos.TOP_RIGHT);
         StackPane.setMargin(cog, new javafx.geometry.Insets(10, 14, 0, 0));
         cog.toFront();
@@ -75,13 +84,13 @@ public final class Options {
         panel.setMaxWidth(PANEL_WIDTH);
         panel.setMaxHeight(VBox.USE_PREF_SIZE);
 
-        Label title = new Label("Options");
+        Label title = new Label(I18n.get("options.title"));
         title.getStyleClass().add("gt-title-small");
 
         CheckBox sound = new CheckBox();
         sound.getStyleClass().add("gt-toggle");
         sound.setSelected(Sounds.isEnabled());
-        HBox soundRow = new HBox(12, name("Sound"), sound);
+        HBox soundRow = new HBox(12, name(I18n.get("options.sound")), sound);
         soundRow.setAlignment(Pos.CENTER_LEFT);
 
         Slider volume = new Slider(0, 1, Sounds.getVolume());
@@ -92,7 +101,7 @@ public final class Options {
         reading.getStyleClass().add("gt-label-dim");
         reading.setMinWidth(50);
 
-        HBox volumeRow = new HBox(12, name("Volume"), volume, reading);
+        HBox volumeRow = new HBox(12, name(I18n.get("options.volume")), volume, reading);
         volumeRow.setAlignment(Pos.CENTER_LEFT);
 
         volume.valueProperty().addListener((_, _, value) -> {
@@ -111,13 +120,28 @@ public final class Options {
         });
         volumeRow.setDisable(!Sounds.isEnabled());
 
-        Button close = new Button("Close");
+        HBox languageRow = new HBox(8, name(I18n.get("options.language")));
+        languageRow.setAlignment(Pos.CENTER_LEFT);
+        for (Locale choice : I18n.supported()) {
+            Button pick = new Button(displayName(choice));
+            pick.getStyleClass().addAll(choice.equals(I18n.getLocale()) ? "gt-button" : "gt-outline",
+                    "gt-button-compact");
+            pick.setOnAction(_ -> {
+                // The panel is put away first: the screen underneath is about to be loaded again
+                // in the new language, and it takes the old panel with it.
+                reopen = true;
+                dismiss(parent, overlay);
+                I18n.setLocale(choice);
+            });
+            languageRow.getChildren().add(pick);
+        }
+
+        Button close = new Button(I18n.get("common.close"));
         close.setPrefWidth(160);
         close.getStyleClass().add("gt-button-confirm");
         close.setOnAction(_ -> dismiss(parent, overlay));
 
-        // The language selector belongs in this panel too, once there is a second language.
-        panel.getChildren().addAll(title, soundRow, volumeRow, close);
+        panel.getChildren().addAll(title, soundRow, volumeRow, languageRow, close);
         overlay.getChildren().add(panel);
         StackPane.setAlignment(panel, Pos.CENTER);
 
@@ -150,6 +174,12 @@ public final class Options {
         out.setToValue(0);
         out.setOnFinished(_ -> parent.getChildren().remove(overlay));
         out.play();
+    }
+
+    /** A language under its own name, so someone looking for Italian reads "Italiano". */
+    private static String displayName(Locale locale) {
+        String name = locale.getDisplayLanguage(locale);
+        return name.substring(0, 1).toUpperCase(locale) + name.substring(1);
     }
 
     /** A setting's name, at the width they all share so the controls beside them line up. */

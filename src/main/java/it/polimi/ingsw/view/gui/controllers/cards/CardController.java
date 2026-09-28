@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.utils.Logger;
@@ -103,10 +104,7 @@ public class CardController implements MiniModelObserver, Initializable {
      * Reacts to changes in the CardView model.
      * This method updates the card image based on the current state of the card.
      */
-    // The card artwork exists per language because the titles are painted into it. Only the
-    // backs are shared, since they carry no text. This becomes a setting rather than a constant
-    // once the interface itself is translated.
-    private static final String CARD_LANGUAGE = "en";
+
 
     /** The face currently on show, so a redraw is told apart from a turn. */
     private String shown;
@@ -124,7 +122,9 @@ public class CardController implements MiniModelObserver, Initializable {
                         default -> throw new IllegalStateException("Unexpected value: " + cardView.getLevel());
                     };
                 } else {
-                    path = "/image/card/" + CARD_LANGUAGE + "/" + cardView.getID() + ".jpg";
+                    // The titles are painted into the artwork, so each language has its own forty
+                    // images. Only the backs are shared, since they carry no text.
+                    path = "/image/card/" + I18n.getLocale().getLanguage() + "/" + cardView.getID() + ".jpg";
                 }
                 Image img = Assets.image(path);
                 // react() runs on every model change, so only an actual change of face is a turn.

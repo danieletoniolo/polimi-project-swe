@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.PlaceMarker;
@@ -169,7 +170,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
             }
 
             if (mm.getClientPlayer().getShip().getFragments() != null && mm.getClientPlayer().getShip().getFragments().size() > 1) {
-                Button chooseFragments = new Button("Choose fragments");
+                Button chooseFragments = new Button(I18n.get("cards.chooseFragments"));
 
                 chooseFragments.setOnMouseClicked(_ -> {
                     List<Color> colors = new ArrayList<>();
@@ -245,9 +246,9 @@ public class ValidationController implements MiniModelObserver, Initializable {
                     }
                 }
 
-                Button destroyComponentsButton = new Button("Destroy");
-                Button cancelSelectionButton = new Button("Cancel");
-                Button placeMarkerButton = new Button("Place Marker");
+                Button destroyComponentsButton = new Button(I18n.get("validation.destroy"));
+                Button cancelSelectionButton = new Button(I18n.get("common.cancel"));
+                Button placeMarkerButton = new Button(I18n.get("validation.placeMarker"));
 
                 onScreenButtons.add(destroyComponentsButton);
                 onScreenButtons.add(cancelSelectionButton);
@@ -314,15 +315,15 @@ public class ValidationController implements MiniModelObserver, Initializable {
                 }
             }
 
-            Button endTurnButton = new Button("Confirm changes");
+            Button endTurnButton = new Button(I18n.get("validation.confirmChanges"));
 
             endTurnButton.setOnMouseClicked(_ -> {
                 if (!placedMarker && !found) {
-                    MessageController.showErrorMessage("You need to place the marker");
+                    MessageController.showErrorMessage(I18n.get("validation.needMarker"));
                 } else {
                     Requests.send(
                             () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                            () -> MessageController.showInfoMessage("Confirmed changes"),
+                            () -> MessageController.showInfoMessage(I18n.get("validation.confirmed")),
                             this::error);
                 }
             });
@@ -331,7 +332,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
 
             for (PlayerDataView player : mm.getOtherPlayers()) {
-                Button otherButtonPlayer = new Button("View " + player.getUsername() + "'s spaceship");
+                Button otherButtonPlayer = new Button(I18n.get("common.viewShip", player.getUsername()));
                 otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
                 onScreenButtons.add(otherButtonPlayer);
             }
@@ -366,7 +367,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
         selectorVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.5));
         selectorVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.6));
 
-        Label titleLabel = new Label("Select Marker Position");
+        Label titleLabel = new Label(I18n.get("validation.selectMarkerPosition"));
         titleLabel.getStyleClass().add("gt-title-small");
         titleLabel.setEffect(new DropShadow());
 
@@ -374,7 +375,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
         buttonsVBox.setAlignment(Pos.CENTER);
 
         for (int i = 1; i <= 4; i++) {
-            Button positionButton = new Button("Position " + i);
+            Button positionButton = new Button(I18n.get("common.position", i));
             positionButton.setPrefSize(300, 60);
             positionButton.getStyleClass().add("gt-button");
 
@@ -387,7 +388,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
             buttonsVBox.getChildren().add(positionButton);
         }
 
-        Button cancelButton = new Button("Cancel");
+        Button cancelButton = new Button(I18n.get("common.cancel"));
         cancelButton.setPrefSize(300, 60);
         cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOverlay(markerSelectorPane));

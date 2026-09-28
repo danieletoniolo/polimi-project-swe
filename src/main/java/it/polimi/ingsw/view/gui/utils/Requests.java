@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.utils;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.Requester;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.Event;
@@ -99,7 +100,7 @@ public final class Requests {
                 status = call.get();
             } catch (Throwable t) {
                 Logger.getInstance().logError("Request failed: " + t, true);
-                Platform.runLater(() -> MessageController.showErrorMessage("The server could not be reached"));
+                Platform.runLater(() -> MessageController.showErrorMessage(I18n.get("net.unreachable")));
                 return;
             }
             Platform.runLater(() -> {
@@ -130,7 +131,7 @@ public final class Requests {
                 status = call.get();
             } catch (Throwable t) {
                 Logger.getInstance().logError("Request failed: " + t, true);
-                Platform.runLater(() -> MessageController.showErrorMessage("The server could not be reached"));
+                Platform.runLater(() -> MessageController.showErrorMessage(I18n.get("net.unreachable")));
                 return;
             }
             Platform.runLater(() -> {

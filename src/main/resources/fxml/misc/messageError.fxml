@@ -35,7 +35,7 @@
       </Label>
       <Button fx:id="closeButton" mnemonicParsing="false"
               styleClass="gt-outline"
-              text="Chiudi" textFill="WHITE">
+              text="%common.close" textFill="WHITE">
          <font>
             <Font name="System Bold" size="13.0"/>
          </font>

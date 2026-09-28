@@ -205,9 +205,23 @@
 
 .gt-outline {
     -fx-background-color: transparent;
+    /* Without this the label falls back to JavaFX's near-black default, which on a transparent
+       button over a dark ground reads as barely-there grey. */
+    -fx-text-fill: -gt-text;
+    -fx-font-weight: bold;
     -fx-border-color: -gt-text;
     -fx-border-width: 2;
     -fx-border-radius: 10;
+    -fx-cursor: hand;
+}
+
+.gt-outline:hover {
+    -fx-background-color: rgba(232, 234, 246, 0.14);
+    -fx-border-color: -gt-gold;
+}
+
+.gt-outline:pressed {
+    -fx-background-color: rgba(232, 234, 246, 0.22);
 }
 
 .gt-scroll {

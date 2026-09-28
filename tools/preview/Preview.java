@@ -1,5 +1,6 @@
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import it.polimi.ingsw.utils.I18n;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -85,7 +86,7 @@ public class Preview {
                 : screen.contains("/") ? screen.substring(screen.indexOf('/') + 1) : screen;
         Stage stage = new Stage();
         try {
-            Parent root = FXMLLoader.load(Preview.class.getResource(path));
+            Parent root = new FXMLLoader(Preview.class.getResource(path), I18n.bundle()).load();
             Scene scene = isScreen ? new Scene(root, 1600, 900) : new Scene(root);
             if (!isScreen) {
                 scene.setFill(javafx.scene.paint.Color.web("#1A1240"));

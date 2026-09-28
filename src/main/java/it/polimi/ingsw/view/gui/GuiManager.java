@@ -28,6 +28,7 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.CardViewType;
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -92,6 +93,14 @@ public class GuiManager extends Application implements Manager {
      */
     public GuiManager() {
         root = new StackPane();
+        // A layout resolves its %keys when it is loaded, so the way to change language without
+        // restarting is to load the screen again. Every screen already rebuilds itself from the
+        // MiniModel on react(), and the cross fade hides the seam.
+        I18n.onChange(() -> {
+            if (currentScene != null) {
+                navigateTo(currentScene);
+            }
+        });
     }
 
     public static Scene getScene() {
@@ -106,7 +115,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void start(Stage stage) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/login.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/login.fxml"), I18n.bundle());
             root = loader.load();
 
             controller = loader.getController();
@@ -185,7 +194,7 @@ public class GuiManager extends Application implements Manager {
             this.navigateTo(GuiScene.LOBBY);
         }
         else {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has created a new lobby"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("lobby.created", data.nickname())));
             // controller.setMessage("Lobby " + data.lobbyName() + " created by " + data.nickname());
             controller.react();
         }
@@ -204,7 +213,7 @@ public class GuiManager extends Application implements Manager {
             this.navigateTo(GuiScene.LOBBY);
         }
         else {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has joined the lobby"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("lobby.joined", data.nickname())));
             controller.react();
         }
     }
@@ -222,7 +231,7 @@ public class GuiManager extends Application implements Manager {
             this.navigateTo(GuiScene.MENU);
         }
         else {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has left the lobby"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("lobby.left", data.nickname())));
             controller.react();
         }
     }
@@ -275,9 +284,9 @@ public class GuiManager extends Application implements Manager {
     public void notifyPickedLeftDeck(PickedLeftDeck data) {
         controller.react();
         if (data.usage() == 0) {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has picked deck " + (data.deckIndex() + 1)));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.deckPicked", data.nickname(), data.deckIndex() + 1)));
         } else if (data.usage() == 1) {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has left the deck " + (data.deckIndex() + 1)));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.deckLeft", data.nickname(), data.deckIndex() + 1)));
         }
     }
 
@@ -290,7 +299,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyDiceRolled(DiceRolled data) {
         rollDice = (mm.getNickname().equals(mm.getClientPlayer().getUsername()) ? "" : data.nickname() + " ") + "Rolled the dice: " + data.diceValue1() + " + " + data.diceValue2() + " = " + (data.diceValue1() + data.diceValue2());
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " rolled the dice: " + data.diceValue1() + " + " + data.diceValue2() + " = " + (data.diceValue1() + data.diceValue2())));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2())));
         controller.react();
     }
 
@@ -339,25 +348,25 @@ public class GuiManager extends Application implements Manager {
         if (mm.getNickname().equals(data.nickname())) {
             switch (data.penaltyType()) {
                 case 0:
-                    message = "You have to leave crew members";
+                    message = I18n.get("penalty.crew");
                     CardsGameController.actionCabins();
                     break;
                 case 1:
-                    message = "You have to discard goods";
+                    message = I18n.get("penalty.goods");
                     CardsGameController.actionDiscardGoods();
                     break;
                 case 2:
-                    message = "You have no more goods, you must discard batteries";
+                    message = I18n.get("penalty.batteries");
                     CardsGameController.actionDiscardBatteries();
                     break;
                 case 3:
-                    message = "New hit is coming! Good luck";
+                    message = I18n.get("penalty.hit");
                     CardsGameController.actionRollDice();
                     break;
             }
         } else {
             CardsGameController.resetActionState();
-            message = "Waiting for " + data.nickname() + " to manage the penalty";
+            message = I18n.get("penalty.waiting", data.nickname());
         }
         String finalMessage = message;
         Platform.runLater(() -> MessageController.showInfoMessage(finalMessage));
@@ -372,7 +381,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyForcingPlaceMarker(ForcingPlaceMarker data) {
         if (mm.getNickname().equals(data.nickname())) {
-            Platform.runLater(() -> MessageController.showInfoMessage("You have to place a marker on the board"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.placeMarker")));
         }
     }
 
@@ -386,7 +395,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyUpdateGoodsExchange(UpdateGoodsExchange data) {
         if (!data.exchangeData().isEmpty()) {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has modified own goods"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.goodsChanged", data.nickname())));
         }
         controller.react();
 
@@ -474,7 +483,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPlanetSelected(PlanetSelected data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has selected planet " + (data.planetNumber() + 1)));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.planetSelected", data.nickname(), data.planetNumber() + 1)));
     }
 
     /**
@@ -486,7 +495,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyCardPlayed(CardPlayed data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has accepted the card"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.cardAccepted", data.nickname())));
     }
 
     /**
@@ -516,14 +525,14 @@ public class GuiManager extends Application implements Manager {
             if (mm.getNickname().equals(data.nickname())) {
                 CardsGameController.waitingActionState();
             }
-            message = "It's a tie! Enemies lose interest... and seek a new target.";
+            message = I18n.get("combat.tie");
         } else if (data.enemyDefeat()) {
             if (mm.getNickname().equals(data.nickname())) {
                 CardsGameController.actionAccept();
             }
             // The guns won it, and it saved the whole table, so the whole table hears them.
             Sounds.play(Sound.CANNON);
-            message = data.nickname() + " has defeated enemies! Everyone is safe";
+            message = I18n.get("combat.defeated", data.nickname());
         } else {
             if (mm.getNickname().equals(data.nickname())) {
                 CardViewType cardViewType = mm.getShuffledDeckView().getDeck().peek().getCardViewType();
@@ -534,14 +543,14 @@ public class GuiManager extends Application implements Manager {
                     message = "";
                     CardsGameController.actionDiscardGoods();
                 } else if (cardViewType == CardViewType.PIRATES) {
-                    message = "You have lost the fight against pirates, prepare your defenses! At the end of the turn you will have to avoid their fires!";
+                    message = I18n.get("combat.lostPirates");
                 } else {
                     CardsGameController.waitingActionState();
-                    message = "Waiting for other players to play...";
+                    message = I18n.get("combat.waitingOthers");
                 }
             } else {
                 CardsGameController.waitingActionState();
-                message = data.nickname() + " has lost! Enemies are seeking a new target";
+                message = I18n.get("combat.lostOther", data.nickname());
             }
         }
 
@@ -572,7 +581,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyMoveMarker(MoveMarker data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has moved"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.moved", data.nickname())));
 
     }
 
@@ -584,7 +593,7 @@ public class GuiManager extends Application implements Manager {
      */
     @Override
     public void notifyRemoveMarker(RemoveMarker data) {
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has remove the marker"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.markerRemoved", data.nickname())));
     }
 
     /**
@@ -596,7 +605,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPlayerGaveUp(PlayerGaveUp data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has given up"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.gaveUp", data.nickname())));
     }
 
     /**
@@ -610,61 +619,61 @@ public class GuiManager extends Application implements Manager {
         String message;
 
         if (!mm.getNickname().equals(data.nickname())) {
-            message = "Waiting for " + data.nickname() + " to play";
+            message = I18n.get("turn.waiting", data.nickname());
             CardsGameController.waitingActionState();
         } else {
             // The turn was announced in a corner message and nowhere else.
             Platform.runLater(() -> Animations.highlight(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
-            message = "Your turn!";
+            message = I18n.get("turn.yours");
             CardView card = mm.getShuffledDeckView().getDeck().peek();
             switch (card.getCardViewType()) {
                 case OPENSPACE:
                     CardsGameController.actionEngine();
-                    message += " Select the double engine to use or end turn";
+                    message += " " + I18n.get("turn.engine");
                     break;
                 case SLAVERS:
                 case SMUGGLERS:
                 case PIRATES:
                     CardsGameController.actionCannon();
-                    message += " Select the double cannon to use or end turn";
+                    message += " " + I18n.get("turn.cannon");
                     break;
                 case STARDUST:
                     CardsGameController.resetActionState();
-                    message += " End turn in order to play the Stardust card";
+                    message += " " + I18n.get("turn.stardust");
                     break;
                 case EPIDEMIC:
                     CardsGameController.resetActionState();
-                    message += " End turn in order to play the Epidemic card";
+                    message += " " + I18n.get("turn.epidemic");
                     break;
                 case PLANETS:
                 case ABANDONEDSHIP:
                 case ABANDONEDSTATION:
                     CardsGameController.actionAccept();
-                    message += " Choose if accept the card! Otherwise, you can end your turn";
+                    message += " " + I18n.get("turn.accept");
                     break;
                 case METEORSSWARM:
                     CardsGameController.actionRollDice();
-                    message += " Roll the dice for all the player";
+                    message += " " + I18n.get("turn.rollDice");
                     break;
                 case COMBATZONE:
                     switch (mm.getCombatZonePhase()) {
                         case 0:
                             if (mm.getShuffledDeckView().getDeck().peek().getLevel() == 1) {
                                 CardsGameController.resetActionState();
-                                message += " Take the penalty! You are the player with the lowest number of crew";
+                                message += " " + I18n.get("turn.penaltyLowestCrew");
                             } else {
                                 CardsGameController.actionCannon();
-                                message += " Select the double cannon to use or end turn";
+                                message += " " + I18n.get("turn.cannon");
                             }
                             break;
                         case 1:
                             CardsGameController.actionEngine();
-                            message += " Select the double engine to use or end turn";
+                            message += " " + I18n.get("turn.engine");
                             break;
                         case 2:
                             if (mm.getShuffledDeckView().getDeck().peek().getLevel() == 1) {
                                 CardsGameController.actionCannon();
-                                message += " Select the double cannon to use or end turn";
+                                message += " " + I18n.get("turn.cannon");
                             } else {
                                 message = "";
                             }
@@ -701,7 +710,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyUpdateCoins(UpdateCoins data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " has updated coins"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.coinsUpdated", data.nickname())));
     }
 
     /**
@@ -727,10 +736,10 @@ public class GuiManager extends Application implements Manager {
         controller.react();
         StringBuilder message = new StringBuilder();
         if (data.nicknames().size() == 1) {
-            message.append(data.nicknames().getFirst()).append(" has the best looking ship!");
+            message.append(I18n.get("ship.bestSingle", data.nicknames().getFirst()));
         }
         else {
-            message.append("The best looking ships are:\n");
+            message.append(I18n.get("ship.bestMany")).append("\n");
             for (int i = 0; i < data.nicknames().size(); i++) {
                 message.append(data.nicknames().get(i));
                 if (i != data.nicknames().size() - 1) message.append(", ");
@@ -753,22 +762,22 @@ public class GuiManager extends Application implements Manager {
             switch (data.canProtect().getValue1()) {
                 case -1:
                     CardsGameController.actionCantProtect();
-                    message += " -> You can't protect from the hit";
+                    message += " -> " + I18n.get("protect.cannot");
                     break;
                 case 0:
                     CardsGameController.actionShield();
-                    message += " -> You can protect from the hit, select a battery to use";
+                    message += " -> " + I18n.get("protect.can");
                     break;
                 case 1:
                     CardsGameController.actionProtectionNotRequired();
-                    message += " -> You don't need to protect from the hit";
+                    message += " -> " + I18n.get("protect.notNeeded");
                     break;
             };
 
             String finalMessage = message;
             Platform.runLater(() -> MessageController.showInfoMessage(finalMessage));
         } else {
-            Platform.runLater(() -> MessageController.showInfoMessage(data.nickname() + " is deciding"));
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.deciding", data.nickname())));
         }
     }
 
@@ -851,7 +860,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyUpdateCrewMembers(UpdateCrewMembers data) {
         controller.react();
-        Platform.runLater(() -> MessageController.showInfoMessage("Crew on " + data.nickname() + "'s spaceship is changed"));
+        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.crewChanged", data.nickname())));
     }
 
     /**
@@ -868,7 +877,7 @@ public class GuiManager extends Application implements Manager {
             // The hourglass belongs to the table, not to a player: everyone hears it turn.
             Sounds.play(Sound.TIMER_FLIPPED);
             if (data.nickname() != null) {
-                Platform.runLater(() -> MessageController.showInfoMessage("Timer flipped by " + data.nickname()));
+                Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.timerFlipped", data.nickname())));
             }
         }
     }
@@ -927,7 +936,7 @@ public class GuiManager extends Application implements Manager {
             case FINISHED:
                 this.navigateTo(GuiScene.MENU);
                 countDownStarted = false;
-                Platform.runLater(() -> MessageController.showInfoMessage("You are back to the lobbies menu, a player disconnected or the game is over"));
+                Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.backToMenu")));
                 break;
         }
     }
@@ -959,7 +968,7 @@ public class GuiManager extends Application implements Manager {
     private void navigateTo(GuiScene target) {
         Platform.runLater(() -> {
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource(target.fxml));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(target.fxml), I18n.bundle());
                 Parent next = loader.load();
                 controller = loader.getController();
                 controller.react();

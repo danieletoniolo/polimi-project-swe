@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
@@ -406,14 +407,14 @@ public class LobbyController implements MiniModelObserver, Initializable {
      * Displays a countdown overlay when the game is about to start.
      * <p>
      * This method creates a semi-transparent overlay with a countdown label,
-     * which counts down from 10 seconds to "GO!". The overlay covers the entire
+     * which counts down from 10 seconds to I18n.get("lobby.go"). The overlay covers the entire
      * parent StackPane and dynamically adjusts its font size based on the main HBox height.
      * After the countdown, the overlay is removed and the resize listener is detached
      * to prevent memory leaks.
      */
     private void gameStarting() {
         // Show a countdown overlay when the game is starting
-        Label countdownLabel = new Label("The game will start in\n10");
+        Label countdownLabel = new Label(I18n.get("lobby.startingIn") + "\n10");
         countdownLabel.setAlignment(Pos.CENTER);
         countdownLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 
@@ -454,16 +455,16 @@ public class LobbyController implements MiniModelObserver, Initializable {
                 new javafx.animation.KeyFrame(duration, _ -> {
                     secondsLeft.decrementAndGet();
                     if (secondsLeft.get() > 0) {
-                        countdownLabel.setText("The game will start in\n" + secondsLeft.get());
+                        countdownLabel.setText(I18n.get("lobby.startingIn") + "\n" + secondsLeft.get());
                     } else {
-                        countdownLabel.setText("GO!");
+                        countdownLabel.setText(I18n.get("lobby.go"));
                     }
                 })
         );
 
         timeline.setCycleCount(10);
         timeline.setOnFinished(_ -> {
-            // Wait an extra second to show "GO!" before removing
+            // Wait an extra second to show I18n.get("lobby.go") before removing
             PauseTransition pause = new PauseTransition(Duration.seconds(1));
             pause.setOnFinished(_ -> {
                 parent.getChildren().remove(overlay);

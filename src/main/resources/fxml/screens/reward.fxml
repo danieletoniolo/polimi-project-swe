@@ -16,7 +16,7 @@
          <VBox alignment="CENTER" prefHeight="100.0" prefWidth="1300.0" maxWidth="1000.0" spacing="50.0" StackPane.alignment="CENTER"
                styleClass="gt-surface">
             <Label styleClass="gt-title" fx:id="titleLabel" alignment="CENTER" graphicTextGap="5.0" prefWidth="1300.0"
-                   text="Ranking" textAlignment="CENTER">
+                   text="%reward.ranking" textAlignment="CENTER">
                <font>
                   <Font name="System Bold" size="79.0"/>
                </font>
@@ -25,7 +25,7 @@
                </effect>
             </Label>
             <VBox fx:id="rankVBox" maxWidth="900.0" prefWidth="1200.0" spacing="20.0"/>
-            <Button fx:id="nextRankButton" mnemonicParsing="false" prefHeight="40.0" prefWidth="150.0" text="rankingButton"/>
+            <Button fx:id="nextRankButton" mnemonicParsing="false" prefHeight="40.0" prefWidth="150.0" text="%reward.nextRanking"/>
          </VBox>
       </StackPane>
    </Group>

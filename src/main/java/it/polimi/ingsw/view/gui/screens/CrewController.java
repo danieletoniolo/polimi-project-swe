@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ManageCrewMember;
@@ -114,12 +115,12 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         int HBoxTotalButtons = 1 + mm.getOtherPlayers().size();
 
-        endTurnButton = new Button("Confirm spaceship");
+        endTurnButton = new Button(I18n.get("crew.confirmShip"));
         endTurnButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(HBoxTotalButtons));
 
         lowerHBox.getChildren().addAll(endTurnButton);
         for (PlayerDataView player : mm.getOtherPlayers()) {
-            Button otherButtonPlayer = new Button("View " + player.getUsername() + "'s spaceship");
+            Button otherButtonPlayer = new Button(I18n.get("common.viewShip", player.getUsername()));
             otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
             otherButtonPlayer.prefWidthProperty().bind(lowerHBox.widthProperty().divide(HBoxTotalButtons));
             otherButtonPlayer.getStyleClass().add("gt-button");
@@ -128,7 +129,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         endTurnButton.setOnMouseClicked(_ -> {
             Requests.send(
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                    () -> MessageController.showInfoMessage("Waiting for other players to end their turn..."));
+                    () -> MessageController.showInfoMessage(I18n.get("crew.waitingOthers")));
         });
         endTurnButton.getStyleClass().add("gt-button");
     }
@@ -267,7 +268,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         newCrewOptionsVBox.maxHeightProperty().bind(newCrewOptionsVBox.prefHeightProperty());
 
         // Create a title label with a drop shadow effect
-        Label titleLabel = new Label("Select crew type");
+        Label titleLabel = new Label(I18n.get("crew.selectType"));
         titleLabel.getStyleClass().add("gt-heading");
         titleLabel.setEffect(new DropShadow());
 
@@ -276,14 +277,14 @@ public class CrewController implements MiniModelObserver, Initializable {
         ComboBox<String> crewType = new ComboBox<>();
         crewType.getItems().addAll("Human", "Brown alien", "Purple alien");
         crewType.setValue("Human");
-        crewType.setPromptText("Select crew type:");
+        crewType.setPromptText(I18n.get("crew.selectTypeColon"));
         crewType.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
 
         // ComboBox for add or remove of players
         ComboBox<String> modeChose = new ComboBox<>();
         modeChose.getItems().addAll("Add crew member", "Remove crew members");
         modeChose.setValue("Add crew member");
-        modeChose.setPromptText("Remove or add crew member:");
+        modeChose.setPromptText(I18n.get("crew.removeOrAdd"));
         modeChose.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
 
         // Buttons box to hold the confirm and cancel buttons
@@ -291,7 +292,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         buttonsBox.setAlignment(Pos.CENTER);
 
         // Create confirm button
-        Button confirmButton = new Button("Confirm");
+        Button confirmButton = new Button(I18n.get("common.confirm"));
         confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnMouseClicked(_ -> {
             String selectedLevel = crewType.getValue();
@@ -302,7 +303,7 @@ public class CrewController implements MiniModelObserver, Initializable {
         confirmButton.setOnAction(_ -> hideOptions());
 
         // Create cancel button
-        Button cancelButton = new Button("Cancel");
+        Button cancelButton = new Button(I18n.get("common.cancel"));
         cancelButton.getStyleClass().add("gt-button-danger");
         cancelButton.setOnAction(_ -> hideOptions());
 
@@ -310,9 +311,9 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         // Add all components to the VBox
         newCrewOptionsVBox.getChildren().addAll(titleLabel,
-                new Label("Crew type:"),
+                new Label(I18n.get("crew.typeLabel")),
                 crewType,
-                new Label("Number of Players:"),
+                new Label(I18n.get("common.numberOfPlayers")),
                 modeChose,
                 buttonsBox);
 

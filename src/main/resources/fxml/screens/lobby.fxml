@@ -18,7 +18,7 @@
          <Image url="@../../image/misc/title.png" />
       </ImageView>
       <VBox fx:id="rightVBox" alignment="TOP_RIGHT" prefHeight="800.0" prefWidth="750.0" spacing="20.0" styleClass="gt-transparent">
-         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="Available lobbies" textAlignment="CENTER">
+         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="%menu.lobbies" textAlignment="CENTER">
             <effect>
                <DropShadow />
             </effect>
@@ -27,7 +27,7 @@
             <Button fx:id="leaveLobbyButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0"
                     prefWidth="125.0"
                     styleClass="gt-button"
-                    text="LEAVE LOBBY" textAlignment="CENTER" textFill="white">
+                    text="%lobby.leave" textAlignment="CENTER" textFill="white">
                <effect>
                   <DropShadow/>
                </effect>
@@ -35,7 +35,7 @@
             <Button fx:id="readyOrNotButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0"
                     prefWidth="125.0"
                     styleClass="gt-button"
-                    text="READY" textAlignment="CENTER" textFill="white">
+                    text="%lobby.ready" textAlignment="CENTER" textFill="white">
                <effect>
                   <DropShadow/>
                </effect>
