@@ -15,6 +15,10 @@ import java.io.File;
 import java.net.URL;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Consumer;
+
+import it.polimi.ingsw.view.gui.controllers.misc.Options;
+import javafx.scene.layout.StackPane;
 
 /**
  * Renders the game's screens to PNG files without opening a window.
@@ -32,6 +36,19 @@ public class Preview {
     private static final List<String> PARTS = List.of(
             "misc/timerCountdown", "misc/messageInfo", "misc/messageError", "misc/lobbyBox",
             "cards/card", "components/battery", "components/cabin", "components/storage");
+
+    /**
+     * Panels that exist only in code, opened over a screen so they can be photographed as well.
+     *
+     * @param name   what to call the file
+     * @param screen the screen to open it over
+     * @param open   what opens it
+     */
+    private record Overlay(String name, String screen, Consumer<StackPane> open) {
+    }
+
+    private static final List<Overlay> OVERLAYS = List.of(
+            new Overlay("options", "menu", Options::show));
 
     public static void main(String[] args) throws Exception {
         File out = new File(args.length > 0 ? args[0] : "/tmp/preview");
@@ -54,14 +71,18 @@ public class Preview {
      * invisible stage, given a moment to settle, and only then photographed.
      */
     private static void next(File out, int index, CountDownLatch done) {
-        if (index >= SCREENS.size() + PARTS.size()) {
+        if (index >= SCREENS.size() + PARTS.size() + OVERLAYS.size()) {
             done.countDown();
             return;
         }
-        boolean isScreen = index < SCREENS.size();
-        String screen = isScreen ? SCREENS.get(index) : PARTS.get(index - SCREENS.size());
+        Overlay overlay = index >= SCREENS.size() + PARTS.size()
+                ? OVERLAYS.get(index - SCREENS.size() - PARTS.size()) : null;
+        boolean isScreen = index < SCREENS.size() || overlay != null;
+        String screen = overlay != null ? overlay.screen()
+                : isScreen ? SCREENS.get(index) : PARTS.get(index - SCREENS.size());
         String path = isScreen ? "/fxml/screens/" + screen + ".fxml" : "/fxml/" + screen + ".fxml";
-        String name = screen.contains("/") ? screen.substring(screen.indexOf('/') + 1) : screen;
+        String name = overlay != null ? overlay.name()
+                : screen.contains("/") ? screen.substring(screen.indexOf('/') + 1) : screen;
         Stage stage = new Stage();
         try {
             Parent root = FXMLLoader.load(Preview.class.getResource(path));
@@ -80,6 +101,15 @@ public class Preview {
                 stage.setHeight(900);
             }
             stage.show();
+
+            if (isScreen && root instanceof StackPane pane) {
+                // The cog is attached by the navigation, not by the layout, so the preview has to
+                // attach it too — otherwise the shots show a screen the game never displays.
+                Options.attachTo(pane);
+                if (overlay != null) {
+                    overlay.open().accept(pane);
+                }
+            }
 
             PauseTransition settle = new PauseTransition(Duration.millis(1400));
             settle.setOnFinished(_ -> {

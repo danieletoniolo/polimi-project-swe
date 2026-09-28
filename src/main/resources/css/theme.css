@@ -271,3 +271,76 @@
     -fx-border-radius: 10;
     -fx-border-style: segments(8, 6) line-cap round;
 }
+
+/* ---- Options ---------------------------------------------------------------------------------
+ * The controls the options panel needs. JavaFX dresses a slider and a check box in its own light
+ * grey by default, which on this dark ground looked like two pieces of a different application.
+ */
+
+/* The cog in the corner of every screen. Dim until the pointer finds it, so it stays out of the
+   way of the game. */
+
+.gt-gear {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 6;
+    -fx-cursor: hand;
+    -fx-opacity: 0.45;
+}
+
+.gt-gear:hover {
+    -fx-opacity: 1;
+}
+
+.gt-slider .track {
+    -fx-background-color: -gt-inactive;
+    -fx-background-radius: 4;
+    -fx-pref-height: 8;
+}
+
+.gt-slider .thumb {
+    -fx-background-color: -gt-amber;
+    -fx-border-color: -gt-gold;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 6, 0.2, 0, 1);
+}
+
+.gt-slider .thumb:hover {
+    -fx-background-color: -gt-gold;
+}
+
+.gt-slider:disabled .thumb {
+    -fx-background-color: -gt-muted;
+    -fx-border-color: -gt-muted;
+}
+
+.gt-toggle {
+    -fx-text-fill: -gt-text;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+.gt-toggle .box {
+    -fx-background-color: -gt-void;
+    -fx-border-color: -gt-bronze;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+}
+
+.gt-toggle:hover .box {
+    -fx-border-color: -gt-gold;
+}
+
+.gt-toggle:selected .box {
+    -fx-background-color: -gt-amber;
+    -fx-border-color: -gt-gold;
+}
+
+.gt-toggle:selected .mark {
+    -fx-background-color: -gt-ink;
+}

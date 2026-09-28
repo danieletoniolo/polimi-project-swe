@@ -19,6 +19,7 @@ import it.polimi.ingsw.event.game.serverToClient.timer.TimerFlipped;
 import it.polimi.ingsw.event.lobby.serverToClient.*;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
+import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
 import it.polimi.ingsw.view.miniModel.GamePhases;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -921,6 +922,11 @@ public class GuiManager extends Application implements Manager {
                 Parent next = loader.load();
                 controller = loader.getController();
                 controller.react();
+                // Every screen gets the options cog here, so no layout file has to ask for it and
+                // a screen added later cannot forget it.
+                if (next instanceof StackPane pane) {
+                    Options.attachTo(pane);
+                }
                 Animations.crossFade(scene, next);
                 root = next;
                 currentScene = target;
