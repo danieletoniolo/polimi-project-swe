@@ -15,6 +15,8 @@ import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyValue;
@@ -75,6 +77,9 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
 
     /** Breathes once time is nearly up; see {@link #LAST_SECONDS}. */
     private ScaleTransition pulse;
+
+    /** The last second that was beeped, so a catch-up redraw cannot beep it twice. */
+    private int beeped = -1;
 
     /** When the countdown starts drawing attention to itself. */
     private static final int LAST_SECONDS = 10;
@@ -205,6 +210,10 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
             // Running out: the ring turns and the whole thing breathes.
             arcProgress.setStroke(Color.web("#C4241A"));
             labelTimer.setStyle("-fx-text-fill: #C4241A;");
+            if (remainingSeconds != beeped) {
+                beeped = remainingSeconds;
+                Sounds.play(Sound.TIMER_URGENT);
+            }
             if (pulse == null) {
                 // Not timerGroup: its scale is the layout's, set by updateTimerPositionAndScale.
                 // Animating the same property fought it, and stopping the pulse reset the scale
@@ -214,6 +223,7 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
             }
         } else {
             stopPulse();
+            beeped = -1;
             arcProgress.setStroke(Color.web("#FECD0A"));
             labelTimer.setStyle(null);
         }

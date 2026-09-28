@@ -20,6 +20,8 @@ import it.polimi.ingsw.event.lobby.serverToClient.*;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
 import it.polimi.ingsw.view.miniModel.GamePhases;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -397,6 +399,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPickedTileFromBoard() {
         controller.react();
+        Sounds.play(Sound.TILE_PICKED);
     }
 
     /**
@@ -408,6 +411,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPickedTileFromSpaceShip(PickedTileFromSpaceship data) {
         controller.react();
+        own(data.nickname(), Sound.TILE_PICKED);
     }
 
     /**
@@ -419,6 +423,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPickedHiddenTile(String nickname) {
         controller.react();
+        own(nickname, Sound.TILE_PICKED);
 
     }
 
@@ -431,6 +436,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPlacedTileToBoard(PlacedTileToBoard data) {
         controller.react();
+        own(data.nickname(), Sound.TILE_PLACED);
 
     }
 
@@ -443,6 +449,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPlacedTileToReserve(PlacedTileToReserve data) {
         controller.react();
+        own(data.nickname(), Sound.TILE_PLACED);
 
     }
 
@@ -455,6 +462,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyPlacedTileToSpaceship(PlacedTileToSpaceship data) {
         controller.react();
+        own(data.nickname(), Sound.TILE_PLACED);
     }
 
     /**
@@ -513,6 +521,8 @@ public class GuiManager extends Application implements Manager {
             if (mm.getNickname().equals(data.nickname())) {
                 CardsGameController.actionAccept();
             }
+            // The guns won it, and it saved the whole table, so the whole table hears them.
+            Sounds.play(Sound.CANNON);
             message = data.nickname() + " has defeated enemies! Everyone is safe";
         } else {
             if (mm.getNickname().equals(data.nickname())) {
@@ -701,6 +711,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyRotatedTile(RotatedTile data) {
         controller.react();
+        own(data.nickname(), Sound.TILE_ROTATED);
     }
 
     /**
@@ -768,6 +779,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyComponentDestroyed(ComponentDestroyed data) {
         controller.react();
+        own(data.nickname(), Sound.HIT);
 
     }
 
@@ -846,8 +858,12 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyTimer(TimerFlipped data, boolean firstSecond) {
         controller.react();
-        if (firstSecond && data.nickname() != null) {
-            Platform.runLater(() -> MessageController.showInfoMessage("Timer flipped by " + data.nickname()));
+        if (firstSecond) {
+            // The hourglass belongs to the table, not to a player: everyone hears it turn.
+            Sounds.play(Sound.TIMER_FLIPPED);
+            if (data.nickname() != null) {
+                Platform.runLater(() -> MessageController.showInfoMessage("Timer flipped by " + data.nickname()));
+            }
         }
     }
 
@@ -891,11 +907,15 @@ public class GuiManager extends Application implements Manager {
                 this.navigateTo(GuiScene.CREW);
                 break;
             case CARDS:
+                // Either way a card has just been turned face up: the first one on entering the
+                // phase, and the next one on every state change that stays inside it.
+                Sounds.play(Sound.CARD_REVEALED);
                 if (currentScene != GuiScene.CARDS) {
                     this.navigateTo(GuiScene.CARDS);
                 }
                 break;
             case REWARD:
+                Sounds.play(Sound.REWARD);
                 this.navigateTo(GuiScene.REWARD);
                 break;
             case FINISHED:
@@ -903,6 +923,21 @@ public class GuiManager extends Application implements Manager {
                 countDownStarted = false;
                 Platform.runLater(() -> MessageController.showInfoMessage("You are back to the lobbies menu, a player disconnected or the game is over"));
                 break;
+        }
+    }
+
+    /**
+     * Plays an effect only when this player is the one who did it.
+     * <p>
+     * Four players build at the same time, and every one of their tiles arrives here. Without
+     * this the building phase would be a constant clatter of other people's work.
+     *
+     * @param nickname who the event is about
+     * @param sound    what to play if that is us
+     */
+    private void own(String nickname, Sound sound) {
+        if (mm.getNickname() != null && mm.getNickname().equals(nickname)) {
+            Sounds.play(sound);
         }
     }
 

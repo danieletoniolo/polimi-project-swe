@@ -1,5 +1,8 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
+
 import it.polimi.ingsw.view.gui.GuiManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -159,6 +162,8 @@ public class MessageController implements Initializable {
      * @param message The message text to be displayed in the popup window.
      */
     public static void showErrorMessage(String message) {
+        // Every refusal the server sends is shown here, so this is the one place to be heard.
+        Sounds.play(Sound.REFUSED);
         showMessage(message, "/fxml/misc/messageError.fxml");
     }
 }
