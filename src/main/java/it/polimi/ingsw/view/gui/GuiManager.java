@@ -613,6 +613,8 @@ public class GuiManager extends Application implements Manager {
             message = "Waiting for " + data.nickname() + " to play";
             CardsGameController.waitingActionState();
         } else {
+            // The turn was announced in a corner message and nowhere else.
+            Platform.runLater(() -> Animations.highlight(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
             message = "Your turn!";
             CardView card = mm.getShuffledDeckView().getDeck().peek();
             switch (card.getCardViewType()) {
@@ -780,6 +782,10 @@ public class GuiManager extends Application implements Manager {
     public void notifyComponentDestroyed(ComponentDestroyed data) {
         controller.react();
         own(data.nickname(), Sound.HIT);
+        if (mm.getNickname() != null && mm.getNickname().equals(data.nickname())) {
+            // Tiles simply vanished before. The ship now takes the blow where it is felt.
+            Platform.runLater(() -> Animations.shake(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
+        }
 
     }
 

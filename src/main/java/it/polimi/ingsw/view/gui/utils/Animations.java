@@ -2,7 +2,16 @@ package it.polimi.ingsw.view.gui.utils;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.util.Duration;
@@ -25,6 +34,21 @@ public final class Animations {
 
     /** One beat of the countdown's pulse, once time is running out. */
     public static final Duration PULSE = Duration.millis(500);
+
+    /** A marker travelling from one step of the route to another. */
+    public static final Duration TRAVEL = Duration.millis(320);
+
+    /** Half a card's turn: the face is swapped at the moment it is edge on. */
+    public static final Duration FLIP = Duration.millis(130);
+
+    /** A tile coming to rest on the hull. */
+    public static final Duration SETTLE = Duration.millis(140);
+
+    /** How long the ship rocks when it is struck. */
+    public static final Duration SHAKE = Duration.millis(60);
+
+    /** How long a glow lingers when it is someone's turn. */
+    public static final Duration HIGHLIGHT = Duration.millis(450);
 
     private static boolean swapping;
 
@@ -80,5 +104,105 @@ public final class Animations {
         pulse.setCycleCount(ScaleTransition.INDEFINITE);
         pulse.setInterpolator(Interpolator.EASE_BOTH);
         return pulse;
+    }
+
+    /**
+     * Moves a node as if it had travelled, after it has already been put in its new place.
+     * <p>
+     * A marker is not moved along the route: it is taken out of one step and added to another, so
+     * it used to appear at its destination with nothing in between. The offset is measured between
+     * the two steps, which are laid out already, rather than between the marker's own positions,
+     * which are not yet.
+     *
+     * @param node the node that has just been re-parented
+     * @param from the container it came from
+     * @param to   the container it is now in
+     */
+    public static void slideBetween(Node node, Node from, Node to) {
+        if (node.getScene() == null || from.getScene() == null || to.getScene() == null) {
+            return;
+        }
+        Bounds was = from.localToScene(from.getBoundsInLocal());
+        Bounds now = to.localToScene(to.getBoundsInLocal());
+        double dx = was.getMinX() + was.getWidth() / 2 - (now.getMinX() + now.getWidth() / 2);
+        double dy = was.getMinY() + was.getHeight() / 2 - (now.getMinY() + now.getHeight() / 2);
+        if (dx == 0 && dy == 0) {
+            return;
+        }
+        node.setTranslateX(dx);
+        node.setTranslateY(dy);
+        TranslateTransition slide = new TranslateTransition(TRAVEL, node);
+        slide.setToX(0);
+        slide.setToY(0);
+        slide.setInterpolator(Interpolator.EASE_BOTH);
+        slide.play();
+    }
+
+    /**
+     * Turns a card over, swapping its face halfway through.
+     * <p>
+     * Squeezing the width to nothing and back reads as a turn without needing a camera in the
+     * scene, which a real rotation about the vertical axis would.
+     *
+     * @param node the card
+     * @param swap what to show, run at the moment the card is edge on
+     */
+    public static void flip(Node node, Runnable swap) {
+        Timeline away = new Timeline(new KeyFrame(FLIP,
+                new KeyValue(node.scaleXProperty(), 0, Interpolator.EASE_IN)));
+        away.setOnFinished(_ -> swap.run());
+        Timeline back = new Timeline(new KeyFrame(FLIP,
+                new KeyValue(node.scaleXProperty(), 1, Interpolator.EASE_OUT)));
+        new SequentialTransition(away, back).play();
+    }
+
+    /**
+     * Drops a tile the last little way onto the hull, so it arrives rather than appears.
+     *
+     * @param node the tile
+     */
+    public static void settle(Node node) {
+        node.setScaleX(1.18);
+        node.setScaleY(1.18);
+        node.setOpacity(0.4);
+        new Timeline(new KeyFrame(SETTLE,
+                new KeyValue(node.scaleXProperty(), 1, Interpolator.EASE_OUT),
+                new KeyValue(node.scaleYProperty(), 1, Interpolator.EASE_OUT),
+                new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_OUT))).play();
+    }
+
+    /**
+     * Rocks a node, to say that something hit it.
+     *
+     * @param node the thing that was struck
+     */
+    public static void shake(Node node) {
+        double rest = node.getTranslateX();
+        Timeline knock = new Timeline(
+                new KeyFrame(SHAKE, new KeyValue(node.translateXProperty(), rest - 9, Interpolator.EASE_OUT)),
+                new KeyFrame(SHAKE.multiply(2), new KeyValue(node.translateXProperty(), rest + 7)),
+                new KeyFrame(SHAKE.multiply(3), new KeyValue(node.translateXProperty(), rest - 4)),
+                new KeyFrame(SHAKE.multiply(4), new KeyValue(node.translateXProperty(), rest, Interpolator.EASE_IN)));
+        knock.play();
+    }
+
+    /**
+     * Glows a node once, to say it is this player's turn.
+     * <p>
+     * A message said so and nothing on the board did, so whoever was looking at their ship
+     * rather than at the corner of the window missed it.
+     *
+     * @param node what to light up
+     */
+    public static void highlight(Node node) {
+        DropShadow glow = new DropShadow(0, Color.web("#FECD0A"));
+        glow.setSpread(0.4);
+        javafx.scene.effect.Effect had = node.getEffect();
+        node.setEffect(glow);
+        Timeline flare = new Timeline(
+                new KeyFrame(HIGHLIGHT, new KeyValue(glow.radiusProperty(), 38, Interpolator.EASE_OUT)),
+                new KeyFrame(HIGHLIGHT.multiply(3), new KeyValue(glow.radiusProperty(), 0, Interpolator.EASE_IN)));
+        flare.setOnFinished(_ -> node.setEffect(had));
+        flare.play();
     }
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.cards;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -107,6 +108,9 @@ public class CardController implements MiniModelObserver, Initializable {
     // once the interface itself is translated.
     private static final String CARD_LANGUAGE = "en";
 
+    /** The face currently on show, so a redraw is told apart from a turn. */
+    private String shown;
+
     @Override
     public void react() {
         Platform.runLater(() -> {
@@ -123,7 +127,13 @@ public class CardController implements MiniModelObserver, Initializable {
                     path = "/image/card/" + CARD_LANGUAGE + "/" + cardView.getID() + ".jpg";
                 }
                 Image img = Assets.image(path);
-                cardImage.setImage(img);
+                // react() runs on every model change, so only an actual change of face is a turn.
+                if (shown != null && !shown.equals(path)) {
+                    Animations.flip(cardImage, () -> cardImage.setImage(img));
+                } else {
+                    cardImage.setImage(img);
+                }
+                shown = path;
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.

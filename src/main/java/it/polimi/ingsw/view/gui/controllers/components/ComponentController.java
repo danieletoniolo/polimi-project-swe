@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.components;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -110,7 +111,12 @@ public class ComponentController implements MiniModelObserver, Initializable {
                 componentImage.setRotate(componentView.getClockWise() * 90);
 
                 // Set the image to the ImageView
+                boolean arriving = componentImage.getImage() == null;
                 componentImage.setImage(img);
+                if (arriving) {
+                    // The square was empty a moment ago: this tile has just been put there.
+                    Animations.settle(componentImage);
+                }
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.

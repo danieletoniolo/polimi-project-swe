@@ -5,8 +5,11 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import java.util.Map;
+import java.util.EnumMap;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.utils.Animations;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -88,6 +91,9 @@ public class BoardController implements MiniModelObserver, Initializable {
 
     /** Which flip the hourglass was last placed for, so it is only moved when it changes. */
     private int placedTimerFlip = -1;
+
+    /** Which step each marker was last drawn on, so a move can be shown as a move. */
+    private final Map<MarkerView, Integer> markerSteps = new EnumMap<>(MarkerView.class);
 
     /**
      * The original dimensions of the background image.
@@ -373,7 +379,15 @@ public class BoardController implements MiniModelObserver, Initializable {
 
                     // Add marker to the current step position
                     StackPane stepNode = (StackPane) stepsNodes.get(step);
-                    stepNode.getChildren().add(Nodes.of(marker));
+                    Node markerNode = Nodes.of(marker);
+                    stepNode.getChildren().add(markerNode);
+
+                    // A marker is taken out of one step and added to another, so it used to
+                    // appear at its destination with nothing in between.
+                    Integer was = markerSteps.put(marker, step);
+                    if (was != null && was != step) {
+                        Animations.slideBetween(markerNode, stepsNodes.get(was), stepNode);
+                    }
 
                     // Remove marker from the waiting area
                     ((StackPane) stepsNodes.get(numberOfSteps - marker.getValue() - 1)).getChildren().clear();
