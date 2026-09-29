@@ -131,7 +131,7 @@ public final class Options {
                 // in the new language, and it takes the old panel with it.
                 reopen = true;
                 dismiss(parent, overlay);
-                I18n.setLocale(choice);
+                I18n.chooseLocale(choice);
             });
             languageRow.getChildren().add(pick);
         }

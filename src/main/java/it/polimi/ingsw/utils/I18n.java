@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.prefs.Preferences;
 
 /**
  * What the game says, in the language it is being played in.
@@ -36,11 +37,17 @@ public final class I18n {
 
     private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
+    private static final Preferences PREFS = Preferences.userNodeForPackage(I18n.class);
+    private static final String LANGUAGE_KEY = "language";
+
     private static volatile Locale locale;
     private static volatile ResourceBundle bundle;
 
     static {
-        set(closest(Locale.getDefault()));
+        // What the player last chose wins over what the machine happens to be set to; a --lang on
+        // the command line wins over both, but only for that run.
+        String remembered = PREFS.get(LANGUAGE_KEY, null);
+        set(closest(remembered == null ? Locale.getDefault() : Locale.forLanguageTag(remembered)));
     }
 
     private I18n() {
@@ -61,7 +68,7 @@ public final class I18n {
     }
 
     /**
-     * Changes the language, and tells whoever is showing text to say it again.
+     * Changes the language for this run, and tells whoever is showing text to say it again.
      *
      * @param wanted the language to switch to; the nearest supported one is used
      */
@@ -72,6 +79,19 @@ public final class I18n {
         }
         set(target);
         LISTENERS.forEach(Runnable::run);
+    }
+
+    /**
+     * Changes the language and remembers it for next time.
+     * <p>
+     * Only a deliberate choice is kept: {@code --lang} is for one run, and a test switching
+     * languages has no business rewriting what the player picked.
+     *
+     * @param wanted the language the player chose
+     */
+    public static void chooseLocale(Locale wanted) {
+        PREFS.put(LANGUAGE_KEY, closest(wanted).toLanguageTag());
+        setLocale(wanted);
     }
 
     /**
