@@ -11,6 +11,6 @@
         <ImageView fx:id="titleImage" fitHeight="268.0" fitWidth="500.0" preserveRatio="true">
             <Image url="@../../image/misc/title.png" />
         </ImageView>
-        <TextField fx:id="usernameField" promptText="Enter a username" />
+        <TextField fx:id="usernameField" promptText="%login.username" styleClass="gt-field" />
     </VBox>
 </StackPane>
