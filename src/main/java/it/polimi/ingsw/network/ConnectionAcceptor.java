@@ -87,7 +87,9 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
             registry.bind("SERVER", this);
             serverSocket = new ServerSocket(TCPPort);
         } catch (Exception exception) {
-            throw new ConnectionException();
+            // A port already taken, a registry already up and a name already bound all arrived
+            // here as the same empty exception, so whoever caught it could not say what happened.
+            throw new ConnectionException(exception.toString(), exception);
         }
 
         startTcpAcceptor();
