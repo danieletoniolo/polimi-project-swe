@@ -6,6 +6,7 @@ import it.polimi.ingsw.network.exceptions.BadPortException;
 import it.polimi.ingsw.network.exceptions.SocketCreationException;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.GuiManager;
+import it.polimi.ingsw.view.gui.controllers.misc.CliCommandDialog;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import javafx.application.Platform;
@@ -86,6 +87,9 @@ public class ConnectController implements MiniModelObserver, Initializable {
 
         joinButton.setOnAction(_ -> join());
         addressField.setOnAction(_ -> join());
+
+        // Asked once, on the first launch of an installed game, and never again.
+        Platform.runLater(() -> CliCommandDialog.showIfDue(parent));
     }
 
     private void join() {

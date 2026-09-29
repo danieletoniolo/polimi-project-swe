@@ -20,6 +20,7 @@ import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * The settings panel, and the cog that opens it.
@@ -136,12 +137,17 @@ public final class Options {
             languageRow.getChildren().add(pick);
         }
 
+        // Only on an installed game: without an app image there is nothing to point a command at.
+        Optional<HBox> terminalRow = CliCommandRow.build(Options::name);
+
         Button close = new Button(I18n.get("common.close"));
         close.setPrefWidth(160);
         close.getStyleClass().add("gt-button-confirm");
         close.setOnAction(_ -> dismiss(parent, overlay));
 
-        panel.getChildren().addAll(title, soundRow, volumeRow, languageRow, close);
+        panel.getChildren().addAll(title, soundRow, volumeRow, languageRow);
+        terminalRow.ifPresent(panel.getChildren()::add);
+        panel.getChildren().add(close);
         overlay.getChildren().add(panel);
         StackPane.setAlignment(panel, Pos.CENTER);
 
@@ -183,7 +189,7 @@ public final class Options {
     }
 
     /** A setting's name, at the width they all share so the controls beside them line up. */
-    private static Label name(String text) {
+    static Label name(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("gt-label");
         label.setMinWidth(LABEL_WIDTH);
