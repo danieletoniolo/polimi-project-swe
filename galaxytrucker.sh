@@ -81,8 +81,14 @@ case "${COMMAND}" in
             if [ "${app}" = "Client" ]; then
                 EXTRA=(--add-launcher "galaxytrucker-tui=${SCRIPT_DIR}/packaging/tui.properties")
             fi
+            # One jar per image. --input takes a whole directory, so pointing it at target/libs
+            # put both jars in both images: 30 MB of the other half of the game, never loaded.
+            STAGE="${SCRIPT_DIR}/target/jpackage-input/${app}"
+            rm -rf "${STAGE}"
+            mkdir -p "${STAGE}"
+            cp "${SCRIPT_DIR}/target/libs/${app}.jar" "${STAGE}/"
             jpackage \
-                --input "${SCRIPT_DIR}/target/libs" \
+                --input "${STAGE}" \
                 --main-jar "${app}.jar" \
                 --main-class "it.polimi.ingsw.${app}" \
                 --type app-image \
