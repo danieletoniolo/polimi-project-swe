@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
@@ -62,7 +63,7 @@ public abstract class ModifyCrew implements TuiScreenView {
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
             options.add("View " + p.drawLineTui(0) + "'s spaceship");
         }
-        options.add("Close program");
+        options.add(I18n.get("tui.closeProgram"));
 
         totalLines = spaceShipView.getRowsToDraw() + 5;
         this.isNewScreen = true;
@@ -166,7 +167,7 @@ public abstract class ModifyCrew implements TuiScreenView {
      * @return The string to display before input.
      */
     protected String lineBeforeInput() {
-        return "Commands";
+        return I18n.get("tui.commands");
     }
 
     /**

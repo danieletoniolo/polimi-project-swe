@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.enemyActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -23,11 +24,11 @@ public class EnemyCards extends CardsGame {
      * information about the top enemy card in the deck.
      */
     public EnemyCards() {
-        super(List.of("Active cannons", "Do not engage cannon systems"));
+        super(List.of(I18n.get("tui.activeCannons"), I18n.get("tui.noCannons")));
         String info = switch (MiniModel.getInstance().getShuffledDeckView().getDeck().peek().getCardViewType()) {
-            case SMUGGLERS -> "Smuggler convoy inbound - prepare for contact!";
-            case PIRATES -> "Hostile ships detected – Space pirates approaching!";
-            case SLAVERS -> "Alert! Slaver raiders incoming!";
+            case SMUGGLERS -> I18n.get("tui.smugglers");
+            case PIRATES -> I18n.get("tui.pirates");
+            case SLAVERS -> I18n.get("tui.slavers");
             default -> "Error";
         };
         setMessage(info);

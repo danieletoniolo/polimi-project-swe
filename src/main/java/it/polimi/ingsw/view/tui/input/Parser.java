@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.input;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
 import org.javatuples.Pair;
 import org.jline.terminal.Terminal;
@@ -244,7 +245,7 @@ public class Parser {
             } catch (NumberFormatException e) {
                 return false;
             }
-            }, "Input is not valid, type 'row col' (ex: 10 5)");
+            }, I18n.get("tui.invalidCoordinateFormat"));
 
         if (input != null) {
             String[] parts = input.trim().split("\\s+");
@@ -264,7 +265,7 @@ public class Parser {
     public String readNickname(String prompt, int menuStartRow) {
         String input = getString(prompt, menuStartRow,
                 s -> s.matches("^[a-zA-Z0-9.]+$"),
-                "Invalid input. Use only letters and numbers, no spaces.");
+                I18n.get("tui.invalidNickname"));
         if (input != null) {
             return input;
         }

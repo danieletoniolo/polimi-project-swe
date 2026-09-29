@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
 
 /**
@@ -38,7 +39,7 @@ public class EpidemicView extends CardView {
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│     EPIDEMIC      │";
+            case 1 -> titleTui("card.epidemic");
             case 2 -> Clear;
             case 3 -> "│      ╭─────╮      │";
             case 4 -> "│      │(" + CrewView.HUMAN.drawTui() + " " + red +  CrewView.HUMAN.drawTui() + reset + ")│";

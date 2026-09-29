@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.cheatCode.CheatCode;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -23,16 +24,16 @@ public class CheatShipScreen extends Building {
     public CheatShipScreen() {
         super(new ArrayList<>(){{
             if (MiniModel.getInstance().getBoardView().getLevel().equals(LevelView.LEARNING)) {
-                add("Big flight");
-                add("Normal ship");
+                add(I18n.get("tui.cheatBigFlight"));
+                add(I18n.get("tui.cheatNormalShip"));
             }
             else{
-                add("Cabins");
-                add("Engine and cannons");
-                add("Invalid cannons and engine");
-                add("Fragments");
+                add(I18n.get("tui.cheatCabins"));
+                add(I18n.get("tui.cheatEngineCannons"));
+                add(I18n.get("tui.cheatInvalid"));
+                add(I18n.get("tui.cheatFragments"));
             }
-            add("Back");
+            add(I18n.get("common.back"));
         }});
     }
 
@@ -43,7 +44,7 @@ public class CheatShipScreen extends Building {
      */
     @Override
     protected String lineBeforeInput() {
-        return "You can now cheat or view other players' ships.";
+        return I18n.get("tui.cheatPrompt");
     }
 
     /**

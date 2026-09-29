@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 
 import java.util.List;
@@ -58,14 +59,14 @@ public class PiratesView extends CardView {
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│      PIRATES      │";
+            case 1 -> titleTui("card.pirates");
             case 2 -> Clear;
-            case 3 -> "│  StrengthReq: " + getCannonRequires();
+            case 3 -> "│  " + I18n.get("card.strengthReq") + ": " + getCannonRequires();
             case 4 -> "│  " + (currentHit == 0 ? drawCurrent() : " ") + " Hit1: " + hits.get(0).drawHitTui();
             case 5 -> "│  " + (currentHit == 1 ? drawCurrent() : " ") + " Hit2: " + hits.get(1).drawHitTui();
             case 6 -> "│  " + (currentHit == 2 ? drawCurrent() : " ") + " Hit3: " + hits.get(2).drawHitTui();
-            case 7 -> "│  Credit: " + getCredits();
-            case 8 -> "│   FlightDays: " + getFlightDays();
+            case 7 -> "│  " + I18n.get("card.credit") + ": " + getCredits();
+            case 8 -> "│   " + I18n.get("card.flightDays") + ": " + getFlightDays();
             case 9 -> Down;
             default -> null;
         });

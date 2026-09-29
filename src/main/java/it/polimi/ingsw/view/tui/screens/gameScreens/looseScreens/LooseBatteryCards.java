@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.looseScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.SetPenaltyLoss;
@@ -36,8 +37,8 @@ public class LooseBatteryCards extends CardsGame {
             spaceShipView.getMapBatteries().values().stream()
                     .filter(value -> value.getNumberOfBatteries() != 0)
                     .forEach(value -> add("(" + value.getRow() + " " + value.getCol() + ")"));
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
         if (batteryIDs == null) {
             batteryIDs = new ArrayList<>();
@@ -50,7 +51,7 @@ public class LooseBatteryCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a battery where to drop energy from:";
+        return I18n.get("tui.selectBatteryDrop");
     }
 
     /**
@@ -113,7 +114,7 @@ public class LooseBatteryCards extends CardsGame {
         for (Integer integer : batteryIDs) {
             line.append("(").append(spaceShipView.getMapBatteries().get(integer).getRow()).append(" ").append(spaceShipView.getMapBatteries().get(integer).getCol()).append(") ");
         }
-        setMessage("You are loosing batteries from " + line);
+        setMessage(I18n.get("tui.losingBatteries", line));
         return new LooseBatteryCards();
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.planetsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.planets.SelectPlanet;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -35,7 +36,7 @@ public class SelectPlanetCards extends CardsGame {
             for (int i = 0; i < ((PlanetsView) card).getNumberOfPlanets(); i++) {
                 add((i + 1) + "");
             }
-            add("Cancel");
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
     }
@@ -73,6 +74,6 @@ public class SelectPlanetCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a planet from the card:";
+        return I18n.get("tui.selectPlanet");
     }
 }

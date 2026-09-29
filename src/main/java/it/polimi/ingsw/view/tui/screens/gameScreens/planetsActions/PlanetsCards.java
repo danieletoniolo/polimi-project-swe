@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.planetsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.Play;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -22,8 +23,8 @@ public class PlanetsCards extends CardsGame {
      * Constructs a new PlanetsCards screen with options to accept or refuse the card.
      */
     public PlanetsCards() {
-        super(List.of("Accept", "Refuse"));
-        setMessage("You can now play on the planets, choose what to do!");
+        super(List.of(I18n.get("tui.accept"), I18n.get("tui.refuse")));
+        setMessage(I18n.get("tui.planets"));
     }
 
     /**

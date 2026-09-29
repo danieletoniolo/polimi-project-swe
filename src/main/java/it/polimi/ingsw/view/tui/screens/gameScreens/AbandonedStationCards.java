@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.Play;
@@ -22,7 +23,7 @@ public class AbandonedStationCards extends CardsGame {
      * Constructs the AbandonedStationCards screen with options to accept or refuse.
      */
     public AbandonedStationCards() {
-        super(List.of("Accept", "Refuse"));
+        super(List.of(I18n.get("tui.accept"), I18n.get("tui.refuse")));
     }
 
     /**
@@ -68,6 +69,6 @@ public class AbandonedStationCards extends CardsGame {
      */
     @Override
     public String lineBeforeInput() {
-        return "You have reached an abandoned station, wanna look for some goods?";
+        return I18n.get("tui.abandonedStation");
     }
 }

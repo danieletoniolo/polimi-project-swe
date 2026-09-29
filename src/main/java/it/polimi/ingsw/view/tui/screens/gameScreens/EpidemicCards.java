@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -21,8 +22,8 @@ public class EpidemicCards extends CardsGame {
      * Constructs the EpidemicCards screen with a specific message and option.
      */
     public EpidemicCards() {
-        super(List.of("Cut off infected crew members"));
-        setMessage("A terrible disease is on the ship, be careful!");
+        super(List.of(I18n.get("tui.cutInfected")));
+        setMessage(I18n.get("tui.epidemic"));
     }
 
     /**

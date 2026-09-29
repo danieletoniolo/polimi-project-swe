@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 
 import java.util.List;
@@ -49,11 +50,11 @@ public class AbandonedStationView extends CardView {
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│ ABANDONEDSTATION  │";
+            case 1 -> titleTui("card.abandonedStation");
             case 2,5,6,7 -> Clear;
-            case 3 -> "│  CrewRequired: " + crewRequired;
-            case 4 -> "│  Goods: " + printGoods();
-            case 8 -> "│   FlightDays: " + flightDays;
+            case 3 -> "│  " + I18n.get("card.crewRequired") + ": " + crewRequired;
+            case 4 -> "│  " + I18n.get("card.goods") + ": " + printGoods();
+            case 8 -> "│   " + I18n.get("card.flightDays") + ": " + flightDays;
             case 9 -> Down;
             default -> null;
         });

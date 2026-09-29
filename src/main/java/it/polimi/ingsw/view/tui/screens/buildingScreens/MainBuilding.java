@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.rotateTile.RotateTile;
 import it.polimi.ingsw.event.game.clientToServer.timer.FlipTimer;
@@ -28,16 +29,16 @@ public class MainBuilding extends Building {
      */
     public MainBuilding() {
         super(new ArrayList<>(){{
-            add("Pick tile");
-            add("Put tile");
-            add("Rotate tile");
+            add(I18n.get("tui.pickTile"));
+            add(I18n.get("tui.putTile"));
+            add(I18n.get("tui.rotateTile"));
             if (MiniModel.getInstance().getBoardView().getLevel().equals(LevelView.SECOND)) {
-                add("Pick deck");
+                add(I18n.get("tui.pickDeck"));
                 if (MiniModel.getInstance().getTimerView().getNumberOfFlips() < MiniModel.getInstance().getTimerView().getTotalFlips() - 1) {
-                    add("Flip timer");
+                    add(I18n.get("tui.flipTimer"));
                 }
             }
-            add("Place marker");
+            add(I18n.get("tui.placeMarker"));
         }});
     }
 

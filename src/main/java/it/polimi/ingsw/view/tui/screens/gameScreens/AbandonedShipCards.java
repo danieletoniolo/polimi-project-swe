@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.Play;
@@ -24,7 +25,7 @@ public class AbandonedShipCards extends CardsGame {
      * The options are "Accept" and "Refuse".
      */
     public AbandonedShipCards() {
-        super(List.of("Accept", "Refuse"));
+        super(List.of(I18n.get("tui.accept"), I18n.get("tui.refuse")));
     }
 
     /**
@@ -70,6 +71,6 @@ public class AbandonedShipCards extends CardsGame {
      */
     @Override
     public String lineBeforeInput() {
-        return "You have reached an abandoned ship, wanna look for some crew?";
+        return I18n.get("tui.abandonedShip");
     }
 }

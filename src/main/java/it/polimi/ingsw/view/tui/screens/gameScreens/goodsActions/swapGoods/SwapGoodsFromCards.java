@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.swapGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 
@@ -25,8 +26,8 @@ public class SwapGoodsFromCards extends ManagerSwapGoodCards {
                     add(good.drawTui());
                 }
             }
-            add("Done");
-            add("Cancel");
+            add(I18n.get("tui.done"));
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
     }
@@ -60,7 +61,7 @@ public class SwapGoodsFromCards extends ManagerSwapGoodCards {
         }
 
         if (selected == num) {
-            setMessage("You are swapping " + line + "from (" + fromStorage.getRow() + " " + fromStorage.getCol() + ")");
+            setMessage(I18n.get("tui.swapping", line, fromStorage.getRow(), fromStorage.getCol()));
             return new SwapGoodsWithCards(Arrays.asList(withStorage.getGoods()), oldScreen);
         }
 
@@ -83,7 +84,7 @@ public class SwapGoodsFromCards extends ManagerSwapGoodCards {
             line.append(value != null ? GoodView.fromValue(value).drawTui() : "| |").append(" ");
         }
 
-        setMessage("You are swapping " + line + "from (" + fromStorage.getRow() + " " + fromStorage.getCol() + ")");
+        setMessage(I18n.get("tui.swapping", line, fromStorage.getRow(), fromStorage.getCol()));
         return new SwapGoodsFromCards(oldScreen);
     }
 
@@ -94,6 +95,6 @@ public class SwapGoodsFromCards extends ManagerSwapGoodCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select goods to swap FROM (" + fromStorage.getRow() + " " + fromStorage.getCol() + "):";
+        return I18n.get("tui.selectGoodsSwapFrom", fromStorage.getRow(), fromStorage.getCol());
     }
 }

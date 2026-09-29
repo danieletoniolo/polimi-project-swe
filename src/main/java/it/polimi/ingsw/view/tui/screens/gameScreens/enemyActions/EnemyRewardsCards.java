@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.enemyActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.Play;
@@ -24,7 +25,7 @@ public class EnemyRewardsCards extends CardsGame {
      * "Claim rewards" and "Refuse rewards".
      */
     public EnemyRewardsCards() {
-        super(List.of("Claim rewards", "Refuse rewards"));
+        super(List.of(I18n.get("tui.claimRewards"), I18n.get("tui.refuseRewards")));
     }
 
     /**

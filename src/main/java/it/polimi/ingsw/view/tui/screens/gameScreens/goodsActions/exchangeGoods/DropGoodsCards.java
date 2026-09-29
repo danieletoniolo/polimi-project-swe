@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.exchangeGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 
@@ -26,8 +27,8 @@ public class DropGoodsCards extends ManagerExchangeGoodsCards {
                     add(good.drawTui());
                 }
             }
-            add("Done");
-            add("Cancel");
+            add(I18n.get("tui.done"));
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
     }
@@ -81,7 +82,7 @@ public class DropGoodsCards extends ManagerExchangeGoodsCards {
             line.append(GoodView.fromValue(good).drawTui()).append(" ");
         }
 
-        setMessage("You are dropping " + line);
+        setMessage(I18n.get("tui.dropping", line));
         return new DropGoodsCards(oldScreen);
     }
 
@@ -92,6 +93,6 @@ public class DropGoodsCards extends ManagerExchangeGoodsCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select goods to DROP:";
+        return I18n.get("tui.selectGoodsDrop");
     }
 }

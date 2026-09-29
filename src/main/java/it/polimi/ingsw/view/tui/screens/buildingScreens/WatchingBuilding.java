@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.Building;
 import it.polimi.ingsw.view.tui.screens.TuiScreens;
 
@@ -24,7 +25,7 @@ public class WatchingBuilding extends Building {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Waiting for other players...";
+        return I18n.get("tui.waitingOthers");
     }
 
     /**

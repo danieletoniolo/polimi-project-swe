@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.pickTile.PickTileFromReserve;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -26,7 +27,7 @@ public class PickReserved extends Building {
             for (int i = 0; i < MiniModel.getInstance().getClientPlayer().getShip().getDiscardReservedPile().getReserved().size(); i++) {
                 add((i + 1) + "");
             }
-            add("Back");
+            add(I18n.get("common.back"));
         }});
     }
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
 
@@ -26,7 +27,7 @@ public class ConnectionLost implements TuiScreenView {
     public void printTui() {
         TerminalUtils.clearLastLines(1);
 
-        TerminalUtils.printLine("Connection with the server lost. Closing program...", 1);
+        TerminalUtils.printLine(I18n.get("tui.connectionLost"), 1);
         TerminalUtils.printLine("", 2);
     }
 

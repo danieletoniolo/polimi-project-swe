@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.cannonsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 
 import java.util.ArrayList;
@@ -22,12 +23,12 @@ public class ChooseDoubleCannonsCards extends ManagerCannonsCards {
             spaceShipView.getMapDoubleCannons().forEach(
                     (key, value) -> {
                         if (!cannonsIDs.contains(key)) {
-                            add("Active double cannon (" + value.getRow() + " " + value.getCol() + ")");
+                            add(I18n.get("tui.activateDoubleCannon", value.getRow(), value.getCol()));
                         }
                     }
             );
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
     }
 
@@ -38,7 +39,7 @@ public class ChooseDoubleCannonsCards extends ManagerCannonsCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Choose double cannons to activate";
+        return I18n.get("tui.chooseDoubleCannons");
     }
 
     /**

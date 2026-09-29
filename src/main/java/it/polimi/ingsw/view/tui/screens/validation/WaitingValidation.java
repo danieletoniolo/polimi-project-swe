@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.validation;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.tui.screens.ClosingProgram;
 import it.polimi.ingsw.view.tui.screens.OtherPlayer;
@@ -18,7 +19,7 @@ public class WaitingValidation extends Validation {
     public WaitingValidation() {
         super(null);
 
-        super.setMessage("Waiting for other players to validate their spaceships...");
+        super.setMessage(I18n.get("tui.waitingValidation"));
     }
 
     /**
@@ -28,7 +29,7 @@ public class WaitingValidation extends Validation {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Other players' ship:";
+        return I18n.get("tui.otherPlayersShip");
     }
 
     /**

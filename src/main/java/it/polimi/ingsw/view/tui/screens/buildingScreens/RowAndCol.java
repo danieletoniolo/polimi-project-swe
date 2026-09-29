@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.pickTile.PickTileFromBoard;
 import it.polimi.ingsw.event.game.clientToServer.placeTile.PlaceTileToSpaceship;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -42,7 +43,7 @@ public class RowAndCol extends Building {
      */
     @Override
     public void readCommand(Parser parser) {
-        rowAndCol = parser.getRowAndCol("Type coordinates (row col): ", totalLines);
+        rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinates"), totalLines);
     }
 
     /**
@@ -82,7 +83,7 @@ public class RowAndCol extends Building {
                 }
             }
             else {
-                setMessage("Not valid coordinates");
+                setMessage(I18n.get("tui.invalidCoordinates"));
             }
         }
 

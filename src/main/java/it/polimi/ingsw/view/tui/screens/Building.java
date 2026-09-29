@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import org.javatuples.Pair;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
@@ -45,9 +46,9 @@ public abstract class Building implements TuiScreenView {
 
         if (otherOptions != null && !otherOptions.isEmpty()) options.addAll(otherOptions);
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
-            options.add("View " + p.drawLineTui(0) + "'s spaceship");
+            options.add(I18n.get("common.viewShip", p.drawLineTui(0)));
         }
-        options.add("Close program");
+        options.add(I18n.get("tui.closeProgram"));
 
         totalLines = MiniModel.getInstance().getViewablePile().getRowsToDraw()
                 + 1 + clientPlayer.getShip().getRowsToDraw() + 3 + 2;
@@ -120,7 +121,7 @@ public abstract class Building implements TuiScreenView {
                 discardCount++;
             }
             else if (i == ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) - 1) {
-                line.append("       " + "   Hand: ");
+                line.append("       ").append(String.format("%9s", I18n.get("tui.hand")));
             }
             else if (i >= ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) && i < ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) + ComponentView.getRowsToDraw()) {
                 line.append("         ").append(clientPlayer.getHand().drawLineTui((i - 1) % ComponentView.getRowsToDraw()));
@@ -138,7 +139,7 @@ public abstract class Building implements TuiScreenView {
                     int fraction = hiddenTiles / 10;
                     line.append(timerView.drawLineTui(0));
                     line.append(" ".repeat(Math.max(0, decksView.getValue0()[0].getColsToDraw())));
-                    line.append("            ").append("Hidden tiles: ").append(hiddenTiles).append(fraction >= 10 ? "" : fraction > 0 ? " " : "  ");
+                    line.append("            ").append(String.format("%-17s", I18n.get("tui.hiddenTiles", hiddenTiles)));
                 }
                 if (i == 1) {
                     line.append("    ");
@@ -147,7 +148,9 @@ public abstract class Building implements TuiScreenView {
                 if (i == ((clientPlayer.getShip().getRowsToDraw() - 2) / 5) + 2) {
                     line.append("    ");
                     for (int j = 0; j < 3; j++) {
-                        line.append("        ").append("Deck ").append(j + 1).append(":").append("        ").append("   ");
+                        String deck = I18n.get("tui.deck", j + 1) + ":";
+                        line.append("        ").append(deck)
+                                .append(" ".repeat(Math.max(0, 18 - deck.length())));
                     }
                 }
                 if (i > ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 + 1) + 1 && i <= DeckView.getRowsToDraw() + ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 + 1) + 1) {
@@ -183,7 +186,7 @@ public abstract class Building implements TuiScreenView {
      * @return The string to show before user input.
      */
     protected String lineBeforeInput(){
-        return "Commands:";
+        return I18n.get("tui.commands");
     }
 
     /**

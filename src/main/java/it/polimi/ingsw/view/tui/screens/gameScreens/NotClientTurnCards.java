@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.CardsGame;
 
 /**
@@ -24,6 +25,6 @@ public class NotClientTurnCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "View other players' ship while waiting for your turn.";
+        return I18n.get("tui.watchingOthers");
     }
 }

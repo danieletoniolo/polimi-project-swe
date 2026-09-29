@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.pickTile.PickTileFromBoard;
 import it.polimi.ingsw.event.game.clientToServer.pickTile.PickTileFromSpaceship;
@@ -25,11 +26,11 @@ public class PickCommands extends Building {
      */
     public PickCommands() {
         super(new ArrayList<>(){{
-            add("Pick an hidden component");
-            add("Pick from the pile");
-            add("Pick last component put on the spaceship");
-            add("Pick from the reserved pile");
-            add("Back");
+            add(I18n.get("tui.pickHidden"));
+            add(I18n.get("tui.pickFromPile"));
+            add(I18n.get("tui.pickLastPlaced"));
+            add(I18n.get("tui.pickFromReserved"));
+            add(I18n.get("common.back"));
         }});
     }
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.openSpaceAcitons;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.CardsGame;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 import it.polimi.ingsw.view.tui.screens.gameScreens.engineActions.ChooseDoubleEngineCards;
@@ -16,8 +17,8 @@ public class OpenSpaceCards extends CardsGame {
      * Constructs an OpenSpaceCards screen with a predefined action and message.
      */
     public OpenSpaceCards() {
-        super(List.of("Turn on engines"));
-        setMessage("Now's the time! Turn on your engines and go as fast as you can!");
+        super(List.of(I18n.get("tui.turnOnEngines")));
+        setMessage(I18n.get("tui.openSpace"));
     }
 
     /**

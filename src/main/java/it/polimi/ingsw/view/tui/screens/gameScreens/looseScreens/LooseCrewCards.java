@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.looseScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.SetPenaltyLoss;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -45,8 +46,8 @@ public class LooseCrewCards extends CardsGame {
                             .map(cabin -> "(" + cabin.getRow() + " " + cabin.getCol() + ")")
                             .toList()
             );
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
         if (cabinIDs == null) {
             cabinIDs = new ArrayList<>();
@@ -70,7 +71,7 @@ public class LooseCrewCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a cabin to remove a crew member from";
+        return I18n.get("tui.selectCabinRemove");
     }
 
     /**
@@ -125,7 +126,7 @@ public class LooseCrewCards extends CardsGame {
         for (Integer integer : cabinIDs) {
             line.append(spaceShipView.getMapCabins().get(integer).getCrewType().drawTui()).append("(").append(spaceShipView.getMapCabins().get(integer).getRow()).append(" ").append(spaceShipView.getMapCabins().get(integer).getCol()).append(") ");
         }
-        setMessage("You are loosing a crew member from " + line);
+        setMessage(I18n.get("tui.losingCrew", line));
         return new LooseCrewCards();
     }
 }

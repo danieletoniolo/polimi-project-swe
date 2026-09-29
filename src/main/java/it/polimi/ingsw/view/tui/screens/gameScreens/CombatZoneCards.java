@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -32,24 +33,24 @@ public class CombatZoneCards extends CardsGame {
         super(new ArrayList<>(){{
             if (MiniModel.getInstance().getShuffledDeckView().getDeck().peek().getLevel() == 1) {
                 switch (((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont()) {
-                    case 0 -> add("Take the penalty");
-                    case 1 -> add("Active engines");
-                    case 2 -> add("Active cannons");
+                    case 0 -> add(I18n.get("tui.takePenalty"));
+                    case 1 -> add(I18n.get("tui.activeEngines"));
+                    case 2 -> add(I18n.get("tui.activeCannons"));
                 }
             }
             else {
                 switch (((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont()) {
-                    case 0 -> add("Active cannons");
-                    case 1 -> add("Active engines");
-                    case 2 -> add("Take the penalty");
+                    case 0 -> add(I18n.get("tui.activeCannons"));
+                    case 1 -> add(I18n.get("tui.activeEngines"));
+                    case 2 -> add(I18n.get("tui.takePenalty"));
                 }
             }
         }});
 
         switch (((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont()) {
-            case 0 -> setMessage("Welcome to the Combat Zone! The player with the worst stats will get a penalty, so be careful!");
-            case 1 -> setMessage("Another challenge awaits you in the Combat Zone! Choose wisely, the cost of failure is high!");
-            case 2 -> setMessage("We are almost done! But be careful, the last is challenge could destroy your spaceship!");
+            case 0 -> setMessage(I18n.get("tui.combatZoneFirst"));
+            case 1 -> setMessage(I18n.get("tui.combatZoneSecond"));
+            case 2 -> setMessage(I18n.get("tui.combatZoneThird"));
         }
 
     }
@@ -111,7 +112,7 @@ public class CombatZoneCards extends CardsGame {
         boolean firstLevel = level == 1 && ((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont() == 0;
         boolean secondLevel = level == 2 && ((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont() == 2;
         if (firstLevel || secondLevel) {
-            return "You have least crew members:";
+            return I18n.get("tui.leastCrew");
         }
 
         return super.lineBeforeInput();

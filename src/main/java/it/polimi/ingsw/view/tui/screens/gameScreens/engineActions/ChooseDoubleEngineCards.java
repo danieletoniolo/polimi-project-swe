@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.engineActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 
 import java.util.ArrayList;
@@ -23,12 +24,12 @@ public class ChooseDoubleEngineCards extends ManagerEnginesCards {
             spaceShipView.getMapDoubleEngines().forEach(
                     (key, value) -> {
                         if (!enginesIDs.contains(key)) {
-                            add("Active double engines (" + value.getRow() + " " + value.getCol() + ")");
+                            add(I18n.get("tui.activateDoubleEngine", value.getRow(), value.getCol()));
                         }
                     }
             );
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
     }
 
@@ -39,7 +40,7 @@ public class ChooseDoubleEngineCards extends ManagerEnginesCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Choose double engines to activate";
+        return I18n.get("tui.chooseDoubleEngines");
     }
 
     /**

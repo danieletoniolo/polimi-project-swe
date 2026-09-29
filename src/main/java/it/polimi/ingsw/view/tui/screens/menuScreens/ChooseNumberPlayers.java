@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.menuScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.Menu;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
@@ -16,10 +17,10 @@ public class ChooseNumberPlayers extends Menu {
      */
     public ChooseNumberPlayers() {
         options.clear();
-        options.add("2 players");
-        options.add("3 players");
-        options.add("4 players");
-        options.add("Back");
+        options.add(I18n.get("tui.players", 2));
+        options.add(I18n.get("tui.players", 3));
+        options.add(I18n.get("tui.players", 4));
+        options.add(I18n.get("common.back"));
     }
 
     /**
@@ -58,7 +59,7 @@ public class ChooseNumberPlayers extends Menu {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Choose the number of player for the game:";
+        return I18n.get("tui.choosePlayerCount");
     }
 
     /**

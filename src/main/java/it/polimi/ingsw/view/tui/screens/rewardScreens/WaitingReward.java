@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.rewardScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.Reward;
 
 /**
@@ -21,6 +22,6 @@ public class WaitingReward extends Reward {
      * @return a string inviting the player to view other players' ships
      */
     protected String lineBeforeInput() {
-        return "View players' ship while waiting for your turn to claim rewards:";
+        return I18n.get("tui.waitingReward");
     }
 }

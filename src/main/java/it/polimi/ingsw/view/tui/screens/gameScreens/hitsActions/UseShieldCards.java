@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.hitsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseShield;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -29,7 +30,7 @@ public class UseShieldCards extends CardsGame {
             spaceShipView.getMapBatteries().values().stream()
                     .filter(battery -> battery.getNumberOfBatteries() != 0)
                     .forEach(battery -> add("Use battery " + "(" + battery.getRow() + " " + battery.getCol() + ")"));
-            add("Not activate the shield");
+            add(I18n.get("tui.noShield"));
         }});
     }
 
@@ -39,7 +40,7 @@ public class UseShieldCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a battery to active the shield";
+        return I18n.get("tui.useShield");
     }
 
     /**

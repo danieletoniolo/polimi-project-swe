@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
+
 /**
  * View class for representing a StarDust card in the text-based user interface.
  * Extends CardView to provide specific visual representation for StarDust cards.
@@ -35,7 +37,7 @@ public class StarDustView extends CardView {
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│     STARDUST      │";
+            case 1 -> titleTui("card.stardust");
             case 2 -> Clear;
             case 3 -> "│      ╭─────╮      │";
             case 4 -> "│    1 " + red + "═     ≣" + reset + " 1";

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -21,8 +22,8 @@ public class StarDustCards extends CardsGame {
      * Constructs a new StarDustCards screen with a predefined message and option.
      */
     public StarDustCards() {
-        super(List.of("Move marker"));
-        setMessage("Sensor report: high-density star dust incoming.");
+        super(List.of(I18n.get("tui.moveMarker")));
+        setMessage(I18n.get("tui.starDust"));
     }
 
     /**

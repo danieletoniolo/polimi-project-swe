@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
+
 /**
  * Represents the view of an Abandoned Ship card in the game.
  * This card type causes crew loss but provides credits and flight days as compensation.
@@ -44,11 +46,11 @@ public class AbandonedShipView extends CardView {
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│   ABANDONEDSHIP   │";
+            case 1 -> titleTui("card.abandonedShip");
             case 2,5,6,7 -> Clear;
-            case 3 -> "│   CrewLost: " + getCrewLoss();
-            case 4 -> "│   Credit: " + getCredit();
-            case 8 -> "│   FlightDays: " + getFlightDays();
+            case 3 -> "│   " + I18n.get("card.crewLost") + ": " + getCrewLoss();
+            case 4 -> "│   " + I18n.get("card.credit") + ": " + getCredit();
+            case 8 -> "│   " + I18n.get("card.flightDays") + ": " + getFlightDays();
             case 9 -> Down;
             default -> null;
         });

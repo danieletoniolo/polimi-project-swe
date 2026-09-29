@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.looseScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.SetPenaltyLoss;
@@ -38,8 +39,8 @@ public class LooseGoodsCards extends CardsGame {
             spaceShipView.getMapStorages().values().stream()
                     .filter(storage -> java.util.Arrays.stream(storage.getGoods()).anyMatch(Objects::nonNull))
                     .forEach(storage -> add("(" + storage.getRow() + " " + storage.getCol() + ")"));
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
         if (storageIDs == null) {
             storageIDs = new ArrayList<>();
@@ -55,7 +56,7 @@ public class LooseGoodsCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Choose a storage unit to discard the most expensive goods.";
+        return I18n.get("tui.chooseStorageDiscard");
     }
 
     /**

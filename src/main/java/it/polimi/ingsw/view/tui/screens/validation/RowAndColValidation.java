@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.validation;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 import it.polimi.ingsw.view.tui.screens.Validation;
@@ -39,7 +40,7 @@ public class RowAndColValidation extends Validation {
      */
     @Override
     public void readCommand(Parser parser) {
-        Pair<Integer, Integer> rowAndCol = parser.getRowAndCol("Type coordinates to destroy a component (row col): ", totalLines);
+        Pair<Integer, Integer> rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinatesDestroy"), totalLines);
         correctRowAndCol = new Pair<>(rowAndCol.getValue0() - 1, rowAndCol.getValue1() - 1);
     }
 
@@ -55,7 +56,7 @@ public class RowAndColValidation extends Validation {
             spaceShipView.removeComponent(correctRowAndCol.getValue0(), correctRowAndCol.getValue1());
             destroyTiles.add(correctRowAndCol);
         } catch (Exception _) {
-            setMessage("Invalid coordinates. Please try again.");
+            setMessage(I18n.get("tui.invalidCoordinatesRetry"));
         }
         return oldScreen;
     }

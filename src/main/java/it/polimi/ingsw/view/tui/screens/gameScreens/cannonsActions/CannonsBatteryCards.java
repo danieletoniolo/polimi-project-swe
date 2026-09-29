@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.cannonsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseCannons;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -31,13 +32,13 @@ public class CannonsBatteryCards extends ManagerCannonsCards {
                 spaceShipView.getMapBatteries().forEach(
                         (_, value) -> {
                             if (value.getNumberOfBatteries() != 0) {
-                                add("Use battery " + "(" + value.getRow() + " " + value.getCol() + ")");
+                                add(I18n.get("tui.useBattery", value.getRow(), value.getCol()));
                             }
                         }
                 );
             }
-            add("Cancel");
-            add("Done");
+            add(I18n.get("common.cancel"));
+            add(I18n.get("tui.done"));
         }});
     }
 
@@ -49,7 +50,7 @@ public class CannonsBatteryCards extends ManagerCannonsCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select batteries to use";
+        return I18n.get("tui.selectBatteries");
     }
 
     /**
@@ -109,13 +110,13 @@ public class CannonsBatteryCards extends ManagerCannonsCards {
         for (Integer ID : cannonsIDs) {
             line.append("(").append(spaceShipView.getMapDoubleCannons().get(ID).getRow()).append(" ").append(spaceShipView.getMapDoubleCannons().get(ID).getCol()).append(") ");
         }
-        line.append("with ");
+        line.append(I18n.get("tui.with")).append(" ");
         for (Integer ID : batteriesIDs) {
             line.append("(").append(spaceShipView.getMapBatteries().get(ID).getRow()).append(" ").append(spaceShipView.getMapBatteries().get(ID).getCol()).append(") ");
         }
 
         TuiScreenView newScreen = new CannonsBatteryCards();
-        newScreen.setMessage("You are activating " + line);
+        newScreen.setMessage(I18n.get("tui.activating", line));
         return newScreen;
     }
 }

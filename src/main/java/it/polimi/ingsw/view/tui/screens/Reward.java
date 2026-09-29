@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
@@ -39,11 +40,11 @@ public abstract class Reward implements TuiScreenView {
     public Reward(List<String> otherOptions) {
         if (otherOptions != null && !otherOptions.isEmpty()) options.addAll(otherOptions);
 
-        options.add("View your spaceship");
+        options.add(I18n.get("tui.viewYourShip"));
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
             options.add("View " + p.drawLineTui(0) + "'s spaceship");
         }
-        options.add("Close program");
+        options.add(I18n.get("tui.closeProgram"));
 
         this.isNewScreen = true;
 
@@ -129,7 +130,7 @@ public abstract class Reward implements TuiScreenView {
         newLines.add("");
 
         for (PlayerDataView p : sortedPlayers) {
-            newLines.add(p.drawLineTui(0) + ": " + p.getCoins() + " coins");
+            newLines.add(p.drawLineTui(0) + ": " + I18n.get("tui.coins", p.getCoins()));
         }
 
         newLines.add("");
@@ -150,6 +151,6 @@ public abstract class Reward implements TuiScreenView {
      * @return The prompt string.
      */
     private String lineBeforeInput() {
-        return "Select an option:";
+        return I18n.get("tui.selectOption");
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.validation;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.DestroyComponents;
@@ -39,10 +40,10 @@ public class MainValidation extends Validation {
                 }
             }
             if (hasWrong) {
-                add("Destroy a component");
-                add("Cancel");
+                add(I18n.get("tui.destroyComponent"));
+                add(I18n.get("common.cancel"));
             }
-            add("Confirm spaceship");
+            add(I18n.get("tui.confirmShip"));
         }});
 
         hasWrong = false;

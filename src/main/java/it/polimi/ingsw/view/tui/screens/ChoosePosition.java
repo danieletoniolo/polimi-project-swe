@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.PlaceMarker;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -49,7 +50,7 @@ public class ChoosePosition implements TuiScreenView {
         options.add("4");
 
         if (isBuilding) {
-            options.add("Back");
+            options.add(I18n.get("common.back"));
         }
 
         totalLines = MiniModel.getInstance().getBoardView().getRowsToDraw() + 5;
@@ -120,7 +121,7 @@ public class ChoosePosition implements TuiScreenView {
         newLines.add("");
         newLines.add(message == null ? "" : message);
         newLines.add("");
-        newLines.add("Choose your starting position: ");
+        newLines.add(I18n.get("tui.choosePosition"));
 
         TerminalUtils.printScreen(newLines, totalLines + options.size());
 

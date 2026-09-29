@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.GiveUp;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -74,8 +75,8 @@ public abstract class CardsGame implements TuiScreenView {
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
             options.add("View " + p.drawLineTui(0) + "'s spaceship");
         }
-        options.add("Give up");
-        options.add("Close program");
+        options.add(I18n.get("tui.giveUp"));
+        options.add(I18n.get("tui.closeProgram"));
 
         totalLines = Math.max(boardView.getRowsToDraw(), DeckView.getRowsToDraw())
                 + 1 + clientPlayer.getShip().getRowsToDraw() + 2 + 3 + 2;
@@ -174,7 +175,8 @@ public abstract class CardsGame implements TuiScreenView {
 
         newLines.add("");
         PlayerDataView currentPlayer = MiniModel.getInstance().getCurrentPlayer();
-        String turn = currentPlayer.equals(clientPlayer) ? "Your turn" : "Waiting for " + currentPlayer.drawLineTui(0) + "'s turn";
+        String turn = currentPlayer.equals(clientPlayer) ? I18n.get("tui.yourTurn")
+                : I18n.get("tui.playerTurn", currentPlayer.drawLineTui(0));
         newLines.add(turn);
 
         newLines.add("");
@@ -195,7 +197,7 @@ public abstract class CardsGame implements TuiScreenView {
      * @return The command prompt line.
      */
     protected String lineBeforeInput() {
-        return "Commands: ";
+        return I18n.get("tui.commands");
     }
 
     /**

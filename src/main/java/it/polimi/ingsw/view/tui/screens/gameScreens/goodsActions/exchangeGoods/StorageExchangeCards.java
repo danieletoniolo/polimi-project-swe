@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.exchangeGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.goods.ExchangeGoods;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -32,11 +33,11 @@ public class StorageExchangeCards extends ManagerExchangeGoodsCards {
             spaceShipView.getMapStorages().forEach(
                     (key, value) -> {
                         if (exchanges == null || exchanges.stream().noneMatch(triplet -> triplet.getValue2().equals(key))) {
-                            add("Select the storage " + "(" + value.getRow() + "," + value.getCol() + ")");
+                            add(I18n.get("tui.selectStorageN", value.getRow(), value.getCol()));
                         }
                     });
-            add("Finish exchange");
-            add("Cancel");
+            add(I18n.get("tui.finishExchange"));
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
     }
@@ -93,7 +94,7 @@ public class StorageExchangeCards extends ManagerExchangeGoodsCards {
             }
         }
         storage = spaceShipView.getMapStorages().get(ID);
-        setMessage("You selected the storage at (" + storage.getRow() + "," + storage.getCol() + ")");
+        setMessage(I18n.get("tui.selectedStorageAt", storage.getRow(), storage.getCol()));
         return new DropGoodsCards(oldScreen);
     }
 
@@ -104,6 +105,6 @@ public class StorageExchangeCards extends ManagerExchangeGoodsCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a STORAGE:";
+        return I18n.get("tui.selectStorage");
     }
 }

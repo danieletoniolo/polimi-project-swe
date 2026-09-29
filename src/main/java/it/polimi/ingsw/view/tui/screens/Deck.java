@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.deck.PickLeaveDeck;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -21,7 +22,7 @@ public class Deck implements TuiScreenView {
     /**
      * List of available options for the user.
      */
-    private final ArrayList<String> options = new ArrayList<>(List.of("Back"));
+    private final ArrayList<String> options = new ArrayList<>(List.of(I18n.get("common.back")));
 
     /**
      * Indicates if this is a new screen instance.
@@ -119,7 +120,7 @@ public class Deck implements TuiScreenView {
         newLines.add("");
         newLines.add(message == null ? "" : message);
         newLines.add("");
-        newLines.add("Commands:");
+        newLines.add(I18n.get("tui.commands"));
 
         TerminalUtils.printScreen(newLines, totalLines + options.size());
 

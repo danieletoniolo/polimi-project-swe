@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 
 import java.util.List;
@@ -53,12 +54,12 @@ public class SmugglersView extends CardView{
 
         StringBuilder line = new StringBuilder(switch(l) {
             case 0 -> Up;
-            case 1 -> "│     SMUGGLERS     │";
+            case 1 -> titleTui("card.smugglers");
             case 2,6,7 -> Clear;
-            case 3 -> "│   StrengthReq: " + getCannonRequired();
-            case 4 -> "│   GoodLost: " + getGoodsLoss();
-            case 5 -> "│   Good: " + printGoods();
-            case 8 -> "│   FlightDays: " + getFlightDays();
+            case 3 -> "│   " + I18n.get("card.strengthReq") + ": " + getCannonRequired();
+            case 4 -> "│   " + I18n.get("card.goodLost") + ": " + getGoodsLoss();
+            case 5 -> "│   " + I18n.get("card.good") + ": " + printGoods();
+            case 8 -> "│   " + I18n.get("card.flightDays") + ": " + getFlightDays();
             case 9 -> Down;
             default -> "";
         });

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.deck.PickLeaveDeck;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -25,7 +26,7 @@ public class DeckCommands extends Building {
             add("Deck 1");
             add("Deck 2");
             add("Deck 3");
-            add("Back");
+            add(I18n.get("common.back"));
         }});
     }
 

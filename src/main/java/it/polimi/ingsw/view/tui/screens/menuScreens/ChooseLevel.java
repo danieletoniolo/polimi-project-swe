@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.menuScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.CreateLobby;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -22,9 +23,9 @@ public class ChooseLevel extends Menu {
      */
     public ChooseLevel() {
         options.clear();
-        options.add("Learning");
-        options.add("Second");
-        options.add("Back");
+        options.add(I18n.get("tui.levelLearning"));
+        options.add(I18n.get("tui.levelSecond"));
+        options.add(I18n.get("common.back"));
     }
 
     /**
@@ -34,7 +35,7 @@ public class ChooseLevel extends Menu {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Choose the game's level:";
+        return I18n.get("tui.chooseLevel");
     }
 
     /**

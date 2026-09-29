@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
+
 /**
  * Represents a view for an open space card in the game.
  * This class extends CardView and provides specific rendering for open space cards.
@@ -29,7 +31,7 @@ public class OpenSpaceView extends CardView {
 
         return switch(l) {
             case 0 -> Up;
-            case 1 -> "│     OPEN SPACE    │";
+            case 1 -> titleTui("card.openSpace");
             case 2 -> Clear;
             case 3 -> "│        / \\        │";
             case 4 -> "│       /   \\       │";

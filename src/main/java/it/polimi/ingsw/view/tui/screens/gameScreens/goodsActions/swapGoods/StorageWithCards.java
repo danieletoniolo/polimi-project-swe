@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.swapGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 
 import java.util.ArrayList;
@@ -26,10 +27,10 @@ public class StorageWithCards extends ManagerSwapGoodCards {
             spaceShipView.getMapStorages().forEach(
                     (key, value) -> {
                         if (!key.equals(fromStorage.getID())) {
-                            add("Swap with the storage " + "(" + value.getRow() + "," + value.getCol() + ")");
+                            add(I18n.get("tui.swapWithStorageN", value.getRow(), value.getCol()));
                         }
                     });
-            add("Cancel");
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
     }
@@ -72,8 +73,8 @@ public class StorageWithCards extends ManagerSwapGoodCards {
         }
 
         withStorage = spaceShipView.getMapStorages().get(ID);
-        setMessage("You are swapping goods from (" + fromStorage.getRow() + " " + fromStorage.getCol() +
-                ") with goods in (" + withStorage.getRow() + " " + withStorage.getCol() + ")");
+        setMessage(I18n.get("tui.swappingGoodsFrom", fromStorage.getRow(), fromStorage.getCol(),
+                withStorage.getRow(), withStorage.getCol()));
         return new SwapGoodsFromCards(oldScreen);
     }
 
@@ -84,6 +85,6 @@ public class StorageWithCards extends ManagerSwapGoodCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select a storage to swap WITH:";
+        return I18n.get("tui.selectStorageWith");
     }
 }

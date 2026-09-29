@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.SetNickname;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -37,7 +38,7 @@ public class LogIn implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        nickname = parser.readNickname("Enter your nickname: ", totalLines);
+        nickname = parser.readNickname(I18n.get("tui.enterNickname"), totalLines);
     }
 
     /**

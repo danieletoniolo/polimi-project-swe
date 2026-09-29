@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
@@ -23,9 +24,9 @@ public class MeteorsSwarmCards extends CardsGame {
      */
     public MeteorsSwarmCards() {
         super(new ArrayList<>(){{
-            add("Roll dice");
+            add(I18n.get("tui.rollDice"));
         }});
-        setMessage("A meteor swarn is coming! Good luck!");
+        setMessage(I18n.get("tui.meteorSwarm"));
     }
 
     /**

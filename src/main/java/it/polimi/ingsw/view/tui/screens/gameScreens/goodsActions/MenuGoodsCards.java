@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -35,7 +36,7 @@ public class MenuGoodsCards extends CardsGame {
      * Initializes the card goods if not already set, based on the type of the current card.
      */
     public MenuGoodsCards() {
-        super(List.of("Swap goods", "Exchange goods", "Done"));
+        super(List.of(I18n.get("tui.swapGoods"), I18n.get("tui.exchangeGoods"), I18n.get("tui.done")));
 
         if (cardGoods == null) {
             cardGoods = new ArrayList<>();
@@ -100,7 +101,7 @@ public class MenuGoodsCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select an action:";
+        return I18n.get("tui.selectAction");
     }
 
     /**

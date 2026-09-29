@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.crewScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ManageCrewMember;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -49,7 +50,7 @@ public class AddCrew extends ModifyCrew {
                         .map(cabin -> "(" + cabin.getRow() + " " + cabin.getCol() + ")")
                         .toList());
             }
-            add("Back");
+            add(I18n.get("common.back"));
         }});
 
         this.value = value;

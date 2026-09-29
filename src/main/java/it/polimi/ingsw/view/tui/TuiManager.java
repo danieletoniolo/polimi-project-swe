@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.deck.*;
 import it.polimi.ingsw.event.game.serverToClient.dice.DiceRolled;
 import it.polimi.ingsw.event.game.serverToClient.energyUsed.*;
@@ -157,7 +158,7 @@ public class TuiManager implements Manager {
         if (!data.nickname().equals(mm.getNickname())) {
             synchronized (stateLock) {
                 currentScreen = new Menu();
-                currentScreen.setMessage(data.nickname() + " has created a new lobby");
+                currentScreen.setMessage(I18n.get("lobby.created", data.nickname()));
                 parser.changeScreen();
             }
         }
@@ -177,7 +178,7 @@ public class TuiManager implements Manager {
         }
         else if (currentScreen.getType() == TuiScreens.Lobby) {
             synchronized (stateLock) {
-                currentScreen.setMessage(data.nickname() + " has joined the lobby");
+                currentScreen.setMessage(I18n.get("lobby.joined", data.nickname()));
                 stateLock.notifyAll();
             }
         }
@@ -201,7 +202,7 @@ public class TuiManager implements Manager {
         else {
             if (currentScreen.getType() == TuiScreens.Lobby) {
                 synchronized (stateLock) {
-                    currentScreen.setMessage(data.nickname() + " has left the lobby");
+                    currentScreen.setMessage(I18n.get("lobby.left", data.nickname()));
                     stateLock.notifyAll();
                 }
             }
@@ -263,7 +264,7 @@ public class TuiManager implements Manager {
         if ((currentScreen.getType().equals(TuiScreens.Building) || currentScreen.getType().equals(TuiScreens.MainBuilding) || currentScreen.getType().equals(TuiScreens.WatchingBuilding))  && !mm.getClientPlayer().getUsername().equals(data.nickname())) {
             synchronized (stateLock) {
                 if (data.usage() == 0) {
-                    currentScreen.setMessage(data.nickname() + " has picked deck " + (data.deckIndex() + 1));
+                    currentScreen.setMessage(I18n.get("game.deckPicked", data.nickname(), data.deckIndex() + 1));
                 }
                 stateLock.notifyAll();
             }
@@ -277,7 +278,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyDiceRolled(DiceRolled data) {
         synchronized (stateLock) {
-            rollDice = data.nickname() + " rolled the dice: " + data.diceValue1() + " + " + data.diceValue2() + " = " + (data.diceValue1() + data.diceValue2());
+            rollDice = I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2());
             currentScreen.setMessage(rollDice);
         }
     }
@@ -314,7 +315,7 @@ public class TuiManager implements Manager {
                 TuiScreenView notTurn = new NotClientTurnCards();
                 currentScreen.setNextScreen(notTurn);
                 currentScreen = notTurn;
-                currentScreen.setMessage(data.nickname() + " is forced to give up");
+                currentScreen.setMessage(I18n.get("tui.forcedGiveUp", data.nickname()));
             }
             parser.changeScreen();
         }
@@ -333,25 +334,25 @@ public class TuiManager implements Manager {
                         TuiScreenView crew = new LooseCrewCards();
                         currentScreen.setNextScreen(crew);
                         currentScreen = crew;
-                        currentScreen.setMessage("You have to leave crew members");
+                        currentScreen.setMessage(I18n.get("penalty.crew"));
                         break;
                     case 1:
                         TuiScreenView goods = new LooseGoodsCards();
                         currentScreen.setNextScreen(goods);
                         currentScreen = goods;
-                        currentScreen.setMessage("You have to discard goods");
+                        currentScreen.setMessage(I18n.get("penalty.goods"));
                         break;
                     case 2:
                         TuiScreenView batteries = new LooseBatteryCards();
                         currentScreen.setNextScreen(batteries);
                         currentScreen = batteries;
-                        currentScreen.setMessage("You have no more goods, you must discard batteries");
+                        currentScreen.setMessage(I18n.get("penalty.batteries"));
                         break;
                     case 3:
                         TuiScreenView rollDice = new RollDiceCards();
                         currentScreen.setNextScreen(rollDice);
                         currentScreen = rollDice;
-                        currentScreen.setMessage("New hit is coming! Good luck");
+                        currentScreen.setMessage(I18n.get("penalty.hit"));
                         break;
 
                 }
@@ -362,7 +363,7 @@ public class TuiManager implements Manager {
                 TuiScreenView notTurn = new NotClientTurnCards();
                 currentScreen.setNextScreen(notTurn);
                 currentScreen = notTurn;
-                currentScreen.setMessage("Waiting for " + data.nickname() + " to manage the penalty");
+                currentScreen.setMessage(I18n.get("penalty.waiting", data.nickname()));
                 parser.changeScreen();
             }
         }
@@ -379,7 +380,7 @@ public class TuiManager implements Manager {
                 TuiScreenView placeMarker = new ChoosePosition(false);
                 currentScreen.setNextScreen(placeMarker);
                 currentScreen = placeMarker;
-                currentScreen.setMessage("You have to place a marker on the board");
+                currentScreen.setMessage(I18n.get("game.placeMarker"));
                 parser.changeScreen();
             }
         }
@@ -393,7 +394,7 @@ public class TuiManager implements Manager {
     public void notifyUpdateGoodsExchange(UpdateGoodsExchange data) {
         if (!data.exchangeData().isEmpty()) {
             synchronized (stateLock) {
-                currentScreen.setMessage(data.nickname() + " has modified own goods");
+                currentScreen.setMessage(I18n.get("game.goodsChanged", data.nickname()));
                 stateLock.notifyAll();
             }
         }
@@ -503,7 +504,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyPlanetSelected(PlanetSelected data) {
         synchronized (stateLock) {
-            currentScreen.setMessage(data.nickname() + " has selected planet " + (data.planetNumber() + 1));
+            currentScreen.setMessage(I18n.get("game.planetSelected", data.nickname(), data.planetNumber() + 1));
             stateLock.notifyAll();
         }
     }
@@ -519,12 +520,12 @@ public class TuiManager implements Manager {
                 if (mm.getNickname().equals(data.nickname())) {
                     currentScreen.setNextScreen(new NotClientTurnCards());
                 }
-                currentScreen.setMessage("It's a tie! Enemies lose interest... and seek a new target.");
+                currentScreen.setMessage(I18n.get("combat.tie"));
             } else if (data.enemyDefeat()) { // Player win
                 if (mm.getNickname().equals(data.nickname())) {
                     currentScreen.setNextScreen(new EnemyRewardsCards());
                 }
-                currentScreen.setMessage(data.nickname() + " has defeated enemies! Everyone is safe");
+                currentScreen.setMessage(I18n.get("combat.defeated", data.nickname()));
             } else { // Player loose
                 if (mm.getNickname().equals(data.nickname())) {
                     TuiScreenView nextScreen;
@@ -536,7 +537,7 @@ public class TuiManager implements Manager {
                         nextScreen = new LooseGoodsCards();
                     } else if (cardViewType == CardViewType.PIRATES) {
                         nextScreen = new NotClientTurnCards();
-                        nextScreen.setMessage("You have lost the fight against pirates, prepare your defenses! At the end of the turn you will have to avoid their fires!");
+                        nextScreen.setMessage(I18n.get("combat.lostPirates"));
                     } else {
                         nextScreen = new NotClientTurnCards();
                     }
@@ -544,7 +545,7 @@ public class TuiManager implements Manager {
                     currentScreen.setNextScreen(nextScreen);
                 }
                 else {
-                    currentScreen.setMessage(data.nickname() + " has lost! Enemies are seeking a new target");
+                    currentScreen.setMessage(I18n.get("combat.lostOther", data.nickname()));
                 }
             }
             parser.changeScreen();
@@ -567,7 +568,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyMoveMarker(MoveMarker data) {
         synchronized (stateLock) {
-            currentScreen.setMessage(data.nickname() + " has moved");
+            currentScreen.setMessage(I18n.get("game.moved", data.nickname()));
             stateLock.notifyAll();
         }
     }
@@ -579,7 +580,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyRemoveMarker(RemoveMarker data) {
         synchronized (stateLock) {
-            currentScreen.setMessage(data.nickname() + " has remove the marker from the board");
+            currentScreen.setMessage(I18n.get("tui.markerRemovedBoard", data.nickname()));
             stateLock.notifyAll();
         }
     }
@@ -591,7 +592,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyPlayerGaveUp(PlayerGaveUp data) {
         synchronized (stateLock) {
-            currentScreen.setMessage(data.nickname() + " has given up");
+            currentScreen.setMessage(I18n.get("game.gaveUp", data.nickname()));
             stateLock.notifyAll();
         }
     }
@@ -603,7 +604,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyCardPlayed(CardPlayed data) {
         synchronized (stateLock) {
-            currentScreen.setMessage(data.nickname() + " has accepted the card");
+            currentScreen.setMessage(I18n.get("game.cardAccepted", data.nickname()));
             stateLock.notifyAll();
         }
     }
@@ -659,7 +660,7 @@ public class TuiManager implements Manager {
     public void notifyUpdateCoins(UpdateCoins data) {
         if (currentScreen.getType().equals(TuiScreens.OtherPlayer)) {
             synchronized (stateLock) {
-                currentScreen.setMessage(data.nickname() + " has updated coins");
+                currentScreen.setMessage(I18n.get("game.coinsUpdated", data.nickname()));
                 stateLock.notifyAll();
             }
         }
@@ -687,10 +688,10 @@ public class TuiManager implements Manager {
         synchronized (stateLock) {
             StringBuilder message = new StringBuilder();
             if (data.nicknames().size() == 1) {
-                message.append(data.nicknames().getFirst()).append(" has the best looking ship!");
+                message.append(I18n.get("ship.bestSingle", data.nicknames().getFirst()));
             }
             else {
-                message.append("The best looking ships are:\n");
+                message.append(I18n.get("ship.bestMany")).append("\n");
                 for (int i = 0; i < data.nicknames().size(); i++) {
                     message.append(data.nicknames().get(i));
                     if (i != data.nicknames().size() - 1) message.append(", ");
@@ -714,17 +715,17 @@ public class TuiManager implements Manager {
                     case -1 -> {
                         nextScreen = new CantProtectCards();
                         currentScreen.setNextScreen(nextScreen);
-                        currentScreen.setMessage(rollDice + " -> You can't protect from the hit");
+                        currentScreen.setMessage(rollDice + " -> " + I18n.get("protect.cannot"));
                     }
                     case 0 -> {
                         nextScreen = new UseShieldCards();
                         currentScreen.setNextScreen(new UseShieldCards());
-                        currentScreen.setMessage(rollDice + " -> You can protect from the hit, select a battery to use");
+                        currentScreen.setMessage(rollDice + " -> " + I18n.get("protect.can"));
                     }
                     case 1 -> {
                         nextScreen = new ProtectionNotRequired();
                         currentScreen.setNextScreen(new ProtectionNotRequired());
-                        currentScreen.setMessage(rollDice + " -> You don't need to protect from the hit");
+                        currentScreen.setMessage(rollDice + " -> " + I18n.get("protect.notNeeded"));
                     }
                 }
                 currentScreen = nextScreen;
@@ -736,7 +737,7 @@ public class TuiManager implements Manager {
                 TuiScreenView notTurn = new NotClientTurnCards();
                 currentScreen.setNextScreen(notTurn);
                 currentScreen = notTurn;
-                currentScreen.setMessage(data.nickname() + " is deciding ");
+                currentScreen.setMessage(I18n.get("game.deciding", data.nickname()));
                 parser.changeScreen();
             }
         }
@@ -845,7 +846,7 @@ public class TuiManager implements Manager {
     @Override
     public void notifyUpdateCrewMembers(UpdateCrewMembers data) {
         synchronized (stateLock) {
-            currentScreen.setMessage("Crew on " + data.nickname() + "'s spaceship is changed");
+            currentScreen.setMessage(I18n.get("game.crewChanged", data.nickname()));
             stateLock.notifyAll();
         }
     }
@@ -873,7 +874,7 @@ public class TuiManager implements Manager {
         if (firstSecond) {
             synchronized (stateLock) {
                 if (data.nickname() != null) {
-                    currentScreen.setMessage("Timer flipped by " + data.nickname());
+                    currentScreen.setMessage(I18n.get("game.timerFlipped", data.nickname()));
                     stateLock.notifyAll();
                 }
                 else {
@@ -953,7 +954,7 @@ public class TuiManager implements Manager {
                     TuiScreenView menu = new Menu();
                     currentScreen.setNextScreen(menu);
                     currentScreen = menu;
-                    currentScreen.setMessage("You are back to the lobbies menu, a player disconnected or the game is over");
+                    currentScreen.setMessage(I18n.get("game.backToMenu"));
 
                     MenuGoodsCards.destroyStatics();
                     ManagerExchangeGoodsCards.destroyStatics();

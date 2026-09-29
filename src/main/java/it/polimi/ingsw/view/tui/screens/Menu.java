@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.JoinLobby;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -57,11 +58,12 @@ public class Menu implements TuiScreenView {
         int i = 0;
         for (LobbyView lobby : MiniModel.getInstance().getLobbiesView()) {
             i++;
-            options.add(i + ". Join " + lobby.getLobbyName() + " - " + lobby.getNumberOfPlayers() + "/" + lobby.getMaxPlayer() + " players - " + lobby.getLevel().toString());
+            options.add(I18n.get("tui.joinLobby", i, lobby.getLobbyName(),
+                    lobby.getNumberOfPlayers() + "/" + lobby.getMaxPlayer(), lobby.getLevel().toString()));
         }
-        options.add("Create lobby");
-        options.add("Reload lobbies");
-        options.add("Close program");
+        options.add(I18n.get("tui.createLobby"));
+        options.add(I18n.get("tui.reloadLobbies"));
+        options.add(I18n.get("tui.closeProgram"));
         this.isNewScreen = true;
     }
 
@@ -81,7 +83,7 @@ public class Menu implements TuiScreenView {
      * @return a string describing the section before input
      */
     protected String lineBeforeInput(){
-        return "Available lobbies:";
+        return I18n.get("tui.availableLobbies");
     }
 
     /**
@@ -126,7 +128,7 @@ public class Menu implements TuiScreenView {
     public void printTui() {
         List<String> newLines = new ArrayList<>();
 
-        newLines.add("Welcome " + MiniModel.getInstance().getNickname());
+        newLines.add(I18n.get("tui.welcome", MiniModel.getInstance().getNickname()));
 
         newLines.add("");
         newLines.add(message == null ? "" : message);

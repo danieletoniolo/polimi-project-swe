@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.crewScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -24,18 +25,18 @@ public class MainCrew extends ModifyCrew {
     public MainCrew() {
         super(new ArrayList<>(){{
             if (MiniModel.getInstance().getBoardView().getLevel() == LevelView.SECOND) {
-                add("Add humans");
-                add("Add brown alien");
-                add("Add purple alien");
-                add("Remove crew from cabin");
+                add(I18n.get("tui.addHumans"));
+                add(I18n.get("tui.addBrownAlien"));
+                add(I18n.get("tui.addPurpleAlien"));
+                add(I18n.get("tui.removeCrew"));
             }
-            add("Done");
+            add(I18n.get("tui.done"));
         }});
         if (MiniModel.getInstance().getBoardView().getLevel() == LevelView.SECOND) {
-            setMessage("Modify your crew members");
+            setMessage(I18n.get("tui.modifyCrew"));
         }
         if (MiniModel.getInstance().getBoardView().getLevel() == LevelView.LEARNING) {
-            setMessage("Human crew members have boarded your spaceship!");
+            setMessage(I18n.get("tui.crewBoarded"));
         }
     }
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.exchangeGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
@@ -34,8 +35,8 @@ public class PickGoodsFromCardCards extends ManagerExchangeGoodsCards {
             for (GoodView good : goodsOnCard) {
                 add(good.drawTui());
             }
-            add("Done");
-            add("Cancel");
+            add(I18n.get("tui.done"));
+            add(I18n.get("common.cancel"));
         }});
 
         this.goodsOnCard = goodsOnCard;
@@ -79,7 +80,7 @@ public class PickGoodsFromCardCards extends ManagerExchangeGoodsCards {
             line.append(GoodView.fromValue(good).drawTui()).append(" ");
         }
 
-        setMessage("You have selected " + line);
+        setMessage(I18n.get("tui.youSelected", line));
         return new PickGoodsFromCardCards(goodsOnCard, oldScreen);
     }
 
@@ -91,10 +92,10 @@ public class PickGoodsFromCardCards extends ManagerExchangeGoodsCards {
     @Override
     protected String lineBeforeInput() {
         return switch (MiniModel.getInstance().getShuffledDeckView().getDeck().peek().getCardViewType()) {
-            case PLANETS -> "Choose GOODS from the planet:";
-            case SMUGGLERS -> "Claim your REWARDS:";
-            case ABANDONEDSTATION -> "Choose your GOODS:";
-            default -> "Commands:";
+            case PLANETS -> I18n.get("tui.chooseGoodsPlanet");
+            case SMUGGLERS -> I18n.get("tui.claimYourRewards");
+            case ABANDONEDSTATION -> I18n.get("tui.chooseYourGoods");
+            default -> I18n.get("tui.commands");
         };
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.hitsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseShield;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
@@ -25,7 +26,7 @@ public class CantProtectCards extends CardsGame {
      */
     public CantProtectCards() {
         super(new ArrayList<>() {{
-            add("Ready for the impact");
+            add(I18n.get("tui.readyForImpact"));
         }});
     }
 

@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
+
 /**
  * View representation of a Slavers card in the game.
  * This class extends CardView and contains specific attributes for slavers cards
@@ -47,20 +49,20 @@ public class SlaversView extends CardView {
 
         StringBuilder line = new StringBuilder(switch (l) {
             case 0 -> Up;
-            case 1 -> "│      SLAVERS      │";
+            case 1 -> titleTui("card.slavers");
             case 2, 6, 7 -> Clear;
-            case 3 -> "│   StrengthReq: " + getCannonRequired();
-            case 4 -> "│   CrewLost: " + getCrewLoss();
-            case 5 -> "│   Credit: " + getCredits();
-            case 8 -> "│   FlightDays: " + getFlightDays();
+            case 3 -> "│   " + I18n.get("card.strengthReq") + ": " + getCannonRequired();
+            case 4 -> "│   " + I18n.get("card.crewLost") + ": " + getCrewLoss();
+            case 5 -> "│   " + I18n.get("card.credit") + ": " + getCredits();
+            case 8 -> "│   " + I18n.get("card.flightDays") + ": " + getFlightDays();
             case 9 -> Down;
             default -> null;
         });
 
-        while (line.length() < getColsToDraw() - 1) {
+        while (line.toString().replaceAll("\033\\[[0-9;]*m", "").length() < getColsToDraw() - 1) {
             line.append(" ");
         }
-        if (line.length() == getColsToDraw() - 1) {
+        if (line.toString().replaceAll("\033\\[[0-9;]*m", "").length() == getColsToDraw() - 1) {
             line.append("│");
         }
         return line.toString();

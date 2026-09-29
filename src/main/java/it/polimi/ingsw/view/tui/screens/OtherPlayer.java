@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
@@ -13,7 +14,7 @@ import java.util.List;
  */
 public class OtherPlayer implements TuiScreenView {
     /** List of available options for this screen. */
-    private final ArrayList<String> options = new ArrayList<>(List.of("Back"));
+    private final ArrayList<String> options = new ArrayList<>(List.of(I18n.get("common.back")));
     /** Indicates if this is a newly displayed screen. */
     private boolean isNewScreen;
 
@@ -98,7 +99,7 @@ public class OtherPlayer implements TuiScreenView {
         newLines.add("");
         newLines.add(message == null ? "" : message);
         newLines.add("");
-        newLines.add("Commands:");
+        newLines.add(I18n.get("tui.commands"));
 
         TerminalUtils.printScreen(newLines, totalLines + options.size());
 

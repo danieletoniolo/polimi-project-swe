@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.validation;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ChooseFragment;
@@ -37,7 +38,7 @@ public class ValidationFragments extends Validation {
                 i++;
             }
         }});
-        setMessage("Your ship is fragmented, you have to choose which group of components to keep");
+        setMessage(I18n.get("tui.fragmentsPrompt"));
     }
 
     /**
@@ -80,6 +81,6 @@ public class ValidationFragments extends Validation {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Fragments:";
+        return I18n.get("tui.fragments");
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.hitsActions;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -21,7 +22,7 @@ public class RollDiceCards extends CardsGame {
      * Constructs a new RollDiceCards screen with the "Roll dice" option.
      */
     public RollDiceCards() {
-        super(List.of("Roll dice"));
+        super(List.of(I18n.get("tui.rollDice")));
     }
 
     /**

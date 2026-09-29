@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.buildingScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.placeTile.PlaceTileToBoard;
 import it.polimi.ingsw.event.game.clientToServer.placeTile.PlaceTileToReserve;
@@ -24,10 +25,10 @@ public class PutCommands extends Building {
      */
     public PutCommands() {
         super(new ArrayList<>(){{
-            add("Put the tile on spaceship");
-            add("Put the tile into the pile");
-            add("Put the tile into the reserved pile");
-            add("Back");
+            add(I18n.get("tui.putOnShip"));
+            add(I18n.get("tui.putIntoPile"));
+            add(I18n.get("tui.putIntoReserved"));
+            add(I18n.get("common.back"));
         }});
     }
 

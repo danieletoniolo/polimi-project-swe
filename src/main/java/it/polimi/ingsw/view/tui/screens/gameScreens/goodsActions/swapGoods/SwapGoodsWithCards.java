@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.goodsActions.swapGoods;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.clientToServer.goods.SwapGoods;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -31,11 +32,11 @@ public class SwapGoodsWithCards extends ManagerSwapGoodCards {
                 String line;
                 if (good != null) {
                     line = " " + good.drawTui() + " ";
-                    add("Swap" + line + "from (" + withStorage.getRow() + "," + withStorage.getCol() + ")");
+                    add(I18n.get("tui.swapOption", line, withStorage.getRow(), withStorage.getCol()));
                 }
             }
-            add("Done");
-            add("Cancel");
+            add(I18n.get("tui.done"));
+            add(I18n.get("common.cancel"));
         }});
         this.oldScreen = oldScreen;
         this.oldGoods = goods;
@@ -112,8 +113,8 @@ public class SwapGoodsWithCards extends ManagerSwapGoodCards {
             line2.append(value != null ? GoodView.fromValue(value).drawTui() : "| |").append(" ");
         }
 
-        setMessage("You are swapping " + line + "from (" + fromStorage.getRow() + " " + fromStorage.getCol() + ") with "
-                + line2 + "in (" + withStorage.getRow() + " " + withStorage.getCol() + ")");
+        setMessage(I18n.get("tui.swappingWith", line, fromStorage.getRow(), fromStorage.getCol(),
+                line2, withStorage.getRow(), withStorage.getCol()));
         return new SwapGoodsWithCards(newGoods, oldScreen);
     }
 
@@ -124,6 +125,6 @@ public class SwapGoodsWithCards extends ManagerSwapGoodCards {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Select goods to swap WITH (" + withStorage.getRow() + " " + withStorage.getCol() + "):";
+        return I18n.get("tui.selectGoodsSwapWith", withStorage.getRow(), withStorage.getCol());
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.lobby.clientToServer.PlayerReady;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
@@ -51,10 +52,10 @@ public class Lobby implements TuiScreenView {
      * Constructs a new Lobby screen and initializes the options.
      */
     public Lobby() {
-        options.add("Ready");
-        options.add("Not ready");
-        options.add("Leave");
-        options.add("Close program");
+        options.add(I18n.get("tui.ready"));
+        options.add(I18n.get("tui.notReady"));
+        options.add(I18n.get("tui.leave"));
+        options.add(I18n.get("tui.closeProgram"));
         isNewScreen = true;
     }
 
@@ -131,7 +132,7 @@ public class Lobby implements TuiScreenView {
      * @return the prompt string
      */
     protected String lineBeforeInput() {
-        return "Set status (ready/not ready) or leave the lobby:";
+        return I18n.get("tui.lobbyPrompt");
     }
 
     /**

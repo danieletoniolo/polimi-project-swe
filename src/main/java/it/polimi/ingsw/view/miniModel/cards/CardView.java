@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.cards;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
@@ -173,6 +174,26 @@ public abstract class CardView implements Structure, MiniModelObservable {
      */
     public static int getColsToDraw() {
         return 21;
+    }
+
+    /**
+     * Centres a card's title inside the box.
+     * <p>
+     * The titles were padded by hand, with the spaces counted one at a time:
+     * {@code "│      SLAVERS      │"}. A translated title of a different length would have pushed
+     * the right border out of place, so the padding is worked out from the width instead.
+     *
+     * @param key the dictionary key of the title
+     * @return the whole line, borders included
+     */
+    protected static String titleTui(String key) {
+        String text = I18n.get(key);
+        int inside = getColsToDraw() - 2;
+        if (text.length() > inside) {
+            text = text.substring(0, inside);
+        }
+        int left = (inside - text.length()) / 2;
+        return "│" + " ".repeat(left) + text + " ".repeat(inside - text.length() - left) + "│";
     }
 
     /**

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.rewardScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -25,18 +26,18 @@ public class MainReward extends Reward {
     public MainReward() {
         super(new ArrayList<>(){{
             String command = switch (MiniModel.getInstance().getRewardPhase()) {
-                case 0 -> "Claim coins for finish position";
-                case 1 -> "Claim coins for best looking ship";
-                case 2 -> "Sell goods for coins";
-                case 3 -> "Loose coins for losses";
-                case 4 -> "Leave the game";
+                case 0 -> I18n.get("tui.claimFinishPosition");
+                case 1 -> I18n.get("tui.claimBestLooking");
+                case 2 -> I18n.get("tui.sellGoods");
+                case 3 -> I18n.get("tui.loseCoins");
+                case 4 -> I18n.get("tui.leaveGame");
                 default -> "";
             };
             add(command);
         }});
 
         if (MiniModel.getInstance().getRewardPhase() == 0) {
-            setMessage("Game is over! Let's discover who is the winner.");
+            setMessage(I18n.get("tui.gameOver"));
         }
         else {
             StringBuilder mess = new StringBuilder();
@@ -52,8 +53,8 @@ public class MainReward extends Reward {
                     }
                 }
             }
-            mess.append(cont == 0 ? "No one is" : cont == 1 ? " is" : " are").append(" winning");
-            setMessage(mess.toString());
+            setMessage(cont == 0 ? I18n.get("tui.winningNone")
+                    : I18n.get(cont == 1 ? "tui.winningOne" : "tui.winningMany", mess.toString()));
         }
     }
 

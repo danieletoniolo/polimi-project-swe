@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens.gameScreens.looseScreens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ChooseFragment;
@@ -30,7 +31,7 @@ public class ChooseFragmentsCards extends CardsGame {
             int i = 1;
             for (List<Pair<Integer, Integer>> group : MiniModel.getInstance().getClientPlayer().getShip().getFragments()) {
                 StringBuilder line = new StringBuilder();
-                line.append("Group ").append(i).append(": ");
+                line.append(I18n.get("tui.group", i)).append(": ");
                 for (Pair<Integer, Integer> tile : group) {
                     line.append("(").append(tile.getValue0() + 1).append(" ").append(tile.getValue1() + 1).append(") ");
                 }
@@ -38,7 +39,7 @@ public class ChooseFragmentsCards extends CardsGame {
                 i++;
             }
         }});
-        setMessage("Your ship is fragmented, you have to choose which group of components to keep");
+        setMessage(I18n.get("tui.fragmentsPrompt"));
     }
 
     /**
@@ -48,7 +49,7 @@ public class ChooseFragmentsCards extends CardsGame {
      */
     @Override
     protected String lineBeforeInput() {
-        return "Fragments:";
+        return I18n.get("tui.fragments");
     }
 
     /**
