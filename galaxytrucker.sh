@@ -74,6 +74,13 @@ case "${COMMAND}" in
         mkdir -p "${OUT}"
         for app in Client Server; do
             echo "Packaging ${app}..."
+            # The client gets a second launcher for the terminal interface. It is what the
+            # installable command line launcher calls, and it is the reason the terminal
+            # interface is reachable at all now that the app opens a window by default.
+            EXTRA=()
+            if [ "${app}" = "Client" ]; then
+                EXTRA=(--add-launcher "galaxytrucker-tui=${SCRIPT_DIR}/packaging/tui.properties")
+            fi
             jpackage \
                 --input "${SCRIPT_DIR}/target/libs" \
                 --main-jar "${app}.jar" \
@@ -82,7 +89,8 @@ case "${COMMAND}" in
                 --name "Galaxy Trucker${app:+ ${app}}" \
                 --app-version 1.0 \
                 --dest "${OUT}" \
-                --java-options -Xmx512m
+                --java-options -Xmx512m \
+                ${EXTRA[@]+"${EXTRA[@]}"}
         done
         echo "App images in target/jpackage/"
         ;;
