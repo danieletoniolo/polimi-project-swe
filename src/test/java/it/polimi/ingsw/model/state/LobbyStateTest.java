@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -160,7 +162,8 @@ class LobbyStateTest {
     @Test
     void manageLobby_forInvalidType() {
         PlayerData player = new PlayerData("player", "123e4567-e89b-12d3-a456-426614174007", PlayerColor.YELLOW, new SpaceShip(Level.SECOND, PlayerColor.YELLOW));
-        assertThrows(IllegalArgumentException.class, () -> state.manageLobby(player, 2));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.manageLobby(player, 2)).error());
     }
 
     @Test

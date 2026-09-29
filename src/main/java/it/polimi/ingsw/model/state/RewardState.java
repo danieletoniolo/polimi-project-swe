@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.game.board.Level;
@@ -241,7 +243,7 @@ public class RewardState extends State {
                 case LEAVE_GAME:
                     break;
                 default:
-                    throw new IllegalStateException("Unknown EndInternalState: " + internalState);
+                    throw new GameException(GameError.INVALID_VALUE, internalState);
             }
         }
         super.nextState(GameState.FINISHED);

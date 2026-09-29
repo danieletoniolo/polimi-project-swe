@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -122,7 +124,8 @@ class CombatZoneStateTest {
 
         assertTrue(((List<List<Pair<Integer, Integer>>>) fragmentsField.get(state)).isEmpty());
 
-        assertThrows(IllegalArgumentException.class, () -> state.setFragmentChoice(player, 0));
+        assertEquals(GameError.NO_FRAGMENTS,
+                assertThrows(GameException.class, () -> state.setFragmentChoice(player, 0)).error());
     }
 
     @Test
@@ -237,7 +240,8 @@ class CombatZoneStateTest {
 
     @Test
     void setPenaltyLoss_type3() {
-        assertThrows(IllegalArgumentException.class, () -> state.setPenaltyLoss(state.players.getFirst(), 3, List.of()));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.setPenaltyLoss(state.players.getFirst(), 3, List.of())).error());
     }
 
     @Test
@@ -274,7 +278,8 @@ class CombatZoneStateTest {
 
     @Test
     void useExtraStrength_type2() {
-        assertThrows(IllegalArgumentException.class, () -> state.useExtraStrength(state.players.getFirst(), 2, List.of(), List.of()));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.useExtraStrength(state.players.getFirst(), 2, List.of(), List.of())).error());
     }
 
     @Test

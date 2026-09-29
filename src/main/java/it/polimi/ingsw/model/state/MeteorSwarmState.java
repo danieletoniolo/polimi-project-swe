@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingGiveUp;
@@ -106,7 +108,7 @@ public class MeteorSwarmState extends State {
     @Override
     public void setFragmentChoice(PlayerData player, int fragmentChoice) throws IllegalStateException {
         if (fragments.isEmpty()) {
-            throw new IllegalStateException("No fragments to choose from");
+            throw new GameException(GameError.NO_FRAGMENTS);
         }
         for (int i = 0; i < fragments.get(player).size(); i++) {
             if (i != fragmentChoice) {
@@ -125,13 +127,13 @@ public class MeteorSwarmState extends State {
     @Override
     public void setProtect(PlayerData player, List<Integer> batteryID) throws IllegalStateException, IllegalArgumentException {
         if (!diceRolled) {
-            throw new IllegalStateException("Dice not rolled yet");
+            throw new GameException(GameError.DICE_NOT_ROLLED);
         }
         if (batteryID.size() != 1) {
-            throw new IllegalArgumentException("Battery ID must be a list of size 1");
+            throw new GameException(GameError.BATTERY_SINGLE_VALUE);
         }
         if (batteryID.getFirst() != -1 && protectionResult.get(player).getSecond() == -1) {
-            throw new IllegalArgumentException("You cannot set a shield if because you cannot protect from the hit");
+            throw new GameException(GameError.CANNOT_SHIELD);
         }
 
         List<Event> events = Handler.protectFromHit(player, protectionResult.get(player), batteryID.getFirst());
@@ -150,10 +152,10 @@ public class MeteorSwarmState extends State {
     @Override
     public void rollDice(PlayerData player) throws IllegalStateException {
         if (diceRolled) {
-            throw new IllegalStateException("Dice already rolled for this hit");
+            throw new GameException(GameError.DICE_ALREADY_ROLLED);
         }
         if (players.indexOf(player) != 0) {
-            throw new IllegalStateException("Player cannot roll dice. Only the leader can");
+            throw new GameException(GameError.ONLY_LEADER_ROLLS);
         }
         Event event = Handler.rollDice(player, dice);
         eventCallback.trigger(event);
@@ -180,7 +182,7 @@ public class MeteorSwarmState extends State {
     @Override
     public void execute(PlayerData player) throws IndexOutOfBoundsException, IllegalStateException {
         if (!diceRolled) {
-            throw new IllegalStateException("Dice not rolled yet");
+            throw new GameException(GameError.DICE_NOT_ROLLED);
         }
 
         SpaceShip spaceShip = player.getSpaceShip();

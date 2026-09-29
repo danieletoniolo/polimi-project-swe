@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.player.CurrentPlayer;
 import it.polimi.ingsw.event.game.serverToClient.player.PlayerGaveUp;
@@ -118,7 +120,7 @@ public abstract class State implements Serializable {
                         case COMBATZONE ->       transitionHandler.changeState(new CombatZoneState(board, eventCallback, (CombatZone) card, transitionHandler));
                         case STARDUST ->         transitionHandler.changeState(new StardustState(board, eventCallback, transitionHandler));
                         case EPIDEMIC ->         transitionHandler.changeState(new EpidemicState(board, eventCallback, transitionHandler));
-                        default -> throw new IllegalArgumentException("Unknown card type: " + card.getCardType());
+                        default -> throw new GameException(GameError.INVALID_TYPE, card.getCardType());
                     }
                 } catch (IllegalStateException e) {
                     eventCallback.trigger(new StateChanged(GameState.REWARD.getValue()));
@@ -127,7 +129,7 @@ public abstract class State implements Serializable {
             }
             case REWARD ->   transitionHandler.changeState(new RewardState(board, eventCallback, transitionHandler));
             case FINISHED -> eventCallback.triggerEndGame();
-            default -> throw new IllegalArgumentException("Invalid next game state: " + nextGameState);
+            default -> throw new GameException(GameError.INVALID_VALUE, nextGameState);
         }
     }
 
@@ -139,7 +141,7 @@ public abstract class State implements Serializable {
     protected void allPlayersPlayed() throws IllegalStateException {
         for (PlayerData player : players) {
             if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYING || playersStatus.get(player.getColor()) == PlayerStatus.WAITING) {
-                throw new IllegalStateException("Not all players have played");
+                throw new GameException(GameError.NOT_ALL_PLAYED);
             }
         }
     }
@@ -156,7 +158,7 @@ public abstract class State implements Serializable {
                 return player;
             }
         }
-        throw new IllegalStateException("All players have played");
+        throw new GameException(GameError.ALL_PLAYED);
     }
 
     /**
@@ -233,7 +235,7 @@ public abstract class State implements Serializable {
      * @param type   Type of the operation: 0 = join, 1 = leave.
      */
     public void manageLobby(PlayerData player, int type) {
-        throw new IllegalStateException("Cannot manage lobby in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /* GameState methods */
@@ -244,7 +246,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow starting the game.
      */
     public void startGame(LocalTime startTime, int timerDuration) throws IllegalStateException {
-        throw new IllegalStateException("Cannot start game in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -256,7 +258,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow picking a tile.
      */
     public void pickTile(PlayerData player, int fromWhere, int tileID) throws IllegalStateException {
-        throw new IllegalStateException("Cannot pick tile in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -270,7 +272,7 @@ public abstract class State implements Serializable {
      * @see BuildingState#placeTile(PlayerData, int, int, int)
      */
     public void placeTile(PlayerData player, int toWhere, int row, int col) throws IllegalStateException {
-        throw new IllegalStateException("Cannot place tile in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -283,7 +285,7 @@ public abstract class State implements Serializable {
      * @see BuildingState#useDeck(PlayerData, int, int)
      */
     public void useDeck(PlayerData player, int usage, int deckIndex) throws IllegalStateException {
-        throw new IllegalStateException("Cannot use deck in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -294,7 +296,7 @@ public abstract class State implements Serializable {
      * @see BuildingState#rotateTile(PlayerData)
      */
     public void rotateTile(PlayerData player) throws IllegalStateException {
-        throw new IllegalStateException("Cannot rotate tile in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -305,7 +307,7 @@ public abstract class State implements Serializable {
      * @see BuildingState#flipTimer(PlayerData)
      */
     public void flipTimer(PlayerData player) throws IllegalStateException {
-        throw new IllegalStateException("Cannot flip timer in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -317,7 +319,7 @@ public abstract class State implements Serializable {
      * @see BuildingState#placeMarker(PlayerData, int)
      */
     public void placeMarker(PlayerData player, int position) throws IllegalStateException {
-        throw new IllegalStateException("Cannot place marker in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -330,7 +332,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow managing a crew member.
      */
     public void manageCrewMember(PlayerData player, int mode, int crewType, int cabinID) throws IllegalStateException {
-        throw new IllegalStateException("Cannot manage crew member in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -344,7 +346,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow using extra power.
      */
     public void useExtraStrength(PlayerData player, int type, List<Integer> IDs, List<Integer> batteriesID) throws IllegalStateException {
-        throw new IllegalStateException("Cannot use extra power in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -358,7 +360,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if there is no penalty to serve in this state.
      */
     public void setPenaltyLoss(PlayerData player, int type, List<Integer> penaltyLoss) throws IllegalStateException {
-        throw new IllegalStateException("Cannot set penalty loss in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -369,7 +371,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow selecting a planet.
      */
     public void selectPlanet(PlayerData player, int planetNumber) throws IllegalStateException {
-        throw new IllegalStateException("Cannot select planet in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -379,7 +381,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow setting the fragment choice.
      */
     public void setFragmentChoice(PlayerData player, int fragmentChoice) throws IllegalStateException {
-        throw new IllegalStateException("Cannot set fragment choice in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -391,7 +393,7 @@ public abstract class State implements Serializable {
      * @throws IllegalArgumentException if the coordinates are invalid.
      */
     public void setComponentToDestroy(PlayerData player, List<Pair<Integer, Integer>> componentsToDestroy) throws IllegalStateException, IllegalArgumentException {
-        throw new IllegalStateException("Cannot set component to destroy in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -400,7 +402,7 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow rolling the dice.
      */
     public void rollDice(PlayerData player) throws IllegalStateException {
-        throw new IllegalStateException("Cannot roll dice in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -412,7 +414,7 @@ public abstract class State implements Serializable {
      * @throws IllegalArgumentException if the batteryID is invalid.
      */
     public void setProtect(PlayerData player, List<Integer> batteryID) throws IllegalStateException, IllegalArgumentException {
-        throw new IllegalStateException("Cannot set protect mode in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -424,7 +426,7 @@ public abstract class State implements Serializable {
      * @throws IllegalArgumentException if the exchangeData is invalid.
      */
     public void setGoodsToExchange(PlayerData player, List<Triplet<List<Good>, List<Good>, Integer>> exchangeData) throws IllegalStateException, IllegalArgumentException {
-        throw new IllegalStateException("Cannot set good to exchange mode in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -438,7 +440,7 @@ public abstract class State implements Serializable {
      * @throws IllegalArgumentException if the storageID is invalid or if the goods are not in the storage.
      */
     public void swapGoods(PlayerData player, int storageID1, int storageID2, List<Good> goods1to2, List<Good> goods2to1) throws IllegalStateException {
-        throw new IllegalStateException("Cannot set good to swap mode in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 
     /**
@@ -448,6 +450,6 @@ public abstract class State implements Serializable {
      * @throws IllegalStateException if the state does not allow creating a ship.
      */
     public void cheatCode(PlayerData player, int shipIndex) throws IllegalStateException, IllegalArgumentException {
-        throw new IllegalStateException("Cannot use cheat code in this state");
+        throw new GameException(GameError.WRONG_STATE);
     }
 }

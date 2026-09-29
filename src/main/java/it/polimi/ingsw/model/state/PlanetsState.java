@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.planets.PlanetSelected;
 import it.polimi.ingsw.event.game.serverToClient.player.CurrentPlayer;
@@ -49,7 +51,7 @@ public class PlanetsState extends State {
     @Override
     public void selectPlanet(PlayerData player, int planetNumber) throws IllegalStateException{
         if (planetNumber < 0 || planetNumber >= card.getPlanetNumbers()) {
-            throw new IllegalArgumentException("Invalid planet number: " + planetNumber);
+            throw new GameException(GameError.INVALID_PLANET, planetNumber);
         }
         if (planetSelected[planetNumber] == null) {
             planetSelected[planetNumber] = player;
@@ -57,7 +59,7 @@ public class PlanetsState extends State {
             PlanetSelected planetSelectedEvent = new PlanetSelected(player.getUsername(), planetNumber);
             eventCallback.trigger(planetSelectedEvent);
         } else {
-            throw new IllegalStateException("Planet already selected by " + planetSelected[planetNumber].getUsername());
+            throw new GameException(GameError.PLANET_TAKEN, planetSelected[planetNumber].getUsername());
         }
     }
 
@@ -78,7 +80,7 @@ public class PlanetsState extends State {
             }
         }
         if (index == -1) {
-            throw new IllegalStateException("The player has not selected a planet");
+            throw new GameException(GameError.PLANET_NOT_SELECTED);
         }
 
         Event exchangeGoodsEvent = Handler.exchangeGoods(player, exchangeData, card.getPlanet(index));

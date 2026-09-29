@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -126,7 +128,8 @@ class BuildingStateTest {
         PlayerData player = state.board.getInGamePlayers().getFirst();
         int invalidShipIndex = -1;
 
-        assertThrows(IllegalArgumentException.class, () -> state.cheatCode(player, invalidShipIndex));
+        assertEquals(GameError.INVALID_SHIP_INDEX,
+                assertThrows(GameException.class, () -> state.cheatCode(player, invalidShipIndex)).error());
     }
 
     @Test

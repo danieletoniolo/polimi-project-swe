@@ -105,6 +105,20 @@ class DictionaryTest {
     }
 
     @Test
+    @DisplayName("The error sentences and the error codes match, one for one")
+    void everyErrorHasASentence() throws IOException {
+        Set<String> fromCode = new TreeSet<>();
+        for (GameError error : GameError.values()) {
+            fromCode.add(error.key());
+        }
+        Set<String> fromDictionary = new TreeSet<>(read("").stringPropertyNames());
+        fromDictionary.removeIf(key -> !key.startsWith("error."));
+
+        assertEquals(fromCode, fromDictionary,
+                "a GameError with no sentence, or a sentence with no GameError");
+    }
+
+    @Test
     @DisplayName("Every key in the dictionary is used")
     void noOrphanKeys() throws IOException {
         // Not keysAskedFor(): a key picked by a ternary — I18n.get(x ? "a" : "b") — is used just
@@ -114,6 +128,9 @@ class DictionaryTest {
         collect(Path.of("src/main/resources/fxml"), ".fxml", ANY_STRING, literals);
 
         Set<String> unused = new TreeSet<>(read("").stringPropertyNames());
+        for (GameError error : GameError.values()) {
+            literals.add(error.key());
+        }
         unused.removeIf(key -> literals.contains(key) || literals.contains("%" + key));
         assertEquals(Set.of(), unused, "keys nothing asks for");
     }

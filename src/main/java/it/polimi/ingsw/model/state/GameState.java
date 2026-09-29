@@ -1,5 +1,8 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
+
 /**
  * Enumeration representing the different states of a game.
  * Each state has an associated integer value for serialization purposes.
@@ -52,6 +55,6 @@ public enum GameState {
                 return state;
             }
         }
-        throw new IllegalArgumentException("Invalid value for GameState: " + value);
+        throw new GameException(GameError.INVALID_VALUE, value);
     }
 }

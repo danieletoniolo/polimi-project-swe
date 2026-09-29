@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.player.CardPlayed;
 import it.polimi.ingsw.event.game.serverToClient.player.CurrentPlayer;
@@ -57,7 +59,7 @@ public class AbandonedStationState extends State {
             eventCallback.trigger(cardPlayedEvent);
         }
         else {
-            throw new IllegalStateException("Player " + player.getUsername() + " does not have enough crew to play");
+            throw new GameException(GameError.PLAYER_NOT_ENOUGH_CREW, player.getUsername());
         }
     }
 

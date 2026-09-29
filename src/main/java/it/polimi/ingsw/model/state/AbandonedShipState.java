@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingGiveUp;
 import it.polimi.ingsw.event.game.serverToClient.player.CardPlayed;
@@ -57,7 +59,7 @@ public class AbandonedShipState extends State {
             eventCallback.trigger(cardPlayedEvent);
         }
         else {
-            throw new IllegalStateException("Player " + player.getUsername() + " does not have enough crew to play");
+            throw new GameException(GameError.PLAYER_NOT_ENOUGH_CREW, player.getUsername());
         }
     }
 
@@ -69,15 +71,15 @@ public class AbandonedShipState extends State {
     @Override
     public void setPenaltyLoss(PlayerData player, int type, List<Integer> cabinsID) {
         switch (type) {
-            case 0 -> throw new IllegalStateException("No goods to remove in this state");
-            case 1 -> throw new IllegalStateException("No batteries to remove in this state");
+            case 0 -> throw new GameException(GameError.NO_GOODS_TO_REMOVE);
+            case 1 -> throw new GameException(GameError.NO_BATTERIES_TO_REMOVE);
             case 2 -> {
                 List<Event> events = Handler.loseCrew(player, cabinsID, card.getCrewRequired());
                 for (Event event : events) {
                     eventCallback.trigger(event);
                 }
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0, 1 or 2.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 
@@ -109,7 +111,7 @@ public class AbandonedShipState extends State {
             throw new NullPointerException("Player is null");
         }
         if (super.played) {
-            throw new IllegalStateException("State already played");
+            throw new GameException(GameError.ALREADY_PLAYED);
         }
 
         if (playerHasToGiveUp) {

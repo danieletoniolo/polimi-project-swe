@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingPlaceMarker;
 import it.polimi.ingsw.event.game.serverToClient.player.MoveMarker;
@@ -86,13 +88,13 @@ public class ValidationState extends State {
     @Override
     public void placeMarker(PlayerData player, int position) throws IllegalStateException {
         if (super.board.getBoardLevel() != Level.LEARNING) {
-            throw new IllegalStateException("Cannot place marker if you are not in a Learning Game");
+            throw new GameException(GameError.MARKER_LEARNING_ONLY);
         }
         if (playersWithMarkerOnBoard.contains(player)) {
-            throw new IllegalStateException("You are already on the board");
+            throw new GameException(GameError.ALREADY_ON_BOARD);
         }
         if (position != -1 && ((fragmentedComponents.get(player) != null && fragmentedComponents.get(player).size() > 1) || (invalidComponents.get(player) != null && !invalidComponents.get(player).isEmpty()))) {
-            throw new IllegalStateException("You cannot place a marker if you have invalid components or fragmented ship");
+            throw new GameException(GameError.MARKER_INVALID_SHIP);
         }
 
         board.setPlayer(player, position);
@@ -122,7 +124,7 @@ public class ValidationState extends State {
 
         // Check if the fragment choice is valid
         if (fragmentChoice < 0 || fragmentChoice >= fragmentedComponents.get(player).size()) {
-            throw new IllegalArgumentException("Fragment choice is out of bounds");
+            throw new GameException(GameError.FRAGMENT_OUT_OF_BOUNDS);
         }
 
         for (int i = 0; i < fragmentedComponents.get(player).size(); i++) {

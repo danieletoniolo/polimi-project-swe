@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -101,7 +103,8 @@ class AbandonedShipStateTest {
         PlayerData player = ((Board) board.get(state)).getInGamePlayers().getFirst();
         List<Integer> cabinsID = List.of(1, 2);
 
-        assertThrows(IllegalArgumentException.class, () -> state.setPenaltyLoss(player, 99, cabinsID));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.setPenaltyLoss(player, 99, cabinsID)).error());
     }
 
     @Test
@@ -125,7 +128,8 @@ class AbandonedShipStateTest {
         PlayerData player = ((Board) board.get(state)).getInGamePlayers().getFirst();
         List<Integer> cabinsID = List.of(1, 2);
 
-        assertThrows(IllegalArgumentException.class, () -> state.setPenaltyLoss(player, 3, cabinsID));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.setPenaltyLoss(player, 3, cabinsID)).error());
     }
 
     @Test
@@ -222,6 +226,7 @@ class AbandonedShipStateTest {
     @Test
     void gameState_fromInt(){
         assertEquals(GameState.CARDS, GameState.fromInt(4));
-        assertThrows(IllegalArgumentException.class, () -> GameState.fromInt(99));
+        assertEquals(GameError.INVALID_VALUE,
+                assertThrows(GameException.class, () -> GameState.fromInt(99)).error());
     }
 }

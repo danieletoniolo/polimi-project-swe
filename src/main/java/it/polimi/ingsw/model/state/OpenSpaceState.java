@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.player.CurrentPlayer;
@@ -53,7 +55,7 @@ public class OpenSpaceState extends State {
     @Override
     public void useExtraStrength(PlayerData player, int type, List<Integer> IDs, List<Integer> batteriesID) throws IllegalStateException {
         if (this.hasPlayerForceGiveUp) {
-            throw new IllegalStateException("You are forced to give up, you cannot use extra strength");
+            throw new GameException(GameError.FORCED_GIVE_UP);
         }
 
         switch (type) {
@@ -62,8 +64,8 @@ public class OpenSpaceState extends State {
                 this.stats.merge(player, player.getSpaceShip().getEnginesStrength(IDs), Float::sum);
                 eventCallback.trigger(event);
             }
-            case 1 -> throw new IllegalStateException("Cannot use double cannons in this state");
-            default -> throw new IllegalArgumentException("Invalid type: " + type);
+            case 1 -> throw new GameException(GameError.WRONG_STATE);
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 

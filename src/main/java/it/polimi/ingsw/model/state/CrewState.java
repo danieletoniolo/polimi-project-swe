@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.deck.GetShuffledDeck;
 import it.polimi.ingsw.event.game.serverToClient.spaceship.SetCannonStrength;
@@ -48,10 +50,10 @@ public class CrewState extends State {
      */
     public void manageCrewMember(PlayerData player, int mode, int crewType, int cabinID) {
         if (super.played) {
-            throw new IllegalStateException("This state has already been played");
+            throw new GameException(GameError.ALREADY_PLAYED);
         }
         if (cabinID >= 152 && cabinID <= 155 && crewType >= 1) {
-            throw new IllegalStateException("Cannot place alien in the main cabin");
+            throw new GameException(GameError.ALIEN_IN_MAIN_CABIN);
         }
         UpdateCrewMembers updateCrewMembers;
         ArrayList<Triplet<Integer, Integer, Integer>> crewMembers = new ArrayList<>();
@@ -125,7 +127,7 @@ public class CrewState extends State {
         for (Cabin cabin : player.getSpaceShip().getCabins()) {
             if ((cabin.getCrewNumber() <= 1 && !cabin.hasPurpleAlien() && !cabin.hasBrownAlien()) ||
                 (cabin.getCrewNumber() == 0 && (cabin.hasBrownAlien() || cabin.hasPurpleAlien()))) {
-                throw new IllegalStateException("You have to fill all the cabins with crew members before proceeding");
+                throw new GameException(GameError.FILL_CABINS_FIRST);
             }
         }
 

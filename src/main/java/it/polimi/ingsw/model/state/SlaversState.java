@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingGiveUp;
@@ -68,20 +70,20 @@ public class SlaversState extends State {
     @Override
     public void useExtraStrength(PlayerData player, int type, List<Integer> IDs, List<Integer> batteriesID) throws IllegalStateException, IllegalArgumentException {
         if (this.hasPlayerForceGiveUp) {
-            throw new IllegalStateException("You are forced to give up, you cannot use extra strength");
+            throw new GameException(GameError.FORCED_GIVE_UP);
         }
 
         switch (type) {
-            case 0 -> throw new IllegalStateException("Cannot use double engines in this state");
+            case 0 -> throw new GameException(GameError.WRONG_STATE);
             case 1 -> {
                 if (internalState != SlaversInternalState.ENEMY_DEFEAT) {
-                    throw new IllegalStateException("Use cannon not allowed in this state");
+                    throw new GameException(GameError.WRONG_STATE);
                 }
                 Event event = Handler.useExtraStrength(player, type, IDs, batteriesID);
                 this.cannonsStrength.merge(player, player.getSpaceShip().getCannonsStrength(IDs), Float::sum);
                 eventCallback.trigger(event);
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 
@@ -93,19 +95,19 @@ public class SlaversState extends State {
     @Override
     public void setPenaltyLoss(PlayerData player, int type, List<Integer> cabinsID) throws IllegalStateException {
         if (this.hasPlayerForceGiveUp) {
-            throw new IllegalStateException("You are forced to give up, you cannot set crew to remove");
+            throw new GameException(GameError.FORCED_GIVE_UP);
         }
 
         switch (type) {
-            case 0 -> throw new IllegalStateException("No goods to remove in this state");
-            case 1 -> throw new IllegalStateException("No batteries to remove in this state");
+            case 0 -> throw new GameException(GameError.NO_GOODS_TO_REMOVE);
+            case 1 -> throw new GameException(GameError.NO_BATTERIES_TO_REMOVE);
             case 2 -> {
                 List<Event> events = Handler.loseCrew(player, cabinsID, card.getCrewLost());
                 for (Event event : events) {
                     eventCallback.trigger(event);
                 }
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0, 1 or 2.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 

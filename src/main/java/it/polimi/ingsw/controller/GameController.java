@@ -1,5 +1,7 @@
 package it.polimi.ingsw.controller;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.game.lobby.LobbyInfo;
 import it.polimi.ingsw.model.good.Good;
@@ -112,7 +114,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.play(player);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -128,7 +135,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -154,7 +161,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.useDeck(player, usage, deckIndex);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -171,7 +183,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.pickTile(player, fromWhere, tileID);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -201,7 +218,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.rotateTile(player);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -217,7 +239,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.placeMarker(player, position);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -236,7 +263,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -260,7 +287,12 @@ public class GameController implements StateTransitionHandler {
         try {
             state.flipTimer(player);
         } catch (Exception e) {
-            throw new IllegalStateException(e.getMessage());
+            // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 
@@ -276,7 +308,7 @@ public class GameController implements StateTransitionHandler {
         if (player.getUUID().equals(uuid)) {
             state.giveUp(player);
         } else {
-            throw new IllegalStateException("Not the current player");
+            throw new GameException(GameError.NOT_CURRENT_PLAYER);
         }
     }
 
@@ -295,9 +327,14 @@ public class GameController implements StateTransitionHandler {
             try {
                 state.selectPlanet(player, planetID);
             } catch (IllegalStateException e) {
-                throw new IllegalStateException(e.getMessage());
+                // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid planet ID: " + planetID);
+                throw new IllegalArgumentException("Invalid planet ID: " + planetID, e);
             }
         }
     }
@@ -313,9 +350,14 @@ public class GameController implements StateTransitionHandler {
             try {
                 state.setGoodsToExchange(player, exchangeData);
             } catch (IllegalStateException e) {
-                throw new IllegalStateException(e.getMessage());
+                // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid exchange data");
+                throw new IllegalArgumentException("Invalid exchange data", e);
             }
         }
     }
@@ -334,9 +376,14 @@ public class GameController implements StateTransitionHandler {
             try {
                 state.swapGoods(player, storageID1, storageID2, goods1to2, goods2to1);
             } catch (IllegalStateException e) {
-                throw new IllegalStateException(e.getMessage());
+                // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid swap data");
+                throw new IllegalArgumentException("Invalid swap data", e);
             }
         }
     }
@@ -354,9 +401,14 @@ public class GameController implements StateTransitionHandler {
             try {
                 state.useExtraStrength(player, type, IDs, batteriesID);
             } catch (IllegalStateException e) {
-                throw new IllegalStateException(e.getMessage());
+                // A GameException already says what was refused, and in what terms; wrapping it in a
+            // new exception with only its text threw away the code and the cause both.
+            if (e instanceof GameException game) {
+                throw game;
+            }
+            throw new IllegalStateException(e.getMessage(), e);
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.");
+                throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.", e);
             }
         }
     }
@@ -375,7 +427,7 @@ public class GameController implements StateTransitionHandler {
         if (player.getUUID().equals(userID)) {
             state.setPenaltyLoss(player, type, penaltyLoss);
         } else {
-            throw new IllegalStateException("Not the current player");
+            throw new GameException(GameError.NOT_CURRENT_PLAYER);
         }
     }
 
@@ -391,7 +443,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -417,7 +469,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -444,7 +496,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -470,7 +522,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states
@@ -496,7 +548,7 @@ public class GameController implements StateTransitionHandler {
         try {
             PlayerData currentPlayer = state.getCurrentPlayer();
             if (!currentPlayer.equals(player)) {
-                throw new IllegalStateException("Not the current player");
+                throw new GameException(GameError.NOT_CURRENT_PLAYER);
             }
         } catch (SynchronousStateException e) {
             // Ignore the exception, it is expected in synchronous states

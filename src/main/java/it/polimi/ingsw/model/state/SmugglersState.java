@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingPenalty;
@@ -78,16 +80,16 @@ public class SmugglersState extends State {
     @Override
     public void useExtraStrength(PlayerData player, int type, List<Integer> IDs, List<Integer> batteriesID) throws IllegalStateException, IllegalArgumentException {
         switch (type) {
-            case 0 -> throw new IllegalStateException("Cannot use double engines in this state");
+            case 0 -> throw new GameException(GameError.WRONG_STATE);
             case 1 -> {
                 if (internalState == SmugglerInternalState.GOODS_PENALTY) {
-                    throw new IllegalStateException("There is a penalty to serve.");
+                    throw new GameException(GameError.PENALTY_PENDING);
                 }
                 Event event = Handler.useExtraStrength(player, type, IDs, batteriesID);
                 this.cannonsStrength.merge(player, player.getSpaceShip().getCannonsStrength(IDs), Float::sum);
                 eventCallback.trigger(event);
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 
@@ -100,7 +102,7 @@ public class SmugglersState extends State {
     @Override
     public void setGoodsToExchange(PlayerData player, List<Triplet<List<Good>, List<Good>, Integer>> exchangeData) throws IllegalStateException {
         if (internalState != SmugglerInternalState.GOODS_REWARD) {
-            throw new IllegalStateException("Cannot exchange goods, there is a penalty to serve.");
+            throw new GameException(GameError.PENALTY_PENDING);
         }
 
         Event exchangeGoodsEvent = Handler.exchangeGoods(player, exchangeData, card.getGoodsReward());
@@ -116,7 +118,7 @@ public class SmugglersState extends State {
     @Override
     public void swapGoods(PlayerData player, int storageID1, int storageID2, List<Good> goods1to2, List<Good> goods2to1) throws IllegalStateException {
         if (internalState != SmugglerInternalState.GOODS_REWARD) {
-            throw new IllegalStateException("Cannot exchange goods, there is a penalty to serve.");
+            throw new GameException(GameError.PENALTY_PENDING);
         }
 
         Event goodsSwappedEvent = Handler.swapGoods(player, storageID1, storageID2, goods1to2, goods2to1);
@@ -134,7 +136,7 @@ public class SmugglersState extends State {
             case 0 -> {
                 // Check if there is a penalty to serve
                 if (internalState != SmugglerInternalState.GOODS_PENALTY) {
-                    throw new IllegalStateException("There is no penalty to serve.");
+                    throw new GameException(GameError.NO_PENALTY);
                 }
                 Event event = Handler.loseGoods(player, penaltyLoss, currentPenaltyLoss);
                 eventCallback.trigger(event);
@@ -143,14 +145,14 @@ public class SmugglersState extends State {
             case 1 -> {
                 // Check if there is penalty to serve
                 if (internalState != SmugglerInternalState.BATTERIES_PENALTY) {
-                    throw new IllegalStateException("There is no penalty to serve.");
+                    throw new GameException(GameError.NO_PENALTY);
                 }
                 Event event = Handler.loseBatteries(player, penaltyLoss, currentPenaltyLoss);
                 currentPenaltyLoss = card.getGoodsLoss();
                 eventCallback.trigger(event);
             }
-            case 2 -> throw new IllegalStateException("No crew to lose in this state");
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0, 1 or 2.");
+            case 2 -> throw new GameException(GameError.NO_CREW_TO_LOSE);
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 

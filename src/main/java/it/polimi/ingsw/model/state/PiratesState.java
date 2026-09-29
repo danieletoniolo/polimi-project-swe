@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingGiveUp;
@@ -101,10 +103,10 @@ public class PiratesState extends State {
     @Override
     public void setFragmentChoice(PlayerData player, int fragmentChoice) throws IllegalStateException {
         if (internalState != PiratesInternalState.PENALTY) {
-            throw new IllegalStateException("Fragment choice not allowed in this state");
+            throw new GameException(GameError.WRONG_STATE);
         }
         if (fragments.isEmpty()) {
-            throw new IllegalArgumentException("No fragments available to choose from");
+            throw new GameException(GameError.NO_FRAGMENTS);
         }
         for (int i = 0; i < fragments.size(); i++) {
             if (i != fragmentChoice) {
@@ -123,13 +125,13 @@ public class PiratesState extends State {
     @Override
     public void setProtect(PlayerData player, List<Integer> batteryID) throws IllegalStateException, IllegalArgumentException {
         if (internalState != PiratesInternalState.PENALTY && internalState != PiratesInternalState.CAN_PROTECT) {
-            throw new IllegalStateException("setProtect not allowed in this state");
+            throw new GameException(GameError.WRONG_STATE);
         }
         if (batteryID.size() != 1) {
-            throw new IllegalArgumentException("Battery ID list must contain exactly one element");
+            throw new GameException(GameError.BATTERY_SINGLE_VALUE);
         }
         if (batteryID.getFirst() != -1 && protectionResult.getSecond() == -1) {
-            throw new IllegalArgumentException("You cannot set a shield if because you cannot protect from the hit");
+            throw new GameException(GameError.CANNOT_SHIELD);
         }
 
         List<Event> events = Handler.protectFromHit(player, protectionResult, batteryID.getFirst());
@@ -148,7 +150,7 @@ public class PiratesState extends State {
     @Override
     public void rollDice(PlayerData player) throws IllegalStateException {
         if (internalState != PiratesInternalState.CAN_PROTECT) {
-            throw new IllegalStateException("setDice not allowed in this state");
+            throw new GameException(GameError.WRONG_STATE);
         }
         Event event = Handler.rollDice(player, dice);
         eventCallback.trigger(event);
@@ -162,16 +164,16 @@ public class PiratesState extends State {
     @Override
     public void useExtraStrength(PlayerData player, int type, List<Integer> IDs, List<Integer> batteriesID) throws IllegalStateException, IllegalArgumentException {
         switch (type) {
-            case 0 -> throw new IllegalStateException("Cannot use double engine in this state");
+            case 0 -> throw new GameException(GameError.WRONG_STATE);
             case 1 -> {
                 if (internalState != PiratesInternalState.ENEMY_DEFEAT) {
-                    throw new IllegalStateException("Cannot use double cannons in this state");
+                    throw new GameException(GameError.WRONG_STATE);
                 }
                 Event event = Handler.useExtraStrength(player, type, IDs, batteriesID);
                 this.cannonsStrength.merge(player, player.getSpaceShip().getCannonsStrength(IDs), Float::sum);
                 eventCallback.trigger(event);
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 
@@ -306,7 +308,7 @@ public class PiratesState extends State {
                 // ArrayIndexOutOfBounds inside canProtect. MeteorSwarmState guards its whole
                 // execute the same way; this one guards the branch that actually reads them.
                 if (dice.getFirst() < 1 || dice.getSecond() < 1) {
-                    throw new IllegalStateException("Dice not rolled yet");
+                    throw new GameException(GameError.DICE_NOT_ROLLED);
                 }
                 int diceValue = dice.getFirst() + dice.getSecond() - 1;
                 protectionResult = new MutablePair<>(currentPlayerCanProtect.getSpaceShip().canProtect(diceValue, card.getFires().get(hitIndex)));

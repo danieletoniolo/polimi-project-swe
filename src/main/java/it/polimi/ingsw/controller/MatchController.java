@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller;
 
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.event.TransmitterEventWrapper;
 import it.polimi.ingsw.event.game.clientToServer.cheatCode.CheatCode;
 import it.polimi.ingsw.event.game.clientToServer.planets.SelectPlanet;
@@ -235,7 +236,7 @@ public class MatchController {
         boolean nicknameAlreadyUsed = false;
         if (data.nickname() == null || data.nickname().isEmpty()) {
             Logger.getInstance().logWarning("User " + data.userID() + " tried to set an null or empty nickname", false);
-            return new Pota(data.userID(), SetNickname.class, "Nickname cannot be null or empty");
+            return new Pota(data.userID(), SetNickname.class, GameError.NICKNAME_EMPTY);
         }
         for (User user : users.values()) {
             if (user.getNickname().equals(data.nickname())) {
@@ -246,7 +247,7 @@ public class MatchController {
 
         if (nicknameAlreadyUsed) {
             Logger.getInstance().logWarning("User " + data.userID() + " tried to set a nickname already used: " + data.nickname(), false);
-            return new Pota(data.userID(), SetNickname.class, "Nickname already used");
+            return new Pota(data.userID(), SetNickname.class, GameError.NICKNAME_TAKEN);
         }
 
         UUID userID = NetworkTransceiver.currentSource();
@@ -400,7 +401,7 @@ public class MatchController {
         try {
             lobby.addPlayer();
         } catch(Exception e) {
-            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, "Lobby is full"));
+            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, GameError.LOBBY_FULL));
         }
         lobbies.put(lobby.getName(), lobby);
 
@@ -410,7 +411,7 @@ public class MatchController {
             board = new Board(lobby.getLevel());
         } catch (IllegalArgumentException | JsonProcessingException e) {
             lobbies.remove(lobby.getName());
-            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), CreateLobby.class, "Error creating the board"));
+            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), CreateLobby.class, GameError.BOARD_CREATION_FAILED));
         }
 
         // Creating the new network transceiver for the lobby
@@ -527,7 +528,7 @@ public class MatchController {
                 try {
                     lobby.removePlayer();
                 } catch(Exception e) {
-                    return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, "Lobby is empty"));
+                    return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, GameError.LOBBY_EMPTY));
                 }
                 user.setLobby(null);
                 userPlayers.remove(user);
@@ -554,7 +555,7 @@ public class MatchController {
             }
         } else {
             Logger.getInstance().logWarning("User " + userID + " tried to leave a lobby that does not exist", false);
-            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), LeaveLobby.class, "Lobby not found"));
+            return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), LeaveLobby.class, GameError.LOBBY_NOT_FOUND));
         }
 
         Logger.getInstance().logInfo("Game " + lobby.getName() + ": User " + userID + " left the lobby", false);
@@ -588,7 +589,7 @@ public class MatchController {
                 lobby.addPlayer();
             } catch(Exception e) {
                 user.setLobby(null);
-                return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, "Lobby is full"));
+                return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, GameError.LOBBY_FULL));
             }
 
             // Choosing the color for the user in the lobby
@@ -630,7 +631,7 @@ public class MatchController {
 
             return new TransmitterEventWrapper(networkTransceiver, new Tac(userID.toString(), JoinLobby.class));
         }
-        return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, "Lobby is null"));
+        return new TransmitterEventWrapper(serverNetworkTransceiver, new Pota(userID.toString(), JoinLobby.class, GameError.LOBBY_NULL));
     }
 
     /**
@@ -702,19 +703,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PickTileFromBoard.class, "Unknown sender");
+                return new Pota(data.userID(), PickTileFromBoard.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PickTileFromBoard.class, "You are not in a game");
+                return new Pota(userID.toString(), PickTileFromBoard.class, GameError.NOT_IN_GAME);
             }
             gc.pickTile(player, 0, data.tileID());
             return new Tac(userID.toString(), PickTileFromBoard.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PickTileFromBoard.class, e.getMessage());
+            return new Pota(data.userID(), PickTileFromBoard.class, e);
         }
     }
 
@@ -730,19 +731,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PickTileFromReserve.class, "Unknown sender");
+                return new Pota(data.userID(), PickTileFromReserve.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PickTileFromReserve.class, "You are not in a game");
+                return new Pota(userID.toString(), PickTileFromReserve.class, GameError.NOT_IN_GAME);
             }
             gc.pickTile(player, 1, data.tileID());
             return new Tac(userID.toString(), PickTileFromReserve.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PickTileFromReserve.class, e.getMessage());
+            return new Pota(data.userID(), PickTileFromReserve.class, e);
         }
     }
 
@@ -758,19 +759,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PickTileFromSpaceship.class, "Unknown sender");
+                return new Pota(data.userID(), PickTileFromSpaceship.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PickTileFromSpaceship.class, "You are not in a game");
+                return new Pota(userID.toString(), PickTileFromSpaceship.class, GameError.NOT_IN_GAME);
             }
             gc.pickTile(player, 2, PLACEHOLDER);
             return new Tac(userID.toString(), PickTileFromSpaceship.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PickTileFromSpaceship.class, e.getMessage());
+            return new Pota(data.userID(), PickTileFromSpaceship.class, e);
         }
     }
 
@@ -786,19 +787,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PlaceTileToBoard.class, "Unknown sender");
+                return new Pota(data.userID(), PlaceTileToBoard.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PlaceTileToBoard.class, "You are not in a game");
+                return new Pota(userID.toString(), PlaceTileToBoard.class, GameError.NOT_IN_GAME);
             }
             gc.placeTile(player, 0, PLACEHOLDER, PLACEHOLDER);
             return new Tac(userID.toString(), PlaceTileToBoard.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PlaceTileToBoard.class, e.getMessage());
+            return new Pota(data.userID(), PlaceTileToBoard.class, e);
         }
     }
 
@@ -814,19 +815,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PlaceTileToReserve.class, "Unknown sender");
+                return new Pota(data.userID(), PlaceTileToReserve.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PlaceTileToReserve.class, "You are not in a game");
+                return new Pota(userID.toString(), PlaceTileToReserve.class, GameError.NOT_IN_GAME);
             }
             gc.placeTile(player, 1, PLACEHOLDER, PLACEHOLDER);
             return new Tac(userID.toString(), PlaceTileToReserve.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PlaceTileToReserve.class, e.getMessage());
+            return new Pota(data.userID(), PlaceTileToReserve.class, e);
         }
     }
 
@@ -842,19 +843,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PlaceTileToSpaceship.class, "Unknown sender");
+                return new Pota(data.userID(), PlaceTileToSpaceship.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PlaceTileToSpaceship.class, "You are not in a game");
+                return new Pota(userID.toString(), PlaceTileToSpaceship.class, GameError.NOT_IN_GAME);
             }
             gc.placeTile(player, 2, data.row(), data.column());
             return new Tac(userID.toString(), PlaceTileToSpaceship.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PlaceTileToSpaceship.class, e.getMessage());
+            return new Pota(data.userID(), PlaceTileToSpaceship.class, e);
         }
     }
 
@@ -870,19 +871,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PickLeaveDeck.class, "Unknown sender");
+                return new Pota(data.userID(), PickLeaveDeck.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PickLeaveDeck.class, "You are not in a game");
+                return new Pota(userID.toString(), PickLeaveDeck.class, GameError.NOT_IN_GAME);
             }
             gc.useDeck(player, data.usage(), data.deckIndex());
             return new Tac(userID.toString(), PickLeaveDeck.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PickLeaveDeck.class, e.getMessage());
+            return new Pota(data.userID(), PickLeaveDeck.class, e);
         }
     }
 
@@ -898,19 +899,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), RotateTile.class, "Unknown sender");
+                return new Pota(data.userID(), RotateTile.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), RotateTile.class, "You are not in a game");
+                return new Pota(userID.toString(), RotateTile.class, GameError.NOT_IN_GAME);
             }
             gc.rotateTile(player);
             return new Tac(userID.toString(), RotateTile.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), RotateTile.class, e.getMessage());
+            return new Pota(data.userID(), RotateTile.class, e);
         }
     }
 
@@ -926,19 +927,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), FlipTimer.class, "Unknown sender");
+                return new Pota(data.userID(), FlipTimer.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), FlipTimer.class, "You are not in a game");
+                return new Pota(userID.toString(), FlipTimer.class, GameError.NOT_IN_GAME);
             }
             gc.flipTimer(player);
             return new Tac(userID.toString(), FlipTimer.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), FlipTimer.class, e.getMessage());
+            return new Pota(data.userID(), FlipTimer.class, e);
         }
     }
 
@@ -954,19 +955,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), PlaceMarker.class, "Unknown sender");
+                return new Pota(data.userID(), PlaceMarker.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), PlaceMarker.class, "You are not in a game");
+                return new Pota(userID.toString(), PlaceMarker.class, GameError.NOT_IN_GAME);
             }
             gc.placeMarker(player, data.position());
             return new Tac(userID.toString(), PlaceMarker.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), PlaceMarker.class, e.getMessage());
+            return new Pota(data.userID(), PlaceMarker.class, e);
         }
     }
 
@@ -982,19 +983,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), ManageCrewMember.class, "Unknown sender");
+                return new Pota(data.userID(), ManageCrewMember.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), ManageCrewMember.class, "You are not in a game");
+                return new Pota(userID.toString(), ManageCrewMember.class, GameError.NOT_IN_GAME);
             }
             gc.manageCrewMember(player, data.mode(), data.crewType(), data.cabinID());
             return new Tac(userID.toString(), ManageCrewMember.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), ManageCrewMember.class, e.getMessage());
+            return new Pota(data.userID(), ManageCrewMember.class, e);
         }
     }
 
@@ -1010,18 +1011,18 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), UseEngines.class, "Unknown sender");
+                return new Pota(data.userID(), UseEngines.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), UseEngines.class, "You are not in a game");
+                return new Pota(userID.toString(), UseEngines.class, GameError.NOT_IN_GAME);
             }
             gc.useExtraStrength(userID, 0, data.enginesIDs(), data.batteriesIDs());
             return new Tac(userID.toString(), UseEngines.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), UseEngines.class, e.getMessage());
+            return new Pota(data.userID(), UseEngines.class, e);
         }
     }
 
@@ -1037,18 +1038,18 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), UseCannons.class, "Unknown sender");
+                return new Pota(data.userID(), UseCannons.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), UseCannons.class, "You are not in a game");
+                return new Pota(userID.toString(), UseCannons.class, GameError.NOT_IN_GAME);
             }
             gc.useExtraStrength(userID, 1, data.cannonsIDs(), data.batteriesIDs());
             return new Tac(userID.toString(), UseCannons.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), UseCannons.class, e.getMessage());
+            return new Pota(data.userID(), UseCannons.class, e);
         }
     }
 
@@ -1064,18 +1065,18 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), SetPenaltyLoss.class, "Unknown sender");
+                return new Pota(data.userID(), SetPenaltyLoss.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), SetPenaltyLoss.class, "You are not in a game");
+                return new Pota(userID.toString(), SetPenaltyLoss.class, GameError.NOT_IN_GAME);
             }
             gc.setPenaltyLoss(userID, data.type(), data.penaltyLoss());
             return new Tac(userID.toString(), SetPenaltyLoss.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), SetPenaltyLoss.class, e.getMessage());
+            return new Pota(data.userID(), SetPenaltyLoss.class, e);
         }
     }
 
@@ -1091,18 +1092,18 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), SelectPlanet.class, "Unknown sender");
+                return new Pota(data.userID(), SelectPlanet.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), SelectPlanet.class, "You are not in a game");
+                return new Pota(userID.toString(), SelectPlanet.class, GameError.NOT_IN_GAME);
             }
             gc.selectPlanet(userID, data.planetNumber());
             return new Tac(userID.toString(), SelectPlanet.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), SelectPlanet.class, e.getMessage());
+            return new Pota(data.userID(), SelectPlanet.class, e);
         }
     }
 
@@ -1118,19 +1119,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), ChooseFragment.class, "Unknown sender");
+                return new Pota(data.userID(), ChooseFragment.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), ChooseFragment.class, "You are not in a game");
+                return new Pota(userID.toString(), ChooseFragment.class, GameError.NOT_IN_GAME);
             }
             gc.setFragmentChoice(player, data.fragmentChoice());
             return new Tac(userID.toString(), ChooseFragment.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), ChooseFragment.class, e.getMessage());
+            return new Pota(data.userID(), ChooseFragment.class, e);
         }
     }
 
@@ -1146,19 +1147,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), DestroyComponents.class, "Unknown sender");
+                return new Pota(data.userID(), DestroyComponents.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), DestroyComponents.class, "You are not in a game");
+                return new Pota(userID.toString(), DestroyComponents.class, GameError.NOT_IN_GAME);
             }
             gc.setComponentToDestroy(player, data.componentsToDestroy());
             return new Tac(userID.toString(), DestroyComponents.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), DestroyComponents.class, e.getMessage());
+            return new Pota(data.userID(), DestroyComponents.class, e);
         }
     }
 
@@ -1174,19 +1175,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), RollDice.class, "Unknown sender");
+                return new Pota(data.userID(), RollDice.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
             PlayerData player = userPlayers.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), RollDice.class, "You are not in a game");
+                return new Pota(userID.toString(), RollDice.class, GameError.NOT_IN_GAME);
             }
             gc.rollDice(player);
             return new Tac(userID.toString(), RollDice.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), RollDice.class, e.getMessage());
+            return new Pota(data.userID(), RollDice.class, e);
         }
     }
 
@@ -1202,19 +1203,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), UseShield.class, "Unknown sender");
+                return new Pota(data.userID(), UseShield.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
             PlayerData player = userPlayers.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), UseShield.class, "You are not in a game");
+                return new Pota(userID.toString(), UseShield.class, GameError.NOT_IN_GAME);
             }
             gc.setProtect(player, data.batteryID());
             return new Tac(userID.toString(), UseShield.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), UseShield.class, e.getMessage());
+            return new Pota(data.userID(), UseShield.class, e);
         }
     }
 
@@ -1230,13 +1231,13 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), ExchangeGoods.class, "Unknown sender");
+                return new Pota(data.userID(), ExchangeGoods.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), ExchangeGoods.class, "You are not in a game");
+                return new Pota(userID.toString(), ExchangeGoods.class, GameError.NOT_IN_GAME);
             }
             {
                 List<Triplet<List<Good>, List<Good>, Integer>> convertedData = data.exchangeData().stream()
@@ -1255,7 +1256,7 @@ public class MatchController {
             }
             return new Tac(userID.toString(), ExchangeGoods.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), ExchangeGoods.class, e.getMessage());
+            return new Pota(data.userID(), ExchangeGoods.class, e);
         }
     }
 
@@ -1271,18 +1272,18 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), SwapGoods.class, "Unknown sender");
+                return new Pota(data.userID(), SwapGoods.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), SwapGoods.class, "You are not in a game");
+                return new Pota(userID.toString(), SwapGoods.class, GameError.NOT_IN_GAME);
             }
             gc.swapGoods(userID, data.storageID1(), data.storageID2(), data.goods1to2().stream().map(t -> new Good(GoodType.fromInt(t))).toList(), data.goods2to1().stream().map(t -> new Good(GoodType.fromInt(t))).toList());
             return new Tac(userID.toString(), SwapGoods.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), SwapGoods.class, e.getMessage());
+            return new Pota(data.userID(), SwapGoods.class, e);
         }
     }
 
@@ -1327,7 +1328,7 @@ public class MatchController {
             return new Tac(userID.toString(), PlayerReady.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
             Logger.getInstance().logWarning("Game " + lobby.getName() + ": user " + userID + " try to set ready to " + data.isReady() + " but an error occurred: " + e.getMessage(), false);
-            return new Pota(userID.toString(), PlayerReady.class, e.getMessage());
+            return new Pota(userID.toString(), PlayerReady.class, e);
         }
     }
 
@@ -1346,19 +1347,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), Play.class, "Unknown sender");
+                return new Pota(data.userID(), Play.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), Play.class, "You are not in a game");
+                return new Pota(userID.toString(), Play.class, GameError.NOT_IN_GAME);
             }
             gc.play(player);
             return new Tac(userID.toString(), Play.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), Play.class, e.getMessage());
+            return new Pota(data.userID(), Play.class, e);
         }
     }
 
@@ -1376,19 +1377,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), EndTurn.class, "Unknown sender");
+                return new Pota(data.userID(), EndTurn.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), EndTurn.class, "You are not in a game");
+                return new Pota(userID.toString(), EndTurn.class, GameError.NOT_IN_GAME);
             }
             gc.endTurn(player);
             return new Tac(userID.toString(), EndTurn.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), EndTurn.class, e.getMessage());
+            return new Pota(data.userID(), EndTurn.class, e);
         }
     }
 
@@ -1406,19 +1407,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), GiveUp.class, "Unknown sender");
+                return new Pota(data.userID(), GiveUp.class, GameError.UNKNOWN_SENDER);
             }
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), GiveUp.class, "You are not in a game");
+                return new Pota(userID.toString(), GiveUp.class, GameError.NOT_IN_GAME);
             }
             gc.giveUp(userID);
 
             return new Tac(userID.toString(), GiveUp.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), GiveUp.class, e.getMessage());
+            return new Pota(data.userID(), GiveUp.class, e);
         }
     }
 
@@ -1433,19 +1434,19 @@ public class MatchController {
             // taking it from the body let any client act for any other player.
             UUID userID = NetworkTransceiver.currentSource();
             if (userID == null) {
-                return new Pota(data.userID(), CheatCode.class, "Unknown sender");
+                return new Pota(data.userID(), CheatCode.class, GameError.UNKNOWN_SENDER);
             }
             PlayerData player = userPlayers.get(users.get(userID));
             LobbyInfo lobby = userLobbyInfo.get(users.get(userID));
 
             GameController gc = gameControllers.get(lobby);
             if (gc == null) {
-                return new Pota(userID.toString(), CheatCode.class, "You are not in a game");
+                return new Pota(userID.toString(), CheatCode.class, GameError.NOT_IN_GAME);
             }
             gc.cheatCode(player, data.shipIndex());
             return new Tac(userID.toString(), CheatCode.class);
         } catch (IllegalStateException | IllegalArgumentException e) {
-            return new Pota(data.userID(), CheatCode.class, e.getMessage());
+            return new Pota(data.userID(), CheatCode.class, e);
         }
     }
 }

@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.event.game.serverToClient.dice.DiceRolled;
 import it.polimi.ingsw.event.game.serverToClient.energyUsed.BatteriesLoss;
 import it.polimi.ingsw.event.game.serverToClient.goods.UpdateGoodsExchange;
@@ -174,7 +176,7 @@ public class Handler {
      */
     static Event useExtraStrength(PlayerData player, int type, List<Integer> cannonsOrEnginesID, List<Integer> batteriesID) throws IllegalStateException {
         if (cannonsOrEnginesID.size() != batteriesID.size()) {
-            throw new IllegalStateException("The number of cannons and batteries must be the same");
+            throw new GameException(GameError.CANNONS_BATTERIES_MISMATCH);
         }
         SpaceShip ship = player.getSpaceShip();
         Map<Integer, Integer> batteriesMap = new HashMap<>();
@@ -183,7 +185,7 @@ public class Handler {
         }
         for (int batteryID : batteriesMap.keySet()) {
             if (ship.getBattery(batteryID).getEnergyNumber() < batteriesMap.get(batteryID)) {
-                throw new IllegalStateException("Not enough energy in battery " + batteryID);
+                throw new GameException(GameError.NOT_ENOUGH_ENERGY, batteryID);
             }
         }
         Event event = null;
@@ -237,7 +239,7 @@ public class Handler {
             for (int i = 0; i < goodsMap.get(storageID); i++) {
                 Good good = player.getSpaceShip().getStorage(storageID).peekGood(i);
                 if (good == null) {
-                    throw new IllegalStateException("Not enough goods in storage " + storageID);
+                    throw new GameException(GameError.NOT_ENOUGH_GOODS, storageID);
                 }
                 goodsToDiscardQueue.add(good);
             }
@@ -245,10 +247,10 @@ public class Handler {
         PriorityQueue<Good> mostValuableGoods = new PriorityQueue<>(player.getSpaceShip().getGoods());
 
         if (goodsToDiscardQueue.size() < requiredGoodLoss && mostValuableGoods.size() < requiredGoodLoss && player.getSpaceShip().getGoods().size() >= requiredGoodLoss) {
-            throw new IllegalStateException("We have not set enough goods to discard");
+            throw new GameException(GameError.NOT_ENOUGH_GOODS_DISCARD);
         }
         if (goodsToDiscardQueue.size() > requiredGoodLoss) {
-            throw new IllegalStateException("We have set too many goods to discard");
+            throw new GameException(GameError.TOO_MANY_GOODS_DISCARD);
         }
         // The bound used to be re-read from a queue that the body shortens, so only half the
         // selection was ever checked: a client could keep its most valuable goods by listing
@@ -256,7 +258,7 @@ public class Handler {
         int goodsToCheck = goodsToDiscardQueue.size();
         for (int i = 0; i < goodsToCheck; i++) {
             if (goodsToDiscardQueue.peek().getValue() != mostValuableGoods.peek().getValue()) {
-                throw new IllegalStateException("The goods to discard are not the most valuable");
+                throw new GameException(GameError.GOODS_NOT_MOST_VALUABLE);
             }
             goodsToDiscardQueue.poll();
             mostValuableGoods.poll();
@@ -301,17 +303,17 @@ public class Handler {
         SpaceShip ship = player.getSpaceShip();
         for (int batteryID : batteriesMap.keySet()) {
             if (ship.getBattery(batteryID).getEnergyNumber() < batteriesMap.get(batteryID)) {
-                throw new IllegalStateException("Not enough energy in battery " + batteryID);
+                throw new GameException(GameError.NOT_ENOUGH_ENERGY, batteryID);
             }
         }
 
         if (batteriesID.size() < requiredBatteryLoss && player.getSpaceShip().getEnergyNumber() >= requiredBatteryLoss) {
-            throw new IllegalStateException("We have not set enough energy to discard");
+            throw new GameException(GameError.NOT_ENOUGH_BATTERIES_DISCARD);
         }
         // Check if the number of batteries to remove is equal to the number of batteries required to lose
         // The number of batteries to lose is the number of goods to discard minus the number of goods already discarded
         if (batteriesID.size() > requiredBatteryLoss) {
-            throw new IllegalStateException("We have set too many batteries to discard");
+            throw new GameException(GameError.TOO_MANY_BATTERIES_DISCARD);
         }
         // Remove the batteries from the ship. Iterating the list rather than its distinct keys
         // drained the count squared: [3, 3] took four cells out of battery 3 instead of two.
@@ -356,15 +358,15 @@ public class Handler {
         SpaceShip ship = player.getSpaceShip();
         for (int cabinID : cabinCrewMap.keySet()) {
             if (ship.getCabin(cabinID).getCrewNumber() < cabinCrewMap.get(cabinID)) {
-                throw new IllegalStateException("Not enough crew members in cabin " + cabinID);
+                throw new GameException(GameError.NOT_ENOUGH_CREW, cabinID);
             }
         }
         // Check if the number of crew members to remove is equal to the number of crew members required to lose
         if (cabinsID.size() > requiredCrewLoss) {
-            throw new IllegalStateException("Too many crew members to lose");
+            throw new GameException(GameError.TOO_MANY_CREW_LOST);
         }
         if (cabinsID.size() < requiredCrewLoss && ship.getCrewNumber() > cabinsID.size()) {
-            throw new IllegalStateException("We have not set enough crew members to lose");
+            throw new GameException(GameError.NOT_ENOUGH_CREW_LOST);
         }
 
         boolean isBrownAlien = false, isPurpleAlien = false;
@@ -427,27 +429,27 @@ public class Handler {
             try {
                 storage = ship.getStorage(triplet.getValue2());
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid storage ID: " + triplet.getValue2());
+                throw new GameException(GameError.INVALID_STORAGE, triplet.getValue2());
             }
             // Check that the goods to get are in the planet selected
             for (Good good : triplet.getValue0()) {
                 if (!goodsReward.contains(good)) {
-                    throw new IllegalArgumentException ("The good the player want to get is not available");
+                    throw new GameException(GameError.GOOD_NOT_AVAILABLE);
                 }
                 // Check if there is dangerous goods
                 if (good.getColor() == GoodType.RED && !storage.isDangerous()) {
-                    throw new IllegalArgumentException ("The good is dangerous and the storage is not dangerous");
+                    throw new GameException(GameError.GOOD_NEEDS_SPECIAL_STORAGE);
                 }
             }
             // Check that the goods to leave are in the storage
             for (Good good : triplet.getValue1()) {
                 if (!storage.hasGood(good)) {
-                    throw new IllegalArgumentException ("The Good the player want to leave is not in storage " + triplet.getValue2());
+                    throw new GameException(GameError.GOOD_NOT_IN_STORAGE, triplet.getValue2());
                 }
             }
             // Check that we can store the goods in the storage
             if (storage.getGoodsCapacity() + triplet.getValue1().size() < triplet.getValue0().size()) {
-                throw new IllegalArgumentException ("The storage " + triplet.getValue2() + " does not have enough space to store the goods");
+                throw new GameException(GameError.STORAGE_FULL, triplet.getValue2());
             }
         }
         // If we reach this point, the exchange data is valid so we can execute the exchange
@@ -490,27 +492,27 @@ public class Handler {
             storage1 = ship.getStorage(storageID1);
             storage2 = ship.getStorage(storageID2);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid storage ID: " + storageID1 + " or " + storageID2);
+            throw new GameException(GameError.INVALID_STORAGE, storageID1 + " / " + storageID2);
         }
         // Check that the goods to leave are in the storage 1
         for (Good good : goods1to2) {
             if (!storage1.hasGood(good)) {
-                throw new IllegalArgumentException ("The Good the player want to leave is not in storage " + storageID1);
+                throw new GameException(GameError.GOOD_NOT_IN_STORAGE, storageID1);
             }
         }
         // Check that the goods to leave are in the storage 2
         for (Good good : goods2to1) {
             if (!storage2.hasGood(good)) {
-                throw new IllegalArgumentException ("The Good the player want to leave is not in storage " + storageID2);
+                throw new GameException(GameError.GOOD_NOT_IN_STORAGE, storageID2);
             }
         }
         // Check that we can store the goods in the storage 1
         if (storage1.getGoodsCapacity() + goods1to2.size() < goods2to1.size()) {
-            throw new IllegalArgumentException ("The storage " + storageID1 + " does not have enough space to store the goods");
+            throw new GameException(GameError.STORAGE_FULL, storageID1);
         }
         // Check that we can store the goods in the storage 2
         if (storage2.getGoodsCapacity() + goods2to1.size() < goods1to2.size()) {
-            throw new IllegalArgumentException ("The storage " + storageID2 + " does not have enough space to store the goods");
+            throw new GameException(GameError.STORAGE_FULL, storageID2);
         }
         // Swap the goods
         ship.exchangeGood(goods2to1, goods1to2, storageID1);
@@ -639,7 +641,7 @@ public class Handler {
                     };
                 }
                 case 2 -> {
-                    throw new IllegalStateException("Ship to be built");
+                    throw new GameException(GameError.SHIP_TO_BE_BUILT);
                 }
             }
         } else {
@@ -750,7 +752,7 @@ public class Handler {
                             0
                     };
                 }
-                default -> throw new IllegalArgumentException("Invalid ship index: " + shipIndex);
+                default -> throw new GameException(GameError.INVALID_SHIP_INDEX, shipIndex);
             }
         }
 

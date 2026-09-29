@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -144,7 +146,8 @@ class PiratesStateTest {
 
         // The cabin is struck on a connected side and the ship carries no shield, so there is
         // nothing to power: asking to spend a battery has to be refused.
-        assertThrows(IllegalArgumentException.class, () -> state.setProtect(player, List.of(1)));
+        assertEquals(GameError.CANNOT_SHIELD,
+                assertThrows(GameException.class, () -> state.setProtect(player, List.of(1))).error());
 
         // Declining to protect is always allowed, and it is what clears the fragment choice.
         assertDoesNotThrow(() -> state.setProtect(player, List.of(-1)));
@@ -192,7 +195,8 @@ class PiratesStateTest {
         List<Integer> ids = List.of(1, 2);
         List<Integer> batteries = List.of(3, 4);
         assertThrows(IllegalStateException.class, () -> state.useExtraStrength(player, 0, ids, batteries));
-        assertThrows(IllegalArgumentException.class, () -> state.useExtraStrength(player, 3, ids, batteries));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.useExtraStrength(player, 3, ids, batteries)).error());
     }
 
     @RepeatedTest(3)

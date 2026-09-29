@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -133,7 +135,8 @@ class SmugglersStateTest {
         List<Good> goodsToGet = List.of(new Good(GoodType.YELLOW));
         List<Triplet<List<Good>, List<Good>, Integer>> exchangeData = List.of(Triplet.with(goodsToLeave, goodsToGet, -1));
 
-        assertThrows(IllegalArgumentException.class, () -> state.setGoodsToExchange(player, exchangeData));
+        assertEquals(GameError.INVALID_STORAGE,
+                assertThrows(GameException.class, () -> state.setGoodsToExchange(player, exchangeData)).error());
     }
 
     @Test
@@ -161,7 +164,8 @@ class SmugglersStateTest {
         List<Good> goods1to2 = List.of(new Good(GoodType.GREEN));
         List<Good> goods2to1 = List.of(new Good(GoodType.YELLOW));
 
-        assertThrows(IllegalArgumentException.class, () -> state.swapGoods(player, -1, 99, goods1to2, goods2to1));
+        assertEquals(GameError.INVALID_STORAGE,
+                assertThrows(GameException.class, () -> state.swapGoods(player, -1, 99, goods1to2, goods2to1)).error());
     }
 
     @Test
@@ -203,7 +207,8 @@ class SmugglersStateTest {
         List<Integer> ids = List.of(1, 2);
         List<Integer> batteries = List.of(3, 4);
 
-        assertThrows(IllegalArgumentException.class, () -> state.useExtraStrength(player, 99, ids, batteries));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.useExtraStrength(player, 99, ids, batteries)).error());
     }
 
     @Test
@@ -256,7 +261,8 @@ class SmugglersStateTest {
         PlayerData player = state.board.getInGamePlayers().getFirst();
         List<Integer> penaltyLoss = List.of(1, 2);
 
-        assertThrows(IllegalArgumentException.class, () -> state.setPenaltyLoss(player, 3, penaltyLoss));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.setPenaltyLoss(player, 3, penaltyLoss)).error());
     }
 
     @Test

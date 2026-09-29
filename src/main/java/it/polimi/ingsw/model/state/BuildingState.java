@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.deck.PickedLeftDeck;
 import it.polimi.ingsw.event.game.serverToClient.pickedTile.*;
@@ -97,7 +99,7 @@ public class BuildingState extends State {
     @Override
     public void cheatCode(PlayerData player, int shipIndex) throws IllegalStateException, IllegalArgumentException {
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot use cheat code after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         List<Event> events =  Handler.cheatShip(player, shipIndex, board.getBoardLevel());
@@ -113,15 +115,15 @@ public class BuildingState extends State {
     @Override
     public void flipTimer(PlayerData player) throws IllegalStateException {
         if (board.getBoardLevel() == Level.LEARNING) {
-            throw new IllegalStateException("Cannot flip timer in learning level");
+            throw new GameException(GameError.FLIP_LEARNING);
         }
 
         if (timerRunning) {
-            throw new IllegalStateException("Cannot flip timer because is already running");
+            throw new GameException(GameError.FLIP_RUNNING);
         }
 
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot flip timer after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         TimerFlipped timerFlippedEvent;
@@ -169,11 +171,11 @@ public class BuildingState extends State {
                     }, timerDuration);
                     timerFlippedEvent = new TimerFlipped(player.getUsername(),time.toString(), numberOfTimerFlips, 3, timerDuration);
                 } else {
-                    throw new IllegalStateException("Cannot flip timer because the player has not finished building");
+                    throw new GameException(GameError.FLIP_NOT_FINISHED);
                 }
                 break;
             default:
-                throw new IllegalStateException("Cannot flip timer more than twice");
+                throw new GameException(GameError.FLIP_TWICE);
         }
         eventCallback.trigger(timerFlippedEvent);
         numberOfTimerFlips++;
@@ -187,16 +189,16 @@ public class BuildingState extends State {
     public void useDeck(PlayerData player, int usage,int deckIndex) throws IllegalStateException {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new IllegalStateException("Other player has finished building");
+            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
         }
 
         // Check if the player has placed at least one tile
         if (player.getSpaceShip().getNumberOfComponents() < 1) {
-            throw new IllegalStateException("Other player has not placed any tile");
+            throw new GameException(GameError.OTHER_NO_TILE_PLACED);
         }
 
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot use deck after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         PickedLeftDeck pickLeaveDeckEvent = new PickedLeftDeck(player.getUsername(), usage, deckIndex);
@@ -220,10 +222,10 @@ public class BuildingState extends State {
     @Override
     public void placeMarker(PlayerData player, int position) throws IllegalStateException {
         if (super.board.getBoardLevel() == Level.SECOND && (numberOfTimerFlips < 3 || (timerRunning && numberOfTimerFlips != 4))) {
-            throw new IllegalStateException("Cannot place marker before the second timer flip");
+            throw new GameException(GameError.MARKER_TOO_EARLY);
         }
         if (playersWithMarkerOnBoard.contains(player)) {
-            throw new IllegalStateException("You are already on the board");
+            throw new GameException(GameError.ALREADY_ON_BOARD);
         }
 
         board.setPlayer(player, position);
@@ -242,16 +244,16 @@ public class BuildingState extends State {
     public void pickTile(PlayerData player, int fromWhere, int tileID) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new IllegalStateException("Other player has finished building");
+            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
         }
 
         // Check if the player has a tile in his hand
         if (playersHandQueue.get(player.getColor()) != null) {
-            throw new IllegalStateException("Other player already has a tile in his hand");
+            throw new GameException(GameError.OTHER_ALREADY_HAS_TILE);
         }
 
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot pick tile after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         Component component;
@@ -335,13 +337,13 @@ public class BuildingState extends State {
                     eventCallback.trigger(cannonStrength);
                 }
             }
-            default -> throw new IllegalStateException("Invalid fromWhere value");
+            default -> throw new GameException(GameError.INVALID_VALUE);
         }
         player.getSpaceShip().cleanLastPlacedComponent();
 
         // Check if the component is null or if the ID of the component is not the same as the tileID
         if (tileID != -1 && component.getID() != tileID) {
-            throw new IllegalStateException("No tile matching the ID found in fromWhere" + fromWhere);
+            throw new GameException(GameError.TILE_NOT_FOUND, fromWhere);
         }
 
         // Put the tile in the player's hand
@@ -356,21 +358,21 @@ public class BuildingState extends State {
     public void placeTile(PlayerData player, int toWhere, int row, int col) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new IllegalStateException("Other player has finished building");
+            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
         }
 
         if (toWhere == 2 && (row < 0 || row >= SpaceShip.getRows() || col < 0 || col >= SpaceShip.getCols())) {
-            throw new IllegalArgumentException("Invalid row or column for placing the tile in the spaceship");
+            throw new GameException(GameError.INVALID_POSITION);
         }
 
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot place tile after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         // Has the player a tile in his hand?
         Component component = playersHandQueue.get(player.getColor());
         if (component == null) {
-            throw new IllegalStateException("Other player has no tile in his hand");
+            throw new GameException(GameError.OTHER_NO_TILE_IN_HAND);
         }
 
         SpaceShip spaceShip = player.getSpaceShip();
@@ -379,7 +381,7 @@ public class BuildingState extends State {
             case 0 -> {
                 // Place the tile in the board
                 if (spaceShip.peekReservedComponent(component.getID()) != null) {
-                    throw new IllegalStateException("Cannot put in the pile a reserved component");
+                    throw new GameException(GameError.RESERVED_TO_PILE);
                 }
                 board.putTile(component);
                 PlacedTileToBoard placeTileEvent = new PlacedTileToBoard(player.getUsername());
@@ -407,7 +409,7 @@ public class BuildingState extends State {
                     eventCallback.trigger(cannonStrength);
                 }
             }
-            default -> throw new IllegalStateException("Invalid toWhere value");
+            default -> throw new GameException(GameError.INVALID_VALUE);
         }
 
         // Remove the tile from the player's hand
@@ -422,17 +424,17 @@ public class BuildingState extends State {
     public void rotateTile(PlayerData player) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new IllegalStateException("Other player has finished building");
+            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
         }
 
         if (lastTimerFinished) {
-            throw new IllegalStateException("Cannot rotate tile after the last timer has finished");
+            throw new GameException(GameError.TIMER_FINISHED);
         }
 
         // Has the player a tile in his hand?
         Component component = playersHandQueue.get(player.getColor());
         if (component == null) {
-            throw new IllegalStateException("Other player has no tile in his hand");
+            throw new GameException(GameError.OTHER_NO_TILE_IN_HAND);
         }
 
         // Rotate the tile in the board

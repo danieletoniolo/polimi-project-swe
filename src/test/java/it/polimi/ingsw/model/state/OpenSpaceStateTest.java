@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -84,7 +86,8 @@ class OpenSpaceStateTest {
         PlayerData player = state.board.getInGamePlayers().getFirst();
         List<Integer> engineIDs = List.of(1, 2);
 
-        assertThrows(IllegalArgumentException.class, () -> state.useExtraStrength(player, 99, engineIDs, List.of()));
+        assertEquals(GameError.INVALID_TYPE,
+                assertThrows(GameException.class, () -> state.useExtraStrength(player, 99, engineIDs, List.of())).error());
     }
 
     @Test

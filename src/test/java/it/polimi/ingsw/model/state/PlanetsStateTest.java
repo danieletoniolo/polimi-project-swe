@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -98,8 +100,10 @@ class PlanetsStateTest {
     void selectPlanet_withInvalidPlanetIndex() {
         PlayerData player = state.board.getInGamePlayers().getFirst();
 
-        assertThrows(IllegalArgumentException.class, () -> state.selectPlanet(player, -1));
-        assertThrows(IllegalArgumentException.class, () -> state.selectPlanet(player, ((Planets) cardField.get(state)).getPlanetNumbers()));
+        assertEquals(GameError.INVALID_PLANET,
+                assertThrows(GameException.class, () -> state.selectPlanet(player, -1)).error());
+        assertEquals(GameError.INVALID_PLANET,
+                assertThrows(GameException.class, () -> state.selectPlanet(player, ((Planets) cardField.get(state)).getPlanetNumbers())).error());
     }
 
     @Test

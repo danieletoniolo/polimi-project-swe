@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.game.serverToClient.cards.*;
 import it.polimi.ingsw.event.game.serverToClient.deck.GetDecks;
@@ -179,7 +181,7 @@ public class LobbyState extends State {
         // A negative duration is bad input and stays refused. It used to be caught two hundred
         // lines below by Timer.schedule, as the unhelpful "Negative delay.".
         if (timerDuration < 0) {
-            throw new IllegalArgumentException("Timer duration cannot be negative: " + timerDuration);
+            throw new GameException(GameError.TIMER_NEGATIVE, timerDuration);
         }
         loadCards();
 
@@ -248,7 +250,7 @@ public class LobbyState extends State {
                 // Remove the player from the list of players in the LobbyState
                 players.remove(player);
             }
-            default -> throw new IllegalArgumentException("Invalid type: " + type + ". Expected 0 or 1.");
+            default -> throw new GameException(GameError.INVALID_TYPE, type);
         }
     }
 
