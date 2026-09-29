@@ -31,7 +31,7 @@ import javafx.scene.layout.StackPane;
  */
 public class Preview {
     private static final List<String> SCREENS = List.of(
-            "login", "menu", "lobby", "building", "validation", "crew", "cardsGame", "reward");
+            "connect", "login", "menu", "lobby", "building", "validation", "crew", "cardsGame", "reward");
 
     /** Single pieces, rendered at their own size on a dark ground. */
     private static final List<String> PARTS = List.of(

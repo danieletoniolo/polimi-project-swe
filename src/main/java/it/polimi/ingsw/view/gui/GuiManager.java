@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.gui;
 
+import it.polimi.ingsw.view.EventHandlerClient;
+import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.deck.PickedLeftDeck;
 import it.polimi.ingsw.event.game.serverToClient.dice.DiceRolled;
 import it.polimi.ingsw.event.game.serverToClient.energyUsed.BatteriesLoss;
@@ -70,6 +72,7 @@ public class GuiManager extends Application implements Manager {
      * Enum representing the different scenes in the GUI.
      */
     private enum GuiScene {
+        CONNECT("/fxml/screens/connect.fxml"),
         LOGIN("/fxml/screens/login.fxml"),
         MENU("/fxml/screens/menu.fxml"),
         LOBBY("/fxml/screens/lobby.fxml"),
@@ -87,6 +90,15 @@ public class GuiManager extends Application implements Manager {
     }
 
     private GuiScene currentScene;
+
+    /**
+     * The one GuiManager there is.
+     * <p>
+     * There used to be two: Client built one and passed it to the event handler, and
+     * {@code Application.launch} reflectively built another to open the window. They disagreed
+     * about which screen was showing, and a change of language ran the swap twice.
+     */
+    private static GuiManager instance;
 
     /**
      * Constructs a new GuiManager and initializes the root node as a StackPane.
@@ -108,24 +120,34 @@ public class GuiManager extends Application implements Manager {
     }
 
     /**
+     * Wires the event handler to the instance JavaFX actually opened the window with.
+     * <p>
+     * JavaFX calls this before {@code start}, off the interface thread, which is the right moment:
+     * the listeners have to be registered before anything can connect, or the server's answer
+     * arrives with nobody listening for it.
+     */
+    @Override
+    public void init() {
+        instance = this;
+        new EventHandlerClient(Client.transceiver, this);
+    }
+
+    /**
+     * Leaves the connect screen once a server has answered.
+     */
+    public static void showLogin() {
+        if (instance != null) {
+            instance.navigateTo(GuiScene.LOGIN);
+        }
+    }
+
+    /**
      * Starts the JavaFX application, sets up the initial login scene, and initializes the controller.
      *
      * @param stage the primary stage for this application
      */
     @Override
     public void start(Stage stage) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/screens/login.fxml"), I18n.bundle());
-            root = loader.load();
-
-            controller = loader.getController();
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.err.println("Error loading login screen");
-            return;
-        }
-
         scene = new Scene(root);
         // The same face the card titles are drawn in, so the window and the artwork agree.
         Font.loadFont(Objects.requireNonNull(
@@ -150,7 +172,8 @@ public class GuiManager extends Application implements Manager {
             System.exit(0);
         });
         stage.show();
-        currentScene = GuiScene.LOGIN;
+        // Nothing is connected yet: the first screen is the one that asks where to play.
+        navigateTo(GuiScene.CONNECT);
     }
 
     /**
