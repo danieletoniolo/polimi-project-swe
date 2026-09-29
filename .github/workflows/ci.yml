@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A new push supersedes an in-flight run on the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The source uses unnamed variables — catch (RemoteException _) — which are final in 22, so
+      # 21 cannot compile this however much one would prefer an older LTS.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # .mvn/maven.config pins the repository inside the project, so this one key covers
+      # everything the build downloads and nothing leaks into ~/.m2.
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: .mvn/repo
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      # The same command a developer runs. galaxytrucker.sh falls back to the JDK and Maven on
+      # PATH when tools/ has not been populated by setup.sh, so there is no second way to build
+      # that can drift from this one. Nothing here needs a display: the suite covers the model,
+      # the controller, the network and the dictionaries, and none of it starts JavaFX.
+      - name: Test
+        shell: bash
+        run: ./galaxytrucker.sh test
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-${{ matrix.os }}
+          path: target/surefire-reports/
+
+  assets:
+    name: Generated assets reproduce
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The sound effects are synthesised from a fixed seed, so they are byte-identical anywhere.
+      # If this job fails, either the generator changed or somebody edited a .wav by hand.
+      - name: Regenerate the sound effects
+        run: python3 tools/sounds/generate-sounds.py src/main/resources/sound
+
+      - name: Fail if a sound changed
+        run: |
+          if [ -n "$(git status --porcelain src/main/resources/sound)" ]; then
+            echo "Regenerating the effects changed them:"
+            git status --short src/main/resources/sound
+            echo
+            echo "If tools/sounds/generate-sounds.py was changed on purpose, commit the new files."
+            exit 1
+          fi
+          echo "All ten effects reproduce."
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      # The cards are not compared byte for byte: they are JPEGs, and two builds of ImageMagick
+      # encode them differently. What is checked is that the recipe still runs and still produces
+      # a full deck, which is what would break if the script rotted.
+      - name: Regenerate the English cards
+        run: |
+          rm -rf /tmp/cards-check
+          cp -r src/main/resources/image/card/en /tmp/cards-check
+          tools/cards/generate-english-cards.sh
+          count=$(ls src/main/resources/image/card/en/*.jpg | wc -l)
+          if [ "$count" -ne 40 ]; then
+            echo "The generator produced $count cards, not 40."
+            exit 1
+          fi
+          echo "The deck regenerates: 40 cards."

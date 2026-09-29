@@ -1,66 +1,110 @@
 # Galaxy Trucker
 
-This project is a software implementation of the board game "[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)", developed for the Software Engineering Final Project course at Politecnico di Milano (Academic Year 2024-2025). It includes a client-server architecture, adhering to the game's rules and specified technical requirements.
+A Java implementation of the board game **[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)** by Cranio Creations: a client and a server, a graphical interface and a terminal one, played over TCP or RMI.
 
-**Final grade: 30/30**
+It was the final project for Software Engineering at Politecnico di Milano, 2024-2025. **Final grade: 30/30.**
 
-## Group Components
+<p align="center">
+  <img src="docs/screenshots/menu.png" width="720" alt="The lobby screen">
+</p>
+
+## The people who wrote it
+
 - [Daniele Toniolo](https://github.com/danieletoniolo)
 - [Vittorio Sironi](https://github.com/vittoriosironi)
 - [Lorenzo Trenti](https://github.com/LorenzoTrenti)
 - [Matteo Zappa](https://github.com/Mz2305)
 
-## Requirements
-The project consists of a Java version of the board game **Galaxy Trucker**, made by **Cranio Creations**.
+## What it does
 
-- [Project Requirements](assets/Requisiti%20e%20Tabella%20di%20Valutazione.pdf)
+The whole game: building the ship against the hourglass, checking it, hiring the crew, flying the route card by card, and the final reckoning. Two of the optional requirements are in as well — a **trial flight** with its own shorter rules and board, and **several games at once** on one server, so players can join an open game or start a new one.
 
-## Advanced Features
-The following *advanced features* have been implemented in this project:
-- **Trial Flight**: The client of the first player can choose between a normal game (corresponding to Level 2) and a "trial flight" game. The server then implements the two versions of the game rules with differentiated boards.
-- **Multiple Games**: The server is designed to manage multiple games concurrently. This allows players to choose which open game to join or to create a new one.
+It speaks **English and Italian**, both interfaces, the card art and the server's errors. It picks the language from the machine and lets you change it while you play.
 
-## Launch Instructions
-The project consists of a server-side JAR and a client-side JAR.
+<p align="center">
+  <img src="docs/screenshots/options.png" width="620" alt="The settings panel in English and in Italian">
+</p>
 
-### Server Launch
-The server manages multiple games. Please run the JAR file and follow the instruction on screen to set up your network. Note that only one server is needed for multiple clients to connect.
+The forty card images are Italian in the original artwork, because the title is painted into the plaque at the top. They are redrawn rather than replaced: the plaque is rebuilt from the deck's own per-pixel maximum and the English title drawn back on in the same typeface.
 
-#### Windows/macOS/Linux
-  ``` bash
+<p align="center">
+  <img src="docs/screenshots/cards.png" width="720" alt="Two cards, Italian original and English rebuild">
+</p>
 
-java -jar deliverables/Server.jar
+## Playing it
 
-```
+Download the client and the server for your platform from the [releases](../../releases). There are two shapes of each: a `.jar`, which needs a Java 25 runtime, and an app image, which brings its own.
 
-### Client Launch
-The client interface can be either textual (TUI) or graphical (GUI), and it can communicate with the server via Socket or RMI.
+Start the server first — it will ask for the address to listen on, and then holds TCP **2550** and RMI **2551**:
 
-Only one client instance is needed per player, but multiple instances can be run on the same machine for testing purposes.
-
-#### Windows/macOS/Linux
 ```bash
-java -jar deliverables/Client.jar
-
+java -jar GalaxyTrucker-Server-linux.jar
 ```
 
-## Server
+Then a client per player. It asks whether you want the graphical interface or the terminal one, whether to talk over RMI or TCP, and the server's address:
 
-You can connect remotely to our server to play Galaxy Trucker. As RMI support is limited by our Provider, only Socket connection type is available.
+```bash
+java -jar GalaxyTrucker-Client-linux.jar
+```
 
-Run the JAR file of the client and provide the following address when prompted:
-- **IP address**: 129.152.14.114
+Add `--lang=en` or `--lang=it` to override the language for that run.
 
-## Deliverables
+There is more in [docs/playing.md](docs/playing.md), including what to do when RMI will not connect.
 
-You can find a UML Sequence Diagram for RMI and Socket connection in some peculiar parts of the game (connection, place component) in deliverables.
+## Building it
 
-[UML class diagrams](deliverables/UML%20High%20Level.pdf) are provided for client and server, please refer to `UML Low Level.pdf` for more details.
+Nothing has to be installed first, and nothing is written outside the project directory:
 
-A [network architecture documentation file](deliverables/NetworkProtocol.pdf) can also be found for specific description of network classes and design patterns.
+```bash
+./setup.sh
+```
+
+That fetches a JDK and Maven into `tools/` and resolves the dependencies into `.mvn/repo` — your `~/.m2` is left alone. Then:
+
+```bash
+./galaxytrucker.sh build
+```
+
+`./galaxytrucker.sh` is the only entry point: `build`, `test`, `server`, `client`, `package`, `preview`, `clean`. It uses the toolchain in `tools/` when it is there and whatever is on `PATH` when it is not, which is how continuous integration runs the same commands you do.
+
+The test suite is **2347 tests**, seeded so a failure can be reproduced:
+
+```bash
+./galaxytrucker.sh test
+```
+
+[docs/building.md](docs/building.md) explains the toolchain, and [docs/architecture.md](docs/architecture.md) how the program is put together.
+
+## How it is arranged
+
+| | |
+|---|---|
+| `src/main/java/.../model` | the rules, as a state machine |
+| `src/main/java/.../controller` | lobbies, matches and turns |
+| `src/main/java/.../event` | the vocabulary the client and the server share |
+| `src/main/java/.../network` | the two transports, socket and RMI |
+| `src/main/java/.../view/miniModel` | what both interfaces read |
+| `src/main/java/.../view/tui` | the terminal interface |
+| `src/main/java/.../view/gui` | the JavaFX interface |
+| `tools/` | the scripts that generate the card art and the sound effects |
+| `docs/` | how to build it, play it, and read it |
+| `deliverables/` | the UML and protocol documents handed in with the project |
+
+## The documents handed in
+
+- [UML, high level](deliverables/UML%20High%20Level.pdf) — and `UML Low Level.pdf` beside it for the detail
+- [The network protocol](deliverables/NetworkProtocol.pdf) — the network classes and the patterns behind them
+- Sequence diagrams for connecting and for placing a tile, over [TCP](deliverables/TCP%20-%20Protocol%20ClientServer.pdf) and over [RMI](deliverables/RMI%20-%20Protocol%20ClientServer.pdf)
+- [The assignment](assets/Requisiti%20e%20Tabella%20di%20Valutazione.pdf)
+
+## Since the exam
+
+The project was handed in as exam code and has been reworked since: it no longer depends on an IDE, the tests run from a command line, the interface moves and makes a noise, and the game speaks two languages. [docs/changes.md](docs/changes.md) says what changed and why.
 
 ## License [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-This project is licensed under the GPL-v3 License. See the [LICENSE](LICENSE) file for details.
+
+The code is under the GPL-3.0 — see [LICENSE](LICENSE).
 
 ## Copyright
-Please note that the game Galaxy Trucker is a copyrighted work by Cranio Creations. This project is an educational implementation and does not intend to infringe on any copyrights. The game rules and assets are used for educational purposes only, and no commercial use is intended.
+
+Galaxy Trucker is a board game by **Cranio Creations**, and the artwork in this repository is theirs. It is used here for a university project, and the English card images are the same artwork with the title redrawn, for the same purpose. All rights to the game and its art remain with Cranio Creations.

@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: macos-latest
+            platform: macos
+          - os: windows-latest
+            platform: windows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: .mvn/repo
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Build
+        shell: bash
+        run: ./galaxytrucker.sh build
+
+      # The jars carry the JavaFX native libraries of the machine that built them, so a client jar
+      # only runs on its own platform. That is why there is one per operating system, and why the
+      # readme's old "Windows/macOS/Linux" promise was not true of the single jar that shipped.
+      - name: Name the jars for their platform
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp target/libs/Client.jar "artifacts/GalaxyTrucker-Client-${{ matrix.platform }}.jar"
+          cp target/libs/Server.jar "artifacts/GalaxyTrucker-Server-${{ matrix.platform }}.jar"
+
+      # An app image bundles a trimmed runtime, so it starts on a machine with no JDK at all.
+      - name: Build the app images
+        shell: bash
+        run: ./galaxytrucker.sh package
+
+      - name: Pack the app images
+        shell: bash
+        run: |
+          cd target/jpackage
+          for app in *; do
+            [ -e "$app" ] || continue
+            tar -czf "../../artifacts/$(echo "$app" | tr ' ' '-')-${{ matrix.platform }}.tar.gz" "$app"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: artifacts/
+
+  publish:
+    name: Publish the release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      # This is where the 34 MB jars live now. They used to be committed, five times over, which
+      # is most of why the pack was 131 MB for a project of 57k lines.
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          draft: true
+          generate_release_notes: true
