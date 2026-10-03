@@ -105,7 +105,10 @@ public class DeckView implements MiniModelObservable {
     public void setOnlyLast(boolean onlyLast) {
         this.onlyLast = onlyLast;
 
-        if (onlyLast) {
+        // An empty deck threw out of here. The one caller pops a card and then asks for this, so
+        // playing the last one is a single step away from it — and the throw would travel up the
+        // dispatch thread rather than show as a missing card.
+        if (onlyLast && !deck.isEmpty()) {
             deck.peek().setCovered(false);
         }
         notifyObservers();
@@ -124,7 +127,9 @@ public class DeckView implements MiniModelObservable {
      * Removes the card from the top of the deck.
      */
     public void popCard() {
-        deck.pop();
+        if (!deck.isEmpty()) {
+            deck.pop();
+        }
     }
 
     /**
