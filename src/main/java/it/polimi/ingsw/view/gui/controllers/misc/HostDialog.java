@@ -61,9 +61,6 @@ public final class HostDialog {
         address.setEditable(true);
         address.setPrefWidth(300);
         address.getStyleClass().add("gt-combo");
-        // The drop-down is a popup outside this scene graph, so it is styled by its own class.
-        address.getStylesheets().add("");
-        address.setStyle("");
 
         HBox addressRow = new HBox(12, label(I18n.get("host.address")), address);
         addressRow.setAlignment(Pos.CENTER_LEFT);

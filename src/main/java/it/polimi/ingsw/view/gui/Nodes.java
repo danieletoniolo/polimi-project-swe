@@ -143,4 +143,15 @@ public final class Nodes {
             return null;
         }
     }
+
+    /**
+     * Forgets every node built so far.
+     * <p>
+     * A node has one parent, and this hands the same one to whoever asks for a given model object
+     * — which is right while a game shows one screen at a time, and wrong for the preview, where
+     * eighteen screens are drawn in one run and would take the ship away from each other.
+     */
+    public static void clear() {
+        CACHE.clear();
+    }
 }

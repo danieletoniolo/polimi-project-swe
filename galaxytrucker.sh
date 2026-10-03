@@ -105,8 +105,10 @@ case "${COMMAND}" in
         # be checked from a script instead of by opening the game and describing what you see.
         ensure_jars
         OUT="${1:-${SCRIPT_DIR}/target/preview}"
+        [ $# -gt 0 ] && shift
         mkdir -p "${OUT}"
-        java -cp "${CLIENT_JAR}" "${SCRIPT_DIR}/tools/preview/Preview.java" "${OUT}"
+        # A name after the directory renders only that one, for working on a single screen.
+        java -cp "${CLIENT_JAR}" "${SCRIPT_DIR}/tools/preview/Preview.java" "${OUT}" "$@"
         echo "Screens in ${OUT}"
         ;;
     clean)
