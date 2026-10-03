@@ -190,34 +190,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainVBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        Scaling.attach(parent, resizeGroup);
     }
 
-    /**
-     * Creates a ChangeListener that handles resizing of the main game UI components.
-     * The listener adjusts the scale of the resizeGroup based on the parent StackPane's dimensions,
-     * maintaining the aspect ratio relative to the original width and height.
-     *
-     * @return a ChangeListener that updates the UI scale on width or height changes
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return Scaling.fitToParent(parent, resizeGroup);
-    }
 
     /**
      * Reacts to changes in the MiniModel and updates the GUI accordingly.

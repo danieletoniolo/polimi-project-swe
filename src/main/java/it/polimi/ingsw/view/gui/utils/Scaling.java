@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.utils;
 
+import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
@@ -40,5 +41,38 @@ public final class Scaling {
             scaled.setScaleX(scale);
             scaled.setScaleY(scale);
         };
+    }
+
+    /**
+     * Makes a screen's contents follow the window, now and whenever it changes.
+     * <p>
+     * Five screens carried this same block: the two listeners, and then the dance of waiting for a
+     * scene and then for a window, because a screen is built before it has either and the first
+     * fit would otherwise be computed against a size of zero.
+     *
+     * @param parent the screen's root
+     * @param scaled the group holding everything drawn against the design canvas
+     */
+    public static void attach(Region parent, Node scaled) {
+        ChangeListener<Number> fit = fitToParent(parent, scaled);
+        parent.widthProperty().addListener(fit);
+        parent.heightProperty().addListener(fit);
+
+        scaled.sceneProperty().addListener((_, _, scene) -> {
+            if (scene == null) {
+                return;
+            }
+            Platform.runLater(() -> {
+                fit.changed(null, null, null);
+                scene.windowProperty().addListener((_, _, window) -> {
+                    if (window != null) {
+                        Platform.runLater(() -> fit.changed(null, null, null));
+                    }
+                });
+            });
+        });
+
+        // And once straight away, for a screen that is swapped into a window that already exists.
+        fit.changed(null, null, null);
     }
 }

@@ -96,22 +96,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainVBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        Scaling.attach(parent, resizeGroup);
 
         int HBoxTotalButtons = 1 + mm.getOtherPlayers().size();
 
@@ -134,15 +119,6 @@ public class CrewController implements MiniModelObserver, Initializable {
         endTurnButton.getStyleClass().add("gt-button");
     }
 
-    /**
-     * Creates a ChangeListener that rescales the resizeGroup based on the parent StackPane's current width and height.
-     * Ensures the UI scales proportionally to the original design dimensions.
-     *
-     * @return a ChangeListener that updates the scale of the resizeGroup
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return Scaling.fitToParent(parent, resizeGroup);
-    }
 
     /**
      * Displays an overlay showing another player's spaceship.

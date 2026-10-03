@@ -118,9 +118,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
+        Scaling.attach(parent, resizeGroup);
 
         mainVBox.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
@@ -164,15 +162,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
                         }
                         pKeyPressed = false; // Reset after any key press following 'P'
                     }
-                });
-
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
                 });
             }
         });
@@ -228,21 +217,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
         pickNewTile.setOnAction(_ -> {
             Requests.send(() -> PickTileFromBoard.requester(Client.transceiver, new Object()).request(new PickTileFromBoard(MiniModel.getInstance().getUserID(), -1)));
         });
-
-        if (parent.getScene() != null && parent.getWidth() > 0) {
-            Platform.runLater(() -> resizeListener.changed(null, null, null));
-        }
     }
 
-    /**
-     * Creates a ChangeListener that rescales the resizeGroup based on the parent StackPane's size.
-     * Maintains the aspect ratio according to the original main VBox dimensions.
-     *
-     * @return a ChangeListener that updates the scale of the resizeGroup
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return Scaling.fitToParent(parent, resizeGroup);
-    }
 
     /**
      * Displays an overlay with the cards of the specified deck.

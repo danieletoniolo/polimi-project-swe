@@ -105,22 +105,7 @@ public class RewardController implements MiniModelObserver, Initializable{
 
         StackPane.setAlignment(mainBox, Pos.CENTER);
 
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        Scaling.attach(parent, resizeGroup);
 
 
         allPlayers.add(MiniModel.getInstance().getClientPlayer());
@@ -134,16 +119,6 @@ public class RewardController implements MiniModelObserver, Initializable{
         });
     }
 
-    /**
-     * Creates a ChangeListener that handles resizing of the UI components
-     * based on the parent StackPane's width and height.
-     * Scales the resizeGroup proportionally to maintain an aspect ratio.
-     *
-     * @return a ChangeListener for Number properties to handle resizing
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return Scaling.fitToParent(parent, resizeGroup);
-    }
 
     /**
      * Reacts to updates in the MiniModel.

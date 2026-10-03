@@ -115,38 +115,13 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainVBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        Scaling.attach(parent, resizeGroup);
 
         placedMarker = true;
 
         react();
     }
 
-    /**
-     * Creates a ChangeListener that handles resizing of the main content.
-     * Scales the resizeGroup proportionally based on the parent StackPane's width and height,
-     * maintaining the aspect ratio defined by ORIGINAL_MAIN_VBOX_WIDTH and ORIGINAL_MAIN_VBOX_HEIGHT.
-     *
-     * @return a ChangeListener for Number properties to handle resizing logic
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return Scaling.fitToParent(parent, resizeGroup);
-    }
 
     /**
      * Reacts to changes in the MiniModel and updates the GUI accordingly.
