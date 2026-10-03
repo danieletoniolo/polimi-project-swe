@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 
+import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import javafx.scene.layout.StackPane;
 
@@ -49,7 +50,8 @@ public class Preview {
     }
 
     private static final List<Overlay> OVERLAYS = List.of(
-            new Overlay("options", "menu", Options::show));
+            new Overlay("options", "menu", Options::show),
+            new Overlay("host", "connect", pane -> HostDialog.show(pane, _ -> { })));
 
     public static void main(String[] args) throws Exception {
         File out = new File(args.length > 0 ? args[0] : "/tmp/preview");

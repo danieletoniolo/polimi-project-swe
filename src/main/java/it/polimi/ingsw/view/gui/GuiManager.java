@@ -1,5 +1,11 @@
 package it.polimi.ingsw.view.gui;
 
+import javafx.scene.layout.HBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import javafx.geometry.Pos;
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
+import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.view.EventHandlerClient;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.deck.PickedLeftDeck;
@@ -132,6 +138,33 @@ public class GuiManager extends Application implements Manager {
         new EventHandlerClient(Client.transceiver, this);
     }
 
+    /** Asks before closing a window that is holding a game open for other people. */
+    private static void confirmQuit(StackPane pane) {
+        Label title = new Label(I18n.get("host.quitTitle"));
+        title.getStyleClass().add("gt-title-small");
+
+        Label warning = new Label(I18n.get("host.quitWarning"));
+        warning.getStyleClass().add("gt-label");
+        warning.setWrapText(true);
+        warning.setMaxWidth(400);
+
+        Button quit = new Button(I18n.get("host.quitConfirm"));
+        quit.getStyleClass().add("gt-button-danger");
+
+        Button stay = new Button(I18n.get("common.cancel"));
+        stay.getStyleClass().addAll("gt-outline", "gt-button-compact");
+
+        HBox buttons = new HBox(12, stay, quit);
+        buttons.setAlignment(Pos.CENTER);
+
+        StackPane overlay = Dialogs.show(pane, Dialogs.panel(460, title, warning, buttons), false);
+        stay.setOnAction(_ -> Dialogs.dismiss(pane, overlay));
+        quit.setOnAction(_ -> {
+            Platform.exit();
+            System.exit(0);
+        });
+    }
+
     /**
      * Leaves the connect screen once a server has answered.
      */
@@ -167,7 +200,14 @@ public class GuiManager extends Application implements Manager {
         stage.setTitle("Galaxy Trucker");
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/image/background/galaxyTruckerIcon.png")));
         stage.setScene(scene);
-        stage.setOnCloseRequest(_ -> {
+        stage.setOnCloseRequest(event -> {
+            // A hosted game lives in this program: closing the window drops every player
+            // connected to it, and there is no way to hand the game over. So it asks first.
+            if (GameServer.running().isPresent() && root instanceof StackPane pane) {
+                event.consume();
+                confirmQuit(pane);
+                return;
+            }
             Platform.exit();
             System.exit(0);
         });

@@ -358,3 +358,57 @@
 .gt-toggle:selected .mark {
     -fx-background-color: -gt-ink;
 }
+
+/* A drop-down the player can also type into. JavaFX dresses one in its own light grey, which on
+   this ground reads as a hole cut out of the panel. */
+
+.gt-combo {
+    -fx-background-color: -gt-void;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: -gt-bronze;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+
+.gt-combo:focused,
+.gt-combo:hover {
+    -fx-border-color: -gt-gold;
+}
+
+.gt-combo .text-field,
+.gt-combo .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gt-text;
+    -fx-padding: 6 10 6 10;
+}
+
+.gt-combo .arrow,
+.gt-combo .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.gt-combo .arrow {
+    -fx-background-color: -gt-gold;
+}
+
+/* The list that drops down is a separate popup, so it needs dressing of its own. */
+
+.gt-combo .combo-box-popup .list-view,
+.gt-combo-popup .list-view {
+    -fx-background-color: -gt-void;
+    -fx-border-color: -gt-bronze;
+    -fx-border-width: 1;
+}
+
+.gt-combo-popup .list-cell {
+    -fx-background-color: -gt-void;
+    -fx-text-fill: -gt-text;
+    -fx-padding: 6 10 6 10;
+}
+
+.gt-combo-popup .list-cell:hover,
+.gt-combo-popup .list-cell:filled:selected {
+    -fx-background-color: -gt-indigo;
+    -fx-text-fill: -gt-text;
+}

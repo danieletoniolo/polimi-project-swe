@@ -1,22 +1,25 @@
 package it.polimi.ingsw;
 
-import it.polimi.ingsw.controller.MatchController;
-import it.polimi.ingsw.event.NetworkTransceiver;
-import it.polimi.ingsw.event.lobby.serverToClient.UserIDSet;
-import it.polimi.ingsw.network.Connection;
-import it.polimi.ingsw.network.ConnectionAcceptor;
 import it.polimi.ingsw.network.exceptions.ConnectionException;
+import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.utils.Logger;
 
 import java.rmi.RemoteException;
 import java.util.Scanner;
-import java.util.UUID;
 
 /**
- * Main server class that initializes and starts the server application.
- * Handles network setup, logging, and incoming client connections.
+ * A server on its own, for anyone who wants one that outlives a game.
+ * <p>
+ * The work itself moved to {@link GameServer}, so that a player can also hold a game open from
+ * inside their own client. What is left here is the part that only makes sense in a terminal: the
+ * banner, the question, and exiting when it cannot start.
+ *
+ * @author Vittorio Sironi
  */
 public class Server {
+    /**
+     * @param args not used
+     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
@@ -33,33 +36,13 @@ public class Server {
         System.out.println("\nLogs: \n");
         Logger logger = Logger.getInstance(true, true);
 
-        // Create a new NetworkTransceiver object (this will be the main transceiver for the pre-game phase)
-        NetworkTransceiver networkTransceiver = new NetworkTransceiver();
-
-        // Set up the MatchController with the NetworkTransceiver
-        MatchController.setUp(networkTransceiver);
-
-        // Try to create a new ConnectionAcceptor object to accept incoming connections
-        ConnectionAcceptor connectionAcceptor = null;
         try {
-            ConnectionAcceptor.initialize(hostname);
-            connectionAcceptor = new ConnectionAcceptor(2550, 2551);
+            GameServer.start(hostname);
         } catch (RemoteException | ConnectionException exception) {
             logger.logError(exception.toString(), true);
             System.exit(1);
         }
 
-        logger.logInfo("Server started at address: " + hostname + " (TCP port: 2550; RMI port: 2551)", false);
-
-        while (true) {
-            Connection connection = connectionAcceptor.accept();
-
-            UUID uuid = UUID.randomUUID();
-            networkTransceiver.connect(uuid, connection);
-            networkTransceiver.send(uuid, new UserIDSet(uuid.toString()));
-
-            logger.logInfo("Connection established with user: " + uuid, false);
-        }
-
+        // main returns, and the acceptor thread is not a daemon: the server stays up.
     }
 }

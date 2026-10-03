@@ -32,7 +32,10 @@
                 <ToggleButton fx:id="rmiButton" styleClass="gt-outline, gt-button-compact" text="%connect.rmi" toggleGroup="$transport" />
             </HBox>
 
-            <Button fx:id="joinButton" defaultButton="true" prefWidth="220.0" styleClass="gt-button-confirm" text="%connect.join" />
+            <HBox fx:id="actions" alignment="CENTER" spacing="12.0">
+                <Button fx:id="joinButton" defaultButton="true" prefWidth="160.0" styleClass="gt-button-confirm" text="%connect.join" />
+                <Button fx:id="hostButton" prefWidth="200.0" styleClass="gt-button" text="%host.button" />
+            </HBox>
 
             <Label fx:id="status" styleClass="gt-label-dim" wrapText="true" />
         </VBox>

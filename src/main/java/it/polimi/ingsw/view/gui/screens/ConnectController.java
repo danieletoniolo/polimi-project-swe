@@ -7,6 +7,7 @@ import it.polimi.ingsw.network.exceptions.SocketCreationException;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.CliCommandDialog;
+import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import javafx.application.Platform;
@@ -59,7 +60,9 @@ public class ConnectController implements MiniModelObserver, Initializable {
     @FXML private HBox transportRow;
     @FXML private ToggleButton tcpButton;
     @FXML private ToggleButton rmiButton;
+    @FXML private HBox actions;
     @FXML private Button joinButton;
+    @FXML private Button hostButton;
     @FXML private Label status;
 
     private double boxWidthRatio;
@@ -85,22 +88,33 @@ public class ConnectController implements MiniModelObserver, Initializable {
         tcpButton.setOnAction(_ -> tcpButton.setSelected(true));
         rmiButton.setOnAction(_ -> rmiButton.setSelected(true));
 
-        joinButton.setOnAction(_ -> join());
-        addressField.setOnAction(_ -> join());
+        joinButton.setOnAction(_ -> dial(addressField.getText().trim(), chosenTransport()));
+        addressField.setOnAction(_ -> dial(addressField.getText().trim(), chosenTransport()));
+
+        // Hosting is once per run and there is no way to stop a server, so once this game is
+        // holding one the offer is taken away rather than left there to fail.
+        hostButton.setOnAction(_ -> HostDialog.show(parent, advertised -> {
+            hostButton.setVisible(false);
+            hostButton.setManaged(false);
+            addressField.setText(advertised);
+            // The host dials the address it advertised, not loopback: that string is baked into
+            // the stubs RMI hands out, this client's included.
+            dial(advertised, chosenTransport());
+        }));
 
         // Asked once, on the first launch of an installed game, and never again.
         Platform.runLater(() -> CliCommandDialog.showIfDue(parent));
     }
 
-    private void join() {
-        String address = addressField.getText().trim();
+    private ClientBoot.Transport chosenTransport() {
+        return rmiButton.isSelected() ? ClientBoot.Transport.RMI : ClientBoot.Transport.TCP;
+    }
+
+    private void dial(String address, ClientBoot.Transport transport) {
         if (address.isEmpty()) {
             status.setText(I18n.get("connect.noAddress"));
             return;
         }
-        ClientBoot.Transport transport = rmiButton.isSelected()
-                ? ClientBoot.Transport.RMI : ClientBoot.Transport.TCP;
-
         busy(true);
         status.setText(I18n.get("connect.connecting"));
         DIALLER.execute(() -> {
@@ -137,7 +151,7 @@ public class ConnectController implements MiniModelObserver, Initializable {
     private void busy(boolean dialling) {
         addressField.setDisable(dialling);
         transportRow.setDisable(dialling);
-        joinButton.setDisable(dialling);
+        actions.setDisable(dialling);
     }
 
     @Override
