@@ -114,6 +114,16 @@ public class LobbyController implements MiniModelObserver, Initializable {
      */
     @FXML private Button readyOrNotButton;
 
+    /**
+     * Whether this player has said they are ready.
+     * <p>
+     * It used to be worked out by comparing the button's own label with the literal "READY" —
+     * which stopped being true the moment the label came from the dictionary, so in Italian the
+     * button read PRONTO, the comparison was always false, and pressing it sent the opposite of
+     * what it said.
+     */
+    private boolean ready;
+
 
 
     /**
@@ -157,10 +167,13 @@ public class LobbyController implements MiniModelObserver, Initializable {
         Scaling.attach(parent, resizeGroup);
 
         readyOrNotButton.setOnAction(_ -> {
-            boolean tryingToBeReady = readyOrNotButton.getText().equals("READY");
+            boolean wanted = !ready;
             Requests.send(
-                    () -> PlayerReady.requester(Client.transceiver, new Object()).request(new PlayerReady(MiniModel.getInstance().getUserID(), tryingToBeReady)),
-                    () -> readyOrNotButton.setText(tryingToBeReady ? "NOT READY" : "READY"));
+                    () -> PlayerReady.requester(Client.transceiver, new Object()).request(new PlayerReady(MiniModel.getInstance().getUserID(), wanted)),
+                    () -> {
+                        ready = wanted;
+                        readyOrNotButton.setText(I18n.get(ready ? "lobby.notReady" : "lobby.ready"));
+                    });
         });
 
         leaveLobbyButton.setOnAction(_ -> {
@@ -276,7 +289,9 @@ public class LobbyController implements MiniModelObserver, Initializable {
                         playerBox.getStyleClass().add("gt-row");
 
                         // Create a Label for the player's name and status
-                        Label playerNameLabel = new Label(entry.getKey() + ": " + (entry.getValue() ? "READY" : "NOT READY"));
+                        Label playerNameLabel = new Label(I18n.get(
+                                entry.getValue() ? "lobby.playerReady" : "lobby.playerNotReady",
+                                entry.getKey()));
                         playerNameLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
                         
                         // Add the player's marker view and name label to the player box
