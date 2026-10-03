@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
+import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
@@ -19,7 +20,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.FillRule;
 import javafx.scene.shape.SVGPath;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -76,14 +79,7 @@ public final class Options {
      * @param parent the screen's root, which the panel covers
      */
     public static void show(StackPane parent) {
-        StackPane overlay = new StackPane();
-        overlay.getStyleClass().add("gt-scrim");
-
-        VBox panel = new VBox(18);
-        panel.getStyleClass().add("gt-dialog");
-        panel.setAlignment(Pos.CENTER);
-        panel.setMaxWidth(PANEL_WIDTH);
-        panel.setMaxHeight(VBox.USE_PREF_SIZE);
+        VBox panel = Dialogs.panel(PANEL_WIDTH);
 
         Label title = new Label(I18n.get("options.title"));
         title.getStyleClass().add("gt-title-small");
@@ -123,19 +119,24 @@ public final class Options {
 
         HBox languageRow = new HBox(8, name(I18n.get("options.language")));
         languageRow.setAlignment(Pos.CENTER_LEFT);
+        Map<Button, Locale> languages = new LinkedHashMap<>();
         for (Locale choice : I18n.supported()) {
             Button pick = new Button(displayName(choice));
             pick.getStyleClass().addAll(choice.equals(I18n.getLocale()) ? "gt-button" : "gt-outline",
                     "gt-button-compact");
-            pick.setOnAction(_ -> {
-                // The panel is put away first: the screen underneath is about to be loaded again
-                // in the new language, and it takes the old panel with it.
-                reopen = true;
-                dismiss(parent, overlay);
-                I18n.chooseLocale(choice);
-            });
+            languages.put(pick, choice);
             languageRow.getChildren().add(pick);
         }
+
+        // While hosting, the address other players need is worth having to hand mid-game.
+        Optional<HBox> hostingRow = GameServer.running().map(server -> {
+            HBox row = new HBox(12, name(I18n.get("host.button")));
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label where = new Label(I18n.get("host.hostingAt", server.advertisedAddress()));
+            where.getStyleClass().add("gt-label-dim");
+            row.getChildren().add(where);
+            return row;
+        });
 
         // Only on an installed game: without an app image there is nothing to point a command at.
         Optional<HBox> terminalRow = CliCommandRow.build(Options::name);
@@ -143,44 +144,29 @@ public final class Options {
         Button close = new Button(I18n.get("common.close"));
         close.setPrefWidth(160);
         close.getStyleClass().add("gt-button-confirm");
-        close.setOnAction(_ -> dismiss(parent, overlay));
 
         panel.getChildren().addAll(title, soundRow, volumeRow, languageRow);
+        hostingRow.ifPresent(panel.getChildren()::add);
         terminalRow.ifPresent(panel.getChildren()::add);
         panel.getChildren().add(close);
-        overlay.getChildren().add(panel);
-        StackPane.setAlignment(panel, Pos.CENTER);
 
-        // Anywhere outside the panel, or escape, puts it away.
-        overlay.setOnMouseClicked(event -> {
-            if (event.getTarget() == overlay) {
-                dismiss(parent, overlay);
-            }
-        });
+        StackPane overlay = Dialogs.show(parent, panel, true);
+        close.setOnAction(_ -> Dialogs.dismiss(parent, overlay));
+        languages.forEach((pick, choice) -> pick.setOnAction(_ -> {
+            // The panel is put away first: the screen underneath is about to be loaded again in
+            // the new language, and it takes the old panel with it.
+            reopen = true;
+            Dialogs.dismiss(parent, overlay);
+            I18n.chooseLocale(choice);
+        }));
         overlay.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
-                dismiss(parent, overlay);
+                Dialogs.dismiss(parent, overlay);
             }
         });
-
-        parent.getChildren().add(overlay);
-        overlay.toFront();
-        overlay.setOpacity(0);
         overlay.requestFocus();
-
-        FadeTransition in = new FadeTransition(Animations.OVERLAY, overlay);
-        in.setFromValue(0);
-        in.setToValue(1);
-        in.play();
     }
 
-    private static void dismiss(StackPane parent, StackPane overlay) {
-        FadeTransition out = new FadeTransition(Animations.OVERLAY, overlay);
-        out.setFromValue(overlay.getOpacity());
-        out.setToValue(0);
-        out.setOnFinished(_ -> parent.getChildren().remove(overlay));
-        out.play();
-    }
 
     /** A language under its own name, so someone looking for Italian reads "Italiano". */
     private static String displayName(Locale locale) {
