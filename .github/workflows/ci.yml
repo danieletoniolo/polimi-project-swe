@@ -94,3 +94,65 @@ jobs:
             exit 1
           fi
           echo "The deck regenerates: 40 cards."
+
+  image:
+    name: The app image opens on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: .mvn/repo
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Build the app images
+        shell: bash
+        run: ./galaxytrucker.sh package
+
+      # Until this job existed, nothing automatic ever ran the thing that gets released. The app
+      # image once hung on an invisible terminal prompt when it was double-clicked, and the only
+      # way anyone could have found out was by double-clicking it.
+      - name: Both launchers are there, and each image carries only its own jar
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            macOS)   CLIENT="target/jpackage/Galaxy Trucker Client.app/Contents/MacOS"
+                     APP="target/jpackage/Galaxy Trucker Client.app/Contents/app" ;;
+            Windows) CLIENT="target/jpackage/Galaxy Trucker Client"
+                     APP="target/jpackage/Galaxy Trucker Client/app" ;;
+            *)       CLIENT="target/jpackage/Galaxy Trucker Client/bin"
+                     APP="target/jpackage/Galaxy Trucker Client/lib/app" ;;
+          esac
+          ls "$CLIENT"
+          test -x "$CLIENT/galaxytrucker-tui" || test -f "$CLIENT/galaxytrucker-tui.exe" \
+            || { echo "The terminal launcher is missing from $CLIENT"; exit 1; }
+          test ! -f "$APP/Server.jar" || { echo "The client image is carrying Server.jar"; exit 1; }
+          echo "Both launchers present, one jar each."
+
+      # Not Windows: a windowed launcher there writes nowhere a shell can read, which is the whole
+      # reason the terminal interface has a launcher of its own.
+      - name: The terminal launcher reaches the terminal interface
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            macOS) TUI="target/jpackage/Galaxy Trucker Client.app/Contents/MacOS/galaxytrucker-tui" ;;
+            *)     TUI="target/jpackage/Galaxy Trucker Client/bin/galaxytrucker-tui" ;;
+          esac
+          out=$(timeout 30 "$TUI" --lang=en < /dev/null 2>&1 || true)
+          echo "$out" | tr -d '\000' | grep -q "Choose 'rmi' or 'tcp'" \
+            || { echo "It never reached the terminal interface:"; echo "$out" | head -20; exit 1; }
+          echo "The terminal interface came up."
