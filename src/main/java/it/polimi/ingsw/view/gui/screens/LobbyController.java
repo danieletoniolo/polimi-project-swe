@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.view.gui.utils.Scaling;
+import javafx.scene.Group;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -61,6 +63,9 @@ public class LobbyController implements MiniModelObserver, Initializable {
      */
     @FXML private HBox mainHBox;
 
+    /** Everything drawn against the design canvas, scaled as one piece. */
+    @FXML private Group resizeGroup;
+
     /**
      * The ImageView that displays the title image of the lobby.
      * This is used to show the lobby title visually.
@@ -109,53 +114,21 @@ public class LobbyController implements MiniModelObserver, Initializable {
      */
     @FXML private Button readyOrNotButton;
 
-    /**
-     * The ratio of the width of the main HBox to the width of the parent StackPane.
-     * This is used to maintain the aspect ratio of the main HBox when resizing.
-     */
-    private double MAIN_HBOX_WIDTH_RATIO;
 
-    /**
-     * The ratio of the height of the main HBox to the height of the parent StackPane.
-     * This is used to maintain the aspect ratio of the main HBox when resizing.
-     */
-    private double MAIN_HBOX_HEIGHT_RATIO;
 
     /**
      * The original width of the main HBox when it was first loaded.
      * This is used to maintain the aspect ratio during resizing.
      */
-    private double ORIGINAL_MAIN_HBOX_WIDTH;
 
     /**
      * The original height of the main HBox when it was first loaded.
      * This is used to maintain the aspect ratio during resizing.
      */
-    private double ORIGINAL_MAIN_HBOX_HEIGHT;
 
-    /**
-     * The ratio of the width of the title image to the width of the main HBox.
-     * This is used to maintain the aspect ratio of the title image when resizing.
-     */
-    private double TITLE_IMAGE_WIDTH_RATIO;
 
-    /**
-     * The ratio of the width of the right VBox to the width of the main HBox.
-     * This is used to maintain the aspect ratio of the right VBox when resizing.
-     */
-    private double RIGHT_VBOX_WIDTH_RATIO;
 
-    /**
-     * The ratio of the height of the ready or not button to the height of the main HBox.
-     * This is used to maintain the aspect ratio of the button when resizing.
-     */
-    private double BUTTON_SIZE_RATIO_HEIGHT;
 
-    /**
-     * The ratio of the width of the ready or not button to the width of the main HBox.
-     * This is used to maintain the aspect ratio of the button when resizing.
-     */
-    private double BUTTON_SIZE_RATIO_WIDTH;
 
     /**
      * Initializes the lobby screen and its components.
@@ -180,29 +153,8 @@ public class LobbyController implements MiniModelObserver, Initializable {
         Backdrop.apply(parent, Backdrop.MENU);
 
         // Load default values for ratios and dimensions from the FXML layout
-        this.setDefaultValue();
-
-        // Center the main HBox in the parent StackPane
-        StackPane.setAlignment(mainHBox, Pos.CENTER);
-
-        // Add listeners to the parent StackPane for dynamic resizing
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainHBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        // One way of scaling, the same as every other screen.
+        Scaling.attach(parent, resizeGroup);
 
         readyOrNotButton.setOnAction(_ -> {
             boolean tryingToBeReady = readyOrNotButton.getText().equals("READY");
@@ -215,193 +167,9 @@ public class LobbyController implements MiniModelObserver, Initializable {
             Requests.send(() -> LeaveLobby.requester(Client.transceiver, new Object()).request(new LeaveLobby(MiniModel.getInstance().getUserID(), MiniModel.getInstance().getCurrentLobby().getLobbyName())));
         });
 
-        scheduleDelayedInitialization(resizeListener);
-
-        //TODO: Add leave lobby button
-    }
-
-    /**
-     * Schedules delayed initialization of the resize listener to ensure the parent StackPane is fully loaded.
-     * This is necessary to avoid issues with initial dimensions being zero.
-     *
-     * @param resizeListener The ChangeListener that will be triggered after the delay.
-     */
-    private void scheduleDelayedInitialization(ChangeListener<Number> resizeListener) {
-        for (int delay : new int[]{100, 300, 500, 1000}) {
-            PauseTransition pause = new PauseTransition(Duration.millis(delay));
-            pause.setOnFinished(_ -> {
-                if (parent.getScene() != null && parent.getWidth() > 0) {
-                    Platform.runLater(() -> resizeListener.changed(null, null, null));
-                }
-            });
-            pause.play();
-        }
-    }
-
-    /**
-     * Creates a {@link ChangeListener} that handles resizing of the main HBox and its children
-     * when the parent StackPane is resized.
-     * <p>
-     * The listener calculates the appropriate scale factor based on the current size of the parent,
-     * maintaining the aspect ratio defined by the original dimensions and ratios.
-     * It then updates the preferred, minimum, and maximum sizes of the main HBox accordingly
-     * and triggers an update of the child components' sizes.
-     *
-     * @return a {@link ChangeListener} that can be attached to width and height properties for dynamic resizing
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double maxWidth = parent.getWidth() * MAIN_HBOX_WIDTH_RATIO;
-            double maxHeight = parent.getHeight() * MAIN_HBOX_HEIGHT_RATIO;
-
-            // Compute the scale ratio based on the most restrictive dimension
-            double scaleX = maxWidth / ORIGINAL_MAIN_HBOX_WIDTH;
-            double scaleY = maxHeight / ORIGINAL_MAIN_HBOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            // Apply the scale ratio to the main HBox
-            double scaledWidth = ORIGINAL_MAIN_HBOX_WIDTH * scale;
-            double scaledHeight = ORIGINAL_MAIN_HBOX_HEIGHT * scale;
-
-            mainHBox.setPrefWidth(scaledWidth);
-            mainHBox.setPrefHeight(scaledHeight);
-            mainHBox.setMaxWidth(scaledWidth);
-            mainHBox.setMaxHeight(scaledHeight);
-            mainHBox.setMinWidth(scaledWidth);
-            mainHBox.setMinHeight(scaledHeight);
-
-            // Update the sizes of the children components
-            updateChildrenSizes();
-        };
-    }
-
-    /**
-     * Updates the sizes and styles of the main children components of the lobby screen
-     * based on the current size of the main HBox.
-     * <p>
-     * This method dynamically adjusts the spacing, widths, heights, and font sizes
-     * of the main layout elements, including the title image, right VBox, lobby box scroll pane,
-     * lobby box VBox, and the "Ready/Not Ready" button. It also updates the font size
-     * of the lobby name label and, if present, resizes the player boxes.
-     */
-    private void updateChildrenSizes() {
-        double spacing = mainHBox.getWidth() * 0.035;
-        mainHBox.setSpacing(spacing);
-
-        titleImage.setFitWidth(mainHBox.getWidth() * TITLE_IMAGE_WIDTH_RATIO);
-        titleImage.setPreserveRatio(true);
-
-        rightVBox.setPrefWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setMaxWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setMinWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setPrefHeight(mainHBox.getHeight());
-
-        lobbyBoxScrollPane.setPrefWidth(rightVBox.getWidth() * 0.95);
-        lobbyBoxScrollPane.setPrefHeight(rightVBox.getHeight() * 0.75);
-        lobbyBoxScrollPane.setMaxWidth(rightVBox.getWidth() * 0.95);
-        lobbyBoxScrollPane.setMaxHeight(rightVBox.getHeight() * 0.75);
-
-        lobbyBoxVBox.setPrefWidth(lobbyBoxScrollPane.getWidth());
-        lobbyBoxVBox.setMaxWidth(lobbyBoxScrollPane.getWidth());
-        lobbyBoxVBox.setMinWidth(lobbyBoxScrollPane.getWidth());
-
-        double buttonHeight = mainHBox.getHeight() * BUTTON_SIZE_RATIO_HEIGHT;
-        double buttonWidth = mainHBox.getWidth() * BUTTON_SIZE_RATIO_WIDTH;
-
-        buttonsHBox.setPrefWidth(lobbyBoxScrollPane.getWidth());
-        buttonsHBox.setMaxWidth(lobbyBoxScrollPane.getWidth());
-        buttonsHBox.setMinWidth(lobbyBoxScrollPane.getWidth());
-        buttonsHBox.setSpacing(buttonWidth * 0.1);
-
-        // Never shorter than the text needs, or the descenders get cut off.
-        double leaveLobbyButtonHeight = Math.max(buttonHeight, leaveLobbyButton.prefHeight(-1));
-        leaveLobbyButton.setPrefHeight(leaveLobbyButtonHeight);
-        leaveLobbyButton.setMinHeight(leaveLobbyButtonHeight);
-        leaveLobbyButton.setMaxHeight(leaveLobbyButtonHeight);
-        leaveLobbyButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        leaveLobbyButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
-        leaveLobbyButton.setMaxWidth(Math.max(buttonWidth, leaveLobbyButton.prefWidth(-1)));
-        leaveLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
-
-
-        // Never shorter than the text needs, or the descenders get cut off.
-        double readyOrNotButtonHeight = Math.max(buttonHeight, readyOrNotButton.prefHeight(-1));
-        readyOrNotButton.setPrefHeight(readyOrNotButtonHeight);
-        readyOrNotButton.setMinHeight(readyOrNotButtonHeight);
-        readyOrNotButton.setMaxHeight(readyOrNotButtonHeight);
-        readyOrNotButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        readyOrNotButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
-        readyOrNotButton.setMaxWidth(Math.max(buttonWidth, readyOrNotButton.prefWidth(-1)));
-        readyOrNotButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
-
-        // Update the title label font size based on the height of the main HBox
-        double height = mainHBox.getHeight();
-        double lobbyLabelFontSize = Math.max(18, height * 0.08);
-        lobbyNameLabel.setFont(Font.font(lobbyNameLabel.getFont().getFamily(), FontWeight.BOLD, lobbyLabelFontSize));
-
-        // Update the lobby box VBox if it exists and has children
-        if (lobbyBoxVBox != null && !lobbyBoxVBox.getChildren().isEmpty()) {
-            updatePlayerBoxesSizes();
-        }
     }
 
 
-    /**
-     * Updates the size, spacing, padding, and font of each player box in the lobby.
-     * <p>
-     * This method iterates through all children of the lobbyBoxVBox, and for each child that is an HBox
-     * (representing a player box), it sets the spacing, padding, and preferred height based on the current
-     * size of the mainHBox. It also updates the font size and style of any Label nodes inside the player box.
-     * This ensures that the player boxes scale responsively with the lobby window.
-     */
-    private void updatePlayerBoxesSizes() {
-        double HBoxHeight = mainHBox.getHeight() * 0.1;
-        double fontSize = Math.max(1, mainHBox.getHeight() * 0.02);
-        double spacing = mainHBox.getWidth() * 0.01;
-        double padding = mainHBox.getHeight() * 0.01;
-
-        for (int i = 0; i < lobbyBoxVBox.getChildren().size(); i++) {
-            if (lobbyBoxVBox.getChildren().get(i) instanceof HBox playerBox) {
-                playerBox.setSpacing(spacing);
-                playerBox.setPadding(new javafx.geometry.Insets(padding));
-
-                playerBox.setPrefHeight(HBoxHeight);
-
-                for (javafx.scene.Node node : playerBox.getChildren()) {
-                    if (node instanceof Label label) {
-                        label.setStyle("-fx-font-size: " + fontSize + "px; -fx-font-weight: bold; -fx-text-fill: black;");
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Loads and sets the default values for layout ratios and dimensions.
-     * <p>
-     * This method initializes the ratios and original sizes used for responsive resizing
-     * of the lobby screen components. It reads the preferred sizes from the FXML-injected
-     * nodes and calculates the ratios for the main HBox, title image, right VBox, and
-     * the "Ready/Not Ready" button. These values are used to maintain the correct aspect
-     * ratios and scaling behavior when the window is resized.
-     */
-    private void setDefaultValue() {
-        MAIN_HBOX_HEIGHT_RATIO = mainHBox.getPrefHeight() / parent.getPrefHeight();
-        MAIN_HBOX_WIDTH_RATIO = mainHBox.getPrefWidth() / parent.getPrefWidth();
-
-        ORIGINAL_MAIN_HBOX_WIDTH = mainHBox.getPrefWidth();
-        ORIGINAL_MAIN_HBOX_HEIGHT = mainHBox.getPrefHeight();
-
-        TITLE_IMAGE_WIDTH_RATIO = titleImage.getFitWidth() / mainHBox.getPrefWidth();
-        RIGHT_VBOX_WIDTH_RATIO = rightVBox.getPrefWidth() / mainHBox.getPrefWidth();
-
-        BUTTON_SIZE_RATIO_HEIGHT = readyOrNotButton.getPrefHeight() / mainHBox.getPrefHeight();
-        BUTTON_SIZE_RATIO_WIDTH = readyOrNotButton.getPrefWidth() / mainHBox.getPrefWidth();
-    }
 
     /**
      * Displays a countdown overlay when the game is about to start.
@@ -418,17 +186,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
         countdownLabel.setAlignment(Pos.CENTER);
         countdownLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 
-        // Function to update the font size
-        Runnable updateFontSize = () -> {
-            double fontSize = mainHBox.getHeight() * 0.06;
-            countdownLabel.setStyle("-fx-font-size: " + fontSize + "px; " +
-                    "-fx-font-weight: bold; " +
-                    "-fx-text-fill: #f2ff00; " +
-                    "-fx-text-alignment: center;");
-        };
-
-        // Set the initial font size
-        updateFontSize.run();
+        countdownLabel.getStyleClass().add("gt-title-small");
 
         // Create a semi-transparent overlay that covers the entire parent
         StackPane overlay = new StackPane();
@@ -439,10 +197,6 @@ public class LobbyController implements MiniModelObserver, Initializable {
 
         // Add the overlay to the scene
         parent.getChildren().add(overlay);
-
-        // Add listener for resizing
-        ChangeListener<Number> heightListener = (_, _, _) -> updateFontSize.run();
-        mainHBox.heightProperty().addListener(heightListener);
 
         // Create the countdown
         Timeline timeline = new javafx.animation.Timeline();
@@ -468,8 +222,6 @@ public class LobbyController implements MiniModelObserver, Initializable {
             PauseTransition pause = new PauseTransition(Duration.seconds(1));
             pause.setOnFinished(_ -> {
                 parent.getChildren().remove(overlay);
-                // Remove the listener to avoid memory leaks
-                mainHBox.heightProperty().removeListener(heightListener);
             });
             pause.play();
         });
@@ -526,8 +278,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                         // Create a Label for the player's name and status
                         Label playerNameLabel = new Label(entry.getKey() + ": " + (entry.getValue() ? "READY" : "NOT READY"));
                         playerNameLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
-                        playerNameLabel.setStyle("-fx-text-fill: black;");
-
+                        
                         // Add the player's marker view and name label to the player box
                         if (mv != null) {
                             playerBox.getChildren().add(Nodes.of(mv));
@@ -545,8 +296,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                     }
                 }
 
-                updatePlayerBoxesSizes();
-            } catch (Exception e) {
+                    } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
                 Logger.getInstance().logError("LobbyController.react() failed: " + e, true);

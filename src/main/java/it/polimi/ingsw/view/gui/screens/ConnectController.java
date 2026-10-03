@@ -9,6 +9,7 @@ import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.CliCommandDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -54,6 +55,9 @@ public class ConnectController implements MiniModelObserver, Initializable {
 
     @FXML private StackPane parent;
     @FXML private VBox connectBox;
+
+    /** Everything drawn against the design canvas, scaled as one piece. */
+    @FXML private javafx.scene.Group resizeGroup;
     @FXML private VBox panel;
     @FXML private ImageView titleImage;
     @FXML private TextField addressField;
@@ -65,18 +69,12 @@ public class ConnectController implements MiniModelObserver, Initializable {
     @FXML private Button hostButton;
     @FXML private Label status;
 
-    private double boxWidthRatio;
-    private double boxHeightRatio;
-
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.MENU);
 
-        boxWidthRatio = connectBox.getPrefWidth() / parent.getPrefWidth();
-        boxHeightRatio = connectBox.getPrefHeight() / parent.getPrefHeight();
-        connectBox.prefWidthProperty().bind(parent.widthProperty().multiply(boxWidthRatio));
-        connectBox.prefHeightProperty().bind(parent.heightProperty().multiply(boxHeightRatio));
-        titleImage.fitWidthProperty().bind(connectBox.widthProperty().multiply(0.8));
+        // One way of scaling, the same as every other screen.
+        Scaling.attach(parent, resizeGroup);
 
         // What worked last time is the best guess for this time.
         addressField.setText(PREFS.get(ADDRESS_KEY, "127.0.0.1"));

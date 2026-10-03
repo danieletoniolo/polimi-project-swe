@@ -412,3 +412,16 @@
     -fx-background-color: -gt-indigo;
     -fx-text-fill: -gt-text;
 }
+
+/* A label on a light row reads in the ink colour, which until now each caller said for itself. */
+
+.gt-row .label {
+    -fx-text-fill: -gt-ink;
+}
+
+/* The countdown in its last ten seconds. A class rather than a style written at the call site,
+   which also meant the danger red was spelled out there instead of named. */
+
+.gt-countdown-urgent {
+    -fx-text-fill: -gt-danger;
+}

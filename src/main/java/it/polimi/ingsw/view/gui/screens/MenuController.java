@@ -1,5 +1,8 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
+import it.polimi.ingsw.view.gui.utils.Scaling;
+import javafx.scene.Group;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -104,178 +107,25 @@ public class MenuController implements MiniModelObserver, Initializable {
      */
     private VBox newLobbyOptionsVBox;
 
-    private double MAIN_HBOX_WIDTH_RATIO;
-    private double MAIN_HBOX_HEIGHT_RATIO;
-    private double ORIGINAL_MAIN_HBOX_WIDTH;
-    private double ORIGINAL_MAIN_HBOX_HEIGHT;
+    /** The create-a-game dialog, at the size it is drawn against the design canvas. */
+    private static final double DIALOG_WIDTH = 460;
+    private static final double CONTROL_WIDTH = 300;
 
-    private double TITLE_IMAGE_WIDTH_RATIO;
+    /** Everything drawn against the design canvas, scaled as one piece. */
+    @FXML private Group resizeGroup;
 
-    private double RIGHT_VBOX_WIDTH_RATIO;
-
-    private double BUTTON_SIZE_RATIO_HEIGHT;
-    private double BUTTON_SIZE_RATIO_WIDTH;
-
-    /**
-     * The ratio of the width of the title image to the width of the main HBox.
-     * This is used to maintain the aspect ratio of the title image when resizing.
-     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.MENU);
-
-        // Load default values for ratios and dimensions from the FXML layout
-        this.setDefaultValue();
-
-        // Center the main HBox in the parent StackPane
-        StackPane.setAlignment(mainHBox, Pos.CENTER);
-
-        // Add listeners to the parent StackPane for dynamic resizing
-        ChangeListener<Number> resizeListener = createResizeListener();
-        parent.widthProperty().addListener(resizeListener);
-        parent.heightProperty().addListener(resizeListener);
-
-        mainHBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(() -> {
-                    resizeListener.changed(null, null, null);
-
-                    newScene.windowProperty().addListener((_, _, newWin) -> {
-                        if (newWin != null) {
-                            Platform.runLater(() -> resizeListener.changed(null, null, null));
-                        }
-                    });
-                });
-            }
-        });
+        // One way of scaling, the same as every other screen: the layout is drawn against a fixed
+        // canvas and scaled whole. The sixty lines this replaces computed a size for each piece
+        // from a ratio of the window, and then a font size from that — which is why this screen
+        // carried five setStyle calls that the stylesheet already had an answer for.
+        Scaling.attach(parent, resizeGroup);
 
         createLobbyButton.setOnAction(_ -> showNewLobbyOptions());
-
-        scheduleDelayedInitialization(resizeListener);
     }
 
-    /**
-     * Schedules delayed initialization of the resize listener to ensure the parent StackPane is fully loaded.
-     * This is necessary to avoid issues with initial dimensions being zero.
-     *
-     * @param resizeListener The ChangeListener that will be triggered after the delay.
-     */
-    private void scheduleDelayedInitialization(ChangeListener<Number> resizeListener) {
-        for (int delay : new int[]{100, 300, 500, 1000}) {
-            PauseTransition pause = new PauseTransition(Duration.millis(delay));
-            pause.setOnFinished(_ -> {
-                if (parent.getScene() != null && parent.getWidth() > 0) {
-                    Platform.runLater(() -> resizeListener.changed(null, null, null));
-                }
-            });
-            pause.play();
-        }
-    }
-
-    /**
-     * Creates a {@link ChangeListener} that listens for changes in the width and height of the parent StackPane.
-     * This listener is responsible for resizing the main {@link HBox} and its children components based on the
-     * parent dimensions.
-     *
-     * @return A ChangeListener that handles resizing of the main HBox and its children.
-     */
-    private ChangeListener<Number> createResizeListener() {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-
-            double maxWidth = parent.getWidth() * MAIN_HBOX_WIDTH_RATIO;
-            double maxHeight = parent.getHeight() * MAIN_HBOX_HEIGHT_RATIO;
-
-            // Compute the scale ratio based on the most restrictive dimension
-            double scaleX = maxWidth / ORIGINAL_MAIN_HBOX_WIDTH;
-            double scaleY = maxHeight / ORIGINAL_MAIN_HBOX_HEIGHT;
-            double scale = Math.min(scaleX, scaleY);
-
-            // Apply the scale ratio to the main HBox
-            double scaledWidth = ORIGINAL_MAIN_HBOX_WIDTH * scale;
-            double scaledHeight = ORIGINAL_MAIN_HBOX_HEIGHT * scale;
-
-            mainHBox.setPrefWidth(scaledWidth);
-            mainHBox.setPrefHeight(scaledHeight);
-            mainHBox.setMaxWidth(scaledWidth);
-            mainHBox.setMaxHeight(scaledHeight);
-            mainHBox.setMinWidth(scaledWidth);
-            mainHBox.setMinHeight(scaledHeight);
-
-            // Update the sizes of the children components
-            updateChildrenSizes();
-        };
-    }
-
-    /**
-     * Updates the sizes of the children components based on the main HBox dimensions.
-     * This method is called whenever the main HBox is resized to maintain the layout proportions.
-     */
-    private void updateChildrenSizes() {
-        double spacing = mainHBox.getWidth() * 0.035;
-        mainHBox.setSpacing(spacing);
-
-        titleImage.setFitWidth(mainHBox.getWidth() * TITLE_IMAGE_WIDTH_RATIO);
-        titleImage.setPreserveRatio(true);
-
-        rightVBox.setPrefWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setMaxWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setMinWidth(mainHBox.getWidth() * RIGHT_VBOX_WIDTH_RATIO);
-        rightVBox.setPrefHeight(mainHBox.getHeight());
-
-        lobbyBoxScrollPane.setPrefWidth(rightVBox.getWidth() * 0.95);
-        lobbyBoxScrollPane.setPrefHeight(rightVBox.getHeight() * 0.75);
-        lobbyBoxScrollPane.setMaxWidth(rightVBox.getWidth() * 0.95);
-        lobbyBoxScrollPane.setMaxHeight(rightVBox.getHeight() * 0.75);
-
-        lobbyBoxVBox.setPrefWidth(lobbyBoxScrollPane.getWidth());
-        lobbyBoxVBox.setMaxWidth(lobbyBoxScrollPane.getWidth());
-        lobbyBoxVBox.setMinWidth(lobbyBoxScrollPane.getWidth());
-
-        double buttonHeight = mainHBox.getHeight() * BUTTON_SIZE_RATIO_HEIGHT;
-        double buttonWidth = mainHBox.getWidth() * BUTTON_SIZE_RATIO_WIDTH;
-
-        // Height follows the window; width follows the label. Pinning both clipped "New lobby"
-        // to "New l...".
-        // Never shorter than the text needs, or the descenders get cut off.
-        double createLobbyButtonHeight = Math.max(buttonHeight, createLobbyButton.prefHeight(-1));
-        createLobbyButton.setPrefHeight(createLobbyButtonHeight);
-        createLobbyButton.setMinHeight(createLobbyButtonHeight);
-        createLobbyButton.setMaxHeight(createLobbyButtonHeight);
-        createLobbyButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        createLobbyButton.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
-        createLobbyButton.setMaxWidth(Math.max(buttonWidth, createLobbyButton.prefWidth(-1)));
-        createLobbyButton.setStyle("-fx-font-size: " + (buttonHeight * 0.4) + "px;");
-
-        // Update the title label font size based on the height of the main HBox
-        double height = mainHBox.getHeight();
-        double lobbyLabelFontSize = Math.max(18, height * 0.08);
-        lobbyNameLabel.setFont(Font.font(lobbyNameLabel.getFont().getFamily(), FontWeight.BOLD, lobbyLabelFontSize));
-
-        // Update the new lobby options sizes if they are currently visible
-        if (newLobbyOptionsVBox != null && newLobbyOptionsPane.isVisible()) {
-            updateNewLobbyOptionsSizes();
-        }
-    }
-
-    /**
-     * Sets the default values for the ratios and original dimensions of the main HBox.
-     */
-    private void setDefaultValue() {
-        MAIN_HBOX_HEIGHT_RATIO = mainHBox.getPrefHeight() / parent.getPrefHeight();
-        MAIN_HBOX_WIDTH_RATIO = mainHBox.getPrefWidth() / parent.getPrefWidth();
-
-        ORIGINAL_MAIN_HBOX_WIDTH = mainHBox.getPrefWidth();
-        ORIGINAL_MAIN_HBOX_HEIGHT = mainHBox.getPrefHeight();
-
-        TITLE_IMAGE_WIDTH_RATIO = titleImage.getFitWidth() / mainHBox.getPrefWidth();
-        RIGHT_VBOX_WIDTH_RATIO = rightVBox.getPrefWidth() / mainHBox.getPrefWidth();
-
-        BUTTON_SIZE_RATIO_HEIGHT = createLobbyButton.getPrefHeight() / mainHBox.getPrefHeight();
-        BUTTON_SIZE_RATIO_WIDTH = createLobbyButton.getPrefWidth() / mainHBox.getPrefWidth();
-    }
 
     /**
      * Reacts to changes in the MiniModel, specifically updates the lobby boxes.
@@ -350,19 +200,9 @@ public class MenuController implements MiniModelObserver, Initializable {
         newLobbyOptionsPane.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
         newLobbyOptionsPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
-        // Create a VBox to hold the new lobby options
-        newLobbyOptionsVBox = new VBox(15);
-        newLobbyOptionsVBox.setAlignment(javafx.geometry.Pos.CENTER);
-        newLobbyOptionsVBox.getStyleClass().add("gt-dialog");
-
-        // Bind the size of the VBox to the main HBox
-        newLobbyOptionsVBox.prefWidthProperty().bind(mainHBox.widthProperty().multiply(0.3));
-        newLobbyOptionsVBox.prefHeightProperty().bind(mainHBox.heightProperty().multiply(0.5));
-        newLobbyOptionsVBox.minWidthProperty().bind(newLobbyOptionsVBox.prefWidthProperty());
-        newLobbyOptionsVBox.minHeightProperty().bind(newLobbyOptionsVBox.prefHeightProperty());
-        newLobbyOptionsVBox.maxWidthProperty().bind(newLobbyOptionsVBox.prefWidthProperty());
-        newLobbyOptionsVBox.maxHeightProperty().bind(newLobbyOptionsVBox.prefHeightProperty());
-
+        // A fixed size against the design canvas, like everything else on this screen. It used to
+        // be bound to a fraction of the window, which is what made the font sizes a calculation.
+        newLobbyOptionsVBox = Dialogs.panel(DIALOG_WIDTH);
 
         // Create a title label with a drop shadow effect
         Label titleLabel = new Label(I18n.get("menu.createLobby"));
@@ -375,14 +215,16 @@ public class MenuController implements MiniModelObserver, Initializable {
         levelCombo.getItems().addAll("Learning", "Second");
         levelCombo.setValue("Learning");
         levelCombo.setPromptText(I18n.get("menu.selectLevel"));
-        levelCombo.setMaxWidth(newLobbyOptionsVBox.getMaxWidth() * 0.8);
+        levelCombo.getStyleClass().add("gt-combo");
+        levelCombo.setPrefWidth(CONTROL_WIDTH);
 
         // ComboBox for number of players
         ComboBox<Integer> playersCombo = new ComboBox<>();
         playersCombo.getItems().addAll(2, 3, 4);
         playersCombo.setValue(4);
         playersCombo.setPromptText(I18n.get("menu.numberOfPlayers"));
-        playersCombo.setMaxWidth(newLobbyOptionsVBox.getMaxWidth() * 0.8);
+        playersCombo.getStyleClass().add("gt-combo");
+        playersCombo.setPrefWidth(CONTROL_WIDTH);
 
         // Buttons box to hold the confirm and cancel buttons
         HBox buttonsBox = new HBox(15);
@@ -407,9 +249,9 @@ public class MenuController implements MiniModelObserver, Initializable {
 
         // Add all components to the VBox
         newLobbyOptionsVBox.getChildren().addAll(titleLabel,
-                new Label(I18n.get("menu.levelLabel")),
+                label(I18n.get("menu.levelLabel")),
                 levelCombo,
-                new Label(I18n.get("common.numberOfPlayers")),
+                label(I18n.get("common.numberOfPlayers")),
                 playersCombo,
                 buttonsBox);
 
@@ -426,62 +268,15 @@ public class MenuController implements MiniModelObserver, Initializable {
             parent.layout();
         });
 
-        // Update the sizes of the new lobby options controls
-        Platform.runLater(() -> {
-            newLobbyOptionsPane.toFront();
-            parent.layout();
-            updateNewLobbyOptionsSizes();
-        });
     }
 
-    /**
-     * Updates the sizes of the new lobby options controls based on the main HBox dimensions.
-     * This method is called whenever the main HBox is resized to maintain the layout proportions
-     * of the new lobby options pane.
-     */
-    private void updateNewLobbyOptionsSizes() {
-        if (newLobbyOptionsVBox == null) return;
-
-        // Compute sizes based on the main HBox dimensions
-        double fontSize = Math.max(6, mainHBox.getHeight() * 0.025);
-        double titleFontSize = Math.max(9, mainHBox.getHeight() * 0.04);
-        double buttonHeight = mainHBox.getHeight() * 0.05;
-        double spacing = mainHBox.getHeight() * 0.02;
-
-        // Update the VBox spacing
-        newLobbyOptionsVBox.setSpacing(spacing);
-
-        // Update the title label dimensions and style
-        Label titleLabel = (Label) newLobbyOptionsVBox.getChildren().getFirst();
-        titleLabel.setStyle("-fx-font-size: " + titleFontSize + "px; -fx-font-weight: bold; -fx-text-fill: white;");
-
-        // Update the ComboBoxes and Labels
-        for (Node node : newLobbyOptionsVBox.getChildren()) {
-            if (node instanceof Label && node != titleLabel) {
-                node.setStyle("-fx-font-size: " + fontSize + "px; -fx-text-fill: white;");
-            } else if (node instanceof ComboBox<?> comboBox) {
-                comboBox.setStyle("-fx-font-size: " + fontSize + "px;");
-                comboBox.setMaxWidth(newLobbyOptionsVBox.getPrefWidth() * 0.8);
-                comboBox.setPrefHeight(buttonHeight);
-            }
-        }
-
-        // Update the buttons in the button box
-        HBox buttonsBox = (HBox) newLobbyOptionsVBox.getChildren().getLast();
-        buttonsBox.setSpacing(spacing);
-
-        for (Node node : buttonsBox.getChildren()) {
-            if (node instanceof Button button) {
-                button.setPrefHeight(buttonHeight);
-                button.setPrefWidth(newLobbyOptionsVBox.getPrefWidth() * 0.3);
-
-                String currentStyle = button.getStyle();
-                String newStyle = currentStyle.replaceAll("-fx-font-size: [^;]*;", "") +
-                        "; -fx-font-size: " + fontSize + "px;";
-                button.setStyle(newStyle);
-            }
-        }
+    /** A label on the dialog, dressed by the stylesheet rather than by a computed font size. */
+    private static Label label(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("gt-label");
+        return label;
     }
+
 
     /**
      * Hides the new lobby options pane with a fade-out transition.

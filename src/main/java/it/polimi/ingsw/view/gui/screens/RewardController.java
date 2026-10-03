@@ -144,8 +144,7 @@ public class RewardController implements MiniModelObserver, Initializable{
                 // Create a Label for the player's name and status
                 Label playerNameLabel = new Label(rankings[i] + player.getUsername() + " with " + player.getCoins() + " coins");
                 playerNameLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
-                playerNameLabel.setStyle("-fx-text-fill: black;");
-
+                
                 // Add the player's marker view and name label to the player box
                 if (mv != null) {
                     playerBox.getChildren().add(Nodes.of(mv));

@@ -209,7 +209,9 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
         if (remainingSeconds <= LAST_SECONDS) {
             // Running out: the ring turns and the whole thing breathes.
             arcProgress.setStroke(Color.web("#C4241A"));
-            labelTimer.setStyle("-fx-text-fill: #C4241A;");
+            if (!labelTimer.getStyleClass().contains("gt-countdown-urgent")) {
+                labelTimer.getStyleClass().add("gt-countdown-urgent");
+            }
             if (remainingSeconds != beeped) {
                 beeped = remainingSeconds;
                 Sounds.play(Sound.TIMER_URGENT);
@@ -225,7 +227,7 @@ public class TimerCountdownController implements MiniModelObserver, Initializabl
             stopPulse();
             beeped = -1;
             arcProgress.setStroke(Color.web("#FECD0A"));
-            labelTimer.setStyle(null);
+            labelTimer.getStyleClass().remove("gt-countdown-urgent");
         }
     }
 

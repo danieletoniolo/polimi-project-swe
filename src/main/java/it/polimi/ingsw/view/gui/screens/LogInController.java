@@ -9,7 +9,9 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.fxml.FXML;
+import javafx.scene.Group;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
@@ -35,6 +37,9 @@ public class LogInController implements MiniModelObserver, Initializable {
      */
     @FXML private VBox loginBox;
 
+    /** Everything drawn against the design canvas, scaled as one piece. */
+    @FXML private Group resizeGroup;
+
     /**
      * The ImageView that displays the title image of the login screen.
      */
@@ -44,16 +49,6 @@ public class LogInController implements MiniModelObserver, Initializable {
      * The TextField where the user can input their username.
      */
     @FXML private TextField usernameField;
-
-    /**
-     * The ratio of the login box width to the parent width.
-     */
-    private double LOGIN_BOX_WIDTH_RATIO;
-
-    /**
-     * The ratio of the login box height to the parent height.
-     */
-    private double LOGIN_BOX_HEIGHT_RATIO;
 
 
     /**
@@ -74,21 +69,6 @@ public class LogInController implements MiniModelObserver, Initializable {
             }
         });
 
-        // Bind the width and height of the loginBox to their original ratio
-        loginBox.prefWidthProperty().bind(parent.widthProperty().multiply(LOGIN_BOX_WIDTH_RATIO));
-        loginBox.prefHeightProperty().bind(parent.heightProperty().multiply(LOGIN_BOX_HEIGHT_RATIO));
-        loginBox.maxWidthProperty().bind(parent.widthProperty().multiply(LOGIN_BOX_WIDTH_RATIO));
-        loginBox.maxHeightProperty().bind(parent.heightProperty().multiply(LOGIN_BOX_HEIGHT_RATIO));
-        loginBox.minWidthProperty().bind(parent.widthProperty().multiply(LOGIN_BOX_WIDTH_RATIO));
-        loginBox.minHeightProperty().bind(parent.heightProperty().multiply(LOGIN_BOX_HEIGHT_RATIO));
-
-        // Bind the titleImage to fit the width of the loginBox
-        titleImage.fitWidthProperty().bind(loginBox.widthProperty());
-
-        // Bind the usernameField width to the loginBox width
-        usernameField.prefWidthProperty().bind(loginBox.widthProperty().multiply(0.5));
-        usernameField.maxWidthProperty().bind(loginBox.widthProperty().multiply(0.5));
-        usernameField.minWidthProperty().bind(loginBox.widthProperty().multiply(0.5));
     }
 
     /**
@@ -98,9 +78,10 @@ public class LogInController implements MiniModelObserver, Initializable {
      */
     private void setDefaultValue() {
         Backdrop.apply(parent, Backdrop.MENU);
-
-        LOGIN_BOX_WIDTH_RATIO = loginBox.getPrefWidth() / parent.getPrefWidth();
-        LOGIN_BOX_HEIGHT_RATIO = loginBox.getPrefHeight() / parent.getPrefHeight();
+        // One way of scaling, the same as every other screen: the layout is drawn against a fixed
+        // canvas and the whole thing is scaled to the window, rather than every property bound to
+        // a ratio of it and the font sizes recomputed by hand.
+        Scaling.attach(parent, resizeGroup);
     }
 
     /**
