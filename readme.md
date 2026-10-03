@@ -33,23 +33,38 @@ The forty card images are Italian in the original artwork, because the title is 
 
 ## Playing it
 
-Download the client and the server for your platform from the [releases](../../releases). There are two shapes of each: a `.jar`, which needs a Java 25 runtime, and an app image, which brings its own.
+Download it for your platform from the [releases](../../releases). The app image brings its own
+Java runtime; the `.jar` beside it needs a Java 25 one.
 
-Start the server first — it will ask for the address to listen on, and then holds TCP **2550** and RMI **2551**:
+Open it, and it opens. One player picks **Host a game** — the game tells them the address to read
+out — and the others pick **Join** and type it. Nobody has to run a server in a second terminal.
+
+<p align="center">
+  <img src="docs/screenshots/connect.png" width="680" alt="The first screen: join a game or host one">
+</p>
+
+A dedicated server, for a game that should outlive the window that started it, is still its own
+program:
 
 ```bash
 java -jar GalaxyTrucker-Server-linux.jar
 ```
 
-Then a client per player. It asks whether you want the graphical interface or the terminal one, whether to talk over RMI or TCP, and the server's address:
+It asks for the address to listen on, then holds TCP **2550** and RMI **2551**.
+
+### In a terminal
+
+The game has a full terminal interface as well, and it plays the same game against the same
+server. The settings offer to install a command for it:
 
 ```bash
-java -jar GalaxyTrucker-Client-linux.jar
+galaxytrucker
 ```
 
-Add `--lang=en` or `--lang=it` to override the language for that run.
+Add `--lang=en` or `--lang=it` to either one to override the language for that run.
 
-There is more in [docs/playing.md](docs/playing.md), including what to do when RMI will not connect.
+There is more in [docs/playing.md](docs/playing.md), including what to do when RMI will not
+connect.
 
 ## Building it
 

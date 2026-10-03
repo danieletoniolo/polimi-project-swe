@@ -34,6 +34,15 @@ the property. That is all one property now.
 `build` and `package` produce `target/libs/Client.jar`, `target/libs/Server.jar` and, for
 `package`, app images under `target/jpackage/` that carry their own runtime.
 
+The client image gets a **second launcher**, `galaxytrucker-tui`, described by
+`packaging/tui.properties` and added with `--add-launcher`. It is what the installable command
+line launcher calls, and it is how the terminal interface is reachable now that opening the app
+opens a window. It carries its own main class rather than an `arguments=` line, because jpackage
+treats that line as a default and drops it the moment the player passes an argument of their own.
+
+Note that `build` runs `mvn clean`, which takes `target/jpackage` with it. Run `package` again
+after a build if you want the app images back.
+
 ## The tests
 
 There are 2347 of them, and they are **seeded**: `Rng` is the one source of randomness and an

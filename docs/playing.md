@@ -1,6 +1,37 @@
 # Playing it
 
-## Starting a server
+## Opening it
+
+Open the app and it opens — a window, no questions in a terminal, nothing to set up first. The
+first screen asks the only thing it has to: where you want to play.
+
+**Join a game** wants an address and a transport. **Host a game** holds one open on this machine
+and tells you the address to read out to everybody else.
+
+## Hosting
+
+Hosting runs a real server inside your own game, so nobody has to start a second program. It asks
+which address to advertise, and offers the ones this machine has, best guess first — a real
+network card ahead of a tunnel or a virtual adapter, with `127.0.0.1` at the end for when everyone
+is playing at the same keyboard.
+
+**The address matters more than it looks.** It is written into the stubs RMI hands out, so it has
+to be one the other players can reach *and* one this machine can reach, because your own client
+dials the same string as everybody else. If in doubt, use the address the game suggests.
+
+Two things are worth knowing:
+
+- **You can host once per launch, and quitting ends the game for everyone.** Nothing underneath
+  can be taken down and started again — not the acceptor, not the socket, not the RMI registry —
+  so the honest shutdown is quitting the program. The window asks before it closes.
+- **If a port is taken** the game says which one. The usual reason is a dedicated server already
+  running on the same machine.
+
+While hosting, the settings panel shows the address, so you can read it out again mid-flight.
+
+## A dedicated server
+
+For a game that should outlive the window that started it:
 
 ```bash
 java -jar GalaxyTrucker-Server-<platform>.jar
@@ -18,22 +49,39 @@ ports:
 One server is enough for any number of games: it runs them side by side, each with its own
 lobby, its own board and its own event queue.
 
-## Starting a client
+## Joining
+
+An address and a transport:
+
+- **Socket** is the one that works everywhere.
+- **RMI** needs the server reachable at the address it advertises, which a NAT or a hosting
+  provider will often prevent.
+
+Whatever worked last time is filled in for you next time. A player per client, and several
+clients on one machine is fine — it is how the game gets tested.
+
+## Playing in a terminal
+
+The terminal interface plays the same game, reads the same model and talks to the same server, so
+two players can use different ones in the same match.
+
+The app image carries a second launcher for it. The settings offer to install a command that
+calls that launcher, so it can be started the way anything else is:
 
 ```bash
-java -jar GalaxyTrucker-Client-<platform>.jar
+galaxytrucker
 ```
 
-It asks three things:
+The command goes somewhere that needs no password — `~/.local/bin` on macOS and Linux, and on
+Windows a directory that is already on `PATH`. If your shell cannot find it afterwards, the game
+tells you which line to add to your profile. Opening a *new* terminal is always required: a shell
+that is already running will not see it.
 
-1. **`tui` or `gui`** — the terminal interface or the JavaFX one. They play the same game and
-   read the same model, so two players can use different ones in the same match.
-2. **`rmi` or `tcp`** — how to reach the server. TCP is the one that works everywhere; RMI needs
-   the server to be reachable at the address it advertises, which a NAT or a hosting provider
-   will often prevent.
-3. **The server's address.**
+Removing it again is in the same place.
 
-A player per client. Several clients on one machine is fine, and is how the game gets tested.
+It draws with box-drawing characters and ANSI colour, so it wants a terminal that can show them —
+on Windows that means Windows Terminal rather than the old console. Everything is a numbered
+menu: type the number, press enter. Coordinates are typed as `row col`, for example `10 5`.
 
 ## The language
 
@@ -58,15 +106,6 @@ carry information — a tile settling, the hourglass turning, a card revealed, t
 A tile only sounds when it is *your* tile: four people building at once would otherwise be a
 constant clatter. The hourglass and a won fight belong to the whole table, so everyone hears
 those.
-
-## The terminal interface
-
-It draws with box-drawing characters and ANSI colour, so it wants a terminal that can show them —
-on Windows that means Windows Terminal rather than the old console. It checks the encoding at
-startup and says which output it is using.
-
-Everything is a numbered menu: type the number, press enter. Coordinates are typed as
-`row col`, for example `10 5`.
 
 ## When something is refused
 
