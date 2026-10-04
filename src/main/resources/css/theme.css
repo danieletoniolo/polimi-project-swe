@@ -440,3 +440,11 @@
 .gt-countdown-urgent {
     -fx-text-fill: -gt-danger;
 }
+
+/* A player who has said they are ready. The word alone, at the end of a sentence, was the only
+   thing telling the table apart. */
+
+.gt-ready {
+    -fx-text-fill: #35C44A;
+    -fx-font-weight: bold;
+}

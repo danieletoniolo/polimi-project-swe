@@ -282,23 +282,28 @@ public class LobbyController implements MiniModelObserver, Initializable {
                                     .orElse(null);
                         }
 
-                        // Create a new HBox for the player
-                        HBox playerBox = new HBox(10);
+                        // A row on the same dark ground as everything else, with the state read
+                        // as a colour rather than only as a word at the end of a sentence.
+                        HBox playerBox = new HBox(12);
                         playerBox.setAlignment(Pos.CENTER_LEFT);
-                        playerBox.setSpacing(10);
-                        playerBox.getStyleClass().add("gt-row");
+                        playerBox.setPadding(new javafx.geometry.Insets(10, 18, 10, 18));
+                        playerBox.getStyleClass().add("gt-chip");
 
-                        // Create a Label for the player's name and status
-                        Label playerNameLabel = new Label(I18n.get(
-                                entry.getValue() ? "lobby.playerReady" : "lobby.playerNotReady",
-                                entry.getKey()));
-                        playerNameLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
+                        Label playerNameLabel = new Label(entry.getKey());
+                        playerNameLabel.getStyleClass().add("gt-heading");
+
+                        javafx.scene.layout.Region gap = new javafx.scene.layout.Region();
+                        HBox.setHgrow(gap, javafx.scene.layout.Priority.ALWAYS);
+
+                        Label status = new Label(I18n.get(
+                                entry.getValue() ? "lobby.statusReady" : "lobby.statusNotReady"));
+                        status.getStyleClass().add(entry.getValue() ? "gt-ready" : "gt-label-dim");
                         
                         // Add the player's marker view and name label to the player box
                         if (mv != null) {
                             playerBox.getChildren().add(Nodes.of(mv));
                         }
-                        playerBox.getChildren().add(playerNameLabel);
+                        playerBox.getChildren().addAll(playerNameLabel, gap, status);
 
                         // Bind the width of the player box to the lobby box VBox width
                         playerBox.prefWidthProperty().bind(lobbyBoxVBox.widthProperty().subtract(20));

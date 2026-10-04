@@ -96,7 +96,13 @@ final class Fixtures {
         mm.getLobbiesView().add(new LobbyView("Primo giro", 2, 4, LevelView.LEARNING));
         mm.getLobbiesView().add(new LobbyView("La seconda rotta", 3, 4, LevelView.SECOND));
         mm.getLobbiesView().add(new LobbyView("Partita di Vittorio", 1, 2, LevelView.SECOND));
-        mm.setCurrentLobby(mm.getLobbiesView().get(1));
+        LobbyView current = mm.getLobbiesView().get(1);
+        current.addPlayer("Daniele");
+        current.addPlayer("Vittorio");
+        current.addPlayer("Matteo");
+        current.setPlayerStatus("Daniele", true);
+        current.setPlayerStatus("Vittorio", true);
+        mm.setCurrentLobby(current);
     }
 
     /** A player with a ship that has something on it. */
