@@ -136,6 +136,43 @@ class DictionaryTest {
     }
 
     @Test
+    @DisplayName("No sentence is written straight into the interface")
+    void noProseOutsideTheDictionary() {
+        // The other tests check the keys. None of them can see a sentence that never became a
+        // key — which is exactly how five of them survived the whole dictionary pass, sitting in
+        // displayMessageInfo calls on one screen.
+        Pattern shown = Pattern.compile(
+                "(?:displayMessageInfo|showInfoMessage|showErrorMessage|setPromptText"
+                        + "|setText|new Label|new Button|new Text)\\(\\s*\"([^\"]{8,})\"");
+
+        List<String> prose = new ArrayList<>();
+        for (Path root : List.of(Path.of("src/main/java/it/polimi/ingsw/view"))) {
+            try (Stream<Path> files = Files.walk(root)) {
+                files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
+                    try {
+                        Matcher matcher = shown.matcher(Files.readString(path));
+                        while (matcher.find()) {
+                            String text = matcher.group(1);
+                            // Two words of three letters or more is prose; "0/4", ": " and the
+                            // like are not.
+                            if (text.split("\\s+").length >= 2
+                                    && text.replaceAll("[^A-Za-z ]", "").trim().split("\\s+").length >= 2
+                                    && text.matches(".*[a-z]{3,}.*")) {
+                                prose.add(root.relativize(path) + ": \"" + text + "\"");
+                            }
+                        }
+                    } catch (IOException e) {
+                        throw new IllegalStateException("Could not read " + path, e);
+                    }
+                });
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not walk " + root, e);
+            }
+        }
+        assertEquals(List.of(), prose, "these belong in the dictionary, not in the code");
+    }
+
+    @Test
     @DisplayName("A language the game does not speak falls back to English")
     void unknownLanguageFallsBack() {
         Locale was = I18n.getLocale();
