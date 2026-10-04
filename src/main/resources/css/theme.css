@@ -18,7 +18,6 @@
     /* Surfaces — the two backgrounds the screens sit on */
     -gt-void:   #0B0E24;
     -gt-indigo: #223075;
-    -gt-violet: #301863;
     -gt-scrim:  rgba(6, 8, 24, 0.72);
 
     /* Text */
@@ -30,7 +29,6 @@
     /* Semantics — lifted from the cards, brightened to read on a dark ground */
     -gt-confirm: #0E8F1E;
     -gt-danger:  #C4241A;
-    -gt-caution: #D16703;
     -gt-info:    #2A5BE0;
 
     -fx-font-family: "System";
@@ -141,18 +139,6 @@
     -fx-background-color: -gt-scrim;
 }
 
-.gt-panel {
-    -fx-background-color: rgba(34, 48, 117, 0.82);
-    -fx-background-radius: 16;
-    -fx-border-radius: 16;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-}
-
-.gt-panel-game {
-    -fx-background-color: -gt-violet;
-}
-
 .gt-transparent {
     -fx-background-color: transparent;
 }
@@ -183,12 +169,6 @@
     -fx-border-width: 3;
     -fx-border-radius: 10;
     -fx-padding: 20;
-}
-
-.gt-row {
-    -fx-background-color: rgba(232, 234, 246, 0.92);
-    -fx-background-radius: 10;
-    -fx-text-fill: -gt-ink;
 }
 
 /* Classes the layouts ask for by name, in place of styles written into the FXML. */
@@ -407,33 +387,6 @@
     -fx-background-color: -gt-gold;
 }
 
-/* The list that drops down is a separate popup, so it needs dressing of its own. */
-
-.gt-combo .combo-box-popup .list-view,
-.gt-combo-popup .list-view {
-    -fx-background-color: -gt-void;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-}
-
-.gt-combo-popup .list-cell {
-    -fx-background-color: -gt-void;
-    -fx-text-fill: -gt-text;
-    -fx-padding: 6 10 6 10;
-}
-
-.gt-combo-popup .list-cell:hover,
-.gt-combo-popup .list-cell:filled:selected {
-    -fx-background-color: -gt-indigo;
-    -fx-text-fill: -gt-text;
-}
-
-/* A label on a light row reads in the ink colour, which until now each caller said for itself. */
-
-.gt-row .label {
-    -fx-text-fill: -gt-ink;
-}
-
 /* The countdown in its last ten seconds. A class rather than a style written at the call site,
    which also meant the danger red was spelled out there instead of named. */
 
@@ -491,4 +444,25 @@
 .gt-scroll-surface .scroll-bar .decrement-button {
     -fx-background-color: transparent;
     -fx-padding: 0;
+}
+
+/* The list a drop-down opens is a separate window, so nothing descending from the control's own
+   class can reach it. Every combo in the game is ours, so this is said once, globally. */
+
+.combo-box-popup .list-view {
+    -fx-background-color: -gt-void;
+    -fx-border-color: -gt-bronze;
+    -fx-border-width: 1;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: -gt-void;
+    -fx-text-fill: -gt-text;
+    -fx-padding: 6 10 6 10;
+}
+
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: -gt-indigo;
+    -fx-text-fill: -gt-text;
 }
