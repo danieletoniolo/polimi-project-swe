@@ -128,10 +128,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Pane for displaying another player's spaceship. */
     private StackPane newOtherPlayerPane;
 
-
-    /** Pane for planet selection options. */
-    private StackPane newPlanetPane;
-
     /** Reference to the MiniModel singleton instance. */
     final MiniModel mm = MiniModel.getInstance();
 
@@ -792,141 +788,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         resetEffects();
     }
     
-    /**
-     * Displays the planet selection options pane in the GUI.
-     * This method creates and shows the pane for choosing a planet from the given PlanetsView.
-     *
-     * @param planets the PlanetsView containing available planets to select
-     */
-    private void showPlanetOptions(PlanetsView planets) {
-        createPlanetPane(planets);
 
-        Platform.runLater(() -> {
-            newPlanetPane.setVisible(true);
-            newPlanetPane.toFront();
-            parent.layout();
-
-            newPlanetPane.setOpacity(0);
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), newPlanetPane);
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
-    }
-
-    /**
-     * Creates the pane for planet selection options.
-     * Initializes a new StackPane with a semi-transparent background for displaying planet choices.
-     *
-     * @param planets the PlanetsView containing available planets to select
-     */
-    private void createPlanetPane(PlanetsView planets) {
-        newPlanetPane = new StackPane();
-        newPlanetPane.getStyleClass().add("gt-scrim");
-
-        StackPane.setAlignment(newPlanetPane, Pos.CENTER);
-
-        newPlanetPane.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        newPlanetPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-
-        // Create a VBox to hold the new lobby options
-        VBox newPlanetVBox = new VBox(15);
-        newPlanetVBox.setAlignment(Pos.CENTER);
-        newPlanetVBox.getStyleClass().add("gt-dialog");
-
-        // Bind the size of the VBox to the main HBox
-        newPlanetVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.3));
-        newPlanetVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.5));
-        newPlanetVBox.minWidthProperty().bind(newPlanetVBox.prefWidthProperty());
-        newPlanetVBox.minHeightProperty().bind(newPlanetVBox.prefHeightProperty());
-        newPlanetVBox.maxWidthProperty().bind(newPlanetVBox.prefWidthProperty());
-        newPlanetVBox.maxHeightProperty().bind(newPlanetVBox.prefHeightProperty());
-
-
-        // Create a title label with a drop shadow effect
-        Label titleLabel = new Label(I18n.get("cards.selectPlanet"));
-        titleLabel.getStyleClass().add("gt-heading");
-        titleLabel.setEffect(new DropShadow());
-
-
-        // ComboBox for level selection
-        ComboBox<Integer> plantNumbers = new ComboBox<>();
-        for (int i = 0; i < planets.getNumberOfPlanets(); i++) {
-            plantNumbers.getItems().add(i + 1);
-        }
-        plantNumbers.setValue(1);
-        plantNumbers.setPromptText(I18n.get("cards.selectPlanets"));
-        plantNumbers.setMaxWidth(newPlanetVBox.getMaxWidth() * 0.8);
-
-        // Buttons box to hold the confirm and cancel buttons
-        HBox buttonsBox = new HBox(15);
-        buttonsBox.setAlignment(Pos.CENTER);
-
-        // Create confirm button
-        Button confirmButton = new Button(I18n.get("common.confirm"));
-        confirmButton.getStyleClass().add("gt-button-confirm");
-        confirmButton.setOnMouseClicked(_ -> {
-            // Read the spinner now: by the time the reply lands the player may have moved it.
-            int selectedPlanet = plantNumbers.getValue() - 1;
-            Requests.send(
-                    () -> SelectPlanet.requester(Client.transceiver, new Object()).request(new SelectPlanet(mm.getUserID(), selectedPlanet)),
-                    () -> {
-                goods.cardGoods().clear();
-                CardView card = mm.getShuffledDeckView().getDeck().peek();
-                goods.cardGoods().addAll(((PlanetsView) card).getPlanet(((PlanetsView) card).getPlanetSelected()));
-
-                resetEffects();
-                resetHandlers();
-                resetActionState();
-                actionAddGoods();
-                react();
-
-                displayMessageInfo(I18n.get("cards.nowExchange"));
-                    },
-                    this::error);
-        });
-        confirmButton.setOnAction(_ -> hideOptions(newPlanetPane));
-
-        // Create cancel button
-        Button cancelButton = new Button(I18n.get("common.cancel"));
-        cancelButton.getStyleClass().add("gt-button-danger");
-        cancelButton.setOnAction(_ -> hideOptions(newPlanetPane));
-
-        buttonsBox.getChildren().addAll(confirmButton, cancelButton);
-
-        // Add all components to the VBox
-        newPlanetVBox.getChildren().addAll(titleLabel,
-                new Label(I18n.get("cards.selectPlanet")),
-                plantNumbers,
-                buttonsBox);
-
-        newPlanetPane.getChildren().add(newPlanetVBox);
-        StackPane.setAlignment(newPlanetVBox, Pos.CENTER);
-
-        // Add the new lobby options pane to the parent StackPane
-        parent.getChildren().add(newPlanetPane);
-        newPlanetPane.setVisible(false);
-
-        // Force the layout to update and bring the new pane to the front
-        Platform.runLater(() -> {
-            newPlanetPane.toFront();
-            parent.layout();
-        });
-
-        // Update the sizes of the new lobby options controls
-        Platform.runLater(() -> {
-            newPlanetPane.toFront();
-            parent.layout();
-
-            newPlanetPane.setOpacity(0);
-
-            FadeTransition fadeInContent = new FadeTransition(Duration.millis(300), newOtherPlayerPane);
-            fadeInContent.setFromValue(0);
-            fadeInContent.setToValue(1);
-
-            fadeInContent.play();
-        });
-    }
 
     /**
      * Activates the buttons for selecting cannons.
@@ -1226,7 +1088,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         Button selectPlanetButton = new Button(I18n.get("cards.choosePlanetMenu"));
 
         selectPlanetButton.setOnMouseClicked(_ -> {
-            showPlanetOptions(((PlanetsView) mm.getShuffledDeckView().getDeck().peek()));
+            PlanetSelection.show(this, parent, (PlanetsView) mm.getShuffledDeckView().getDeck().peek());
         });
 
         onScreenButtons.add(selectPlanetButton);
