@@ -243,7 +243,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                             react();
 
-                            displayMessageInfo("You can now select a planet to play.");
+                            displayMessageInfo(I18n.get("cards.nowSelectPlanet"));
                         });
                         activeEndTurnButtons();
                         break;
@@ -542,7 +542,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                         batteryController.setOpacity();
                     });
 
-                    displayMessageInfo("Battery: " + selectedBatteriesList);
+                    displayMessageInfo(I18n.get("cards.batteriesChosen", selectedBatteriesList));
                 }
             }
         }
@@ -881,7 +881,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 actionAddGoods();
                 react();
 
-                displayMessageInfo("Now you can swap or exchange goods!");
+                displayMessageInfo(I18n.get("cards.nowExchange"));
                     },
                     this::error);
         });
@@ -1057,7 +1057,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         selectBatteriesButton.setOnMouseClicked(_ -> {
             resetHandlers();
             setBatteriesHandleEffect();
-            displayMessageInfo("Now you can select batteries to use! Click on the batteries you want to use");
+            displayMessageInfo(I18n.get("cards.nowSelectBatteries"));
         });
 
         // Cancel batteries to send
@@ -1192,7 +1192,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         endTurn.setOnMouseClicked(_ -> {
             Requests.send(
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                    () -> displayMessageInfo("You have end your turn"),
+                    () -> displayMessageInfo(I18n.get("cards.turnEnded")),
                     this::error);
         });
 
