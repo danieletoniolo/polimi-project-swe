@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
@@ -309,7 +310,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 }
 
                 for (PlayerDataView player : mm.getOtherPlayers()) {
-                    Button otherButtonPlayer = new Button(I18n.get("common.viewShip", player.getUsername()));
+                    Button otherButtonPlayer = new Button(I18n.get("common.viewShipShort", player.getUsername()));
                     otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
                     onScreenButtons.add(otherButtonPlayer);
                 }
@@ -1353,12 +1354,10 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * This method is typically called before adding new buttons to the UI.
      */
     private void showButtons() {
-        lowerHBox.getChildren().clear();
         for (Button button : onScreenButtons) {
             button.getStyleClass().add("gt-button");
-            button.prefWidthProperty().bind(lowerHBox.widthProperty().divide(onScreenButtons.size()));
-            lowerHBox.getChildren().add(button);
         }
+        ActionBar.fill(lowerHBox, onScreenButtons);
     }
 
     /**

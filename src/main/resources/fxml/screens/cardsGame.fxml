@@ -36,11 +36,11 @@
                      </Label>
                      <StackPane fx:id="currentCard" prefHeight="124.0" prefWidth="173.0"/>
                   </HBox>
-                  <StackPane fx:id="board" prefHeight="500.0" prefWidth="780.0"/>
+                  <StackPane fx:id="board" prefHeight="500.0" prefWidth="780.0" styleClass="gt-stage"/>
                </VBox>
                <VBox fx:id="upperRightVBox" prefHeight="322.0" prefWidth="800.0" spacing="20.0">
-                  <StackPane fx:id="infos" prefHeight="150.0" prefWidth="200.0"/>
-                  <StackPane fx:id="clientSpaceShip" prefHeight="580.0" prefWidth="730.0"/>
+                  <StackPane fx:id="infos" prefHeight="150.0" prefWidth="200.0" styleClass="gt-stage"/>
+                  <StackPane fx:id="clientSpaceShip" prefHeight="580.0" prefWidth="730.0" styleClass="gt-stage"/>
                </VBox>
             </HBox>
             <HBox fx:id="lowerHBox" prefHeight="100.0" prefWidth="200.0" spacing="10.0"/>

@@ -32,7 +32,7 @@
                <DropShadow/>
             </effect>
          </Label>
-         <StackPane fx:id="spaceShipStackPane" prefHeight="700.0" prefWidth="1000.0">
+         <StackPane fx:id="spaceShipStackPane" prefHeight="700.0" prefWidth="1000.0" styleClass="gt-stage">
             <opaqueInsets>
                <Insets right="50.0"/>
             </opaqueInsets>

@@ -198,7 +198,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
         int numOfButtons = mm.getOtherPlayers().size() + 2;
         for (PlayerDataView playerDataView : mm.getOtherPlayers()) {
-            Button playerButton = new Button(I18n.get("common.viewShip", playerDataView.getUsername()));
+            Button playerButton = new Button(I18n.get("common.viewShipShort", playerDataView.getUsername()));
             playerButton.getStyleClass().add("gt-button");
             playerButton.setOnMouseClicked(_ -> showOtherPlayer(playerDataView));
             playerButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(numOfButtons));

@@ -1,5 +1,8 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import java.util.List;
+import java.util.ArrayList;
+import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
@@ -98,19 +101,18 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         Scaling.attach(parent, resizeGroup);
 
-        int HBoxTotalButtons = 1 + mm.getOtherPlayers().size();
-
         endTurnButton = new Button(I18n.get("crew.confirmShip"));
-        endTurnButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(HBoxTotalButtons));
+        endTurnButton.getStyleClass().add("gt-button");
 
-        lowerHBox.getChildren().addAll(endTurnButton);
+        List<Button> bar = new ArrayList<>();
+        bar.add(endTurnButton);
         for (PlayerDataView player : mm.getOtherPlayers()) {
-            Button otherButtonPlayer = new Button(I18n.get("common.viewShip", player.getUsername()));
+            Button otherButtonPlayer = new Button(I18n.get("common.viewShipShort", player.getUsername()));
             otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
-            otherButtonPlayer.prefWidthProperty().bind(lowerHBox.widthProperty().divide(HBoxTotalButtons));
             otherButtonPlayer.getStyleClass().add("gt-button");
-            lowerHBox.getChildren().add(otherButtonPlayer);
+            bar.add(otherButtonPlayer);
         }
+        ActionBar.fill(lowerHBox, bar);
         endTurnButton.setOnMouseClicked(_ -> {
             Requests.send(
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),

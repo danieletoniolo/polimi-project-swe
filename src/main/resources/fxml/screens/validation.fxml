@@ -27,8 +27,8 @@
             </effect>
          </Label>
          <HBox fx:id="centerHBox" prefHeight="676.0" prefWidth="1560.0" spacing="20.0">
-            <StackPane fx:id="board" prefHeight="657.0" prefWidth="780.0" />
-            <StackPane fx:id="clientShip" prefHeight="657.0" prefWidth="780.0">
+            <StackPane fx:id="board" prefHeight="657.0" prefWidth="780.0" styleClass="gt-stage" />
+            <StackPane fx:id="clientShip" prefHeight="657.0" prefWidth="780.0" styleClass="gt-stage">
                <opaqueInsets>
                   <Insets right="50.0" />
                </opaqueInsets>
