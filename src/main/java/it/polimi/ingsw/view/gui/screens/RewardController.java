@@ -84,13 +84,6 @@ public class RewardController implements MiniModelObserver, Initializable{
      * The original height of the main box, used for scaling.
      */
 
-    private final static String[] rankings = {
-        "1st Place: ",
-        "2nd Place: ",
-        "3rd Place: ",
-        "4th Place: ",
-    };
-
 
     /**
      * Initializes the reward screen components, sets up background, resizing listeners,
@@ -112,7 +105,6 @@ public class RewardController implements MiniModelObserver, Initializable{
         allPlayers.addAll(MiniModel.getInstance().getOtherPlayers());
         allPlayers.sort((p1, p2) -> Integer.compare(p2.getCoins(), p1.getCoins()));
 
-        nextRankButton.setText(I18n.get("reward.nextRanking"));
         nextRankButton.setOnAction(_ -> {
             Requests.send(() -> EndTurn.requester(Client.transceiver, new Object())
                     .request(new EndTurn(MiniModel.getInstance().getUserID())));
@@ -135,26 +127,34 @@ public class RewardController implements MiniModelObserver, Initializable{
             for (PlayerDataView player : allPlayers) {
                 MarkerView mv = player.getMarkerView();
 
-                // Create a new HBox for the player
-                HBox playerBox = new HBox(10);
+                // Place, marker, name, coins — read left to right, on the same dark ground as
+                // the rest. It used to be one English sentence built by hand: "1st Place: Daniele
+                // with 7 coins", which no dictionary pass could reach.
+                HBox playerBox = new HBox(14);
                 playerBox.setAlignment(Pos.CENTER_LEFT);
-                playerBox.setSpacing(10);
-                playerBox.getStyleClass().add("gt-row");
+                playerBox.setPadding(new javafx.geometry.Insets(10, 18, 10, 18));
+                playerBox.getStyleClass().add("gt-chip");
 
-                // Create a Label for the player's name and status
-                Label playerNameLabel = new Label(rankings[i] + player.getUsername() + " with " + player.getCoins() + " coins");
-                playerNameLabel.setFont(Font.font("System", FontWeight.BOLD, 16));
-                
-                // Add the player's marker view and name label to the player box
+                Label place = new Label(I18n.get("reward.place", i + 1));
+                place.getStyleClass().add("gt-count");
+                place.setMinWidth(46);
+
+                Label playerNameLabel = new Label(player.getUsername());
+                playerNameLabel.getStyleClass().add("gt-heading");
+
+                javafx.scene.layout.Region gap = new javafx.scene.layout.Region();
+                HBox.setHgrow(gap, javafx.scene.layout.Priority.ALWAYS);
+
+                Label coins = new Label(I18n.get("reward.coins", player.getCoins()));
+                coins.getStyleClass().add("gt-label-dim");
+
+                playerBox.getChildren().add(place);
                 if (mv != null) {
                     playerBox.getChildren().add(Nodes.of(mv));
                 }
-                playerBox.getChildren().add(playerNameLabel);
+                playerBox.getChildren().addAll(playerNameLabel, gap, coins);
 
-                // Bind the width of the player box to the lobby box VBox width
                 playerBox.prefWidthProperty().bind(rankVBox.widthProperty().subtract(20));
-
-                playerBox.prefHeight(100);
                 rankVBox.getChildren().add(playerBox);
                 i++;
             }

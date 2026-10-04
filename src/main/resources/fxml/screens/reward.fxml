@@ -25,7 +25,7 @@
                </effect>
             </Label>
             <VBox fx:id="rankVBox" maxWidth="900.0" prefWidth="1200.0" spacing="20.0"/>
-            <Button fx:id="nextRankButton" mnemonicParsing="false" prefHeight="40.0" prefWidth="150.0" text="%reward.nextRanking"/>
+            <Button fx:id="nextRankButton" mnemonicParsing="false" styleClass="gt-button" text="%reward.nextRanking"/>
          </VBox>
       </StackPane>
    </Group>
