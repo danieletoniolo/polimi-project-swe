@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="80.0"
-           prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="it.polimi.ingsw.view.gui.controllers.misc.LobbyBoxController"
-           styleClass="gt-chip">
-   <HBox fx:id="hBox">
+
+<StackPane fx:id="parent" prefHeight="84.0" prefWidth="600.0" styleClass="gt-chip"
+           xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.view.gui.controllers.misc.LobbyBoxController">
+   <HBox fx:id="hBox" alignment="CENTER_LEFT" spacing="16.0">
       <padding>
-         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
+         <Insets bottom="14.0" left="20.0" right="20.0" top="14.0"/>
       </padding>
-      <VBox fx:id="rightVBox" spacing="10.0">
-         <Label fx:id="lobbyName" text="LOBBY_NAME" textFill="black">
-         </Label>
-         <Label fx:id="lobbyLevel" text="LOBBY_LEVEL" textFill="black"/>
+
+      <VBox fx:id="rightVBox" alignment="CENTER_LEFT" spacing="2.0">
+         <Label fx:id="lobbyName" styleClass="gt-heading" text="LOBBY_NAME"/>
+         <Label fx:id="lobbyLevel" styleClass="gt-label-dim" text="LOBBY_LEVEL"/>
       </VBox>
-      <VBox fx:id="leftVBox" alignment="TOP_RIGHT">
-         <Label fx:id="numberOfPlayerDescription" text="%lobby.playerCount" textFill="black"/>
-         <Label fx:id="numberOfPlayer" prefHeight="29.0" prefWidth="39.0" text="0/4" textFill="black">
-         </Label>
-      </VBox>
+
+      <Region fx:id="spacer" HBox.hgrow="ALWAYS"/>
+
+      <!-- The count alone, beside a game's name: saying "number of players" on every row of a
+           list of games is the same sentence three times over. -->
+      <Label fx:id="numberOfPlayer" styleClass="gt-count" text="0/4"/>
    </HBox>
 </StackPane>

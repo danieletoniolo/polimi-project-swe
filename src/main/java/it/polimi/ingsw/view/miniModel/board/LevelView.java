@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.miniModel.board;
 
+import it.polimi.ingsw.utils.I18n;
+
 /**
  * Enumeration representing different levels in the game.
  * Each level has an associated integer value.
@@ -40,5 +42,17 @@ public enum LevelView {
             }
         }
         throw new IllegalArgumentException("No LevelView with value " + value);
+    }
+
+    /**
+     * The level under a name a player can read.
+     * <p>
+     * Both interfaces used to print the constant — LEARNING, SECOND — straight at whoever was
+     * choosing a game.
+     *
+     * @return what to show
+     */
+    public String displayName() {
+        return I18n.get(this == LEARNING ? "level.learning" : "level.second");
     }
 }

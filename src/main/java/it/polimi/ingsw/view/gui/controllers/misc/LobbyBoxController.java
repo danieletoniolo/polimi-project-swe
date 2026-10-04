@@ -51,13 +51,11 @@ public class LobbyBoxController implements MiniModelObserver, Initializable {
      * The VBox that contains the left side of the lobby box.
      * This is defined in the FXML file and is used to lay out the lobby box components.
      */
-    @FXML private VBox leftVBox;
 
     /**
      * The Label that describes the number of players in the lobby.
      * This is defined in the FXML file and is used to show the player count description.
      */
-    @FXML private Label numberOfPlayerDescription;
 
     /**
      * The Label that displays the maximum number of players allowed in the lobby.
@@ -80,45 +78,13 @@ public class LobbyBoxController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Ensures that the parent StackPane can grow to fill available space
         parent.setMaxWidth(Double.MAX_VALUE);
-        parent.setMaxHeight(Double.MAX_VALUE);
-
-        // Binds the HBox to the parent StackPane dimensions
         hBox.prefWidthProperty().bind(parent.widthProperty());
-        hBox.prefHeightProperty().bind(parent.heightProperty());
-
-        // Binds the right and left VBox to the HBox dimensions to maintain their proportions
-        rightVBox.prefWidthProperty().bind(hBox.widthProperty().multiply(0.70));
-        leftVBox.prefWidthProperty().bind(hBox.widthProperty().multiply(0.25));
-
-        // Enables text wrapping for labels to handle long text gracefully
+        // The row is one height for every lobby, and the stylesheet says how big its text is.
+        // It used to compute four font sizes from its own height, every time that changed.
         lobbyName.setWrapText(true);
-        lobbyLevel.setWrapText(true);
-
-        // Adds listeners to the parent StackPane to update font sizes dynamically
-        parent.heightProperty().addListener((_, _, _) -> updateFontSizes());
     }
 
-    /**
-     * Updates the font sizes of the labels based on the height of the parent StackPane.
-     */
-    private void updateFontSizes() {
-        double height = parent.getHeight();
-        double lobbyNameSize = Math.max(1, height * 0.3);
-        double lobbyLevelSize = Math.max(1, height * 0.2);
-        double numberOfPlayerSize = Math.max(1, height * 0.3);
-        double numberOfPlayerDescriptionSize = Math.max(1, height * 0.2);
-
-        double spacing = height * 0.05;
-        rightVBox.setSpacing(spacing);
-        leftVBox.setSpacing(spacing);
-
-        lobbyName.setFont(Font.font(lobbyName.getFont().getFamily(), FontWeight.BOLD, lobbyNameSize));
-        lobbyLevel.setFont(Font.font(lobbyLevel.getFont().getFamily(), FontWeight.BOLD, lobbyLevelSize));
-        numberOfPlayerDescription.setFont(Font.font(numberOfPlayerDescription.getFont().getFamily(), FontWeight.BOLD, numberOfPlayerDescriptionSize));
-        numberOfPlayer.setFont(Font.font(numberOfPlayer.getFont().getFamily(), FontWeight.BOLD, numberOfPlayerSize));
-    }
 
     /**
      * Sets the LobbyView model for this controller.
@@ -144,7 +110,7 @@ public class LobbyBoxController implements MiniModelObserver, Initializable {
             try {
                 if (lobbyView != null) {
                     lobbyName.setText(lobbyView.getLobbyName());
-                    lobbyLevel.setText(lobbyView.getLevel().toString());
+                    lobbyLevel.setText(lobbyView.getLevel().displayName());
                     numberOfPlayer.setText(lobbyView.getNumberOfPlayers() + "/" + lobbyView.getMaxPlayer());
                 }
             } catch (Exception e) {

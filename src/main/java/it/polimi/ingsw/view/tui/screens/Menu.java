@@ -59,7 +59,7 @@ public class Menu implements TuiScreenView {
         for (LobbyView lobby : MiniModel.getInstance().getLobbiesView()) {
             i++;
             options.add(I18n.get("tui.joinLobby", i, lobby.getLobbyName(),
-                    lobby.getNumberOfPlayers() + "/" + lobby.getMaxPlayer(), lobby.getLevel().toString()));
+                    lobby.getNumberOfPlayers() + "/" + lobby.getMaxPlayer(), lobby.getLevel().displayName()));
         }
         options.add(I18n.get("tui.createLobby"));
         options.add(I18n.get("tui.reloadLobbies"));

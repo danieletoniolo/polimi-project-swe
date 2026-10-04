@@ -244,12 +244,27 @@
 }
 
 .gt-chip {
-    -fx-background-color: -gt-text;
-    -fx-background-radius: 10;
-    -fx-border-color: -gt-gold;
+    /* A row in a list, on the dark ground the rest of the game sits on. It used to be filled
+       with the text colour, which made the list of games read as a page from a spreadsheet. */
+    -fx-background-color: rgba(11, 14, 36, 0.78);
+    -fx-background-radius: 12;
+    -fx-border-color: -gt-bronze;
     -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-text-fill: -gt-bronze;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+}
+
+.gt-chip:hover {
+    -fx-background-color: rgba(34, 48, 117, 0.82);
+    -fx-border-color: -gt-gold;
+}
+
+/* A number that is the point of its row: how many players, how many coins. */
+
+.gt-count {
+    -fx-text-fill: -gt-gold;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
 }
 
 .gt-countdown {
