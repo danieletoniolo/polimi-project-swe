@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
@@ -458,15 +459,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 if (component != null && component.getType() == ComponentTypeView.CABIN) {
                     Node node = Nodes.of(component).getValue0();
 
-                    DropShadow redGlow = new DropShadow();
-                    redGlow.setColor(Color.BLUE);
-                    redGlow.setRadius(20);
-                    redGlow.setSpread(0.6);
-
-                    Glow glow = new Glow(0.7);
-                    glow.setInput(redGlow);
-
-                    node.setEffect(glow);
+                    node.setEffect(Highlight.glow(Color.BLUE));
 
                     CabinController cabinController = (CabinController) Nodes.of(component).getValue1();
 
@@ -492,15 +485,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                     if (component.getType() == ComponentTypeView.STORAGE) {
                         Node node = Nodes.of(component).getValue0();
 
-                        DropShadow redGlow = new DropShadow();
-                        redGlow.setColor(Color.WHITE);
-                        redGlow.setRadius(20);
-                        redGlow.setSpread(0.6);
-
-                        Glow glow = new Glow(0.7);
-                        glow.setInput(redGlow);
-
-                        node.setEffect(glow);
+                        node.setEffect(Highlight.glow(Color.WHITE));
 
                         node.setOnMouseClicked(_ -> {
                             goods.showGoodsToSelect(((StorageView) component), mode);
@@ -521,15 +506,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 if (component != null && component.getType() == ComponentTypeView.BATTERY) {
                     Node node = Nodes.of(component).getValue0();
 
-                    DropShadow redGlow = new DropShadow();
-                    redGlow.setColor(Color.GREEN);
-                    redGlow.setRadius(20);
-                    redGlow.setSpread(0.6);
-
-                    Glow glow = new Glow(0.7);
-                    glow.setInput(redGlow);
-
-                    node.setEffect(glow);
+                    node.setEffect(Highlight.glow(Color.GREEN));
 
                     BatteryController batteryController = (BatteryController) Nodes.of(component).getValue1();
 
@@ -573,15 +550,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                     if (component.getType() == componentTypeView) {
                         Node node = Nodes.of(component).getValue0();
 
-                        DropShadow redGlow = new DropShadow();
-                        redGlow.setColor(color);
-                        redGlow.setRadius(20);
-                        redGlow.setSpread(0.6);
-
-                        Glow glow = new Glow(0.7);
-                        glow.setInput(redGlow);
-
-                        node.setEffect(glow);
+                        node.setEffect(Highlight.glow(color));
 
                         node.setOnMouseClicked(_ -> {
                             node.setDisable(true);
@@ -1158,15 +1127,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 for (Pair<Integer, Integer> pair : group) {
                     Node node = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
 
-                    DropShadow redGlow = new DropShadow();
-                    redGlow.setColor(colors.get(i));
-                    redGlow.setRadius(20);
-                    redGlow.setSpread(0.6);
-
-                    Glow glow = new Glow(0.7);
-                    glow.setInput(redGlow);
-
-                    node.setEffect(glow);
+                    node.setEffect(Highlight.glow(colors.get(i)));
 
                     int finalI = i;
                     node.setOnMouseClicked(_ -> {
