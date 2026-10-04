@@ -94,7 +94,7 @@ final class Fixtures {
         client.setHand(tile(142));
 
         mm.getLobbiesView().add(new LobbyView("Primo giro", 2, 4, LevelView.LEARNING));
-        mm.getLobbiesView().add(new LobbyView("La seconda rotta", 3, 4, LevelView.SECOND));
+        mm.getLobbiesView().add(new LobbyView("La seconda rotta", 0, 4, LevelView.SECOND));
         mm.getLobbiesView().add(new LobbyView("Partita di Vittorio", 1, 2, LevelView.SECOND));
         LobbyView current = mm.getLobbiesView().get(1);
         current.addPlayer("Daniele");

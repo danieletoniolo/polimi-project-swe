@@ -448,3 +448,47 @@
     -fx-text-fill: #35C44A;
     -fx-font-weight: bold;
 }
+
+/* The ground a board, a ship or a pile of tiles is read against.
+   Not gt-surface: that carries a gold frame, and three of them around the pieces of one screen
+   compete with the artwork instead of letting it sit still. */
+
+.gt-stage {
+    -fx-background-color: rgba(8, 10, 28, 0.88);
+    -fx-background-radius: 14;
+}
+
+/* A scroll pane is three things: the pane, the viewport inside it and the bar beside it. Setting
+   the pane's own background left the viewport its default white, which is why a dark panel full
+   of tiles still read as a white tray. */
+
+.gt-scroll > .viewport,
+.gt-scroll-surface > .viewport {
+    -fx-background-color: transparent;
+}
+
+.gt-scroll .scroll-bar:horizontal,
+.gt-scroll .scroll-bar:vertical,
+.gt-scroll-surface .scroll-bar:horizontal,
+.gt-scroll-surface .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.gt-scroll .scroll-bar .thumb,
+.gt-scroll-surface .scroll-bar .thumb {
+    -fx-background-color: -gt-bronze;
+    -fx-background-radius: 6;
+}
+
+.gt-scroll .scroll-bar .thumb:hover,
+.gt-scroll-surface .scroll-bar .thumb:hover {
+    -fx-background-color: -gt-amber;
+}
+
+.gt-scroll .scroll-bar .increment-button,
+.gt-scroll .scroll-bar .decrement-button,
+.gt-scroll-surface .scroll-bar .increment-button,
+.gt-scroll-surface .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
