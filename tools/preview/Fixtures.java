@@ -17,6 +17,7 @@ import it.polimi.ingsw.view.miniModel.components.ConnectorsView;
 import it.polimi.ingsw.view.miniModel.components.EngineView;
 import it.polimi.ingsw.view.miniModel.components.ShieldView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
+import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
@@ -85,6 +86,18 @@ final class Fixtures {
             mm.getShuffledDeckView().addCard(card);
         }
         mm.getShuffledDeckView().setOnlyLast(true);
+
+        // The three little decks a second-level board lets you look at while you build. Cards of
+        // their own: a card drawn in two places would be one node in two parents.
+        for (int i = 0; i < 3; i++) {
+            DeckView little = new DeckView();
+            for (CardView card : deck()) {
+                little.addCard(card);
+            }
+            little.setCovered(true);
+            board.getDecksView().getValue0()[i] = little;
+            board.getDecksView().getValue1()[i] = true;
+        }
 
         // Tiles to pick from, and one in hand. Spread across the artwork, or the shot shows
         // fourteen copies of the same picture and says nothing about the screen.
