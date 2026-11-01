@@ -29,7 +29,7 @@ public class UseShieldCards extends CardsGame {
         super(new ArrayList<>(){{
             spaceShipView.getMapBatteries().values().stream()
                     .filter(battery -> battery.getNumberOfBatteries() != 0)
-                    .forEach(battery -> add("Use battery " + "(" + battery.getRow() + " " + battery.getCol() + ")"));
+                    .forEach(battery -> add(I18n.get("tui.useBattery", battery.getRow(), battery.getCol())));
             add(I18n.get("tui.noShield"));
         }});
     }

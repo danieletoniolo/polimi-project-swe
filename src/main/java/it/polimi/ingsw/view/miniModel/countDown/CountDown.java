@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.countDown;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.Structure;
 
 /**
@@ -29,6 +30,6 @@ public class CountDown implements Structure {
      */
     @Override
     public String drawLineTui(int line) {
-        return "Game starting in " + secondsRemaining + "...";
+        return I18n.get("tui.startingIn", secondsRemaining);
     }
 }

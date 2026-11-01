@@ -132,7 +132,7 @@ public abstract class Building implements TuiScreenView {
         if (!clientPlayer.getShip().getLevel().equals(LevelView.SECOND)) {
             return hidden;
         }
-        return timerView.drawLineTui(1) + "  ·  " + timerView.drawLineTui(0) + "  ·  " + hidden;
+        return timerView.drawLineTui(0) + "  ·  " + timerView.drawLineTui(1) + "  ·  " + hidden;
     }
 
     /** Which little decks nobody is holding, on one line. */

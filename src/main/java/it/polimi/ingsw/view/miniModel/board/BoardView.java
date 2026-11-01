@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.board;
 
+import it.polimi.ingsw.view.tui.frame.Text;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
@@ -317,7 +318,7 @@ public class BoardView implements Structure, MiniModelObservable {
             }
             if (line == getRowsToDraw()/2) {
                 print.append("[ ").append(path[stepsForALap - line / 2]).append(" ]  ");
-                print.append(level == LevelView.LEARNING ? "            LEARNING               " : "                    SECOND                       ");
+                print.append(Text.center(level.displayName(), 7 * cols));
                 print.append("[ ").append(path[stepsForALap / 4 + line / 2]).append(" ]");
                 return print.toString();
             }

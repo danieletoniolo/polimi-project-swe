@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -139,37 +140,74 @@ class DictionaryTest {
     @DisplayName("No sentence is written straight into the interface")
     void noProseOutsideTheDictionary() {
         // The other tests check the keys. None of them can see a sentence that never became a
-        // key — which is exactly how five of them survived the whole dictionary pass, sitting in
-        // displayMessageInfo calls on one screen.
-        Pattern shown = Pattern.compile(
-                "(?:displayMessageInfo|showInfoMessage|showErrorMessage|setPromptText"
-                        + "|setText|new Label|new Button|new Text)\\(\\s*\"([^\"]{8,})\"");
+        // key. Looking only at the calls that put text on a window let a dozen more through: a
+        // view's own drawing, an option in a list, a message built with +. So every literal in
+        // the interface is read, and the ones that are not text for a player are let go by kind.
+        Pattern literal = Pattern.compile("\"((?:[^\"\\\\\n]|\\\\.)*)\"");
+        List<String> notForPlayers = List.of("Exception(", "System.err", "requireNonNull", "Logger", "logError",
+                "logInfo", "logWarning", "new Thread(", "Thread.ofPlatform", "getResource");
 
         List<String> prose = new ArrayList<>();
-        for (Path root : List.of(Path.of("src/main/java/it/polimi/ingsw/view"))) {
-            try (Stream<Path> files = Files.walk(root)) {
-                files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
-                    try {
-                        Matcher matcher = shown.matcher(Files.readString(path));
-                        while (matcher.find()) {
-                            String text = matcher.group(1);
-                            // Two words of three letters or more is prose; "0/4", ": " and the
-                            // like are not.
-                            if (text.split("\\s+").length >= 2
-                                    && text.replaceAll("[^A-Za-z ]", "").trim().split("\\s+").length >= 2
-                                    && text.matches(".*[a-z]{3,}.*")) {
-                                prose.add(root.relativize(path) + ": \"" + text + "\"");
-                            }
-                        }
-                    } catch (IOException e) {
-                        throw new IllegalStateException("Could not read " + path, e);
+        Path root = Path.of("src/main/java/it/polimi/ingsw/view");
+        try (Stream<Path> files = Files.walk(root)) {
+            files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
+                List<String> lines;
+                try {
+                    lines = Files.readAllLines(path);
+                } catch (IOException e) {
+                    throw new IllegalStateException("Could not read " + path, e);
+                }
+                for (int n = 0; n < lines.size(); n++) {
+                    String line = withoutComment(lines.get(n));
+                    String code = line.strip();
+                    if (code.startsWith("*") || code.startsWith("/") || notForPlayers.stream().anyMatch(line::contains)) {
+                        continue;
                     }
-                });
-            } catch (IOException e) {
-                throw new IllegalStateException("Could not walk " + root, e);
-            }
+                    Matcher matcher = literal.matcher(line);
+                    while (matcher.find()) {
+                        String text = matcher.group(1);
+                        if (looksLikeProse(text)) {
+                            prose.add(root.relativize(path) + ":" + (n + 1) + ": \"" + text + "\"");
+                        }
+                    }
+                }
+            });
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not walk " + root, e);
         }
         assertEquals(List.of(), prose, "these belong in the dictionary, not in the code");
+    }
+
+    /** The line up to a {@code //} that is not inside a string. */
+    private static String withoutComment(String line) {
+        boolean quoted = false;
+        for (int i = 0; i < line.length() - 1; i++) {
+            char c = line.charAt(i);
+            if (c == '\\' && quoted) {
+                i++;
+            } else if (c == '"') {
+                quoted = !quoted;
+            } else if (!quoted && c == '/' && line.charAt(i + 1) == '/') {
+                return line.substring(0, i);
+            }
+        }
+        return line;
+    }
+
+    /**
+     * Two words of three letters or more, one of them in lower case, is a sentence; a resource
+     * path, a CSS rule, a key, colour escapes and box drawing are not. The game's own name is a
+     * name in every language.
+     */
+    private static boolean looksLikeProse(String text) {
+        String words = text.replaceAll("\\\\0?33\\[[0-9;]*m|\\\\u[0-9a-fA-F]{4}|\\\\[nt]", " ");
+        if (words.startsWith("/") || words.contains("-fx-") || words.contains("rgba(") || words.equals("Galaxy Trucker")
+                || words.strip().matches("[A-Za-z0-9_.%-]+")) {
+            return false;
+        }
+        long longWords = Arrays.stream(words.replaceAll("[^A-Za-z]", " ").trim().split("\\s+"))
+                .filter(word -> word.length() >= 3).count();
+        return longWords >= 2 && words.matches("(?s).*[a-z]{3,}.*");
     }
 
     @Test

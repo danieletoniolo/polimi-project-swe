@@ -361,7 +361,7 @@ public class GuiManager extends Application implements Manager {
      */
     @Override
     public void notifyDiceRolled(DiceRolled data) {
-        rollDice = (mm.getNickname().equals(mm.getClientPlayer().getUsername()) ? "" : data.nickname() + " ") + "Rolled the dice: " + data.diceValue1() + " + " + data.diceValue2() + " = " + (data.diceValue1() + data.diceValue2());
+        rollDice = I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2());
         Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2())));
         controller.react();
     }
@@ -390,7 +390,7 @@ public class GuiManager extends Application implements Manager {
             message = data.message();
             CardsGameController.actionGiveUp();
         } else {
-            message = data.nickname() + " is forced to give up. Waiting for his turn...";
+            message = I18n.get("game.forcedGiveUp", data.nickname());
             CardsGameController.waitingActionState();
         }
         Platform.runLater(() -> MessageController.showInfoMessage(message));

@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.miniModel.lobby;
 
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 
 import java.util.ArrayList;
@@ -12,15 +11,13 @@ import java.util.Map;
 
 /**
  * Represents a view of a lobby in the mini model.
- * Implements Structure and MiniModelObservable to support observer pattern.
+ * Implements MiniModelObservable to support observer pattern.
  */
-public class LobbyView implements Structure, MiniModelObservable {
+public class LobbyView implements MiniModelObservable {
     /** Map of player names to their ready status. */
     private final Map<String, Boolean> players;
     /** Name of the lobby. */
     private final String lobbyName;
-    /** Display name including lobby and level. */
-    private final String nameLevel;
     /** Maximum number of players allowed in the lobby. */
     private final int maxPlayer;
     /** The level associated with this lobby. */
@@ -41,7 +38,6 @@ public class LobbyView implements Structure, MiniModelObservable {
     public LobbyView(String lobbyName, int numberOfPlayers, int maxPlayer, LevelView level) {
         players = new HashMap<>();
         this.lobbyName = lobbyName;
-        this.nameLevel = lobbyName + " - " + level.toString();
         this.maxPlayer = maxPlayer;
         this.numberOfPlayers = numberOfPlayers;
         this.level = level;
@@ -161,90 +157,5 @@ public class LobbyView implements Structure, MiniModelObservable {
         return maxPlayer;
     }
 
-    /**
-     * Returns the number of rows to draw in the TUI representation.
-     *
-     * @return the number of rows to draw
-     */
-    public static int getRowsToDraw() {
-        return 10;
-    }
-
-    /**
-     * Draws a specific line of the lobby in TUI format.
-     *
-     * @param line the line number to draw
-     * @return the string representing the line in TUI
-     */
-    public String drawLineTui(int line) {
-        String Dash = "─";
-        String Bow1 = "╭";
-        String Bow2 = "╮";
-        String Bow3 = "╰";
-        String Bow4 = "╯";
-        String Vertical = "│";
-
-        StringBuilder str = new StringBuilder();
-        String distance = "   ";
-        int width = 2 + Math.max(distance.length() + nameLevel.length() + distance.length(), players.keySet().stream().mapToInt(String::length).max().orElse(0) + (" - Not Ready ").length());
-
-        if (line == 0) {
-            str.append(Bow1);
-            str.append((Dash).repeat(Math.max(0, width - 1)));
-            str.append(Bow2);
-            return str.toString();
-        }
-
-        if (line == getRowsToDraw() - 1){
-            str.append(Bow3);
-            str.append((Dash).repeat(Math.max(0, width - 1)));
-            str.append(Bow4);
-            return str.toString();
-        }
-
-        if (line == 1){
-            if (nameLevel.length() == width) {
-                str.append(Vertical).append(distance).append(nameLevel).append(distance).append(Vertical);
-                return str.toString();
-            }
-
-            int tmp = (width - nameLevel.length()) / 2 - 1;
-            str.append(Vertical).append(" ".repeat(tmp));
-            str.append(nameLevel);
-            while (str.length() <= width - 1) {
-                str.append(" ");
-            }
-            str.append(Vertical);
-            return str.toString();
-        }
-
-        if (line >= 3 && line < players.size() + 3) {
-            String name = players.keySet().stream().toList().get(line - 3);
-            boolean status = players.get(name);
-
-            str.append(Vertical).append(" ").append(name).append(" - ").append(status ? "Ready" : "Not Ready");
-            while (str.length() <= width - 2) {
-                str.append(" ");
-            }
-            str.append(" ").append(Vertical);
-            return str.toString();
-        }
-
-        if (line == getRowsToDraw() - 2) {
-            str.append(Vertical);
-            str.append((" ").repeat((width/2 - 2) % 2 == 0 ? (width/2 - 2) : (width/2 - 1)));
-            str.append(numberOfPlayers).append("/").append(maxPlayer);
-            while (str.length() < width) {
-                str.append(" ");
-            }
-            str.append(Vertical);
-            return str.toString();
-        }
-
-        str.append(Vertical);
-        str.append((" ").repeat(width - 1));
-        str.append(Vertical);
-        return str.toString();
-    }
 }
 

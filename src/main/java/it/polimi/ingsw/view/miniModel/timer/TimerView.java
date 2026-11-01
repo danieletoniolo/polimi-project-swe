@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.timer;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
@@ -178,14 +179,11 @@ public class TimerView implements Structure, MiniModelObservable {
     public String drawLineTui(int line) {
         switch (line) {
             case 0:
-                return "Timer flipped " + times + "/" + totalFlips;
+                return I18n.get("tui.timerFlips", times, totalFlips);
             case 1:
-                if (playerWhoFlipped == null) {
-                    return String.format("%02d:%02d remaining", minutes, seconds);
-                }
-                else {
-                    return String.format(playerWhoFlipped.drawLineTui(0) + " flipped the timer: %02d:%02d remaining", minutes, seconds);
-                }
+                String left = String.format("%02d:%02d", minutes, seconds);
+                return playerWhoFlipped == null ? I18n.get("tui.timerLeft", left)
+                        : I18n.get("tui.timerFlippedBy", playerWhoFlipped.drawLineTui(0), left);
             default:
                 return "";
         }

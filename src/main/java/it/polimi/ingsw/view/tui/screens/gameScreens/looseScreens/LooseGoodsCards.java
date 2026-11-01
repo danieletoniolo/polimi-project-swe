@@ -122,7 +122,7 @@ public class LooseGoodsCards extends CardsGame {
             line.append(GoodView.fromValue(integer).drawTui()).append(" ");
         }
 
-        setMessage("You are dropping " + line);
+        setMessage(I18n.get("tui.dropping", line.toString().trim()));
         return new LooseGoodsCards();
     }
 }

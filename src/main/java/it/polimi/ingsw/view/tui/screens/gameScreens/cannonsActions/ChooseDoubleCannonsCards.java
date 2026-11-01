@@ -79,7 +79,7 @@ public class ChooseDoubleCannonsCards extends ManagerCannonsCards {
         }
 
         TuiScreenView newScreen = new ChooseDoubleCannonsCards();
-        newScreen.setMessage("You are activating " + line);
+        newScreen.setMessage(I18n.get("tui.activating", line.toString().trim()));
         return newScreen;
     }
 }

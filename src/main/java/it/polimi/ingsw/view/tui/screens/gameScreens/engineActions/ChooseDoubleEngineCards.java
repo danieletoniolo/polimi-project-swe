@@ -80,7 +80,7 @@ public class ChooseDoubleEngineCards extends ManagerEnginesCards {
             line.append("(").append(spaceShipView.getMapDoubleEngines().get(ID).getRow()).append(" ").append(spaceShipView.getMapDoubleEngines().get(ID).getCol()).append(") ");
         }
 
-        setMessage("You are activating " + line);
+        setMessage(I18n.get("tui.activating", line.toString().trim()));
         return new ChooseDoubleEngineCards();
     }
 }

@@ -253,15 +253,17 @@ public class CrewController implements MiniModelObserver, Initializable {
 
         // ComboBox for type crew selection
         ComboBox<String> crewType = new ComboBox<>();
-        crewType.getItems().addAll("Human", "Brown alien", "Purple alien");
-        crewType.setValue("Human");
+        // In the server's order: 0 a human, 1 a brown alien, 2 a purple one. What is sent is the
+        // position in the list, so the labels can be in whatever language the game is in.
+        crewType.getItems().addAll(I18n.get("crew.human"), I18n.get("crew.brownAlien"), I18n.get("crew.purpleAlien"));
+        crewType.getSelectionModel().selectFirst();
         crewType.setPromptText(I18n.get("crew.selectTypeColon"));
         crewType.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
 
         // ComboBox for add or remove of players
         ComboBox<String> modeChose = new ComboBox<>();
-        modeChose.getItems().addAll("Add crew member", "Remove crew members");
-        modeChose.setValue("Add crew member");
+        modeChose.getItems().addAll(I18n.get("crew.addMember"), I18n.get("crew.removeMembers"));
+        modeChose.getSelectionModel().selectFirst();
         modeChose.setPromptText(I18n.get("crew.removeOrAdd"));
         modeChose.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
 
@@ -273,9 +275,8 @@ public class CrewController implements MiniModelObserver, Initializable {
         Button confirmButton = new Button(I18n.get("common.confirm"));
         confirmButton.getStyleClass().add("gt-button-confirm");
         confirmButton.setOnMouseClicked(_ -> {
-            String selectedLevel = crewType.getValue();
-            int type = selectedLevel.equals("Human") ? 0 : selectedLevel.equals("Brown alien") ? 1 : 2;
-            int mode = modeChose.getValue().equals("Add crew member") ? 0 : 1;
+            int type = crewType.getSelectionModel().getSelectedIndex();
+            int mode = modeChose.getSelectionModel().getSelectedIndex();
             Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object()).request(new ManageCrewMember(mm.getUserID(), mode, type, component.getID())));
         });
         confirmButton.setOnAction(_ -> hideOptions());

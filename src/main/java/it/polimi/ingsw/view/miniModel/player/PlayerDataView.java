@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.player;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
@@ -80,9 +81,9 @@ public class PlayerDataView implements Structure {
     public String drawLineTui(int line) {
         return switch (line) {
             case 0 -> color + username + reset;
-            case 1 -> "Coins: " + coins;
-            case 2 -> "Cannons strength: " + cannonsStrength + " (max potential: " + maxPotentialCannonsStrength + ")";
-            case 3 -> "Engines strength: " + enginesStrength + " (max potential: " + maxPotentialEnginesStrength + ")";
+            case 1 -> I18n.get("tui.coins", coins);
+            case 2 -> I18n.get("tui.cannons", cannonsStrength, maxPotentialCannonsStrength);
+            case 3 -> I18n.get("tui.engines", enginesStrength, maxPotentialEnginesStrength);
             default -> throw new IllegalStateException("Unexpected value: " + line);
         };
     }

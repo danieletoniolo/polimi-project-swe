@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel.spaceship;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.Structure;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 
@@ -60,8 +61,7 @@ public class DiscardReservedPileView implements Structure {
 
         switch (line) {
             case 0:
-                String name = isDiscard ? "Discard pile: " : "Reserved pile: ";
-                str.append(name).append(getReserved().size());
+                str.append(I18n.get(isDiscard ? "tui.discardPile" : "tui.reservedPile", getReserved().size()));
                 break;
             case 1:
                 str.append(Up);
