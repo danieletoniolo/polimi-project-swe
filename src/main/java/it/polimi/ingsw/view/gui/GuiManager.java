@@ -33,6 +33,7 @@ import it.polimi.ingsw.view.gui.sound.Music;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.gui.screens.FlightPrompt;
 import it.polimi.ingsw.view.miniModel.GamePhases;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
@@ -427,29 +428,17 @@ public class GuiManager extends Application implements Manager {
     public void notifyForcingPenalty(ForcingPenalty data) {
         controller.react();
 
-        String message = "";
+        String message;
         if (mm.getNickname().equals(data.nickname())) {
-            switch (data.penaltyType()) {
-                case 0:
-                    message = I18n.get("penalty.crew");
-                    CardsGameController.actionCabins();
-                    break;
-                case 1:
-                    message = I18n.get("penalty.goods");
-                    CardsGameController.actionDiscardGoods();
-                    break;
-                case 2:
-                    message = I18n.get("penalty.batteries");
-                    CardsGameController.actionDiscardBatteries();
-                    break;
-                case 3:
-                    message = I18n.get("penalty.hit");
-                    CardsGameController.actionRollDice();
-                    break;
-            }
+            FlightPrompt prompt = FlightPrompt.penalty(data.penaltyType());
+            CardsGameController.ask(prompt);
+            message = prompt.silent() ? "" : I18n.get(prompt.detail());
         } else {
             CardsGameController.resetActionState();
             message = I18n.get("penalty.waiting", data.nickname());
+        }
+        if (message.isEmpty()) {
+            return;
         }
         String finalMessage = message;
         Platform.runLater(() -> MessageController.showInfoMessage(finalMessage));
@@ -710,62 +699,11 @@ public class GuiManager extends Application implements Manager {
         } else {
             // The turn was announced in a corner message and nowhere else.
             Platform.runLater(() -> Animations.highlight(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
-            message = I18n.get("turn.yours");
             CardView card = mm.getShuffledDeckView().getDeck().peek();
-            switch (card.getCardViewType()) {
-                case OPENSPACE:
-                    CardsGameController.actionEngine();
-                    message += " " + I18n.get("turn.engine");
-                    break;
-                case SLAVERS:
-                case SMUGGLERS:
-                case PIRATES:
-                    CardsGameController.actionCannon();
-                    message += " " + I18n.get("turn.cannon");
-                    break;
-                case STARDUST:
-                    CardsGameController.resetActionState();
-                    message += " " + I18n.get("turn.stardust");
-                    break;
-                case EPIDEMIC:
-                    CardsGameController.resetActionState();
-                    message += " " + I18n.get("turn.epidemic");
-                    break;
-                case PLANETS:
-                case ABANDONEDSHIP:
-                case ABANDONEDSTATION:
-                    CardsGameController.actionAccept();
-                    message += " " + I18n.get("turn.accept");
-                    break;
-                case METEORSSWARM:
-                    CardsGameController.actionRollDice();
-                    message += " " + I18n.get("turn.rollDice");
-                    break;
-                case COMBATZONE:
-                    switch (mm.getCombatZonePhase()) {
-                        case 0:
-                            if (mm.getShuffledDeckView().getDeck().peek().getLevel() == 1) {
-                                CardsGameController.resetActionState();
-                                message += " " + I18n.get("turn.penaltyLowestCrew");
-                            } else {
-                                CardsGameController.actionCannon();
-                                message += " " + I18n.get("turn.cannon");
-                            }
-                            break;
-                        case 1:
-                            CardsGameController.actionEngine();
-                            message += " " + I18n.get("turn.engine");
-                            break;
-                        case 2:
-                            if (mm.getShuffledDeckView().getDeck().peek().getLevel() == 1) {
-                                CardsGameController.actionCannon();
-                                message += " " + I18n.get("turn.cannon");
-                            } else {
-                                message = "";
-                            }
-                            break;
-                    }
-            }
+            FlightPrompt prompt = FlightPrompt.turnStart(card.getCardViewType(), card.getLevel(), mm.getCombatZonePhase());
+            CardsGameController.ask(prompt);
+            message = prompt.silent() ? ""
+                    : I18n.get("turn.yours") + (prompt.detail() == null ? "" : " " + I18n.get(prompt.detail()));
         }
 
         controller.react();

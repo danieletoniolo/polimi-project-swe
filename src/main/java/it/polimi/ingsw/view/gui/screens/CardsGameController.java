@@ -51,29 +51,6 @@ import java.util.ResourceBundle;
  */
 public class CardsGameController implements MiniModelObserver, Initializable {
     /**
-     * What the player is being asked to do, which decides the buttons and what on the ship can
-     * be picked. Set from outside, as the server's events arrive.
-     */
-    enum ActionState {
-        RESET,
-        WAITING,
-        FORCE_GIVE_UP,
-        ROLL_DICE,
-        PROTECTION_NOT_POSSIBLE,
-        PROTECTION_NOT_REQUIRED,
-        SELECT_ACCEPT,
-        SELECT_CANNONS,
-        SELECT_ENGINES,
-        SELECT_PLANET,
-        SELECT_GOODS,
-        SELECT_SHIELD,
-        SELECT_FRAGMENT,
-        DISCARD_CABINS,
-        DISCARD_GOODS,
-        DISCARD_BATTERIES
-    }
-
-    /**
      * Current state of the user's action in the game.
      */
     static private ActionState actionState = ActionState.RESET;
@@ -221,6 +198,17 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 Logger.getInstance().logError("CardsGameController.react() failed: " + e, true);
             }
         });
+    }
+
+    /**
+     * Puts the screen in the state a prompt asks for; a prompt that asks for nothing changes nothing.
+     *
+     * @param prompt what the player is now being asked to do
+     */
+    static public void ask(FlightPrompt prompt) {
+        if (prompt.state() != null) {
+            actionState = prompt.state();
+        }
     }
 
     /**

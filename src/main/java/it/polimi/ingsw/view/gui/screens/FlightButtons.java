@@ -69,7 +69,7 @@ final class FlightButtons {
      * @param state what the player is being asked to do
      * @param card the card being played
      */
-    void addFor(CardsGameController.ActionState state, CardView card) {
+    void addFor(ActionState state, CardView card) {
         switch (state) {
             case SELECT_ENGINES -> {
                 engines();
