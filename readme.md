@@ -80,7 +80,7 @@ That fetches a JDK and Maven into `tools/` and resolves the dependencies into `.
 ./galaxytrucker.sh build
 ```
 
-`./galaxytrucker.sh` is the only entry point: `build`, `test`, `server`, `client`, `package`, `preview`, `clean`. It uses the toolchain in `tools/` when it is there and whatever is on `PATH` when it is not, which is how continuous integration runs the same commands you do.
+`./galaxytrucker.sh` is the only entry point: `build`, `test`, `server`, `client`, `package`, `preview`, `tui-preview`, `clean`. It uses the toolchain in `tools/` when it is there and whatever is on `PATH` when it is not, which is how continuous integration runs the same commands you do.
 
 The test suite is **2347 tests**, seeded so a failure can be reproduced:
 

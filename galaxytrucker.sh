@@ -111,6 +111,16 @@ case "${COMMAND}" in
         java -cp "${CLIENT_JAR}" "${SCRIPT_DIR}/tools/preview/Preview.java" "${OUT}" "$@"
         echo "Screens in ${OUT}"
         ;;
+    tui-preview)
+        # The text screens go through the same frame the game draws, at three terminal sizes, into
+        # PNGs: a layout that only breaks at 80 columns is found without owning an 80-column window.
+        ensure_jars
+        OUT="${1:-${SCRIPT_DIR}/target/tui-preview}"
+        [ $# -gt 0 ] && shift
+        mkdir -p "${OUT}"
+        java -Djava.awt.headless=true -cp "${CLIENT_JAR}" "${SCRIPT_DIR}/tools/preview/TuiPreview.java" "${OUT}" "$@"
+        echo "Screens in ${OUT}"
+        ;;
     clean)
         mvn clean
         ;;
@@ -123,6 +133,7 @@ Usage: ./galaxytrucker.sh <command>
   server     start a server (asks for the hostname, then listens on TCP 2550 / RMI 2551)
   client     start a client (asks for TUI/GUI, RMI/TCP and the server address)
   preview    render every screen to a PNG, without opening a window
+  tui-preview  the same for the terminal screens, at three terminal sizes
   package    build a native app image for this platform
   clean      remove target/
 
