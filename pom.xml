@@ -141,6 +141,12 @@
                                 <manifest>
                                     <mainClass>it.polimi.ingsw.Client</mainClass>
                                 </manifest>
+                                <!-- jline talks to the terminal through a native library, and since Java 24
+                                     loading one asks for permission: without it every start of the terminal
+                                     interface began with four warnings, and a later Java will refuse. -->
+                                <manifestEntries>
+                                    <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                                </manifestEntries>
                             </archive>
                             <descriptorRefs>
                                 <descriptorRef>jar-with-dependencies</descriptorRef>

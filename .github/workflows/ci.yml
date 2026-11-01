@@ -155,4 +155,9 @@ jobs:
           out=$(timeout 30 "$TUI" --lang=en < /dev/null 2>&1 || true)
           echo "$out" | tr -d '\000' | grep -q "Where do you want to play?" \
             || { echo "It never reached the terminal interface:"; echo "$out" | head -20; exit 1; }
+          # jline loads a native library; without permission Java warns on every start, and a
+          # later Java will refuse outright.
+          if echo "$out" | grep -q "restricted method"; then
+            echo "The launcher has no native access:"; echo "$out" | grep -A3 "restricted method"; exit 1
+          fi
           echo "The terminal interface came up."

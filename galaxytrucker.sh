@@ -79,7 +79,10 @@ case "${COMMAND}" in
             # interface is reachable at all now that the app opens a window by default.
             EXTRA=()
             if [ "${app}" = "Client" ]; then
-                EXTRA=(--add-launcher "galaxytrucker-tui=${SCRIPT_DIR}/packaging/tui.properties")
+                # The launchers start the jar by class path, so its manifest's native access
+                # permission does not reach them: it has to be said here, for both.
+                EXTRA=(--add-launcher "galaxytrucker-tui=${SCRIPT_DIR}/packaging/tui.properties"
+                       --java-options --enable-native-access=ALL-UNNAMED)
             fi
             # One jar per image. --input takes a whole directory, so pointing it at target/libs
             # put both jars in both images: 30 MB of the other half of the game, never loaded.
@@ -131,7 +134,7 @@ Usage: ./galaxytrucker.sh <command>
   build      compile and package both jars
   test       run the test suite
   server     start a server (asks for the hostname, then listens on TCP 2550 / RMI 2551)
-  client     start a client (asks for TUI/GUI, RMI/TCP and the server address)
+  client     start a client: the window, or the terminal with --tui
   preview    render every screen to a PNG, without opening a window
   tui-preview  the same for the terminal screens, at three terminal sizes
   package    build a native app image for this platform
