@@ -29,6 +29,7 @@ import it.polimi.ingsw.event.lobby.serverToClient.*;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
+import it.polimi.ingsw.view.gui.sound.Music;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
@@ -1051,6 +1052,11 @@ public class GuiManager extends Application implements Manager {
                 Animations.crossFade(scene, next);
                 root = next;
                 currentScene = target;
+                Music.play(switch (target) {
+                    case BUILDING, VALIDATION, CREW -> Music.Track.BUILDING;
+                    case CARDS -> Music.Track.FLIGHT;
+                    default -> Music.Track.MENU;
+                });
             } catch (IOException e) {
                 Logger.getInstance().logError("Could not open " + target + ": " + e, true);
             }

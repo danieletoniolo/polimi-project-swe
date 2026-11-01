@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.misc;
 import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Music;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import javafx.animation.FadeTransition;
@@ -24,6 +25,8 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
 
 /**
  * The settings panel, and the cog that opens it.
@@ -84,38 +87,11 @@ public final class Options {
         Label title = new Label(I18n.get("options.title"));
         title.getStyleClass().add("gt-title-small");
 
-        CheckBox sound = new CheckBox();
-        sound.getStyleClass().add("gt-toggle");
-        sound.setSelected(Sounds.isEnabled());
-        HBox soundRow = new HBox(12, name(I18n.get("options.sound")), sound);
-        soundRow.setAlignment(Pos.CENTER_LEFT);
-
-        Slider volume = new Slider(0, 1, Sounds.getVolume());
-        volume.getStyleClass().add("gt-slider");
-        HBox.setHgrow(volume, Priority.ALWAYS);
-
-        Label reading = new Label(percent(Sounds.getVolume()));
-        reading.getStyleClass().add("gt-label-dim");
-        reading.setMinWidth(50);
-
-        HBox volumeRow = new HBox(12, name(I18n.get("options.volume")), volume, reading);
-        volumeRow.setAlignment(Pos.CENTER_LEFT);
-
-        volume.valueProperty().addListener((_, _, value) -> {
-            Sounds.setVolume(value.doubleValue());
-            reading.setText(percent(value.doubleValue()));
-        });
-        // Dragging the slider says nothing on its own, so let go of it and hear where you left it.
-        volume.setOnMouseReleased(_ -> Sounds.play(Sound.TILE_PICKED));
-
-        sound.selectedProperty().addListener((_, _, on) -> {
-            Sounds.setEnabled(on);
-            volumeRow.setDisable(!on);
-            if (on) {
-                Sounds.play(Sound.TILE_PICKED);
-            }
-        });
-        volumeRow.setDisable(!Sounds.isEnabled());
+        // Effects and music each on a row of their own: plenty of players want one without the other.
+        HBox soundRow = channel(I18n.get("options.sound"), Sounds.isEnabled(), Sounds::setEnabled,
+                Sounds.getVolume(), Sounds::setVolume, () -> Sounds.play(Sound.TILE_PICKED));
+        HBox musicRow = channel(I18n.get("options.music"), Music.isEnabled(), Music::setEnabled,
+                Music.getVolume(), Music::setVolume, () -> { });
 
         HBox languageRow = new HBox(8, name(I18n.get("options.language")));
         languageRow.setAlignment(Pos.CENTER_LEFT);
@@ -145,7 +121,7 @@ public final class Options {
         close.setPrefWidth(160);
         close.getStyleClass().add("gt-button-confirm");
 
-        panel.getChildren().addAll(title, soundRow, volumeRow, languageRow);
+        panel.getChildren().addAll(title, soundRow, musicRow, languageRow);
         hostingRow.ifPresent(panel.getChildren()::add);
         terminalRow.ifPresent(panel.getChildren()::add);
         panel.getChildren().add(close);
@@ -167,6 +143,45 @@ public final class Options {
         overlay.requestFocus();
     }
 
+
+    /**
+     * One audio channel on one row: its name, its switch and its volume. The slider rests while
+     * the switch is off, and letting go of it plays a sample, since dragging one makes no sound.
+     */
+    private static HBox channel(String label, boolean on, Consumer<Boolean> switchTo,
+                                double level, DoubleConsumer setLevel, Runnable sample) {
+        CheckBox toggle = new CheckBox();
+        toggle.getStyleClass().add("gt-toggle");
+        toggle.setSelected(on);
+
+        Slider volume = new Slider(0, 1, level);
+        volume.getStyleClass().add("gt-slider");
+        HBox.setHgrow(volume, Priority.ALWAYS);
+
+        Label reading = new Label(percent(level));
+        reading.getStyleClass().add("gt-label-dim");
+        reading.setMinWidth(50);
+
+        volume.valueProperty().addListener((_, _, value) -> {
+            setLevel.accept(value.doubleValue());
+            reading.setText(percent(value.doubleValue()));
+        });
+        volume.setOnMouseReleased(_ -> sample.run());
+        toggle.selectedProperty().addListener((_, _, now) -> {
+            switchTo.accept(now);
+            volume.setDisable(!now);
+            reading.setDisable(!now);
+            if (now) {
+                sample.run();
+            }
+        });
+        volume.setDisable(!on);
+        reading.setDisable(!on);
+
+        HBox row = new HBox(12, name(label), toggle, volume, reading);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
 
     /** A language under its own name, so someone looking for Italian reads "Italiano". */
     private static String displayName(Locale locale) {
