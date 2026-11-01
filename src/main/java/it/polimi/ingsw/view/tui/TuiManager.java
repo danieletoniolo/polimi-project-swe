@@ -104,7 +104,7 @@ public class TuiManager implements Manager {
                     if (currentScreen.getType().equals(TuiScreens.Ending)) {
                         running = false;
                         Frame.closeWith(currentScreen);
-                        System.exit(0);
+                        System.exit(currentScreen instanceof ConnectionLost ? 1 : 0);
                     }
                     try {
                         stateLock.wait();

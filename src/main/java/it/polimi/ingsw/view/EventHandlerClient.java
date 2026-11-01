@@ -279,10 +279,9 @@ public class EventHandlerClient {
 
         // Internal events
         CastEventReceiver<ConnectionLost> connectionLostReceiver = new CastEventReceiver<>(this.transceiver, ConnectionLost.class);
-        EventListener<ConnectionLost> connectionLostListener = data -> {
-            manager.notifyConnectionLost();
-            System.exit(1);
-        };
+        // Each interface ends the program itself, after saying why: exiting here raced the
+        // terminal, which could be given back before it had shown the reason.
+        EventListener<ConnectionLost> connectionLostListener = data -> manager.notifyConnectionLost();
         connectionLostReceiver.registerListener(connectionLostListener);
 
         // Lobby events

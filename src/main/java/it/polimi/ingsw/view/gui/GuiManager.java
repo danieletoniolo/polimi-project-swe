@@ -232,6 +232,7 @@ public class GuiManager extends Application implements Manager {
     @Override
     public void notifyConnectionLost() {
         this.navigateTo(GuiScene.MENU);
+        System.exit(1);
     }
 
     /**
