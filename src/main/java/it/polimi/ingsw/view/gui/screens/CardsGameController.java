@@ -4,18 +4,8 @@ import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
-import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
-import it.polimi.ingsw.event.game.clientToServer.energyUse.UseCannons;
-import it.polimi.ingsw.event.game.clientToServer.energyUse.UseEngines;
-import it.polimi.ingsw.event.game.clientToServer.energyUse.UseShield;
 import it.polimi.ingsw.event.game.clientToServer.goods.ExchangeGoods;
-import it.polimi.ingsw.event.game.clientToServer.goods.SwapGoods;
-import it.polimi.ingsw.event.game.clientToServer.planets.SelectPlanet;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
-import it.polimi.ingsw.event.game.clientToServer.player.GiveUp;
-import it.polimi.ingsw.event.game.clientToServer.player.Play;
-import it.polimi.ingsw.event.game.clientToServer.spaceship.ChooseFragment;
-import it.polimi.ingsw.event.game.clientToServer.spaceship.SetPenaltyLoss;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.view.gui.controllers.components.BatteryController;
@@ -24,10 +14,11 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.*;
+import it.polimi.ingsw.view.miniModel.components.BatteryView;
+import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
-import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
@@ -37,29 +28,20 @@ import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.effect.Glow;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
-import org.javatuples.Pair;
-import org.javatuples.Triplet;
 
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.function.Supplier;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -69,9 +51,10 @@ import java.util.ResourceBundle;
  */
 public class CardsGameController implements MiniModelObserver, Initializable {
     /**
-     * Represents the possible states of user actions in the game.
+     * What the player is being asked to do, which decides the buttons and what on the ship can
+     * be picked. Set from outside, as the server's events arrive.
      */
-    private enum ActionState {
+    enum ActionState {
         RESET,
         WAITING,
         FORCE_GIVE_UP,
@@ -88,18 +71,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         DISCARD_CABINS,
         DISCARD_GOODS,
         DISCARD_BATTERIES
-    };
-
-    /**
-     * Enum representing the possible actions that can be performed on batteries.
-     * DISCARD: Batteries are to be discarded as a penalty.
-     * SELECTION: Batteries are being selected for use (e.g., to power engines or cannons).
-     * SELECTION_FOR_SHIELD: Batteries are being selected specifically for shield activation.
-     */
-    private enum ActionOnBatteries {
-        DISCARD,
-        SELECTION,
-        SELECTION_FOR_SHIELD
     }
 
     /**
@@ -132,25 +103,26 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Reference to the MiniModel singleton instance. */
     final MiniModel mm = MiniModel.getInstance();
 
-    /** List of selected battery IDs. */
-    private final List<Integer> selectedBatteriesList = new ArrayList<>();
+    /** Double cannons to fire, picked once each. */
+    final ShipSelection cannons = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_CANNON, Color.PURPLE);
 
-    /** List of selected cannon IDs. */
-    private final List<Integer> selectedCannonsList = new ArrayList<>();
+    /** Double engines to light, picked once each. */
+    final ShipSelection engines = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_ENGINE, Color.YELLOW);
 
-    /** List of selected engine IDs. */
-    private final List<Integer> selectedEnginesList = new ArrayList<>();
+    /** Batteries to spend, picked once per charge; each pick dims one of the tile's charges. */
+    final ShipSelection batteries = new ShipSelection(part -> part.getType() == ComponentTypeView.BATTERY, Color.GREEN,
+            part -> ((BatteryView) part).getNumberOfBatteries(),
+            part -> ((BatteryController) Nodes.of(part).getValue1()).setOpacity(),
+            part -> ((BatteryController) Nodes.of(part).getValue1()).removeOpacity());
 
-    /** List of selected cabin IDs. */
-    private final List<Integer> selectedCabinsList = new ArrayList<>();
+    /** Crew to give up, picked once per crew member aboard each cabin. */
+    final ShipSelection cabins = new ShipSelection(part -> part.getType() == ComponentTypeView.CABIN, Color.BLUE,
+            part -> ((CabinView) part).getCrewNumber(),
+            part -> ((CabinController) Nodes.of(part).getValue1()).setOpacity(),
+            part -> ((CabinController) Nodes.of(part).getValue1()).removeOpacity());
 
-
-    // Exchange goods
-
-
-
-
-
+    /** The buttons for each thing the player can be asked to do. */
+    private final FlightButtons buttons = new FlightButtons(this);
 
     /** Flag indicating if card goods need to be updated. */
     private boolean changeCardGoods = true;
@@ -158,22 +130,8 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Current length of the deck, used to detect changes. */
     private int deckLen = -1;
 
-    // Swap goods
-
-
-
-
-
     /** List of buttons currently displayed on the screen. */
     ArrayList<Button> onScreenButtons = new ArrayList<>();
-
-    /**
-     * Enum representing the type of list for component selection.
-     */
-    private enum ListType {
-        CANNONS,
-        ENGINES,
-    }
 
     /**
      * Initializes the main game screen controller.
@@ -219,72 +177,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 onScreenButtons.clear();
 
                 CardView card = mm.getShuffledDeckView().getDeck().peek();
-                switch (actionState) {
-                    case SELECT_ENGINES:
-                        activeEnginesButtons();
-                        activeBatteriesButtons(ActionOnBatteries.SELECTION);
-                        break;
-                    case SELECT_CANNONS:
-                        activeCannonsButton();
-                        activeBatteriesButtons(ActionOnBatteries.SELECTION);
-                        break;
-                    case SELECT_ACCEPT:
-                        activeAcceptButton(() -> {
-                            resetActionState();
-
-                            switch (card.getCardViewType()) {
-                                case PLANETS -> actionPlanets();
-                                case ABANDONEDSHIP -> actionCabins();
-                                case SMUGGLERS, ABANDONEDSTATION -> actionAddGoods();
-                            }
-
-                            react();
-
-                            displayMessageInfo(I18n.get("cards.nowSelectPlanet"));
-                        });
-                        activeEndTurnButtons();
-                        break;
-                    case SELECT_PLANET:
-                        activeSelectPlanetButton();
-                        activeEndTurnButtons();
-                        break;
-                    case SELECT_GOODS:
-                        activeGoodsButtons();
-                        activeEndTurnButtons();
-                        break;
-                    case SELECT_SHIELD:
-                        activeBatteriesButtons(ActionOnBatteries.SELECTION_FOR_SHIELD);
-                        activeShieldButtons();
-                        break;
-                    case SELECT_FRAGMENT:
-                        activeFragmentsButtons();
-                        break;
-                    case DISCARD_GOODS:
-                        goods.activePenaltyGoods();
-                        if (card.getCardViewType() != CardViewType.SLAVERS) {
-                            break;
-                        }
-                    case DISCARD_BATTERIES:
-                        activeBatteriesButtons(ActionOnBatteries.DISCARD);
-                        activeEndTurnButtons();
-                        break;
-                    case DISCARD_CABINS:
-                        activeCabinsButtons();
-                        break;
-                    case ROLL_DICE:
-                        activeRollDiceButtons();
-                        break;
-                    case PROTECTION_NOT_POSSIBLE:
-                        activeCantProtectButtons();
-                        break;
-                    case FORCE_GIVE_UP:
-                        activeGiveUpButton(true);
-                        break;
-                    case RESET:
-                    case PROTECTION_NOT_REQUIRED:
-                        activeEndTurnButtons();
-                        break;
-                }
+                buttons.addFor(actionState, card);
 
                 if (changeCardGoods) {
                     goods.cardGoods().clear();
@@ -303,7 +196,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 }
 
                 if (actionState != ActionState.WAITING && actionState != ActionState.FORCE_GIVE_UP && card.getCardViewType() != CardViewType.METEORSSWARM && card.getCardViewType() != CardViewType.EPIDEMIC) {
-                    activeGiveUpButton(false);
+                    buttons.giveUpByChoice();
                 }
 
                 for (PlayerDataView player : mm.getOtherPlayers()) {
@@ -450,29 +343,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     }
 
     /**
-     * Highlights all cabin components in the player's spaceship by applying a visual effect.
-     * Used to indicate selectable cabins for user interaction.
-     */
-    private void setEffectCabins() {
-        for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-            for (ComponentView component : row) {
-                if (component != null && component.getType() == ComponentTypeView.CABIN) {
-                    Node node = Nodes.of(component).getValue0();
-
-                    node.setEffect(Highlight.glow(Color.BLUE));
-
-                    CabinController cabinController = (CabinController) Nodes.of(component).getValue1();
-
-                    node.setOnMouseClicked(_ -> {
-                        selectedCabinsList.add(component.getID());
-                        cabinController.setOpacity();
-                    });
-                }
-            }
-        }
-    }
-
-    /**
      * Applies a visual effect to Storage components in the player's spaceship.
      * The behavior and effect applied depend on the mode parameter.
      *
@@ -489,73 +359,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                         node.setOnMouseClicked(_ -> {
                             goods.showGoodsToSelect(((StorageView) component), mode);
-                        });
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Applies visual effects and event handlers to the battery components of the player's ship.
-     * Used to highlight and enable selection of batteries during gameplay actions.
-     */
-    private void setBatteriesHandleEffect() {
-        for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-            for (ComponentView component : row) {
-                if (component != null && component.getType() == ComponentTypeView.BATTERY) {
-                    Node node = Nodes.of(component).getValue0();
-
-                    node.setEffect(Highlight.glow(Color.GREEN));
-
-                    BatteryController batteryController = (BatteryController) Nodes.of(component).getValue1();
-
-                    node.setOnMouseClicked(_ -> {
-                        selectedBatteriesList.add(component.getID());
-                        batteryController.setOpacity();
-                    });
-
-                    displayMessageInfo(I18n.get("cards.batteriesChosen", selectedBatteriesList));
-                }
-            }
-        }
-    }
-
-    /**
-     * Applies visual effects and event handlers to the cannons or engines components
-     * of the player's spaceship, depending on the specified type.
-     * Enables interactive selection of these components.
-     *
-     * @param type The type of component to handle (CANNONS or ENGINES)
-     */
-    private void setCannonsEnginesHandlerEffect(ListType type) {
-        List<Integer> IDs = switch (type) {
-            case CANNONS -> selectedCannonsList;
-            case ENGINES -> selectedEnginesList;
-        };
-
-        Color color = switch (type) {
-            case CANNONS -> Color.PURPLE;
-            case ENGINES -> Color.YELLOW;
-        };
-
-        ComponentTypeView componentTypeView = switch (type) {
-            case CANNONS -> ComponentTypeView.DOUBLE_CANNON;
-            case ENGINES -> ComponentTypeView.DOUBLE_ENGINE;
-        };
-
-        for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-            for (ComponentView component : row) {
-                if (component != null) {
-                    if (component.getType() == componentTypeView) {
-                        Node node = Nodes.of(component).getValue0();
-
-                        node.setEffect(Highlight.glow(color));
-
-                        node.setOnMouseClicked(_ -> {
-                            node.setDisable(true);
-                            node.setOpacity(0.5);
-                            IDs.add(component.getID());
                         });
                     }
                 }
@@ -588,149 +391,24 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     }
 
     /**
-     * Resets all event handlers for batteries, cannons, engines, and cabins components.
-     * This method is typically called to clear previous handlers before setting new ones,
-     * ensuring that only the appropriate handlers are active for the current game state.
+     * Stops offering anything on the ship to be clicked, but keeps what has been picked.
      */
     void resetHandlers() {
-        resetHandlersBatteries();
-        resetHandlersCannons();
-        resetHandlersEngines();
-        resetHandlersCabins();
+        cannons.withdraw();
+        engines.withdraw();
+        batteries.withdraw();
+        cabins.withdraw();
         resetHandlersStorages();
     }
 
     /**
-     * Resets all visual effects applied to cannons, engines, batteries, and cabins components.
-     * This method is typically called to clear previous effects before applying new ones,
-     * ensuring that only the appropriate visual cues are active for the current game state.
+     * Forgets what has been picked on the ship, and puts the picked parts back as they looked.
      */
     void resetEffects() {
-        resetEffectCannons();
-        resetEffectEngines();
-        resetEffectBatteries();
-        resetEffectCabins();
-    }
-
-    /**
-     * Resets all visual effects applied to fragment components in the player's spaceship.
-     * Iterates through all fragment groups and removes any effect set on their nodes.
-     */
-    private void resetEffectFragments() {
-        for (List<Pair<Integer, Integer>> group : mm.getClientPlayer().getShip().getFragments()) {
-            for (Pair<Integer, Integer> pair : group) {
-                Node fragment = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
-                if (fragment != null) {
-                    fragment.setOpacity(1.0);
-                    fragment.setOnMouseClicked(null);
-                    fragment.setEffect(null);
-                    fragment.setDisable(false);
-                }
-            }
-        }
-    }
-
-    // Reset effects for components
-    /**
-     * Resets all visual effects applied to double cannon components in the player's spaceship.
-     * Iterates through all double cannons and restores their opacity to the default value.
-     */
-    private void resetEffectCannons() {
-        mm.getClientPlayer().getShip().getMapDoubleCannons().values().forEach(cannon -> {
-            Node node = Nodes.of(cannon).getValue0();
-            node.setOpacity(1.0);
-        });
-        selectedCannonsList.clear();
-    }
-
-    /**
-     * Resets all visual effects applied to double engine components in the player's spaceship.
-     * Iterates through all double engines and restores their opacity to the default value.
-     * Also clears the list of selected engine IDs.
-     */
-    private void resetEffectEngines() {
-        mm.getClientPlayer().getShip().getMapDoubleEngines().values().forEach(engine -> {
-            Node node = Nodes.of(engine).getValue0();
-            node.setOpacity(1.0);
-        });
-        selectedEnginesList.clear();
-    }
-
-    /**
-     * Resets all visual effects applied to battery components in the player's spaceship.
-     * Iterates through all batteries and removes any opacity effect set on their nodes.
-     */
-    private void resetEffectBatteries() {
-        mm.getClientPlayer().getShip().getMapBatteries().values().forEach(battery -> {
-            BatteryController batteryController = (BatteryController) Nodes.of(battery).getValue1();
-            batteryController.removeOpacity();
-        });
-        selectedBatteriesList.clear();
-    }
-
-    /**
-     * Resets all visual effects applied to cabin components in the player's spaceship.
-     * Iterates through all cabins and restores their default opacity and removes any effect.
-     */
-    private void resetEffectCabins() {
-        mm.getClientPlayer().getShip().getMapCabins().values().forEach(cabin -> {
-            CabinController cabinController = (CabinController) Nodes.of(cabin).getValue1();
-            cabinController.removeOpacity();
-        });
-        selectedCabinsList.clear();
-    }
-
-    // Reset handlers
-    /**
-     * Resets all event handlers for double cannon components in the player's spaceship.
-     * Iterates through all double cannons and removes any mouse click event handlers and effects.
-     */
-    private void resetHandlersCannons() {
-        mm.getClientPlayer().getShip().getMapDoubleCannons().values().forEach(cannon -> {
-            Node node = Nodes.of(cannon).getValue0();
-            node.setOnMouseClicked(null);
-            node.setEffect(null);
-            node.setDisable(false);
-        });
-    }
-
-    /**
-     * Resets all event handlers for double engine components in the player's spaceship.
-     * Iterates through all double engines and removes any mouse click event handlers and effects.
-     */
-    private void resetHandlersEngines() {
-        mm.getClientPlayer().getShip().getMapDoubleEngines().values().forEach(engine -> {
-            Node node = Nodes.of(engine).getValue0();
-            node.setOnMouseClicked(null);
-            node.setEffect(null);
-            node.setDisable(false);
-        });
-    }
-
-    /**
-     * Resets all event handlers for battery components in the player's spaceship.
-     * Iterates through all batteries and removes any mouse click event handlers and effects.
-     */
-    private void resetHandlersBatteries() {
-        mm.getClientPlayer().getShip().getMapBatteries().values().forEach(battery -> {
-            Node node = Nodes.of(battery).getValue0();
-            node.setOnMouseClicked(null);
-            node.setEffect(null);
-            node.setDisable(false);
-        });
-    }
-
-    /**
-     * Resets all event handlers for cabin components in the player's spaceship.
-     * Iterates through all cabins and removes any mouse click event handlers and effects.
-     */
-    private void resetHandlersCabins() {
-        mm.getClientPlayer().getShip().getMapCabins().values().forEach(cabin -> {
-            Node node = Nodes.of(cabin).getValue0();
-            node.setOnMouseClicked(null);
-            node.setEffect(null);
-            node.setDisable(false);
-        });
+        cannons.cancel();
+        engines.cancel();
+        batteries.cancel();
+        cabins.cancel();
     }
 
     /**
@@ -760,277 +438,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
 
     /**
-     * Activates the buttons for selecting cannons.
-     * Creates and manages the buttons to select and cancel the selection of cannons,
-     * allowing the user to choose which cannons to use during the turn.
-     */
-    private void activeCannonsButton() {
-        // Cannons buttons
-        Button selectCannonsButton = new Button(I18n.get("cards.selectCannons"));
-        Button cancelCannonsButton = new Button(I18n.get("cards.cancelCannons"));
-
-        // Select cannons to send
-        selectCannonsButton.setOnMouseClicked(_ -> {
-            resetHandlers();
-            setCannonsEnginesHandlerEffect(ListType.CANNONS);
-        });
-
-        // Cancel cannons to send
-        cancelCannonsButton.setOnMouseClicked(_ -> {
-            for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-                for (ComponentView component : row) {
-                    if (component != null && component.getType() == ComponentTypeView.DOUBLE_CANNON) {
-                        Node node = Nodes.of(component).getValue0();
-                        node.setOnMouseClicked(null);
-                        node.setOpacity(1.0);
-                        node.setEffect(null);
-                    }
-                }
-            }
-            selectedCannonsList.clear();
-        });
-
-        onScreenButtons.add(selectCannonsButton);
-        onScreenButtons.add(cancelCannonsButton);
-    }
-
-    /**
-     * Activates the buttons for selecting engines.
-     * Creates and manages the buttons to select and cancel the selection of engines,
-     * allowing the user to choose which engines to use during the turn.
-     */
-    private void activeEnginesButtons() {
-        // Engines buttons
-        Button selectEnginesButton = new Button(I18n.get("cards.selectEngines"));
-        Button cancelEnginesButton = new Button(I18n.get("cards.cancelEngines"));
-
-        // Select engines to send
-        selectEnginesButton.setOnMouseClicked(_ -> {
-            resetHandlers();
-            setCannonsEnginesHandlerEffect(ListType.ENGINES);
-        });
-
-        // Cancel engines to send
-        cancelEnginesButton.setOnMouseClicked(_ -> {
-            selectedEnginesList.clear();
-            resetHandlers();
-        });
-
-        onScreenButtons.addAll(List.of(selectEnginesButton, cancelEnginesButton));
-    }
-
-    /**
-     * Activates the buttons for battery selection based on the specified action.
-     * Creates and manages buttons to select, cancel, or use batteries,
-     * adapting the behavior depending on the required action (selection, discard, use for shield).
-     *
-     * @param actionOnBatteries the type of action to perform on the batteries
-     */
-    private void activeBatteriesButtons(ActionOnBatteries actionOnBatteries) {
-        // Batteries buttons
-        Button selectBatteriesButton = new Button(I18n.get("cards.selectBatteries"));
-        Button cancelBatteriesButton = new Button(I18n.get("cards.cancelBatteries"));
-        Button useBatteriesButton = null;
-        Button sendPenaltyBatteries = null;
-
-        switch (actionOnBatteries) {
-            case SELECTION -> {
-                useBatteriesButton = new Button(I18n.get("cards.active"));
-                // Use engine event
-                useBatteriesButton.setOnMouseClicked(_ -> {
-                    CardView card = mm.getShuffledDeckView().getDeck().peek();
-                    // The switch used to make the call; now it only decides which one to make,
-                    // so the reply can be awaited off this thread.
-                    Supplier<StatusEvent> action = null;
-                    switch (card.getCardViewType()) {
-                        case SLAVERS:
-                        case SMUGGLERS:
-                        case PIRATES:
-                        case COMBATZONE:
-                            int combatZonePhase = mm.getCombatZonePhase();
-                            if ((combatZonePhase == 0 && card.getLevel() == 2) ||
-                                (combatZonePhase == 2 && card.getLevel() == 1) ||
-                                (card.getCardViewType() != CardViewType.COMBATZONE)) {
-                                action = () -> UseCannons.requester(Client.transceiver, new Object()).request(new UseCannons(mm.getUserID(), selectedCannonsList, selectedBatteriesList));
-                                break;
-                            }
-                        case OPENSPACE:
-                            action = () -> UseEngines.requester(Client.transceiver, new Object()).request(new UseEngines(mm.getUserID(), selectedEnginesList, selectedBatteriesList));
-                            break;
-                    }
-                    Runnable endTurn = thenEndTurn(() -> {
-                        resetHandlers();
-                        resetEffects();
-                    });
-                    // No branch matched: the turn still ended, as it did before.
-                    if (action == null) {
-                        endTurn.run();
-                    } else {
-                        Requests.send(action, endTurn, this::error);
-                    }
-                });
-            }
-            case DISCARD -> {
-                sendPenaltyBatteries = new Button(I18n.get("cards.sendBatteries"));
-                sendPenaltyBatteries.setOnMouseClicked(_ -> {
-                    Requests.send(
-                            () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, selectedBatteriesList)),
-                            () -> {
-                                resetHandlers();
-                                resetEffects();
-                            },
-                            this::error);
-                });
-            }
-        }
-
-        // Select engines or batteries to send
-        selectBatteriesButton.setOnMouseClicked(_ -> {
-            resetHandlers();
-            setBatteriesHandleEffect();
-            displayMessageInfo(I18n.get("cards.nowSelectBatteries"));
-        });
-
-        // Cancel batteries to send
-        cancelBatteriesButton.setOnMouseClicked(_ -> {
-            resetEffectBatteries();
-            selectedBatteriesList.clear();
-        });
-
-        onScreenButtons.add(selectBatteriesButton);
-        onScreenButtons.add(cancelBatteriesButton);
-
-        switch (actionOnBatteries) {
-            case SELECTION -> onScreenButtons.add(useBatteriesButton);
-            case DISCARD -> onScreenButtons.add(sendPenaltyBatteries);
-        }
-    }
-
-    /**
-     * Activates the buttons for selecting cabins.
-     * Creates and manages the buttons to select and cancel the selection of cabins,
-     * allowing the user to choose which cabins to use or discard during the turn.
-     */
-    private void activeCabinsButtons() {
-        // Cabins buttons
-        Button cancelCabinsButton = new Button(I18n.get("cards.cancelCrew"));
-
-        Button sendCrewPenalty = new Button(I18n.get("cards.sendCrew"));
-
-        setEffectCabins();
-
-        // Cancel crew to send
-        cancelCabinsButton.setOnMouseClicked(_ -> {
-            resetEffectCabins();
-            selectedCabinsList.clear();
-        });
-
-        sendCrewPenalty.setOnMouseClicked(_ -> {
-            Requests.send(
-                    () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 2, selectedCabinsList)),
-                    thenEndTurn(() -> {
-                        resetEffects();
-                        resetHandlers();
-                    }),
-                    this::error);
-        });
-
-        onScreenButtons.add(cancelCabinsButton);
-        onScreenButtons.add(sendCrewPenalty);
-    }
-
-    /**
-     * Activates the buttons for shield activation.
-     * Creates and manages the button to activate the shield during the player's turn.
-     */
-    private void activeShieldButtons() {
-        Button activeShield = new Button(I18n.get("cards.activeShield"));
-
-        // Use shield event
-        activeShield.setOnMouseClicked(_ -> {
-            if (selectedBatteriesList.isEmpty()) {
-                selectedBatteriesList.add(-1);
-            }
-
-            Requests.send(
-                    () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), selectedBatteriesList)),
-                    thenEndTurn(() -> {
-                        resetHandlers();
-                        resetEffects();
-                    }),
-                    this::error);
-        });
-
-        onScreenButtons.add(activeShield);
-    }
-
-    /**
-     * Activates the button(s) for rolling the dice.
-     * Creates and manages the UI elements that allow the user to roll dice during their turn.
-     */
-    private void activeRollDiceButtons() {
-        // Roll dice
-        Button rollDiceButton = new Button(I18n.get("cards.rollDice"));
-
-        // Roll dice event
-        rollDiceButton.setOnMouseClicked(_ -> {
-            Requests.send(
-                    () -> RollDice.requester(Client.transceiver, new Object()).request(new RollDice(mm.getUserID())),
-                    thenEndTurn(() -> {
-                        resetHandlers();
-                        resetEffects();
-                    }),
-                    this::error);
-        });
-
-        onScreenButtons.add(rollDiceButton);
-    }
-
-    /**
-     * Activates the button for ending the turn when protection is not possible.
-     * Creates and displays the "End turn" button for the user to proceed.
-     */
-    private void activeCantProtectButtons() {
-        Button cantProtectButton = new Button(I18n.get("cards.endTurn"));
-
-        // EndTurn event
-        cantProtectButton.setOnMouseClicked(_ -> {
-            List<Integer> batteries = new ArrayList<>();
-            batteries.add(-1);
-            // Declining to protect ends the turn: the player is ready for the next hit.
-            Requests.send(
-                    () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(MiniModel.getInstance().getUserID(), batteries)),
-                    thenEndTurn(() -> {
-                        resetHandlers();
-                        resetEffects();
-                    }),
-                    this::error);
-
-        });
-
-        onScreenButtons.add(cantProtectButton);
-    }
-
-    /**
-     * Activates the button for ending the turn.
-     * Creates and displays the "End turn" button for the user to proceed to the next phase.
-     */
-    private void activeEndTurnButtons() {
-        // EndTurn
-        Button endTurn = new Button(I18n.get("cards.endTurn"));
-
-        // EndTurn event
-        endTurn.setOnMouseClicked(_ -> {
-            Requests.send(
-                    () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                    () -> displayMessageInfo(I18n.get("cards.turnEnded")),
-                    this::error);
-        });
-
-        onScreenButtons.add(endTurn);
-    }
-
-    /**
      * Activates the buttons for selecting goods to exchange or pick up.
      * Creates and manages the UI elements that allow the user to interact with goods during their turn.
      */
@@ -1046,130 +453,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         onScreenButtons.add(exchangeGoods);
         onScreenButtons.add(swapGoods);
-    }
-
-    /**
-     * Activates the button for selecting a planet.
-     * Creates and displays the UI element that allows the user to select a planet during their turn.
-     */
-    private void activeSelectPlanetButton() {
-        // Select planets
-        Button selectPlanetButton = new Button(I18n.get("cards.choosePlanetMenu"));
-
-        selectPlanetButton.setOnMouseClicked(_ -> {
-            PlanetSelection.show(this, parent, (PlanetsView) mm.getShuffledDeckView().getDeck().peek());
-        });
-
-        onScreenButtons.add(selectPlanetButton);
-    }
-
-    /**
-     * Activates the accept button for the current card.
-     * When the button is pressed, executes the action specified by onSuccess.
-     *
-     * @param onSuccess Runnable to execute upon successful acceptance.
-     */
-    private void activeAcceptButton(Runnable onSuccess) {
-        Button acceptCard = new Button(I18n.get("cards.accept"));
-
-        acceptCard.setOnMouseClicked(_ -> {
-            Requests.send(
-                    () -> Play.requester(Client.transceiver, new Object()).request(new Play(mm.getUserID())),
-                    () -> {
-                        resetHandlers();
-                        resetEffects();
-                        onSuccess.run();
-                    },
-                    this::error);
-        });
-
-        onScreenButtons.add(acceptCard);
-    }
-
-    /**
-     * Activates the button(s) for selecting fragments.
-     * Creates and manages the UI elements that allow the user to choose fragments during their turn.
-     */
-    private void activeFragmentsButtons() {
-        Button chooseFragments = new Button(I18n.get("cards.chooseFragments"));
-
-        chooseFragments.setOnMouseClicked(_ -> {
-            List<Color> colors = new ArrayList<>();
-            colors.add(Color.RED);
-            colors.add(Color.GREEN);
-            colors.add(Color.BLUE);
-            colors.add(Color.YELLOW);
-            colors.add(Color.ORANGE);
-            colors.add(Color.PURPLE);
-            colors.add(Color.PINK);
-            colors.add(Color.BROWN);
-            colors.add(Color.GRAY);
-            colors.add(Color.BLACK);
-            colors.add(Color.WHITE);
-            colors.add(Color.CYAN);
-            colors.add(Color.MAGENTA);
-            colors.add(Color.LIME);
-            colors.add(Color.OLIVE);
-            colors.add(Color.NAVY);
-            colors.add(Color.TEAL);
-            colors.add(Color.MAROON);
-            colors.add(Color.AQUA);
-            colors.add(Color.GOLD);
-            colors.add(Color.SILVER);
-            colors.add(Color.CORAL);
-            colors.add(Color.INDIGO);
-            colors.add(Color.VIOLET);
-            colors.add(Color.KHAKI);
-            colors.add(Color.TURQUOISE);
-            colors.add(Color.SALMON);
-            int i = 0;
-            for (List<Pair<Integer, Integer>> group : mm.getClientPlayer().getShip().getFragments()) {
-                for (Pair<Integer, Integer> pair : group) {
-                    Node node = Nodes.of(mm.getClientPlayer().getShip().getComponent(pair.getValue0(), pair.getValue1())).getValue0();
-
-                    node.setEffect(Highlight.glow(colors.get(i)));
-
-                    int finalI = i;
-                    node.setOnMouseClicked(_ -> {
-                        Requests.send(
-                                () -> ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), finalI)),
-                                thenEndTurn(() -> {
-                                    resetHandlers();
-                                    resetEffects();
-                                    resetEffectFragments();
-                                }),
-                                this::error);
-                    });
-                }
-                i++;
-            }
-        });
-
-        onScreenButtons.add(chooseFragments);
-    }
-
-    /**
-     * Activates the "Give up" button in the GUI.
-     * If forceGiveUp is true, the button will trigger a forced give up action for the player.
-     *
-     * @param forceGiveUp whether the give up action should be forced
-     */
-    private void activeGiveUpButton(boolean forceGiveUp) {
-        Button giveUp = new Button(I18n.get("cards.giveUp"));
-
-        giveUp.setOnMouseClicked(_ -> {
-            Runnable putTheScreenBack = () -> {
-                resetHandlers();
-                resetEffects();
-            };
-            Requests.send(
-                    () -> GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID())),
-                    // Giving up under duress also ends the turn; giving up by choice does not.
-                    forceGiveUp ? thenEndTurn(putTheScreenBack) : putTheScreenBack,
-                    this::error);
-        });
-
-        onScreenButtons.add(giveUp);
     }
 
     /**

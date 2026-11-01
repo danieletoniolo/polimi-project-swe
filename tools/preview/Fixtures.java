@@ -140,14 +140,22 @@ final class Fixtures {
             int artwork = 7 * i + 5;
             ComponentView component = switch (i % 6) {
                 case 0 -> cabin(artwork);
-                case 1 -> new BatteryView(artwork, OPEN, 0, 3);
+                case 1 -> battery(artwork);
                 case 2 -> storage(artwork);
-                case 3 -> new CannonView(artwork, OPEN, 0, 1);
-                case 4 -> new EngineView(artwork, OPEN, 0, 1);
+                // The second of each is double: those are the ones the flight lets you choose.
+                case 3 -> new CannonView(artwork, OPEN, 0, i < 6 ? 1 : 2);
+                case 4 -> new EngineView(artwork, OPEN, 0, i < 6 ? 1 : 2);
                 default -> new ShieldView(artwork, OPEN, 0, new boolean[]{true, true, false, false});
             };
             ship.placeComponent(component, row, col);
         }
+    }
+
+    /** A battery with two of its three charges left. */
+    private static BatteryView battery(int id) {
+        BatteryView battery = new BatteryView(id, OPEN, 0, 3);
+        battery.setNumberOfBatteries(2);
+        return battery;
     }
 
     private static CabinView cabin(int id) {
