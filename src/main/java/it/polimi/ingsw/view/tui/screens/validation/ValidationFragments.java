@@ -80,7 +80,7 @@ public class ValidationFragments extends Validation {
      * @return a string label for the fragments section
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.fragments");
     }
 }

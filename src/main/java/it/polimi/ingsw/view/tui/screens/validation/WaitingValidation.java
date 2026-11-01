@@ -28,7 +28,7 @@ public class WaitingValidation extends Validation {
      * @return a string describing the other players' ships
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.otherPlayersShip");
     }
 

@@ -2,8 +2,8 @@ package it.polimi.ingsw.view.tui.screens;
 
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,11 +15,7 @@ import java.util.List;
 public class OtherPlayer implements TuiScreenView {
     /** List of available options for this screen. */
     private final ArrayList<String> options = new ArrayList<>(List.of(I18n.get("common.back")));
-    /** Indicates if this is a newly displayed screen. */
-    private boolean isNewScreen;
 
-    /** Total number of lines to display on the screen. */
-    private final int totalLines;
     /** Reference to the previous screen. */
     private final TuiScreenView oldScreen;
     /** Message to display on the screen. */
@@ -37,9 +33,7 @@ public class OtherPlayer implements TuiScreenView {
      */
     public OtherPlayer(PlayerDataView playerToView, TuiScreenView oldScreen) {
         this.playerToView = playerToView;
-        totalLines = playerToView.getShip().getRowsToDraw() + 3 + 2;
         this.oldScreen = oldScreen;
-        this.isNewScreen = true;
     }
 
     /**
@@ -56,7 +50,7 @@ public class OtherPlayer implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        parser.getCommand(options, totalLines);
+        parser.getCommand(options);
     }
 
     /**
@@ -71,42 +65,24 @@ public class OtherPlayer implements TuiScreenView {
         return oldScreen;
     }
 
-    /**
-     * Prints the TUI representation of the other player's data.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        return Panels.shipWithPlayer(playerToView.getShip(), playerToView, playerToView.getShip(), width, height);
+    }
 
-        int playerCount = 0;
-        for (int i = 0; i < playerToView.getShip().getRowsToDraw(); i++) {
-            StringBuilder line = new StringBuilder();
-            line.append(playerToView.getShip().drawLineTui(i));
+    @Override
+    public String lineBeforeInput() {
+        return I18n.get("tui.commands");
+    }
 
-            if (i <= playerToView.getShip().getDiscardReservedPile().getRowsToDraw()) {
-                line.append(playerToView.getShip().getDiscardReservedPile().drawLineTui(i));
-            }
-            else if (i > ((playerToView.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) - 1 && i <= ((playerToView.getShip().getRowsToDraw() - 2) / 5 * 3 + playerToView.getRowsToDraw())) {
-                line.append("   ").append(playerToView.drawLineTui(playerCount));
-                if (playerCount == 0) {
-                    line.append("    ");
-                }
-                playerCount++;
-            }
-            newLines.add(line.toString());
-        }
+    @Override
+    public String title() {
+        return I18n.get("common.viewShipShort", playerToView.getUsername());
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(I18n.get("tui.commands"));
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**

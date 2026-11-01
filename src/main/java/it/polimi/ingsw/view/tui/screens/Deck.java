@@ -8,8 +8,8 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.tui.screens.buildingScreens.MainBuilding;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,10 +24,6 @@ public class Deck implements TuiScreenView {
      */
     private final ArrayList<String> options = new ArrayList<>(List.of(I18n.get("common.back")));
 
-    /**
-     * Indicates if this is a new screen instance.
-     */
-    private boolean isNewScreen;
 
     /**
      * The next screen to display after this one.
@@ -44,10 +40,6 @@ public class Deck implements TuiScreenView {
      */
     int selected;
 
-    /**
-     * Total number of lines to draw in the TUI.
-     */
-    int totalLines = DeckView.getRowsToDraw() + 4 + 2;
 
     /**
      * Message to display to the user.
@@ -68,7 +60,6 @@ public class Deck implements TuiScreenView {
     public Deck(DeckView deck, int num) {
         this.myDeck = deck;
         this.num = num;
-        this.isNewScreen = true;
 
         nextScreen = new MainBuilding();
     }
@@ -80,7 +71,7 @@ public class Deck implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -104,30 +95,24 @@ public class Deck implements TuiScreenView {
         return this;
     }
 
-    /**
-     * Prints the deck screen to the terminal.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        return Panels.deck(myDeck);
+    }
 
-        newLines.add("Deck " + num + ":");
+    @Override
+    public String lineBeforeInput() {
+        return I18n.get("tui.commands");
+    }
 
-        for (int i = 0; i < DeckView.getRowsToDraw(); i++) {
-            newLines.add(myDeck.drawLineTui(i));
-        }
+    @Override
+    public String title() {
+        return I18n.get("tui.deck", num);
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(I18n.get("tui.commands"));
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**

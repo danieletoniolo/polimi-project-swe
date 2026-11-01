@@ -153,6 +153,6 @@ jobs:
             *)     TUI="target/jpackage/Galaxy Trucker Client/bin/galaxytrucker-tui" ;;
           esac
           out=$(timeout 30 "$TUI" --lang=en < /dev/null 2>&1 || true)
-          echo "$out" | tr -d '\000' | grep -q "Choose 'rmi' or 'tcp'" \
+          echo "$out" | tr -d '\000' | grep -q "Where do you want to play?" \
             || { echo "It never reached the terminal interface:"; echo "$out" | head -20; exit 1; }
           echo "The terminal interface came up."

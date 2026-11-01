@@ -39,7 +39,7 @@ public class ChooseDoubleEngineCards extends ManagerEnginesCards {
      * @return the prompt string for the user
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.chooseDoubleEngines");
     }
 

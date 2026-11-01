@@ -124,7 +124,7 @@ public class SwapGoodsWithCards extends ManagerSwapGoodCards {
      * @return the prompt line as a String
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.selectGoodsSwapWith", withStorage.getRow(), withStorage.getCol());
     }
 }

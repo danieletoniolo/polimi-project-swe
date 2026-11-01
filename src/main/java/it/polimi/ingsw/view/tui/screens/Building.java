@@ -8,8 +8,9 @@ import it.polimi.ingsw.view.miniModel.components.*;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.miniModel.timer.TimerView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
+import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,10 +23,7 @@ import java.util.List;
 public abstract class Building implements TuiScreenView {
     /** List of selectable options for the user. */
     protected final ArrayList<String> options = new ArrayList<>();
-    /** Flag indicating if this is a new screen to be rendered. */
-    protected boolean isNewScreen;
     /** Total number of lines to be displayed on the screen. */
-    protected int totalLines;
     /** Message to be shown to the user. */
     protected String message;
     /** Reference to the client player data. */
@@ -50,10 +48,7 @@ public abstract class Building implements TuiScreenView {
         }
         options.add(I18n.get("tui.closeProgram"));
 
-        totalLines = MiniModel.getInstance().getViewablePile().getRowsToDraw()
-                + 1 + clientPlayer.getShip().getRowsToDraw() + 3 + 2;
 
-        this.isNewScreen = true;
     }
 
     /**
@@ -62,7 +57,7 @@ public abstract class Building implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -97,95 +92,87 @@ public abstract class Building implements TuiScreenView {
         return TuiScreens.Building;
     }
 
-    /**
-     * Prints the TUI representation of the building screen, including
-     * the player's ship, decks, timer, and available options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        Block ship = Panels.ship(clientPlayer.getShip());
+        Block hand = Block.column(0, Block.of(Text.DIM + I18n.get("tui.hand") + Text.RESET), Panels.tile(clientPlayer.getHand()));
+        // Who you are and what you have are in the title bar; here only what you hold.
+        Block side = Block.column(1, Panels.reserved(clientPlayer.getShip()), hand);
+        Block decks = decks();
 
-        ViewablePileView tiles = MiniModel.getInstance().getViewablePile();
-        for (int i = 0; i < tiles.getRowsToDraw(); i++) {
-            newLines.add(tiles.drawLineTui(i));
+        // Ship, what you hold, the decks: side by side if they fit, then less and less so.
+        // The decks on this screen are face down, so when they do not fit drawn, one line saying
+        // which are free tells as much; looking at one is a command of its own.
+        Block decksLine = decksLine();
+        Block main = Panels.first(width, height - 4,
+                Block.row(Panels.GAP, ship, side, decks),
+                Block.row(Panels.GAP, ship, Block.column(1, side, decks)),
+                Block.row(Panels.GAP, ship, Block.column(1, side, decksLine)),
+                Block.column(1, ship, Block.row(Panels.GAP, side, decksLine)));
+
+        // The pile gets the rows left over: all of it if there is room, a few rows if not.
+        Block status = Block.of(status());
+        List<ComponentView> tiles = MiniModel.getInstance().getViewablePile().getViewableComponents();
+        int allRows = Panels.tileRows(tiles.size(), width);
+        int room = (height - main.height() - status.height() - 3) / ComponentView.getRowsToDraw();
+        int rows = Math.min(allRows, room);
+        String more = rows <= 0 ? ": " + I18n.get("tui.pileHidden")
+                : rows < allRows ? " " + I18n.get("tui.pileMore", allRows - rows) : "";
+        String label = Text.BOLD + I18n.get("tui.pile") + Text.RESET + Text.DIM + "  "
+                + I18n.get("tui.pileCount", tiles.size()) + more + Text.RESET;
+        Block pile = tiles.isEmpty() || rows <= 0 ? Block.of(label)
+                : Block.column(0, Block.of(label), Panels.tiles(tiles, width, 0, rows, -1));
+
+        return Block.column(1, status, pile, main);
+    }
+
+    /** The clock and what is left to draw, on one line. */
+    private String status() {
+        String hidden = I18n.get("tui.hiddenTiles", MiniModel.getInstance().getNumberViewableComponents());
+        if (!clientPlayer.getShip().getLevel().equals(LevelView.SECOND)) {
+            return hidden;
         }
-        newLines.add("");
+        return timerView.drawLineTui(1) + "  ·  " + timerView.drawLineTui(0) + "  ·  " + hidden;
+    }
 
-        int deckCount = 0;
-        int discardCount = 0;
-        for (int i = 0; i < clientPlayer.getShip().getRowsToDraw(); i++) {
-            StringBuilder line = new StringBuilder();
-            line.append(clientPlayer.getShip().drawLineTui(i));
-            if (i <= clientPlayer.getShip().getDiscardReservedPile().getRowsToDraw()) {
-                line.append(" ").append(clientPlayer.getShip().getDiscardReservedPile().drawLineTui(discardCount));
-                discardCount++;
-            }
-            else if (i == ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) - 1) {
-                line.append("       ").append(String.format("%9s", I18n.get("tui.hand")));
-            }
-            else if (i >= ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) && i < ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 * 3 + 1) + ComponentView.getRowsToDraw()) {
-                line.append("         ").append(clientPlayer.getHand().drawLineTui((i - 1) % ComponentView.getRowsToDraw()));
-            }
-            else if (i == clientPlayer.getShip().getRowsToDraw() - 1) {
-                line.append("   ").append(clientPlayer.drawLineTui(0));
-            }
-            else {
-                line.append("                ");
-            }
-            if (clientPlayer.getShip().getLevel().equals(LevelView.SECOND)) {
-                if (i == 0) {
-                    line.append("    ");
-                    int hiddenTiles = MiniModel.getInstance().getNumberViewableComponents();
-                    int fraction = hiddenTiles / 10;
-                    line.append(timerView.drawLineTui(0));
-                    line.append(" ".repeat(Math.max(0, decksView.getValue0()[0].getColsToDraw())));
-                    line.append("            ").append(String.format("%-17s", I18n.get("tui.hiddenTiles", hiddenTiles)));
-                }
-                if (i == 1) {
-                    line.append("    ");
-                    line.append(timerView.drawLineTui(1));
-                }
-                if (i == ((clientPlayer.getShip().getRowsToDraw() - 2) / 5) + 2) {
-                    line.append("    ");
-                    for (int j = 0; j < 3; j++) {
-                        String deck = I18n.get("tui.deck", j + 1) + ":";
-                        line.append("        ").append(deck)
-                                .append(" ".repeat(Math.max(0, 18 - deck.length())));
-                    }
-                }
-                if (i > ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 + 1) + 1 && i <= DeckView.getRowsToDraw() + ((clientPlayer.getShip().getRowsToDraw() - 2) / 5 + 1) + 1) {
-                    line.append("  ");
-                    for (int j = 0; j < 3; j++) {
-                        if (decksView.getValue1()[j]) {
-                            line.append("   ").append(decksView.getValue0()[j].drawLineTui(deckCount));
-                        } else {
-                            line.append("                          ");
-                        }
-                    }
-                    deckCount++;
-                }
-            }
-            newLines.add(line.toString());
+    /** Which little decks nobody is holding, on one line. */
+    private Block decksLine() {
+        if (!clientPlayer.getShip().getLevel().equals(LevelView.SECOND)) {
+            return Block.EMPTY;
         }
-
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
+        StringBuilder free = new StringBuilder();
+        for (int j = 0; j < decksView.getValue1().length; j++) {
+            if (Boolean.TRUE.equals(decksView.getValue1()[j])) {
+                free.append(free.isEmpty() ? "" : "  ").append(j + 1);
+            }
         }
+        return Block.of(Text.DIM + (free.isEmpty() ? I18n.get("tui.decksNone")
+                : I18n.get("tui.decksFree", free.toString())) + Text.RESET);
+    }
+
+    /** The three little decks of a second-level flight, the ones nobody holds drawn. */
+    private Block decks() {
+        if (!clientPlayer.getShip().getLevel().equals(LevelView.SECOND) || decksView.getValue0()[0] == null) {
+            return Block.EMPTY;
+        }
+        Block[] drawn = new Block[decksView.getValue0().length];
+        for (int j = 0; j < drawn.length; j++) {
+            Block deck = decksView.getValue1()[j] ? Panels.deck(decksView.getValue0()[j]) : Block.EMPTY;
+            drawn[j] = Block.column(0, Block.of(Text.DIM + I18n.get("tui.deck", j + 1) + Text.RESET), deck);
+        }
+        return Block.row(2, drawn);
+    }
+
+    @Override
+    public String message() {
+        return message;
     }
 
     /**
      * Returns the line to be displayed before the input prompt.
      * @return The string to show before user input.
      */
-    protected String lineBeforeInput(){
+    public String lineBeforeInput(){
         return I18n.get("tui.commands");
     }
 

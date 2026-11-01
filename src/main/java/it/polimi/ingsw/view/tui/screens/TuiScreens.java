@@ -19,6 +19,7 @@ public enum TuiScreens {
     Game,
     Validation,
     ChoosePosition,
+    Connect,
     ModifyCrew,
     Ending
 }

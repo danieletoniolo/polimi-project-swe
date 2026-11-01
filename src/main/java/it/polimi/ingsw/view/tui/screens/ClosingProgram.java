@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.tui.screens;
 
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 /**
  * Represents the screen shown when the program is closing in the TUI.
@@ -17,13 +18,9 @@ public class ClosingProgram implements TuiScreenView{
         return this;
     }
 
-    /**
-     * Prints the TUI for the closing program screen.
-     * Currently, this method does nothing.
-     */
     @Override
-    public void printTui() {
-
+    public Block body(int width, int height) {
+        return Block.EMPTY;
     }
 
     /**

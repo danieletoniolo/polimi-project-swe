@@ -50,7 +50,7 @@ public class LooseBatteryCards extends CardsGame {
      * @return the prompt string
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.selectBatteryDrop");
     }
 

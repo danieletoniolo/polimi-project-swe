@@ -24,7 +24,7 @@ public class NotClientTurnCards extends CardsGame {
      * @return a string message for the user
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.watchingOthers");
     }
 }

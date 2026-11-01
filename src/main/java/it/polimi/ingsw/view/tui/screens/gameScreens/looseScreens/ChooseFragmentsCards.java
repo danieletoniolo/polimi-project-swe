@@ -48,7 +48,7 @@ public class ChooseFragmentsCards extends CardsGame {
      * @return the string "Fragments:"
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.fragments");
     }
 

@@ -38,7 +38,7 @@ public class ChooseDoubleCannonsCards extends ManagerCannonsCards {
      * @return the prompt string for the user
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.chooseDoubleCannons");
     }
 

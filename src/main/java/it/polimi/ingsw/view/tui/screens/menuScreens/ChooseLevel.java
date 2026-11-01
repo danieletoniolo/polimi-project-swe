@@ -34,7 +34,7 @@ public class ChooseLevel extends Menu {
      * @return a String prompting the user to choose the game's level
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.chooseLevel");
     }
 
@@ -45,7 +45,7 @@ public class ChooseLevel extends Menu {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
         level = selected == 0 ? 1 : 2;
     }
 

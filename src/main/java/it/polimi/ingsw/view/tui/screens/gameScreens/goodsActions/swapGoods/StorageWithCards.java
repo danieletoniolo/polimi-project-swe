@@ -84,7 +84,7 @@ public class StorageWithCards extends ManagerSwapGoodCards {
      * @return the prompt line as a String
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.selectStorageWith");
     }
 }

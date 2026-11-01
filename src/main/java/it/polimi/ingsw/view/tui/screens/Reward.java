@@ -4,8 +4,9 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
+import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,14 +18,10 @@ import java.util.List;
 public abstract class Reward implements TuiScreenView {
     /** List of selectable options for the user. */
     private final ArrayList<String> options = new ArrayList<>();
-    /** Total number of lines to be displayed on the screen. */
-    protected int totalLines;
     /** Index of the currently selected option. */
     protected int selected;
     /** Message to be displayed to the user. */
     private String message;
-    /** Flag indicating if this is a new screen instance. */
-    private boolean isNewScreen;
     /** Reference to the next screen to be displayed. */
     protected TuiScreenView nextScreen;
 
@@ -42,11 +39,10 @@ public abstract class Reward implements TuiScreenView {
 
         options.add(I18n.get("tui.viewYourShip"));
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
-            options.add("View " + p.drawLineTui(0) + "'s spaceship");
+            options.add(I18n.get("common.viewShip", p.drawLineTui(0)));
         }
         options.add(I18n.get("tui.closeProgram"));
 
-        this.isNewScreen = true;
 
         sortedPlayers = new ArrayList<>();
 
@@ -54,7 +50,6 @@ public abstract class Reward implements TuiScreenView {
         sortedPlayers.addAll(MiniModel.getInstance().getOtherPlayers());
         sortedPlayers.sort((p1, p2) -> Integer.compare(p2.getCoins(), p1.getCoins()));
 
-        totalLines = boardView.getRowsToDraw() + 1 + sortedPlayers.size() + 5;
     }
 
     /**
@@ -63,7 +58,7 @@ public abstract class Reward implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -116,41 +111,27 @@ public abstract class Reward implements TuiScreenView {
         this.nextScreen = nextScreen;
     }
 
-    /**
-     * Prints the TUI screen, including the board, player info, messages, and options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
-
-        for (int i = 0; i < boardView.getRowsToDraw(); i++) {
-            newLines.add(boardView.drawLineTui(i));
-        }
-
-        newLines.add("");
-
+    public Block body(int width, int height) {
+        List<String> ranking = new ArrayList<>();
         for (PlayerDataView p : sortedPlayers) {
-            newLines.add(p.drawLineTui(0) + ": " + I18n.get("tui.coins", p.getCoins()));
+            ranking.add(Text.BOLD + p.drawLineTui(0) + Text.RESET + "  " + I18n.get("tui.coins", p.getCoins()));
         }
+        Block board = Panels.board(boardView);
+        Block players = new Block(ranking);
+        return Panels.first(width, height, Block.row(Panels.GAP, board, players), Block.column(1, board, players));
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**
      * Returns the prompt line shown before user input.
      * @return The prompt string.
      */
-    private String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.selectOption");
     }
 }

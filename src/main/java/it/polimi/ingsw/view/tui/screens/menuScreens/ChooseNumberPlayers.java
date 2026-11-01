@@ -30,7 +30,7 @@ public class ChooseNumberPlayers extends Menu {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
         maxPlayers = selected + 2;
     }
 
@@ -58,7 +58,7 @@ public class ChooseNumberPlayers extends Menu {
      * @return the prompt string
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.choosePlayerCount");
     }
 

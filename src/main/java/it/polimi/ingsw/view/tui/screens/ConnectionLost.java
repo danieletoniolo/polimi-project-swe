@@ -1,8 +1,8 @@
 package it.polimi.ingsw.view.tui.screens;
 
 import it.polimi.ingsw.utils.I18n;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 /**
  * Represents the screen shown when the connection to the server is lost.
@@ -20,15 +20,9 @@ public class ConnectionLost implements TuiScreenView {
         return this;
     }
 
-    /**
-     * Prints the connection lost message to the terminal.
-     */
     @Override
-    public void printTui() {
-        TerminalUtils.clearLastLines(1);
-
-        TerminalUtils.printLine(I18n.get("tui.connectionLost"), 1);
-        TerminalUtils.printLine("", 2);
+    public Block body(int width, int height) {
+        return Block.of(I18n.get("tui.connectionLost"));
     }
 
     /**

@@ -24,7 +24,7 @@ public class WatchingBuilding extends Building {
      * @return a string indicating the player is waiting for others
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.waitingOthers");
     }
 

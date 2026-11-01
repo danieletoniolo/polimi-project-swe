@@ -47,7 +47,7 @@ public class EngineBatteryCards extends ManagerEnginesCards {
      * @return the prompt string
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.selectBatteries");
     }
 

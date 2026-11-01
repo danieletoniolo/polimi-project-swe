@@ -45,7 +45,6 @@ import it.polimi.ingsw.view.tui.screens.*;
 
 import java.util.Objects;
 
-
 /**
  * Manages the Text User Interface (TUI) for the game.
  * Handles screen transitions, user input, and updates based on server events.
@@ -88,29 +87,34 @@ public class TuiManager implements Manager {
             }
         });
 
-        //Thread for printing the TUI
-        Thread viewThread = new Thread(() -> {
-            while (running) {
-                try {
-                    synchronized (stateLock) {
-                        currentScreen.printTui();
-                    }
-                    if (currentScreen.getType().equals(TuiScreens.Ending)) {
-                        try {
-                            running = false;
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                        System.exit(0);
-                    }
-                    synchronized (stateLock){
-                        stateLock.wait();
-                    }
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+        // Anything that asks for a redraw wakes the thread that draws, which holds the model
+        // still while it reads it.
+        Frame.onRedraw(() -> {
+            synchronized (stateLock) {
+                stateLock.notifyAll();
             }
         });
+
+        // Drawing and waiting happen under the same lock, so a change that arrives while the
+        // frame is being drawn is not lost between the two.
+        Thread viewThread = new Thread(() -> {
+            synchronized (stateLock) {
+                while (running) {
+                    Frame.draw(currentScreen);
+                    if (currentScreen.getType().equals(TuiScreens.Ending)) {
+                        running = false;
+                        Frame.closeWith(currentScreen);
+                        System.exit(0);
+                    }
+                    try {
+                        stateLock.wait();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            }
+        }, "tui-draw");
 
         parserThread.start();
         viewThread.start();

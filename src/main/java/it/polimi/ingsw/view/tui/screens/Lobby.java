@@ -8,11 +8,13 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
+import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Represents the Lobby screen in the TUI.
@@ -36,17 +38,9 @@ public class Lobby implements TuiScreenView {
      */
     private int selected;
     /**
-     * The total number of lines to draw in the TUI.
-     */
-    protected final int totalLines = LobbyView.getRowsToDraw() + 4 + 1;
-    /**
      * Message to display to the user.
      */
     protected String message;
-    /**
-     * Indicates if this is a new screen (for clearing the terminal).
-     */
-    private boolean isNewScreen;
 
     /**
      * Constructs a new Lobby screen and initializes the options.
@@ -56,7 +50,6 @@ public class Lobby implements TuiScreenView {
         options.add(I18n.get("tui.notReady"));
         options.add(I18n.get("tui.leave"));
         options.add(I18n.get("tui.closeProgram"));
-        isNewScreen = true;
     }
 
     /**
@@ -66,7 +59,7 @@ public class Lobby implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -102,28 +95,23 @@ public class Lobby implements TuiScreenView {
         return this;
     }
 
-    /**
-     * Prints the TUI for the lobby screen.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
-
-        for (int i = 0; i < LobbyView.getRowsToDraw(); i++) {
-            newLines.add(currentLobbyView.drawLineTui(i));
+    public Block body(int width, int height) {
+        List<String> rows = new ArrayList<>();
+        for (Map.Entry<String, Boolean> player : currentLobbyView.getPlayers().entrySet()) {
+            rows.add(player.getKey() + "  " + (player.getValue()
+                    ? "\033[32m" + I18n.get("lobby.statusReady") + Text.RESET
+                    : Text.DIM + I18n.get("lobby.statusNotReady") + Text.RESET));
         }
+        rows.add("");
+        rows.add(Text.DIM + currentLobbyView.getLevel().displayName() + "  ·  "
+                + currentLobbyView.getNumberOfPlayers() + "/" + currentLobbyView.getMaxPlayer() + Text.RESET);
+        return new Block(rows).boxed(Text.BOLD + currentLobbyView.getLobbyName() + Text.RESET);
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**
@@ -131,7 +119,7 @@ public class Lobby implements TuiScreenView {
      *
      * @return the prompt string
      */
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.lobbyPrompt");
     }
 

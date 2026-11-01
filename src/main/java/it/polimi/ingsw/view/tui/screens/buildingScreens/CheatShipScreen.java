@@ -43,7 +43,7 @@ public class CheatShipScreen extends Building {
      * @return a string describing the current screen's purpose
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.cheatPrompt");
     }
 

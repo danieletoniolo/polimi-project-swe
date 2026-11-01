@@ -43,7 +43,7 @@ public class RowAndCol extends Building {
      */
     @Override
     public void readCommand(Parser parser) {
-        rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinates"), totalLines);
+        rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinates"));
     }
 
     /**

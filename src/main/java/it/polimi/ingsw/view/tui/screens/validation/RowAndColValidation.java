@@ -40,7 +40,7 @@ public class RowAndColValidation extends Validation {
      */
     @Override
     public void readCommand(Parser parser) {
-        Pair<Integer, Integer> rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinatesDestroy"), totalLines);
+        Pair<Integer, Integer> rowAndCol = parser.getRowAndCol(I18n.get("tui.typeCoordinatesDestroy"));
         correctRowAndCol = new Pair<>(rowAndCol.getValue0() - 1, rowAndCol.getValue1() - 1);
     }
 

@@ -108,7 +108,7 @@ public class CombatZoneCards extends CardsGame {
      * @return the string to display before input.
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         boolean firstLevel = level == 1 && ((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont() == 0;
         boolean secondLevel = level == 2 && ((CombatZoneView) MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getCont() == 2;
         if (firstLevel || secondLevel) {

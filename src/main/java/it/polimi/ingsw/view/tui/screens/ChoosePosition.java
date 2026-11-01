@@ -8,10 +8,10 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.buildingScreens.MainBuilding;
 import it.polimi.ingsw.view.tui.screens.buildingScreens.WatchingBuilding;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,11 +24,7 @@ import java.util.List;
 public class ChoosePosition implements TuiScreenView {
     /** List of selectable options for the user. */
     private final ArrayList<String> options = new ArrayList<>();
-    /** Indicates if this is a new screen instance. */
-    private boolean isNewScreen;
 
-    /** Total number of lines to display in the TUI. */
-    private final int totalLines;
     /** The next screen to transition to after this one. */
     private TuiScreenView nextScreen;
 
@@ -53,9 +49,7 @@ public class ChoosePosition implements TuiScreenView {
             options.add(I18n.get("common.back"));
         }
 
-        totalLines = MiniModel.getInstance().getBoardView().getRowsToDraw() + 5;
 
-        this.isNewScreen = true;
     }
 
     /**
@@ -64,7 +58,7 @@ public class ChoosePosition implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -107,28 +101,19 @@ public class ChoosePosition implements TuiScreenView {
         this.message = message;
     }
 
-    /**
-     * Prints the TUI screen, including the board, messages, and options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        return Panels.board(boardView);
+    }
 
-        for (int i = 0; i < boardView.getRowsToDraw(); i++) {
-            newLines.add(boardView.drawLineTui(i));
-        }
+    @Override
+    public String lineBeforeInput() {
+        return I18n.get("tui.choosePosition");
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(I18n.get("tui.choosePosition"));
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**

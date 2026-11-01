@@ -90,7 +90,7 @@ public class PickGoodsFromCardCards extends ManagerExchangeGoodsCards {
      * @return the prompt string to show to the user
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return switch (MiniModel.getInstance().getShuffledDeckView().getDeck().peek().getCardViewType()) {
             case PLANETS -> I18n.get("tui.chooseGoodsPlanet");
             case SMUGGLERS -> I18n.get("tui.claimYourRewards");

@@ -21,7 +21,7 @@ public class WaitingReward extends Reward {
      *
      * @return a string inviting the player to view other players' ships
      */
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.waitingReward");
     }
 }

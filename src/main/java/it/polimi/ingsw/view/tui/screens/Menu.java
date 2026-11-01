@@ -7,9 +7,9 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.menuScreens.ChooseNumberPlayers;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,15 +24,7 @@ public class Menu implements TuiScreenView {
      * List of menu options displayed to the user.
      */
     protected final ArrayList<String> options = new ArrayList<>();
-    /**
-     * Indicates if the screen is newly created and needs to be rendered.
-     */
-    private boolean isNewScreen;
 
-    /**
-     * Number of lines in the menu (excluding options).
-     */
-    protected int totalLines = 6;
     /**
      * Index of the currently selected menu option.
      */
@@ -64,7 +56,6 @@ public class Menu implements TuiScreenView {
         options.add(I18n.get("tui.createLobby"));
         options.add(I18n.get("tui.reloadLobbies"));
         options.add(I18n.get("tui.closeProgram"));
-        this.isNewScreen = true;
     }
 
     /**
@@ -74,7 +65,7 @@ public class Menu implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -82,7 +73,7 @@ public class Menu implements TuiScreenView {
      *
      * @return a string describing the section before input
      */
-    protected String lineBeforeInput(){
+    public String lineBeforeInput(){
         return I18n.get("tui.availableLobbies");
     }
 
@@ -121,26 +112,14 @@ public class Menu implements TuiScreenView {
         return this;
     }
 
-    /**
-     * Prints the TUI menu to the terminal, including the welcome message, any notifications, and the list of options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        return Block.of(I18n.get("tui.welcome", MiniModel.getInstance().getNickname()));
+    }
 
-        newLines.add(I18n.get("tui.welcome", MiniModel.getInstance().getNickname()));
-
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**

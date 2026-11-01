@@ -4,9 +4,9 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
 import org.javatuples.Pair;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,11 +19,7 @@ import java.util.List;
 public abstract class Validation implements TuiScreenView {
     /** List of selectable options for the screen. */
     protected ArrayList<String> options = new ArrayList<>();
-    /** Indicates if this is a new screen instance. */
-    private boolean isNewScreen;
 
-    /** Total number of lines to display in the TUI. */
-    protected int totalLines;
     /** Index of the currently selected option. */
     protected int selected;
     /** Reference to the next screen state. */
@@ -56,12 +52,10 @@ public abstract class Validation implements TuiScreenView {
         if (otherOptions != null && !otherOptions.isEmpty()) options.addAll(otherOptions);
 
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
-            options.add("View " + p.drawLineTui(0) + "'s spaceship");
+            options.add(I18n.get("common.viewShip", p.drawLineTui(0)));
         }
         options.add(I18n.get("tui.closeProgram"));
 
-        totalLines = spaceShipView.getRowsToDraw() + 5;
-        this.isNewScreen = true;
     }
 
     /**
@@ -71,7 +65,7 @@ public abstract class Validation implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -118,42 +112,15 @@ public abstract class Validation implements TuiScreenView {
         this.message = message;
     }
 
-    /**
-     * Prints the TUI screen, including the spaceship, player info, and options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        PlayerDataView client = MiniModel.getInstance().getClientPlayer();
+        return Panels.shipWithPlayer(spaceShipView, client, client.getShip(), width, height);
+    }
 
-        int playerCount = 0;
-        for (int i = 0; i < spaceShipView.getRowsToDraw(); i++) {
-            StringBuilder line = new StringBuilder();
-            line.append(spaceShipView.drawLineTui(i));
-
-            if (i <= spaceShipView.getDiscardReservedPile().getRowsToDraw()) {
-                line.append(MiniModel.getInstance().getClientPlayer().getShip().getDiscardReservedPile().drawLineTui(i));
-            }
-            else if (i > ((spaceShipView.getRowsToDraw() - 2) / 5 * 3 + 1) - 1 && i <= ((spaceShipView.getRowsToDraw() - 2) / 5 * 3 + MiniModel.getInstance().getClientPlayer().getRowsToDraw())) {
-                line.append("   ").append(MiniModel.getInstance().getClientPlayer().drawLineTui(playerCount));
-                if (playerCount == 0) {
-                    line.append("    ");
-                }
-                playerCount++;
-            }
-            newLines.add(line.toString());
-        }
-
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**
@@ -161,7 +128,7 @@ public abstract class Validation implements TuiScreenView {
      *
      * @return The command prompt line.
      */
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.commands");
     }
 

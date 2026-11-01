@@ -7,8 +7,8 @@ import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.logIn.LogInView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +20,6 @@ import java.util.List;
 public class LogIn implements TuiScreenView {
     /** The nickname entered by the user. */
     private String nickname;
-    /** The total number of lines to draw on the screen. */
-    private final int totalLines = LogInView.getRowsToDraw() + 3;
     /** Message to be displayed to the user (e.g., errors). */
     protected String message;
 
@@ -38,7 +36,7 @@ public class LogIn implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        nickname = parser.readNickname(I18n.get("tui.enterNickname"), totalLines);
+        nickname = parser.readNickname(I18n.get("tui.enterNickname"));
     }
 
     /**
@@ -60,23 +58,14 @@ public class LogIn implements TuiScreenView {
         return new Menu();
     }
 
-    /**
-     * Prints the TUI for the login screen, including any messages.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
+    public Block body(int width, int height) {
+        return Panels.banner(width);
+    }
 
-        for (int i = 0; i < LogInView.getRowsToDraw(); i++) {
-            newLines.add(MiniModel.getInstance().getLogInView().drawLineTui(i));
-        }
-
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-
-        TerminalUtils.printScreen(newLines, totalLines + 1);
-
-        TerminalUtils.clearLastLines(totalLines + 1);
+    @Override
+    public String message() {
+        return message;
     }
 
     /**

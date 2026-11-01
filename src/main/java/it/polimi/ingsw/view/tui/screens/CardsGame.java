@@ -10,8 +10,9 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import it.polimi.ingsw.view.tui.TerminalUtils;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.frame.Block;
+import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,15 +27,7 @@ public abstract class CardsGame implements TuiScreenView {
      * List of selectable options for the user.
      */
     protected ArrayList<String> options = new ArrayList<>();
-    /**
-     * Indicates if the screen is being shown for the first time.
-     */
-    private boolean isNewScreen;
 
-    /**
-     * Total number of lines to be drawn on the screen.
-     */
-    private final int totalLines;
     /**
      * Index of the currently selected option.
      */
@@ -73,14 +66,11 @@ public abstract class CardsGame implements TuiScreenView {
         if (otherOptions != null && !otherOptions.isEmpty()) options.addAll(otherOptions);
 
         for (PlayerDataView p : MiniModel.getInstance().getOtherPlayers()) {
-            options.add("View " + p.drawLineTui(0) + "'s spaceship");
+            options.add(I18n.get("common.viewShip", p.drawLineTui(0)));
         }
         options.add(I18n.get("tui.giveUp"));
         options.add(I18n.get("tui.closeProgram"));
 
-        totalLines = Math.max(boardView.getRowsToDraw(), DeckView.getRowsToDraw())
-                + 1 + clientPlayer.getShip().getRowsToDraw() + 2 + 3 + 2;
-        this.isNewScreen = true;
     }
 
     /**
@@ -89,7 +79,7 @@ public abstract class CardsGame implements TuiScreenView {
      */
     @Override
     public void readCommand(Parser parser) {
-        selected = parser.getCommand(options, totalLines);
+        selected = parser.getCommand(options);
     }
 
     /**
@@ -125,78 +115,43 @@ public abstract class CardsGame implements TuiScreenView {
         return null;
     }
 
-    /**
-     * Prints the TUI screen, including the board, deck, player spaceship, and options.
-     */
     @Override
-    public void printTui() {
-        List<String> newLines = new ArrayList<>();
-
+    public Block body(int width, int height) {
         if (spaceShipView == null) {
             spaceShipView = clientPlayer.getShip();
         }
+        Block board = Panels.board(boardView);
+        Block deck = Panels.deck(shuffledDeckView);
+        Block ship = Panels.ship(spaceShipView);
+        Block side = Block.column(1, Panels.player(clientPlayer), Panels.reserved(spaceShipView));
 
-        for (int i = 0; i < Math.max(boardView.getRowsToDraw(), DeckView.getRowsToDraw()); i++) {
-            StringBuilder line = new StringBuilder();
+        // From everything side by side down to everything stacked, whichever fits first.
+        return Panels.first(width, height,
+                Block.row(Panels.GAP, ship, side, Block.column(1, board, deck)),
+                Block.column(1, Block.row(Panels.GAP, board, deck), Block.row(Panels.GAP, ship, side)),
+                Block.row(Panels.GAP, ship, Block.column(1, deck, side)),
+                Block.row(Panels.GAP, ship, deck));
+    }
 
-            if (i < boardView.getRowsToDraw()) {
-                line.append(boardView.drawLineTui(i));
-            } else {
-                line.append(" ".repeat(Math.max(0, boardView.getColsToDraw())));
-            }
-
-            line.append("              ");
-            if (i < DeckView.getRowsToDraw()) {
-                line.append(shuffledDeckView.drawLineTui(i));
-            } else {
-                line.append(" ".repeat(Math.max(0, shuffledDeckView.getColsToDraw())));
-            }
-            newLines.add(line.toString());
-        }
-        newLines.add("");
-
-        int playerCount = 0;
-        for (int i = 0; i < spaceShipView.getRowsToDraw(); i++) {
-            StringBuilder line = new StringBuilder();
-            line.append(spaceShipView.drawLineTui(i));
-
-            if (i <= spaceShipView.getDiscardReservedPile().getRowsToDraw()) {
-                line.append(" ").append(spaceShipView.getDiscardReservedPile().drawLineTui(i));
-            }
-            else if (i > ((spaceShipView.getRowsToDraw() - 2) / 5 * 3 + 1) - 1 && i <= ((spaceShipView.getRowsToDraw() - 2) / 5 * 3 + clientPlayer.getRowsToDraw())) {
-                line.append("   ").append(clientPlayer.drawLineTui(playerCount));
-                if (playerCount == 0) {
-                    line.append("    ");
-                }
-                playerCount++;
-            }
-            newLines.add(line.toString());
-        }
-
-        newLines.add("");
+    /** Whose turn it is goes in the title bar, where it is seen first and takes no rows. */
+    @Override
+    public String title() {
         PlayerDataView currentPlayer = MiniModel.getInstance().getCurrentPlayer();
-        String turn = currentPlayer.equals(clientPlayer) ? I18n.get("tui.yourTurn")
+        String turn = currentPlayer == null || currentPlayer.equals(clientPlayer) ? I18n.get("tui.yourTurn")
                 : I18n.get("tui.playerTurn", currentPlayer.drawLineTui(0));
-        newLines.add(turn);
+        return TuiScreenView.super.title() + "  ·  " + Text.BOLD + turn + Text.RESET;
+    }
 
-        newLines.add("");
-        newLines.add(message == null ? "" : message);
-        newLines.add("");
-        newLines.add(lineBeforeInput());
-
-        TerminalUtils.printScreen(newLines, totalLines + options.size());
-
-        if (isNewScreen) {
-            isNewScreen = false;
-            TerminalUtils.clearLastLines(totalLines + options.size());
-        }
+    @Override
+    public String message() {
+        return message;
     }
 
     /**
      * Returns the line to be displayed before the input prompt.
      * @return The command prompt line.
      */
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return I18n.get("tui.commands");
     }
 

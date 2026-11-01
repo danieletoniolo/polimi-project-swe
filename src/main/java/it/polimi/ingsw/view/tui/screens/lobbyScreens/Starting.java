@@ -29,7 +29,7 @@ public class Starting extends Lobby {
      * @return an empty string
      */
     @Override
-    protected String lineBeforeInput() {
+    public String lineBeforeInput() {
         return "";
     }
 
@@ -41,7 +41,7 @@ public class Starting extends Lobby {
      */
     @Override
     public void readCommand(Parser parser) {
-        parser.getCommand(new ArrayList<>(), totalLines);
+        parser.getCommand(new ArrayList<>());
     }
 
     /**
@@ -56,14 +56,11 @@ public class Starting extends Lobby {
     }
 
     /**
-     * Prints the TUI for the starting lobby screen.
-     * Displays the countdown and then calls the superclass print method.
+     * The countdown, where the lobby shows its messages.
      */
     @Override
-    public void printTui() {
-        setMessage(MiniModel.getInstance().getCountDown().drawLineTui(0));
-
-        super.printTui();
+    public String message() {
+        return MiniModel.getInstance().getCountDown().drawLineTui(0);
     }
 
     /**

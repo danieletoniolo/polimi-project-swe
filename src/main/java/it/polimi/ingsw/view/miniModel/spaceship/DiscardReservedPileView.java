@@ -40,7 +40,9 @@ public class DiscardReservedPileView implements Structure {
      * @return the number of rows to draw
      */
     public int getRowsToDraw() {
-        return ComponentView.getRowsToDraw() + 2;
+        // The label, the top border, the tiles and the bottom border: the old screens drew one
+        // row past this with a <=, and the frame draws exactly what it is told.
+        return ComponentView.getRowsToDraw() + 3;
     }
 
     /**

@@ -1,6 +1,10 @@
 package it.polimi.ingsw.client;
 
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.network.exceptions.BadHostException;
+import it.polimi.ingsw.network.exceptions.BadPortException;
+import it.polimi.ingsw.network.exceptions.SocketCreationException;
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.network.Ports;
 import it.polimi.ingsw.network.rmi.RMIConnection;
@@ -9,6 +13,7 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 
 import java.time.Duration;
 import java.util.UUID;
+import java.util.prefs.Preferences;
 
 /**
  * Dialling a server, for whichever interface asked.
@@ -28,7 +33,48 @@ public final class ClientBoot {
         RMI
     }
 
+    private static final Preferences PREFS = Preferences.userNodeForPackage(ClientBoot.class);
+    private static final String ADDRESS_KEY = "connect.address";
+    private static final String TRANSPORT_KEY = "connect.transport";
+
     private ClientBoot() {
+    }
+
+    /** The address that last worked, in either interface: the best guess for this time. */
+    public static String lastAddress() {
+        return PREFS.get(ADDRESS_KEY, "127.0.0.1");
+    }
+
+    /** The transport that last worked, in either interface. */
+    public static Transport lastTransport() {
+        return Transport.RMI.name().equals(PREFS.get(TRANSPORT_KEY, null)) ? Transport.RMI : Transport.TCP;
+    }
+
+    /** Remembers an address and a transport that worked. */
+    public static void remember(String address, Transport transport) {
+        PREFS.put(ADDRESS_KEY, address);
+        PREFS.put(TRANSPORT_KEY, transport.name());
+    }
+
+    /**
+     * Connects and waits for the server to answer, and says in words what went wrong if anything
+     * did. Blocks: never on a thread that draws.
+     *
+     * @return {@code null} once connected, or the reason, ready to show
+     */
+    public static String dial(Transport transport, String address, Duration handshake) {
+        try {
+            connect(transport, address);
+            return awaitUserId(handshake) ? null : I18n.get("connect.noHandshake");
+        } catch (BadHostException e) {
+            return I18n.get("connect.badHost", address);
+        } catch (SocketCreationException e) {
+            return I18n.get("connect.refused", address);
+        } catch (BadPortException | IllegalStateException e) {
+            return I18n.get("connect.rmiFailed");
+        } catch (Exception e) {
+            return I18n.get("connect.failed", String.valueOf(e.getMessage()));
+        }
     }
 
     /**
