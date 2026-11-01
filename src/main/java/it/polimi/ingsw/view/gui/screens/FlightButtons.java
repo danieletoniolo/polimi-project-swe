@@ -266,22 +266,36 @@ final class FlightButtons {
                 () -> PlanetSelection.show(screen, screen.parent, (PlanetsView) mm.getShuffledDeckView().getDeck().peek())));
     }
 
-    /** Takes the card, then moves on to what taking it means. */
+    /**
+     * Takes the card, then moves on to what taking it means: a planet to land on, crew to leave
+     * behind, or goods to load. Each says so in its own words; all of them used to say "choose
+     * a planet".
+     */
     private void accept(CardView card) {
         add(button("cards.accept", () -> Requests.send(
                 () -> Play.requester(Client.transceiver, new Object()).request(new Play(mm.getUserID())),
                 () -> {
                     putTheShipBack();
                     CardsGameController.resetActionState();
-                    switch (card.getCardViewType()) {
-                        case PLANETS -> CardsGameController.actionPlanets();
-                        case ABANDONEDSHIP -> CardsGameController.actionCabins();
-                        case SMUGGLERS, ABANDONEDSTATION -> CardsGameController.actionAddGoods();
-                        default -> {
+                    String next = switch (card.getCardViewType()) {
+                        case PLANETS -> {
+                            CardsGameController.actionPlanets();
+                            yield "cards.nowSelectPlanet";
                         }
-                    }
+                        case ABANDONEDSHIP -> {
+                            CardsGameController.actionCabins();
+                            yield "cards.nowSelectCrew";
+                        }
+                        case SMUGGLERS, ABANDONEDSTATION -> {
+                            CardsGameController.actionAddGoods();
+                            yield "cards.nowExchange";
+                        }
+                        default -> null;
+                    };
                     screen.react();
-                    screen.displayMessageInfo(I18n.get("cards.nowSelectPlanet"));
+                    if (next != null) {
+                        screen.displayMessageInfo(I18n.get(next));
+                    }
                 },
                 screen::error)));
     }
