@@ -95,9 +95,20 @@ public final class Nodes {
         return load(storage, "/fxml/components/storage.fxml", (ComponentController c) -> c.setModel(storage));
     }
 
-    /** @param component the tile to draw @return its node and controller */
+    /**
+     * A tile, drawn as what it is. The ship and anything that walks its grid only know they hold
+     * a tile; a battery or a cabin drawn as a plain one has no charges or crew on it, and since
+     * the first drawing is the one kept, that used to depend on who happened to ask first.
+     *
+     * @param component the tile to draw @return its node and controller
+     */
     public static Pair<Node, ComponentController> of(ComponentView component) {
-        return load(component, "/fxml/components/component.fxml", (ComponentController c) -> c.setModel(component));
+        return switch (component) {
+            case BatteryView battery -> of(battery);
+            case CabinView cabin -> of(cabin);
+            case StorageView storage -> of(storage);
+            default -> load(component, "/fxml/components/component.fxml", (ComponentController c) -> c.setModel(component));
+        };
     }
 
     /** @param pile the pile to draw @return its node and controller */
