@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.frame.Block;
 
@@ -8,6 +9,17 @@ import it.polimi.ingsw.view.tui.frame.Block;
  * Implements the TuiScreenView interface.
  */
 public class ClosingProgram implements TuiScreenView{
+
+    /**
+     * Leaving, from that screen. While this program is hosting the game, leaving ends it for
+     * everyone connected, so that is asked first, as the window asks it.
+     *
+     * @param from the screen to go back to if the answer is no
+     * @return the screen that leaves, or the one that asks
+     */
+    public static TuiScreenView leaving(TuiScreenView from) {
+        return ClientBoot.hostedAt().isPresent() ? new ConfirmQuit(from) : new ClosingProgram();
+    }
 
     /**
      * Sets the new screen. In this implementation, always returns itself.

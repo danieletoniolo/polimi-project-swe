@@ -1,7 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
-import it.polimi.ingsw.network.exceptions.ConnectionException;
-import it.polimi.ingsw.server.GameServer;
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.LocalAddress;
 import javafx.application.Platform;
@@ -96,17 +95,7 @@ public final class HostDialog {
         status.setText(I18n.get("connect.connecting"));
 
         STARTER.execute(() -> {
-            String failure = null;
-            try {
-                GameServer.start(advertised);
-            } catch (ConnectionException e) {
-                failure = I18n.get("host.portInUse", String.valueOf(e.getMessage()));
-            } catch (IllegalStateException e) {
-                failure = I18n.get("host.alreadyHosting");
-            } catch (Exception e) {
-                failure = I18n.get("host.failed", String.valueOf(e.getMessage()));
-            }
-            String reason = failure;
+            String reason = ClientBoot.host(advertised);
             Platform.runLater(() -> {
                 if (reason == null) {
                     Dialogs.dismiss(parent, overlay);

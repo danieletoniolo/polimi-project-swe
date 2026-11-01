@@ -2,6 +2,9 @@ package it.polimi.ingsw.view.tui.frame;
 
 import org.jline.utils.AttributedString;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * A line of terminal text, measured the way a terminal measures it.
  * <p>
@@ -55,6 +58,37 @@ public final class Text {
             return pad(ansi, width);
         }
         return pad(AttributedString.fromAnsi(ansi).columnSubSequence(0, width - 1).toAnsi() + RESET + "…", width);
+    }
+
+    /**
+     * Broken into lines no wider than that, between words. A word longer than a whole line is cut.
+     * Colours do not survive the breaking: this is for sentences, not for drawings.
+     */
+    public static List<String> wrap(String ansi, int width) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : strip(ansi).split("\\s+")) {
+            if (word.isEmpty()) {
+                continue;
+            }
+            while (width(word) > width) {
+                if (!line.isEmpty()) {
+                    lines.add(line.toString());
+                    line.setLength(0);
+                }
+                lines.add(pad(word, width));
+                word = AttributedString.fromAnsi(word).columnSubSequence(width, width(word)).toString();
+            }
+            if (!line.isEmpty() && width(line + " " + word) > width) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+            line.append(line.isEmpty() ? "" : " ").append(word);
+        }
+        if (!line.isEmpty() || lines.isEmpty()) {
+            lines.add(line.toString());
+        }
+        return lines;
     }
 
     /** In the middle of that many columns. */

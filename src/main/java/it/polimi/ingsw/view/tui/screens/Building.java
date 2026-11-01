@@ -73,7 +73,7 @@ public abstract class Building implements TuiScreenView {
         }
 
         if (selected == options.size() - 1) {
-            return new ClosingProgram();
+            return ClosingProgram.leaving(this);
         }
 
         if (getType() != TuiScreens.MainBuilding && selected < 0 || selected >= options.size()) {

@@ -3,15 +3,18 @@ package it.polimi.ingsw.client;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.network.exceptions.BadHostException;
 import it.polimi.ingsw.network.exceptions.BadPortException;
+import it.polimi.ingsw.network.exceptions.ConnectionException;
 import it.polimi.ingsw.network.exceptions.SocketCreationException;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.network.Ports;
 import it.polimi.ingsw.network.rmi.RMIConnection;
 import it.polimi.ingsw.network.tcp.TCPConnection;
+import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.prefs.Preferences;
 
@@ -89,6 +92,31 @@ public final class ClientBoot {
                 ? new RMIConnection(address, Ports.RMI)
                 : new TCPConnection(address, Ports.TCP);
         Client.transceiver.connect(UUID.randomUUID(), connection);
+    }
+
+    /**
+     * Starts a server inside this program, for others to join at that address. Blocks while the
+     * ports are opened: never on a thread that draws.
+     *
+     * @param advertised the address the other players will type
+     * @return {@code null} once it is up, or the reason it is not, ready to show
+     */
+    public static String host(String advertised) {
+        try {
+            GameServer.start(advertised);
+            return null;
+        } catch (ConnectionException e) {
+            return I18n.get("host.portInUse", String.valueOf(e.getMessage()));
+        } catch (IllegalStateException e) {
+            return I18n.get("host.alreadyHosting");
+        } catch (Exception e) {
+            return I18n.get("host.failed", String.valueOf(e.getMessage()));
+        }
+    }
+
+    /** The address this program is hosting a game at, if it is hosting one. */
+    public static Optional<String> hostedAt() {
+        return GameServer.running().map(GameServer::advertisedAddress);
     }
 
     /**

@@ -83,7 +83,7 @@ public abstract class ModifyCrew implements TuiScreenView {
         }
 
         if (selected == options.size() - 1) {
-            return new ClosingProgram();
+            return ClosingProgram.leaving(this);
         }
 
         if (selected < 0 || selected >= options.size()) {

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
@@ -188,7 +189,12 @@ public final class Frame {
         dock.add(Text.DIM + "─".repeat(width) + Text.RESET);
         String message = screen.message();
         if (message != null && !Text.strip(message).isBlank()) {
-            dock.add(" " + MESSAGE + message + Text.RESET);
+            // A message from the server can be longer than the terminal is wide: broken between
+            // words rather than cut, up to three lines.
+            List<String> lines = Text.width(message) <= width - 2 ? List.of(message) : Text.wrap(message, width - 2);
+            for (String line : lines.subList(0, Math.min(3, lines.size()))) {
+                dock.add(" " + MESSAGE + line + Text.RESET);
+            }
         }
         String question = screen.lineBeforeInput();
         if (question != null && !Text.strip(question).isBlank() && !(ask instanceof Parser.Field)) {
@@ -234,15 +240,19 @@ public final class Frame {
         return Text.lit(Text.pad(line, width), BAR);
     }
 
-    /** The player, once there is one: name in their colour, and their credits once in a game. */
+    /**
+     * The player, once there is one: name in their colour, and their credits once in a game. And
+     * where this program is hosting, if it is: that is the address the others have to be given.
+     */
     private static String who() {
         MiniModel model = MiniModel.getInstance();
         PlayerDataView player = model.getClientPlayer();
+        String hosting = ClientBoot.hostedAt().map(address -> "  ·  " + I18n.get("host.hostingAt", address)).orElse("");
         if (player != null) {
-            return Text.BOLD + player.drawLineTui(0) + Text.RESET + "  " + I18n.get("tui.coins", player.getCoins());
+            return Text.BOLD + player.drawLineTui(0) + Text.RESET + "  " + I18n.get("tui.coins", player.getCoins()) + hosting;
         }
         String nickname = model.getNickname();
-        return nickname == null ? "" : Text.BOLD + nickname + Text.RESET;
+        return (nickname == null ? "" : Text.BOLD + nickname + Text.RESET) + hosting;
     }
 
     /** The options in as many columns as fit, filled top to bottom, or the line being typed. */

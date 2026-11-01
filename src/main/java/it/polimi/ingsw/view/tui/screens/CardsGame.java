@@ -105,7 +105,7 @@ public abstract class CardsGame implements TuiScreenView {
         }
 
         if (selected == options.size() - 1) {
-            return new ClosingProgram();
+            return ClosingProgram.leaving(this);
         }
 
         if (selected < 0 || selected >= options.size()) {

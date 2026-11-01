@@ -78,7 +78,7 @@ public abstract class Reward implements TuiScreenView {
         }
 
         if (selected == options.size() - 1) {
-            return new ClosingProgram();
+            return ClosingProgram.leaving(this);
         }
 
         return null;

@@ -3,6 +3,8 @@ package it.polimi.ingsw.view.tui.frame;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,6 +46,18 @@ class TextTest {
     void fit() {
         assertEquals("Prend…", Text.strip(Text.fit("Prendi una tessera", 6)));
         assertEquals("Prendi", Text.strip(Text.fit("Prendi", 6)));
+    }
+
+    @Test
+    @DisplayName("A sentence is broken between words, and no line is wider than asked")
+    void wrap() {
+        assertEquals(List.of("La partita gira su", "questa macchina."),
+                Text.wrap("La partita gira su questa macchina.", 20));
+        assertEquals(List.of("abcde", "fgh"), Text.wrap("abcdefgh", 5), "a word too long for a line is cut");
+        assertEquals(List.of(""), Text.wrap("", 10));
+        for (String line : Text.wrap("Gli altri giocatori scrivono questo indirizzo nella loro schermata", 12)) {
+            assertTrue(Text.width(line) <= 12, line);
+        }
     }
 
     @Test

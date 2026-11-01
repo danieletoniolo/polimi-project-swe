@@ -20,6 +20,7 @@ public enum TuiScreens {
     Validation,
     ChoosePosition,
     Connect,
+    ConfirmQuit,
     ModifyCrew,
     Ending
 }

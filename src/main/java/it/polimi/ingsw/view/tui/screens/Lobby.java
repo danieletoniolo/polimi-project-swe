@@ -89,7 +89,7 @@ public class Lobby implements TuiScreenView {
                 }
                 return new Menu();
             case 3:
-                return new ClosingProgram();
+                return ClosingProgram.leaving(this);
         }
 
         return this;
