@@ -57,7 +57,7 @@ public class PickCommands extends Building {
         }
 
         if (selected == 1) {
-            return new RowAndCol(1);
+            return new PickFromPile();
         }
 
         if (selected == 2) {

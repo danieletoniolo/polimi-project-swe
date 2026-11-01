@@ -29,6 +29,16 @@ public interface TuiScreenView {
      */
     Block body(int width, int height);
 
+    /**
+     * The same, for a screen whose drawing depends on what is being asked, like a cursor that
+     * sits on what it points at. Most screens do not care.
+     *
+     * @param ask what the frame is drawing at the bottom
+     */
+    default Block body(int width, int height, Parser.Ask ask) {
+        return body(width, height);
+    }
+
     /** The name in the title bar. */
     default String title() {
         return I18n.get(switch (getType()) {

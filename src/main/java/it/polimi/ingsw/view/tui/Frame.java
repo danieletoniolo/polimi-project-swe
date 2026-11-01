@@ -204,7 +204,7 @@ public final class Frame {
 
         // The title and a blank line above the body, a blank line between it and the dock.
         int bodyHeight = height - 3 - dock.size();
-        Block body = bodyHeight > 0 ? screen.body(width - 2, bodyHeight) : Block.EMPTY;
+        Block body = bodyHeight > 0 ? screen.body(width - 2, bodyHeight, ask) : Block.EMPTY;
         int neededHeight = body.height() + 3 + dock.size();
         if (bodyHeight <= 0 || body.height() > bodyHeight || body.width() > width - 2) {
             return tooSmall(width, height, Math.max(width, body.width() + 2), Math.max(height, neededHeight));

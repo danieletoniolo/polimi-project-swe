@@ -456,14 +456,11 @@ public class TuiManager implements Manager {
     @Override
     public void notifyPlacedTileToBoard(PlacedTileToBoard data) {
         if ((currentScreen.getType().equals(TuiScreens.Building) || currentScreen.getType().equals(TuiScreens.MainBuilding) || currentScreen.getType().equals(TuiScreens.WatchingBuilding))) {
+            // A tile back on the pile may start a new row of it. The frame lays the pile out
+            // again on every draw, so a redraw is all it takes; the screen and the command being
+            // chosen stay as they are.
             synchronized (stateLock) {
-                if (mm.getViewablePile().getViewableComponents().size() % mm.getViewablePile().getCols() == 1
-                        && !mm.getNickname().equals(data.nickname())) {
-                    currentScreen = new MainBuilding();
-                    parser.changeScreen();
-                } else {
-                    stateLock.notifyAll();
-                }
+                stateLock.notifyAll();
             }
         }
     }

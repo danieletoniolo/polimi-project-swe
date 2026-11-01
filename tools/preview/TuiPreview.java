@@ -13,6 +13,7 @@ import it.polimi.ingsw.view.tui.screens.OtherPlayer;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 import it.polimi.ingsw.view.tui.screens.ChoosePosition;
 import it.polimi.ingsw.view.tui.screens.buildingScreens.MainBuilding;
+import it.polimi.ingsw.view.tui.screens.buildingScreens.PickFromPile;
 import it.polimi.ingsw.view.tui.screens.crewScreens.MainCrew;
 import it.polimi.ingsw.view.tui.screens.gameScreens.NotClientTurnCards;
 import it.polimi.ingsw.view.tui.screens.lobbyScreens.Starting;
@@ -70,6 +71,7 @@ public class TuiPreview {
                 new Target("lobby", Lobby::new, TuiPreview::options),
                 new Target("starting", Starting::new, TuiPreview::options),
                 new Target("building", MainBuilding::new, TuiPreview::options),
+                new Target("pickFromPile", PickFromPile::new, _ -> new Parser.Cursor(14, 5)),
                 new Target("deck", () -> new Deck(MiniModel.getInstance().getDeckViews().getValue0()[0], 1), TuiPreview::options),
                 new Target("otherPlayer", () -> new OtherPlayer(MiniModel.getInstance().getOtherPlayers().getFirst(),
                         new MainBuilding()), TuiPreview::options),

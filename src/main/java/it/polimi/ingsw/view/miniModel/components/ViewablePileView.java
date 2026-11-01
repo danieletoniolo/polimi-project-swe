@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.miniModel.components;
 
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import it.polimi.ingsw.view.miniModel.Structure;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,15 +9,14 @@ import java.util.List;
 /**
  * Represents a viewable pile in the mini model, observable by MiniModelObservers.
  * Manages a collection of ComponentView objects and notifies observers on changes.
- * Provides a JavaFX node and controller for GUI representation.
+ * Provides a JavaFX node and controller for GUI representation. It does not draw itself as text:
+ * how many tiles fit on a row depends on the terminal, so the terminal interface lays it out.
  */
-public class ViewablePileView implements Structure, MiniModelObservable {
+public class ViewablePileView implements MiniModelObservable {
     /** List of components that can be viewed in the pile. */
     private final List<ComponentView> viewableComponents;
     /** List of observers registered to this pile. */
     private final List<MiniModelObserver> observers;
-    /** Number of columns for displaying components. */
-    private final int cols = 21;
 
     /**
      * Constructs an empty ViewablePileView.
@@ -88,73 +86,5 @@ public class ViewablePileView implements Structure, MiniModelObservable {
         return new ArrayList<>(viewableComponents);
     }
 
-    /**
-     * Returns the number of columns used to display the components.
-     * @return the number of columns
-     */
-    public int getCols() {
-        return cols;
-    }
-
-    /**
-     * Calculates the number of rows needed to draw all components in the pile.
-     * @return the number of rows to draw
-     */
-    public int getRowsToDraw() {
-        int rows = 1 + (viewableComponents.size() / cols) * ComponentView.getRowsToDraw();
-        if (viewableComponents.size() % cols != 0 || viewableComponents.isEmpty()) {
-            rows += ComponentView.getRowsToDraw();
-        }
-        return rows;
-    }
-
-    /**
-     * Draws a specific line of the pile for the text-based user interface (TUI).
-     * @param l the line number to draw
-     * @return a String representing the drawn line
-     */
-    @Override
-    public String drawLineTui(int l) {
-        StringBuilder line = new StringBuilder();
-
-        if (l == 0) {
-            line.append("   ");
-            for (int i = 0; i < cols; i++) {
-                line.append("  ").append((i + 1) / 10 == 0 ? " " + (i + 1) : (i + 1)).append("   ");
-            }
-            return line.toString();
-        }
-
-
-        l -= 1; // Adjust for header line
-        int h = l / ComponentView.getRowsToDraw();
-        int i = l % ComponentView.getRowsToDraw();
-
-        if (h < viewableComponents.size() / cols) {
-            if (i == 1) {
-                line.append(((h + 1) / 10 == 0 ? ((h + 1) + "  ") : (h + 1) + " "));
-            } else {
-                line.append("   ");
-            }
-            for (int k = 0; k < cols; k++) {
-                line.append(viewableComponents.get(h * cols + k).drawLineTui(i));
-            }
-            return line.toString();
-        }
-
-        if (viewableComponents.size() % cols != 0 || viewableComponents.isEmpty()) {
-            if (i == 1) {
-                line.append(((viewableComponents.size() / cols + 1) / 10 == 0 ? ((viewableComponents.size() / cols + 1) + "  ") : ((viewableComponents.size() / cols + 1) + " ")));
-            } else {
-                line.append("   ");
-            }
-            for (int k = 0; k < viewableComponents.size() % cols; k++) {
-                line.append(viewableComponents.get((viewableComponents.size() / cols) * cols + k).drawLineTui(i));
-            }
-            return line.toString();
-        }
-
-        return line.toString();
-    }
 }
 
