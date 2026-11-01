@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.utils;
 
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.effects.Starfield;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
@@ -55,5 +56,10 @@ public final class Backdrop {
         veil.prefWidthProperty().bind(root.widthProperty());
         veil.prefHeightProperty().bind(root.heightProperty());
         root.getChildren().add(0, veil);
+
+        // The menus are where people wait. Stars drifting past make it a place, not a picture.
+        if (MENU.equals(image)) {
+            Starfield.behind(root, 1);
+        }
     }
 }

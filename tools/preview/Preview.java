@@ -55,7 +55,12 @@ public class Preview {
      * @param full  a whole screen, drawn at the design size, rather than a piece at its own size
      * @param after something to do once it is on a stage — opening a panel over it, usually
      */
-    private record Target(String name, Supplier<Parent> build, boolean full, Consumer<StackPane> after) {
+    private record Target(String name, Supplier<Parent> build, boolean full, Consumer<StackPane> after,
+                          Consumer<StackPane> atShot) {
+        Target(String name, Supplier<Parent> build, boolean full, Consumer<StackPane> after) {
+            this(name, build, full, after, null);
+        }
+
         Target(String name, Supplier<Parent> build, boolean full) {
             this(name, build, full, null);
         }
@@ -94,6 +99,10 @@ public class Preview {
                 pane -> HostDialog.show(pane, _ -> { })));
         targets.add(new Target("connectionLost", () -> load("/fxml/screens/cardsGame.fxml"), true,
                 ConnectionLostDialog::show));
+        targets.add(new Target("starfield", () -> load("/fxml/screens/menu.fxml"), true, null, Effects::starfield));
+        targets.add(new Target("debris", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::debris));
+        targets.add(new Target("cannons", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::cannons));
+        targets.add(new Target("cardReveal", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::reveal));
 
         return targets;
     }
@@ -179,6 +188,11 @@ public class Preview {
                         root.resize(DESIGN_WIDTH, DESIGN_HEIGHT);
                         root.applyCss();
                         root.layout();
+                    }
+                    // An effect is over long before the screen has settled, so it is started here,
+                    // with everything laid out, and stepped on by hand to the moment worth seeing.
+                    if (target.atShot() != null && root instanceof StackPane pane) {
+                        target.atShot().accept(pane);
                     }
                     write(root.snapshot(new SnapshotParameters(), null), new File(out, target.name() + ".png"));
                     System.out.println("  reso    " + target.name());

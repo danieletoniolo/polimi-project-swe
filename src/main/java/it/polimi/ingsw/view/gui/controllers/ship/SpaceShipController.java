@@ -23,6 +23,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 
 /**
  * Controller class for managing the graphical user interface of the spaceship view.
@@ -396,6 +398,22 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
             }
         }
         return controllers;
+    }
+
+    /**
+     * Where a cell of the ship is on screen, empty or not. A tile that has just been destroyed has
+     * no node any more, but the place it was blown off still has a position.
+     *
+     * @param row the row, as the model numbers it
+     * @param col the column, as the model numbers it
+     * @return the cell's bounds in the scene
+     */
+    public Bounds cellBounds(int row, int col) {
+        int rowOffset = SpaceShipView.ROW_OFFSET;
+        int colOffset = spaceShipModel.getLevel() == LevelView.SECOND ? SpaceShipView.COL_OFFSET : SpaceShipView.COL_OFFSET + 1;
+        double w = shipGrid.getWidth() / GRID_COLS;
+        double h = shipGrid.getHeight() / GRID_ROWS;
+        return shipGrid.localToScene(new BoundingBox((col - colOffset) * w, (row - rowOffset) * h, w, h));
     }
 
     /**

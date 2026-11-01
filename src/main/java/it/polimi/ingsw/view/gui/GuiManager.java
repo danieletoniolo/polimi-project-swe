@@ -54,8 +54,19 @@ import java.util.Objects;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Screen;
 import javafx.scene.text.Font;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
+import javafx.scene.paint.Color;
+import javafx.util.Duration;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Animations;
+import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
+import it.polimi.ingsw.view.gui.effects.Particles;
+import it.polimi.ingsw.view.miniModel.components.CannonView;
+import it.polimi.ingsw.view.miniModel.components.ComponentView;
+import org.javatuples.Pair;
 
 /**
  * Main GUI manager class for the application.
@@ -604,6 +615,9 @@ public class GuiManager extends Application implements Manager {
             }
             // The guns won it, and it saved the whole table, so the whole table hears them.
             Sounds.play(Sound.CANNON);
+            if (mm.getNickname().equals(data.nickname())) {
+                Platform.runLater(this::fireCannons);
+            }
             message = I18n.get("combat.defeated", data.nickname());
         } else {
             if (mm.getNickname().equals(data.nickname())) {
@@ -864,8 +878,18 @@ public class GuiManager extends Application implements Manager {
         controller.react();
         own(data.nickname(), Sound.HIT);
         if (mm.getNickname() != null && mm.getNickname().equals(data.nickname())) {
-            // Tiles simply vanished before. The ship now takes the blow where it is felt.
-            Platform.runLater(() -> Animations.shake(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
+            // Tiles simply vanished before. The ship now takes the blow where it is felt, and
+            // comes apart where it was hit.
+            Platform.runLater(() -> {
+                Pair<Node, SpaceShipController> ship = Nodes.of(mm.getClientPlayer().getShip());
+                Particles.over(ship.getValue0()).ifPresent(layer -> {
+                    for (Pair<Integer, Integer> cell : data.destroyedComponents()) {
+                        Bounds where = layer.local(ship.getValue1().cellBounds(cell.getValue0(), cell.getValue1()));
+                        layer.debris(new Point2D(where.getCenterX(), where.getCenterY()), where.getWidth() / 100);
+                    }
+                });
+                Animations.shake(ship.getValue0());
+            });
         }
 
     }
@@ -1022,6 +1046,31 @@ public class GuiManager extends Application implements Manager {
      * @param nickname who the event is about
      * @param sound    what to play if that is us
      */
+    /**
+     * Every gun on this player's ship fires at the card it has just beaten, one after another.
+     */
+    private void fireCannons() {
+        CardView card = mm.getShuffledDeckView().getDeck().peek();
+        if (card == null) {
+            return;
+        }
+        Node target = Nodes.of(card).getValue0();
+        Particles.over(target).ifPresent(layer -> {
+            Point2D at = layer.centreOf(target);
+            int shot = 0;
+            for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
+                for (ComponentView component : row) {
+                    if (component instanceof CannonView && Nodes.of(component).getValue0().getScene() != null) {
+                        Point2D from = layer.centreOf(Nodes.of(component).getValue0());
+                        PauseTransition wait = new PauseTransition(Duration.millis(70 * shot++));
+                        wait.setOnFinished(_ -> layer.trail(from, at, Color.web("#FF6BF0")));
+                        wait.play();
+                    }
+                }
+            }
+        });
+    }
+
     private void own(String nickname, Sound sound) {
         if (mm.getNickname() != null && mm.getNickname().equals(nickname)) {
             Sounds.play(sound);

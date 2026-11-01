@@ -6,6 +6,7 @@ import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Assets;
+import it.polimi.ingsw.view.gui.effects.Particles;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -19,6 +20,7 @@ import javafx.scene.layout.StackPane;
 import java.net.URL;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import javafx.scene.paint.Color;
 
 /**
  * Controller class for managing card display and interactions in the GUI.
@@ -130,6 +132,12 @@ public class CardController implements MiniModelObserver, Initializable {
                 // react() runs on every model change, so only an actual change of face is a turn.
                 if (shown != null && !shown.equals(path)) {
                     Animations.flip(cardImage, () -> cardImage.setImage(img));
+                    // Turned face up, not face down: that is the moment the table looks at.
+                    if (!path.contains("covered")) {
+                        Animations.highlight(cardImage);
+                        Particles.over(cardImage).ifPresent(layer -> layer.sparkle(
+                                layer.local(cardImage.localToScene(cardImage.getBoundsInLocal())), Color.web("#FFD54A")));
+                    }
                 } else {
                     cardImage.setImage(img);
                 }
