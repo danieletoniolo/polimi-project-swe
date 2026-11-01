@@ -4,6 +4,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.geometry.Pos;
+import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.view.EventHandlerClient;
@@ -231,8 +232,14 @@ public class GuiManager extends Application implements Manager {
      */
     @Override
     public void notifyConnectionLost() {
-        this.navigateTo(GuiScene.MENU);
-        System.exit(1);
+        Platform.runLater(() -> {
+            if (root instanceof StackPane pane) {
+                ConnectionLostDialog.show(pane);
+            } else {
+                Platform.exit();
+                System.exit(1);
+            }
+        });
     }
 
     /**

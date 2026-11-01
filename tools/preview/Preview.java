@@ -1,5 +1,6 @@
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -91,6 +92,8 @@ public class Preview {
         targets.add(new Target("options", () -> load("/fxml/screens/menu.fxml"), true, Options::show));
         targets.add(new Target("host", () -> load("/fxml/screens/connect.fxml"), true,
                 pane -> HostDialog.show(pane, _ -> { })));
+        targets.add(new Target("connectionLost", () -> load("/fxml/screens/cardsGame.fxml"), true,
+                ConnectionLostDialog::show));
 
         return targets;
     }
