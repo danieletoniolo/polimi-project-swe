@@ -72,6 +72,13 @@ case "${COMMAND}" in
         OUT="${SCRIPT_DIR}/target/jpackage"
         rm -rf "${OUT}"
         mkdir -p "${OUT}"
+        # Each platform reads its own kind of icon; all three are made from the game's own by
+        # tools/icons/Icons.java. Without one, the installed game wore Java's mascot.
+        case "$(uname -s)" in
+            Darwin)               ICON="${SCRIPT_DIR}/packaging/icon.icns" ;;
+            MINGW*|MSYS*|CYGWIN*) ICON="${SCRIPT_DIR}/packaging/icon.ico" ;;
+            *)                    ICON="${SCRIPT_DIR}/packaging/icon.png" ;;
+        esac
         for app in Client Server; do
             echo "Packaging ${app}..."
             # The client gets a second launcher for the terminal interface. It is what the
@@ -99,6 +106,7 @@ case "${COMMAND}" in
                 --app-version 1.0 \
                 --dest "${OUT}" \
                 --java-options -Xmx512m \
+                --icon "${ICON}" \
                 ${EXTRA[@]+"${EXTRA[@]}"}
         done
         echo "App images in target/jpackage/"
