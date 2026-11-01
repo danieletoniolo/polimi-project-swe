@@ -4,6 +4,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
+import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -174,6 +175,21 @@ public abstract class CardView implements Structure, MiniModelObservable {
      */
     public static int getColsToDraw() {
         return 21;
+    }
+
+    /**
+     * Closes a line of the card on its right border, measured in columns: a short line is filled
+     * to the border, a long one is cut at it, so a longer translation cannot widen the card.
+     * Lines that already reach the border, like the top and the bottom, are left as they are.
+     *
+     * @param line the line as drawn so far, left border included
+     * @return the line, exactly as wide as the card
+     */
+    protected static String closeTui(String line) {
+        if (Text.width(line) == getColsToDraw()) {
+            return line;
+        }
+        return Text.pad(line, getColsToDraw() - 1) + "│";
     }
 
     /**

@@ -64,13 +64,7 @@ public class SmugglersView extends CardView{
             default -> "";
         });
 
-        while (line.toString().replaceAll("\033\\[[0-9;]*m", "").length() < getColsToDraw() - 1) {
-            line.append(" ");
-        }
-        if (line.toString().replaceAll("\033\\[[0-9;]*m", "").length() == getColsToDraw() - 1) {
-            line.append("│");
-        }
-        return line.toString();
+        return closeTui(line.toString());
     }
 
     /**
