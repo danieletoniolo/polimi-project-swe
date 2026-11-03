@@ -43,6 +43,8 @@ import it.polimi.ingsw.view.miniModel.cards.*;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.*;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -60,13 +62,29 @@ public class TuiManager implements Manager {
     private final MiniModel mm = MiniModel.getInstance();
 
     /**
+     * Screens put up only to show the screen on show again with fresher data — a new list of
+     * lobbies — and, for each, the screen it refreshes. Kept until the reading thread has decided
+     * where to go next.
+     */
+    private final Map<TuiScreenView, TuiScreenView> refreshOf = new IdentityHashMap<>();
+
+    /**
      * Constructs a TuiManager with the specified parser.
      * @param parser the input parser for user commands
      */
     public TuiManager(Parser parser) {
-        this.parser = parser;
+        this(parser, new LogIn());
+    }
 
-        currentScreen = new LogIn();
+    /**
+     * Starting from a screen other than the login.
+     *
+     * @param parser the input parser for user commands
+     * @param first the screen to start from
+     */
+    TuiManager(Parser parser, TuiScreenView first) {
+        this.parser = parser;
+        currentScreen = first;
         this.running = true;
     }
 
@@ -77,15 +95,9 @@ public class TuiManager implements Manager {
         //Reading inputs thread
         Thread parserThread = new Thread(() -> {
             while (running) {
-                try {
-                    currentScreen.readCommand(parser);
-                    currentScreen = currentScreen.setNewScreen();
-                } catch (ScreenChanged _) {}
-                synchronized (stateLock) {
-                    stateLock.notifyAll();
-                }
+                step();
             }
-        });
+        }, "tui-read");
 
         // Anything that asks for a redraw wakes the thread that draws, which holds the model
         // still while it reads it.
@@ -121,6 +133,55 @@ public class TuiManager implements Manager {
     }
 
     /**
+     * One question and its answer: the screen on show reads a command, and the screen that
+     * follows from it takes its place — unless something else took it first.
+     * <p>
+     * Answering often means waiting for the server, and while this thread waits an event can put
+     * up a screen of its own: a penalty to pay, the countdown, the next phase. The answer used to
+     * be written over it regardless, and the player never saw what the server had asked for.
+     */
+    void step() {
+        TuiScreenView asked;
+        synchronized (stateLock) {
+            asked = currentScreen;
+        }
+        try {
+            asked.readCommand(parser);
+            TuiScreenView next = asked.setNewScreen();
+            synchronized (stateLock) {
+                // A fresher copy of the screen being answered is still that screen: the answer
+                // takes it wherever the player chose. Anything else the server put up stays.
+                if (refreshOf.getOrDefault(currentScreen, currentScreen) == asked) {
+                    currentScreen = next;
+                }
+            }
+        } catch (ScreenChanged _) {
+            // Replaced from outside while it was being asked: the next step asks the new one.
+        }
+        synchronized (stateLock) {
+            refreshOf.clear();
+            stateLock.notifyAll();
+        }
+    }
+
+    /**
+     * Puts up a fresher copy of the screen on show: the same screen with newer data, not a
+     * change of screen. An answer on its way to another screen still goes there. Holds the lock.
+     */
+    private void refresh(TuiScreenView fresh) {
+        refreshOf.put(fresh, refreshOf.getOrDefault(currentScreen, currentScreen));
+        currentScreen = fresh;
+        parser.changeScreen();
+    }
+
+    /** The screen on show. */
+    TuiScreenView currentScreen() {
+        synchronized (stateLock) {
+            return currentScreen;
+        }
+    }
+
+    /**
      * Notifies that the nickname has been set.
      * @param data the nickname set event data
      */
@@ -145,10 +206,9 @@ public class TuiManager implements Manager {
      */
     @Override
     public void notifyLobbies() {
-        if (currentScreen.getType().equals(TuiScreens.Menu)) {
-            synchronized (stateLock) {
-                currentScreen = new Menu();
-                parser.changeScreen();
+        synchronized (stateLock) {
+            if (currentScreen.getType().equals(TuiScreens.Menu)) {
+                refresh(new Menu());
             }
         }
     }
@@ -159,11 +219,15 @@ public class TuiManager implements Manager {
      */
     @Override
     public void notifyCreatedLobby(LobbyCreated data) {
+        // Someone else's new lobby is news for whoever is looking at the list, and nobody else:
+        // it used to take a player waiting in a lobby of their own back to the list.
         if (!data.nickname().equals(mm.getNickname())) {
             synchronized (stateLock) {
-                currentScreen = new Menu();
-                currentScreen.setMessage(I18n.get("lobby.created", data.nickname()));
-                parser.changeScreen();
+                if (currentScreen.getType().equals(TuiScreens.Menu)) {
+                    Menu fresh = new Menu();
+                    fresh.setMessage(I18n.get("lobby.created", data.nickname()));
+                    refresh(fresh);
+                }
             }
         }
     }
@@ -176,8 +240,7 @@ public class TuiManager implements Manager {
     public void notifyLobbyJoined(LobbyJoined data) {
         if (currentScreen.getType() == TuiScreens.Menu) {
             synchronized (stateLock) {
-                currentScreen = new Menu();
-                parser.changeScreen();
+                refresh(new Menu());
             }
         }
         else if (currentScreen.getType() == TuiScreens.Lobby) {
@@ -197,8 +260,7 @@ public class TuiManager implements Manager {
         if (!data.nickname().equals(mm.getNickname()) && mm.getCurrentLobby() == null) {
             if (currentScreen.getType() == TuiScreens.Menu) {
                 synchronized (stateLock) {
-                    currentScreen = new Menu();
-                    parser.changeScreen();
+                    refresh(new Menu());
                 }
             }
 
@@ -221,8 +283,12 @@ public class TuiManager implements Manager {
     public void notifyLobbyRemoved(LobbyRemoved data) {
         if (mm.getCurrentLobby() == null) {
             synchronized (stateLock) {
-                currentScreen = new Menu();
-                parser.changeScreen();
+                if (currentScreen.getType() == TuiScreens.Menu) {
+                    refresh(new Menu());
+                } else {
+                    currentScreen = new Menu();
+                    parser.changeScreen();
+                }
             }
         }
     }
