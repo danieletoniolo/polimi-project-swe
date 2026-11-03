@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.tui.input;
 
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.Frame;
-import org.javatuples.Pair;
 import org.jline.keymap.BindingReader;
 import org.jline.keymap.KeyMap;
 import org.jline.terminal.Terminal;
@@ -196,11 +195,19 @@ public class Parser {
      * @return the index of the chosen one, or -1 if the player went back
      */
     public int pick(int count) {
+        return pick(count, 0);
+    }
+
+    /**
+     * The same, with the cursor starting on {@code start}: on a ship, the middle is nearer to
+     * everything than a corner.
+     */
+    public int pick(int count, int start) {
         forgetTypeAhead();
         if (count == 0) {
             return -1;
         }
-        int at = 0;
+        int at = Math.clamp(start, 0, count - 1);
         ask(new Cursor(count, at));
         while (true) {
             Key key = next();
@@ -261,28 +268,6 @@ public class Parser {
             }
             ask(new Field(prompt, text.toString(), error));
         }
-    }
-
-    /**
-     * Reads a pair of integers, typed as "row col".
-     *
-     * @param prompt what is being asked
-     * @return the row and the column
-     */
-    public Pair<Integer, Integer> getRowAndCol(String prompt) {
-        String input = readText(prompt, "", s -> {
-            String[] parts = s.trim().split("\\s+");
-            if (parts.length != 2) return false;
-            try {
-                Integer.parseInt(parts[0]);
-                Integer.parseInt(parts[1]);
-                return true;
-            } catch (NumberFormatException e) {
-                return false;
-            }
-        }, I18n.get("tui.invalidCoordinateFormat"));
-        String[] parts = input.trim().split("\\s+");
-        return new Pair<>(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
     }
 
     /**

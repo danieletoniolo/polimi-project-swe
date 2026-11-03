@@ -1,6 +1,5 @@
 package it.polimi.ingsw.view.tui.input;
 
-import org.javatuples.Pair;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,8 +84,9 @@ class ParserTest {
     void text() throws Exception {
         assertEquals("Daniele", answer(() -> parser.readNickname("nome"), "Dan\177\177aniele\r"));
 
-        Pair<Integer, Integer> cell = answer(() -> parser.getRowAndCol("riga colonna"), "ciao\r\177\177\177\1773 5\r");
-        assertEquals(new Pair<>(3, 5), cell, "the wrong answer is refused, the corrected one taken");
+        String digits = answer(() -> parser.readText("un numero", "", typed -> typed.matches("\\d+"), "solo cifre"),
+                "ciao\r\177\177\177\17735\r");
+        assertEquals("35", digits, "the wrong answer is refused, the corrected one taken");
     }
 
     @Test
@@ -94,6 +94,7 @@ class ParserTest {
     void cursor() throws Exception {
         Parser.cursorColumns(4);
         assertEquals(5, answer(() -> parser.pick(10), "\033[C\033[B\r"), "right one, down a row of four");
+        assertEquals(6, answer(() -> parser.pick(10, 5), "\033[C\r"), "starting where it was told");
         // Backspace, not Esc: a lone Esc is told from an arrow by waiting a moment for more, and
         // a terminal fed by a pipe never stops waiting. On a real one it takes a tenth of a second.
         assertEquals(-1, answer(() -> parser.pick(10), "\177"));

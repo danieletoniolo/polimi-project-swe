@@ -46,7 +46,7 @@ public class PutCommands extends Building {
 
         StatusEvent status;
         if (selected == 0) {
-            return new RowAndCol();
+            return new PlaceOnShip();
         }
 
         if (selected == 1) {

@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.view.tui.frame.Block;
 import it.polimi.ingsw.view.tui.frame.Text;
+import it.polimi.ingsw.view.tui.input.Parser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,31 @@ public final class Panels {
 
     public static Block ship(SpaceShipView ship) {
         return Block.drawn(ship.getRowsToDraw(), ship::drawLineTui);
+    }
+
+    /**
+     * A ship with one cell lit, the one a cursor is on.
+     *
+     * @param row the cell's row in the ship's grid, counted from 0
+     * @param col the cell's column in the ship's grid, counted from 0
+     */
+    public static Block ship(SpaceShipView ship, int row, int col) {
+        List<String> lines = new ArrayList<>(ship(ship).lines());
+        // One line of column numbers above the tiles, and the row number and two spaces before them.
+        int top = 1 + row * ComponentView.getRowsToDraw();
+        int left = 3 + col * tileWidth();
+        for (int i = 0; i < ComponentView.getRowsToDraw(); i++) {
+            lines.set(top + i, Text.litColumns(lines.get(top + i), left, left + tileWidth(), CURSOR));
+        }
+        return new Block(lines);
+    }
+
+    /** The cell a cursor index is on, in a ship's grid, or {@code null} if it is on none. */
+    public static int[] cell(SpaceShipView ship, Parser.Ask ask) {
+        if (!(ask instanceof Parser.Cursor cursor) || cursor.at() < 0) {
+            return null;
+        }
+        return new int[]{cursor.at() / ship.getCols(), cursor.at() % ship.getCols()};
     }
 
     /** Name, credits and strengths. */

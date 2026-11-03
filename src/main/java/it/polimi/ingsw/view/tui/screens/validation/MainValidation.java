@@ -74,7 +74,7 @@ public class MainValidation extends Validation {
 
         switch (selected) {
             case 0:
-                return new RowAndColValidation(this);
+                return new DestroyOnShip(this);
             case 1:
                 destroyStatics();
                 return new MainValidation();

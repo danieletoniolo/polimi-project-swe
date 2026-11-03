@@ -97,6 +97,19 @@ public final class Text {
         return pad(" ".repeat(free / 2) + ansi, width);
     }
 
+    /** Columns {@code from} to {@code to} of a line on a background, the rest left as it was. */
+    public static String litColumns(String ansi, int from, int to, String background) {
+        AttributedString line = AttributedString.fromAnsi(ansi);
+        int length = line.columnLength();
+        if (from >= length) {
+            return ansi;
+        }
+        int end = Math.min(to, length);
+        return line.columnSubSequence(0, from).toAnsi() + RESET
+                + lit(line.columnSubSequence(from, end).toAnsi(), background)
+                + line.columnSubSequence(end, length).toAnsi();
+    }
+
     /** Text on a background that survives the resets inside it. */
     public static String lit(String ansi, String background) {
         return background + ansi.replace(RESET, RESET + background) + RESET;
