@@ -110,6 +110,19 @@ class FrameTest {
     }
 
     @Test
+    @DisplayName("Short of room, the options go on one line and the spacing goes, before giving up")
+    void tight() {
+        // Twenty rows of body: too many for the roomy frame at 24, enough for the tight one.
+        List<String> frame = Frame.compose(new Stub(30, 20, "Comandi:"), OPTIONS, 80, 24).stream().map(Text::strip).toList();
+        assertExactly(Frame.compose(new Stub(30, 20, "Comandi:"), OPTIONS, 80, 24), 80, 24);
+        assertTrue(frame.stream().anyMatch(line -> line.contains("▸ Posa la tessera") && line.contains("2/4")),
+                "the chosen option, and where it is among them: " + frame);
+        assertTrue(frame.stream().noneMatch(line -> line.contains("Prendi una tessera")), "only the chosen one is shown");
+        assertTrue(frame.stream().noneMatch(line -> line.startsWith("──")), "no rule over the commands");
+        assertEquals(4, Frame.commandRows(), "one row per option: left and right have no column to jump to");
+    }
+
+    @Test
     @DisplayName("A line being typed shows what was typed, and why it was refused")
     void field() {
         Parser.Ask field = new Parser.Field("Scrivi il tuo nome:", "Danie", "Solo lettere e numeri");

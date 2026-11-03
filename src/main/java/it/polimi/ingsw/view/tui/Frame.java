@@ -184,15 +184,34 @@ public final class Frame {
         if (width < MIN_WIDTH || height < MIN_HEIGHT) {
             return tooSmall(width, height, MIN_WIDTH, MIN_HEIGHT);
         }
+        // Roomy first. When the screen does not fit, a tight frame: no rule over the commands,
+        // no blank lines, and the options on a single line, chosen with up and down.
+        Fit roomy = attempt(screen, ask, width, height, false);
+        if (roomy.lines() != null) {
+            return roomy.lines();
+        }
+        Fit tight = attempt(screen, ask, width, height, true);
+        if (tight.lines() != null) {
+            return tight.lines();
+        }
+        return tooSmall(width, height, Math.max(width, tight.width()), Math.max(height, tight.height()));
+    }
 
+    /** A frame that fits, or the size it would have needed. */
+    private record Fit(List<String> lines, int width, int height) {
+    }
+
+    private static Fit attempt(TuiScreenView screen, Parser.Ask ask, int width, int height, boolean tight) {
         List<String> dock = new ArrayList<>();
-        dock.add(Text.DIM + "─".repeat(width) + Text.RESET);
+        if (!tight) {
+            dock.add(Text.DIM + "─".repeat(width) + Text.RESET);
+        }
         String message = screen.message();
         if (message != null && !Text.strip(message).isBlank()) {
             // A message from the server can be longer than the terminal is wide: broken between
-            // words rather than cut, up to three lines.
+            // words rather than cut, up to three lines, or two when room is short.
             List<String> lines = Text.width(message) <= width - 2 ? List.of(message) : Text.wrap(message, width - 2);
-            for (String line : lines.subList(0, Math.min(3, lines.size()))) {
+            for (String line : lines.subList(0, Math.min(tight ? 2 : 3, lines.size()))) {
                 dock.add(" " + MESSAGE + line + Text.RESET);
             }
         }
@@ -200,7 +219,8 @@ public final class Frame {
         if (question != null && !Text.strip(question).isBlank() && !(ask instanceof Parser.Field)) {
             dock.add(" " + Text.BOLD + question + Text.RESET);
         }
-        for (String line : commands(ask, width - 2).lines()) {
+        Block commands = tight && ask instanceof Parser.Choice choice ? selector(choice, width - 2) : commands(ask, width - 2);
+        for (String line : commands.lines()) {
             dock.add(" " + line);
         }
         String hints = hints(ask);
@@ -208,17 +228,19 @@ public final class Frame {
             dock.add(" " + Text.DIM + hints + Text.RESET);
         }
 
-        // The title and a blank line above the body, a blank line between it and the dock.
-        int bodyHeight = height - 3 - dock.size();
+        // Roomy: the title and a blank line above the body, a blank line between it and the dock.
+        int chrome = tight ? 1 : 3;
+        int bodyHeight = height - chrome - dock.size();
         Block body = bodyHeight > 0 ? screen.body(width - 2, bodyHeight, ask) : Block.EMPTY;
-        int neededHeight = body.height() + 3 + dock.size();
         if (bodyHeight <= 0 || body.height() > bodyHeight || body.width() > width - 2) {
-            return tooSmall(width, height, Math.max(width, body.width() + 2), Math.max(height, neededHeight));
+            return new Fit(null, body.width() + 2, body.height() + chrome + dock.size());
         }
 
         List<String> lines = new ArrayList<>();
         lines.add(titleBar(screen.title(), width));
-        lines.add("");
+        if (!tight) {
+            lines.add("");
+        }
         lines.addAll(body.indent(1).lines());
         while (lines.size() < height - dock.size()) {
             lines.add("");
@@ -229,7 +251,23 @@ public final class Frame {
         for (String line : lines) {
             fitted.add(Text.pad(line, width));
         }
-        return fitted;
+        return new Fit(fitted, width, height);
+    }
+
+    /**
+     * The options on one line: the one chosen, and how far through them it is. Up and down move
+     * through them; left and right have no columns to jump between.
+     */
+    private static Block selector(Parser.Choice choice, int width) {
+        List<String> options = choice.options();
+        if (options.isEmpty()) {
+            commandRows = 1;
+            return Block.EMPTY;
+        }
+        commandRows = options.size();
+        String counter = Text.DIM + "  " + (choice.selected() + 1) + "/" + options.size() + Text.RESET;
+        String option = Text.fit("▸ " + Text.BOLD + options.get(choice.selected()), Math.max(4, width - Text.width(counter)));
+        return Block.of(Text.lit(option, SELECTED) + counter);
     }
 
     private static String titleBar(String title, int width) {

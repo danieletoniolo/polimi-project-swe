@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.tui.screens;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
+import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.logIn.LogInView;
@@ -70,6 +71,30 @@ public final class Panels {
         return new Block(bold);
     }
 
+    /** Name, credits and strengths on one line, for when there is no room for them beside the ship. */
+    public static String playerLine(PlayerDataView player) {
+        StringBuilder line = new StringBuilder(Text.BOLD + player.drawLineTui(0) + Text.RESET);
+        for (int i = 1; i < player.getRowsToDraw(); i++) {
+            line.append(Text.DIM).append("  ·  ").append(Text.RESET).append(player.drawLineTui(i));
+        }
+        return line.toString();
+    }
+
+    /** A card on one line: what is written on it, row after row, without the frame round it. */
+    public static String cardLine(CardView card) {
+        if (card == null) {
+            return "";
+        }
+        List<String> parts = new ArrayList<>();
+        for (int i = 0; i < CardView.getRowsToDraw(); i++) {
+            String row = card.drawLineTui(i).replaceAll("[│╭╮╰╯─]", "").trim();
+            if (!Text.strip(row).isBlank()) {
+                parts.add(row);
+            }
+        }
+        return String.join(Text.DIM + "  ·  " + Text.RESET, parts);
+    }
+
     /** The reserved or discarded tiles beside a ship. */
     public static Block reserved(SpaceShipView ship) {
         return Block.drawn(ship.getDiscardReservedPile().getRowsToDraw(), ship.getDiscardReservedPile()::drawLineTui);
@@ -110,7 +135,8 @@ public final class Panels {
         return first(width, height,
                 Block.row(GAP, drawn, Block.column(1, info, reserved)),
                 Block.column(1, drawn, Block.row(GAP, info, reserved)),
-                Block.column(1, drawn, info, reserved));
+                Block.column(1, drawn, info, reserved),
+                Block.column(0, Block.of(Text.fit(playerLine(player), Math.max(drawn.width(), Math.min(width, 120)))), drawn));
     }
 
     /** The name of the game in big letters, or in small ones when the big ones do not fit. */

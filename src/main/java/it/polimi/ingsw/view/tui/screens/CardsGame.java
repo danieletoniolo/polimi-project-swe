@@ -130,7 +130,9 @@ public abstract class CardsGame implements TuiScreenView {
                 Block.row(Panels.GAP, ship, side, Block.column(1, board, deck)),
                 Block.column(1, Block.row(Panels.GAP, board, deck), Block.row(Panels.GAP, ship, side)),
                 Block.row(Panels.GAP, ship, Block.column(1, deck, side)),
-                Block.row(Panels.GAP, ship, deck));
+                Block.row(Panels.GAP, ship, deck),
+                // Narrower than a ship and a card side by side: the card says what it says on one line.
+                Block.column(0, Block.of(Text.fit(Panels.cardLine(shuffledDeckView.getDeck().peek()), width)), ship));
     }
 
     /** Whose turn it is goes in the title bar, where it is seen first and takes no rows. */

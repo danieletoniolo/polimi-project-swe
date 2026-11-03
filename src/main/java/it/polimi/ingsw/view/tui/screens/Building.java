@@ -108,11 +108,19 @@ public abstract class Building implements TuiScreenView {
                 Block.row(Panels.GAP, ship, side, decks),
                 Block.row(Panels.GAP, ship, Block.column(1, side, decks)),
                 Block.row(Panels.GAP, ship, Block.column(1, side, decksLine)),
-                Block.column(1, ship, Block.row(Panels.GAP, side, decksLine)));
+                Block.column(1, ship, Block.row(Panels.GAP, side, decksLine)),
+                Block.row(Panels.GAP, ship, side));
+
+        List<ComponentView> tiles = MiniModel.getInstance().getViewablePile().getViewableComponents();
+        // Short of room, the clock and the pile share one line over the ship; the tiles of the
+        // pile are a command away, and so are the decks.
+        if (height - main.height() < 4) {
+            String summary = status() + Text.DIM + "  ·  " + Text.RESET + I18n.get("tui.pileCount", tiles.size());
+            return Block.column(0, Block.of(Text.fit(summary, width)), main);
+        }
 
         // The pile gets the rows left over: all of it if there is room, a few rows if not.
         Block status = Block.of(status());
-        List<ComponentView> tiles = MiniModel.getInstance().getViewablePile().getViewableComponents();
         int allRows = Panels.tileRows(tiles.size(), width);
         int room = (height - main.height() - status.height() - 3) / ComponentView.getRowsToDraw();
         int rows = Math.min(allRows, room);
