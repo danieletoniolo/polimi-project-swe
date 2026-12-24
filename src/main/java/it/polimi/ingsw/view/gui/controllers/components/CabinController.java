@@ -6,7 +6,6 @@ import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
@@ -96,8 +95,8 @@ public class CabinController extends ComponentController implements Initializabl
                     default -> HUMAN;
                 };
                 boolean alone = cabin.getCrewNumber() == 1;
-                Sockets.fill(cabinPane, componentImage, Collections.nCopies(cabin.getCrewNumber(), crew),
-                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.46 : 0.38, 0);
+                Sockets.fill(cabinPane, componentImage, Sockets.WINDOW, false, Collections.nCopies(cabin.getCrewNumber(), crew),
+                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.62 : 0.50, 0);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -112,14 +111,7 @@ public class CabinController extends ComponentController implements Initializabl
      * of a specific crew member.
      */
     public void setOpacity() {
-        Platform.runLater(() -> {
-            for (Node node : cabinPane.getChildren()) {
-                if (node.getOpacity() == 1.0) {
-                    node.setOpacity(0.5);
-                    break;
-                }
-            }
-        });
+        Platform.runLater(() -> Sockets.spendOne(cabinPane));
     }
 
     /**
@@ -128,10 +120,6 @@ public class CabinController extends ComponentController implements Initializabl
      * to their normal visual state.
      */
     public void removeOpacity() {
-        Platform.runLater(() -> {
-            for (Node node : cabinPane.getChildren()) {
-                node.setOpacity(1.0);
-            }
-        });
+        Platform.runLater(() -> Sockets.unspend(cabinPane));
     }
 }

@@ -7,7 +7,6 @@ import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
@@ -99,7 +98,8 @@ public class BatteryController extends ComponentController implements Initializa
                     cells.add(SPENT);
                 }
                 // Laid out as printed and then turned with the tile, since a cell has a direction.
-                Sockets.fill(batteryPane, componentImage, cells, Sockets.cells(battery.getMaximumBatteries()), 0.46, 0);
+                int most = battery.getMaximumBatteries();
+                Sockets.fill(batteryPane, componentImage, Sockets.bay(most), false, cells, Sockets.cells(most), 0.60, 0);
                 batteryPane.setRotate(battery.getClockWise() * 90);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
@@ -117,14 +117,7 @@ public class BatteryController extends ComponentController implements Initializa
      * found with full opacity (1.0).
      */
     public void setOpacity() {
-        Platform.runLater(() -> {
-            for (Node node : batteryPane.getChildren()) {
-                if (node.getOpacity() == 1.0) {
-                    node.setOpacity(0.5);
-                    break;
-                }
-            }
-        });
+        Platform.runLater(() -> Sockets.spendOne(batteryPane));
     }
 
     /**
@@ -133,10 +126,6 @@ public class BatteryController extends ComponentController implements Initializa
      * typically when energy is restored or the component is reset.
      */
     public void removeOpacity() {
-        Platform.runLater(() -> {
-            for (Node node : batteryPane.getChildren()) {
-                node.setOpacity(1.0);
-            }
-        });
+        Platform.runLater(() -> Sockets.unspend(batteryPane));
     }
 }

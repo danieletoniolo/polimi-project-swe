@@ -9,13 +9,15 @@ import java.io.File;
  *
  * They were a flat square, a line icon and a gem from an icon site, on top of painted machinery.
  * These are drawn the way the machinery is: an ink outline, one light from the upper left, a hot
- * highlight and a coloured shade.
+ * highlight and a coloured shade. Being drawn alike they would also disappear into it, so each is
+ * cut out like a sticker, with a pale rim outside the ink.
  *
  *   java tools/art/Tokens.java src/main/resources/image/misc
  */
 public class Tokens {
     private static final int SIZE = 192, OVER = 4;
     private static final Color INK = new Color(0x120C1C);
+    private static final Color RIM = new Color(0xF2F6FF);
 
     private interface Drawing {
         void on(Graphics2D g);
@@ -24,10 +26,10 @@ public class Tokens {
     public static void main(String[] args) throws Exception {
         File out = new File(args[0]);
         out.mkdirs();
-        save(out, "redCargo", g -> crate(g, 0xF0392B, true));
+        save(out, "redCargo", g -> crate(g, 0xFF3A2C, true));
         save(out, "yellowCargo", g -> crate(g, 0xF6B91C, false));
-        save(out, "greenCargo", g -> crate(g, 0x35B442, false));
-        save(out, "blueCargo", g -> crate(g, 0x2F86E8, false));
+        save(out, "greenCargo", g -> crate(g, 0x34CC3C, false));
+        save(out, "blueCargo", g -> crate(g, 0x2394FF, false));
         save(out, "human", Tokens::human);
         save(out, "purpleAlien", g -> alien(g, 0xC23BD0, true));
         save(out, "brownAlien", g -> alien(g, 0xC98438, false));
@@ -45,6 +47,10 @@ public class Tokens {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.scale(SIZE * OVER / 100.0, SIZE * OVER / 100.0);
+        // The rim takes a little room outside the figure.
+        g.translate(50, 50);
+        g.scale(0.94, 0.94);
+        g.translate(-50, -50);
         drawing.on(g);
         g.dispose();
         BufferedImage half = big;
@@ -85,11 +91,10 @@ public class Tokens {
 
     /** A cargo container seen from a little above, corners bound in metal. */
     private static void crate(Graphics2D g, int c, boolean hazard) {
-        Color lit = mix(c, 0xFFFFFF, 0.42), mid = mix(c, 0xFFFFFF, 0.05), low = mix(c, 0x1A0530, 0.40), dark = mix(c, 0x120028, 0.62);
-        g.setColor(INK);
-        g.setStroke(new BasicStroke(9, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Color lit = mix(c, 0xFFFFFF, 0.50), mid = mix(c, 0xFFFFFF, 0.16), low = mix(c, 0x1A0530, 0.18), dark = mix(c, 0x120028, 0.48);
         Path2D hull = poly(10, 32, 28, 12, 92, 12, 92, 72, 74, 92, 10, 92);
-        g.draw(hull);
+        halo(g, hull);
+        g.setColor(INK);
         g.fill(hull);
         Path2D top = poly(10, 32, 28, 12, 92, 12, 74, 32), side = poly(74, 32, 92, 12, 92, 72, 74, 92);
         g.setPaint(new GradientPaint(20, 12, mix(c, 0xFFFFFF, 0.72), 80, 34, lit));
@@ -104,7 +109,7 @@ public class Tokens {
         g.setPaint(new GradientPaint(18, 40, dark, 40, 84, mid));
         g.fill(panel);
         RoundRectangle2D face = new RoundRectangle2D.Double(20.5, 42.5, 45, 41, 4, 4);
-        g.setPaint(new GradientPaint(20, 42, mix(c, 0xFFFFFF, 0.18), 60, 84, mix(c, 0x1A0530, 0.22)));
+        g.setPaint(new GradientPaint(20, 42, mix(c, 0xFFFFFF, 0.38), 60, 84, mix(c, 0x1A0530, 0.06)));
         g.fill(face);
         if (hazard) {
             Shape clip = g.getClip();
@@ -138,7 +143,7 @@ public class Tokens {
 
     /** A trucker: big helmet, small suit, gold visor. */
     private static void human(Graphics2D g) {
-        halo(g, new Ellipse2D.Double(20, 6, 60, 56), new RoundRectangle2D.Double(22, 54, 56, 40, 26, 26));
+        halo(g, new Ellipse2D.Double(20, 6, 60, 56), new RoundRectangle2D.Double(17, 62, 66, 28, 14, 14), new RoundRectangle2D.Double(26, 54, 48, 41, 24, 24));
         Paint suit = new GradientPaint(30, 54, Color.WHITE, 66, 96, new Color(0x93A3C6));
         inked(g, new RoundRectangle2D.Double(17, 62, 17, 28, 14, 14), suit, 3.4f);
         inked(g, new RoundRectangle2D.Double(66, 62, 17, 28, 14, 14), new GradientPaint(66, 60, new Color(0xD4DCEF), 84, 92, new Color(0x7887AC)), 3.4f);
@@ -177,8 +182,10 @@ public class Tokens {
             head = new RoundRectangle2D.Double(17, 26, 66, 42, 40, 40);
         }
         Shape body = new RoundRectangle2D.Double(26, 58, 48, 37, 24, 24);
-        halo(g, head, body);
-        if (!gunner) {
+        if (gunner) {
+            halo(g, head, body);
+        } else {
+            halo(g, head, body, new Ellipse2D.Double(17, 4, 22, 22), new Ellipse2D.Double(61, 4, 22, 22));
             for (int s = -1; s <= 1; s += 2) {
                 Path2D stalk = poly(50 + s * 12, 34, 50 + s * 20, 14, 50 + s * 27, 14, 50 + s * 22, 36);
                 g.setColor(INK);
@@ -217,23 +224,34 @@ public class Tokens {
         g.fill(gunner ? new Ellipse2D.Double(30, 11, 16, 9) : new Ellipse2D.Double(26, 31, 20, 7));
     }
 
-    /** One cell of a battery. Spent, it is the same cell with nothing in it. */
+    /** One cell of a battery, as tall as the bay it stands in. Spent, it is glass with nothing in it. */
     private static void charge(Graphics2D g, boolean full) {
-        Shape can = new RoundRectangle2D.Double(24, 14, 52, 80, 18, 18);
-        halo(g, can, new RoundRectangle2D.Double(38, 5, 24, 14, 6, 6));
-        inked(g, new RoundRectangle2D.Double(38, 5, 24, 14, 6, 6), new GradientPaint(38, 5, new Color(0xF0F4FF), 62, 18, new Color(0x7D88A8)), 3.2f);
-        Color a = full ? new Color(0xC9FF9A) : new Color(0x4A5170), b = full ? new Color(0x35D22F) : new Color(0x282D46), c = full ? new Color(0x0B6B1D) : new Color(0x161A2C);
-        inked(g, can, new LinearGradientPaint(24, 0, 76, 0, new float[]{0, 0.3f, 1}, new Color[]{b, a, c}), 3.6f);
-        Paint cap = new LinearGradientPaint(24, 0, 76, 0, new float[]{0, 0.3f, 1}, full
-                ? new Color[]{new Color(0xF0890F), new Color(0xFFD071), new Color(0x9A4A05)}
-                : new Color[]{new Color(0x59607C), new Color(0x8A91AD), new Color(0x2E334B)});
-        inked(g, new RoundRectangle2D.Double(24, 14, 52, 17, 14, 14), cap, 3f);
-        inked(g, new RoundRectangle2D.Double(24, 78, 52, 16, 14, 14), cap, 3f);
+        Shape can = new RoundRectangle2D.Double(31, 11, 38, 84, 16, 16), tip = new RoundRectangle2D.Double(41, 3, 18, 12, 5, 5);
         if (full) {
-            inked(g, poly(56, 34, 36, 57, 48, 57, 43, 76, 65, 51, 52, 51), new GradientPaint(40, 34, Color.WHITE, 60, 76, new Color(0xFFF07A)), 2.4f);
+            halo(g, can, tip);
+        } else {
+            g.setColor(INK);
+            g.setStroke(new BasicStroke(8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(can);
+            g.draw(tip);
         }
-        g.setColor(new Color(255, 255, 255, full ? 150 : 50));
-        g.fill(new RoundRectangle2D.Double(33, 20, 6, 68, 6, 6));
+        inked(g, tip, new GradientPaint(41, 3, new Color(full ? 0xF0F4FF : 0x8A91AD), 59, 15, new Color(full ? 0x7D88A8 : 0x3A4060)), 3f);
+        inked(g, can, new LinearGradientPaint(31, 0, 69, 0, new float[]{0, 0.32f, 1}, full
+                ? new Color[]{new Color(0x5BF03E), new Color(0xE6FFC2), new Color(0x1FA82C)}
+                : new Color[]{new Color(0x1B2038), new Color(0x333A58), new Color(0x0E1122)}), 3.4f);
+        Paint cap = new LinearGradientPaint(31, 0, 69, 0, new float[]{0, 0.32f, 1}, full
+                ? new Color[]{new Color(0xFF9A1C), new Color(0xFFDD8A), new Color(0xB55A08)}
+                : new Color[]{new Color(0x4A5170), new Color(0x7780A0), new Color(0x272C44)});
+        inked(g, new RoundRectangle2D.Double(31, 11, 38, 14, 12, 12), cap, 2.8f);
+        inked(g, new RoundRectangle2D.Double(31, 82, 38, 13, 12, 12), cap, 2.8f);
+        Shape bolt = poly(55, 29, 36, 56, 47, 56, 43, 79, 64, 49, 52, 49);
+        if (full) {
+            inked(g, bolt, new GradientPaint(40, 29, Color.WHITE, 60, 79, new Color(0xFFF07A)), 3f);
+        } else {
+            g.setColor(new Color(0x59628A));
+            g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(bolt);
+        }
     }
 
     /** Galactic credits. */
@@ -255,14 +273,14 @@ public class Tokens {
 
     /** The cannon the tiles carry, boiled down to its spike. */
     private static void firepower(Graphics2D g) {
-        Shape spike = poly(50, 6, 66, 60, 34, 60), base = new RoundRectangle2D.Double(20, 56, 60, 37, 16, 16);
-        halo(g, spike, base);
+        Shape spike = poly(50, 8, 66, 60, 34, 60), base = new RoundRectangle2D.Double(20, 56, 60, 37, 16, 16), tip = new Ellipse2D.Double(43, 4, 14, 14);
+        halo(g, spike, base, tip);
         inked(g, spike, new GradientPaint(38, 10, new Color(0xFF9BF2), 64, 60, new Color(0xB01596)), 3.4f);
         g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(INK);
         g.draw(new Line2D.Double(41, 38, 57, 30));
         g.draw(new Line2D.Double(37, 53, 61, 43));
-        inked(g, new Ellipse2D.Double(43, 2, 14, 14), new Color(0xFFD23A), 3f);
+        inked(g, tip, new Color(0xFFD23A), 3f);
         inked(g, base, new GradientPaint(24, 56, new Color(0xE05BD8), 76, 93, new Color(0x6A1070)), 3.4f);
         inked(g, new RoundRectangle2D.Double(33, 65, 34, 15, 9, 9), new GradientPaint(33, 65, new Color(0xF4F7FF), 66, 80, new Color(0x7D88A8)), 2.6f);
     }
@@ -281,10 +299,12 @@ public class Tokens {
         inked(g, neck, new GradientPaint(32, 7, new Color(0xF4F7FF), 68, 29, new Color(0x7D88A8)), 3.4f);
     }
 
-    /** The ink runs thicker around the whole figure than inside it. */
+    /** The ink runs thicker around the whole figure than inside it, and the pale rim is outside the ink. */
     private static void halo(Graphics2D g, Shape... parts) {
-        g.setColor(INK);
-        g.setStroke(new BasicStroke(8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (Shape part : parts) g.draw(part);
+        for (int rim = 0; rim < 2; rim++) {
+            g.setColor(rim == 0 ? RIM : INK);
+            g.setStroke(new BasicStroke(rim == 0 ? 13 : 8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            for (Shape part : parts) g.draw(part);
+        }
     }
 }

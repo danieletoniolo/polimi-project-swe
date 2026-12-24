@@ -103,8 +103,8 @@ public class StorageController extends ComponentController implements Initializa
                         .filter(Objects::nonNull)
                         .map(StorageController::crate)
                         .toList();
-                Sockets.fill(storagePane, componentImage, goods, Sockets.holds(storage.getCapacity()),
-                        storage.getCapacity() == 1 ? 0.44 : 0.36, storage.getClockWise());
+                Sockets.fill(storagePane, componentImage, Sockets.HOLD, true, goods, Sockets.holds(storage.getCapacity()),
+                        storage.getCapacity() == 1 ? 0.54 : 0.45, storage.getClockWise());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
