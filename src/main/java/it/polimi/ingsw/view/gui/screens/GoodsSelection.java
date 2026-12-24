@@ -229,6 +229,7 @@ class GoodsSelection {
             for (GoodView good : storage.getGoods()) {
                 if (good != null) {
                     CheckBox goodCheck = new CheckBox(good.toString());
+                    goodCheck.setUserData(good);
                     goods.getChildren().add(goodCheck);
                 }
             }
@@ -244,13 +245,9 @@ class GoodsSelection {
             confirmButton.getStyleClass().add("gt-button-confirm");
             confirmButton.setOnMouseClicked(_ -> {
                 storageID = storage.getID();
-                int i = 0;
                 for (Node node : goods.getChildren()) {
-                    if (node instanceof CheckBox check) {
-                        if (check.isSelected()) {
-                            goodsToLeave.add(i);
-                        }
-                        i++;
+                    if (node instanceof CheckBox check && check.isSelected()) {
+                        goodsToLeave.add(((GoodView) check.getUserData()).getValue());
                     }
                 }
             });
