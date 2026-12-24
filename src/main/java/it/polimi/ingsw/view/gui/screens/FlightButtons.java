@@ -227,7 +227,10 @@ final class FlightButtons {
         if (action == null) {
             endTurn.run();
         } else {
-            Requests.send(action, endTurn, screen::error);
+            Requests.send(action, () -> {
+                screen.usePower();
+                endTurn.run();
+            }, screen::error);
         }
     }
 
@@ -250,7 +253,10 @@ final class FlightButtons {
             List<Integer> batteries = new ArrayList<>(screen.batteries.ids().isEmpty() ? List.of(-1) : screen.batteries.ids());
             Requests.send(
                     () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), batteries)),
-                    screen.thenEndTurn(this::putTheShipBack),
+                    () -> {
+                        screen.usePower();
+                        screen.thenEndTurn(this::putTheShipBack).run();
+                    },
                     screen::error);
         }));
     }

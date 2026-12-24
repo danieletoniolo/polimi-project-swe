@@ -30,6 +30,9 @@ public final class Starfield extends Canvas {
     /** How far the nearest stars go when the pointer crosses the whole window. */
     private static final double LEAN = 90;
 
+    /** How long a rush lasts, in seconds. */
+    private static final double RUSH = 1.7;
+
     /** Which way the ship under the player is going. */
     public enum Heading {
         ADRIFT,
@@ -37,6 +40,9 @@ public final class Starfield extends Canvas {
     }
 
     private static Starfield shared;
+
+    /** Seconds left of going faster than usual. */
+    private double rushing;
 
     private Heading heading = Heading.ADRIFT;
     private double leanX;
@@ -61,11 +67,18 @@ public final class Starfield extends Canvas {
             rate[i] = 0.6 + random.nextDouble() * 1.6;
         }
 
-        long born = System.nanoTime();
         AnimationTimer timer = new AnimationTimer() {
+            private long last = System.nanoTime();
+            private double seconds;
+
             @Override
             public void handle(long now) {
-                drawAt((now - born) / 1e9);
+                double passed = (now - last) / 1e9;
+                last = now;
+                rushing = Math.max(0, rushing - passed);
+                // Time itself goes faster, and the stars with it.
+                seconds += passed * (1 + 9 * hurry());
+                drawAt(seconds);
             }
         };
         sceneProperty().addListener((_, _, scene) -> {
@@ -115,6 +128,18 @@ public final class Starfield extends Canvas {
         leanY = y;
     }
 
+    /** Sends the stars past faster for a moment, as when a ship opens up its engines. */
+    public static void rush() {
+        if (shared != null) {
+            shared.rushing = RUSH;
+        }
+    }
+
+    /** How much faster than usual, from nothing to one: it builds up and dies down. */
+    private double hurry() {
+        return Math.sin(Math.PI * rushing / RUSH);
+    }
+
     /** The sky as it is that many seconds after it was made. */
     public void drawAt(double seconds) {
         GraphicsContext g = getGraphicsContext2D();
@@ -141,7 +166,7 @@ public final class Starfield extends Canvas {
             g.setGlobalAlpha((0.45 + 0.5 * depth[i]) * twinkle);
             g.setFill(colour);
             // At speed a star is a streak, and the longer the nearer.
-            double streak = heading == Heading.UP ? 26 * depth[i] * depth[i] * scale : 0;
+            double streak = heading == Heading.UP ? (26 * depth[i] * depth[i] + 150 * depth[i] * hurry()) * scale : 0;
             g.fillRoundRect(px - size / 2, py - size / 2 - streak, size, size + streak, size, size);
         }
         g.setGlobalAlpha(1);

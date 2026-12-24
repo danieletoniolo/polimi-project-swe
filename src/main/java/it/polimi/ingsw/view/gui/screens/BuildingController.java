@@ -381,7 +381,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
 
             try {
                 Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
-                mine.getValue1().setFlying(false);
                 ship.getChildren().setAll(mine.getValue0());
                 handComponent.getChildren().setAll(Nodes.of(mm.getClientPlayer().getHand()).getValue0());
                 pile.getChildren().setAll(Nodes.of(mm.getViewablePile()).getValue0());

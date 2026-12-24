@@ -96,22 +96,25 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     final MiniModel mm = MiniModel.getInstance();
 
     /** Double cannons to fire, picked once each. */
-    final ShipSelection cannons = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_CANNON, Color.PURPLE);
+    final ShipSelection cannons = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_CANNON, Color.PURPLE).onChange(this::showPower);
 
     /** Double engines to light, picked once each. */
-    final ShipSelection engines = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_ENGINE, Color.YELLOW);
+    final ShipSelection engines = ShipSelection.once(part -> part.getType() == ComponentTypeView.DOUBLE_ENGINE, Color.YELLOW).onChange(this::showPower);
 
     /** Batteries to spend, picked once per charge; each pick dims one of the tile's charges. */
     final ShipSelection batteries = new ShipSelection(part -> part.getType() == ComponentTypeView.BATTERY, Color.GREEN,
             part -> ((BatteryView) part).getNumberOfBatteries(),
             part -> ((BatteryController) Nodes.of(part).getValue1()).setOpacity(),
-            part -> ((BatteryController) Nodes.of(part).getValue1()).removeOpacity());
+            part -> ((BatteryController) Nodes.of(part).getValue1()).removeOpacity()).onChange(this::showPower);
 
     /** Crew to give up, picked once per crew member aboard each cabin. */
     final ShipSelection cabins = new ShipSelection(part -> part.getType() == ComponentTypeView.CABIN, Color.BLUE,
             part -> ((CabinView) part).getCrewNumber(),
             part -> ((CabinController) Nodes.of(part).getValue1()).setOpacity(),
             part -> ((CabinController) Nodes.of(part).getValue1()).removeOpacity());
+
+    /** What is switched on aboard. */
+    private final ShipSystems systems = new ShipSystems(this);
 
     /** The buttons for each thing the player can be asked to do. */
     private final FlightButtons buttons = new FlightButtons(this);
@@ -197,13 +200,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
                 clientSpaceShip.getChildren().clear();
                 Pair<Node, SpaceShipController> ship = Nodes.of(mm.getClientPlayer().getShip());
-                ship.getValue1().setFlying(true);
                 clientSpaceShip.getChildren().add(ship.getValue0());
 
                 board.getChildren().clear();
                 board.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
 
                 currentCard.getChildren().setAll(Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0());
+                showPower();
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -261,6 +264,15 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     static public void actionCannon() {
         actionState = ActionState.SELECT_CANNONS;
+    }
+
+    /**
+     * Keeps the tile the server named with a hit.
+     *
+     * @param tile where it lands, or the cannon that can stop it; nothing if it does no harm
+     */
+    static public void hitNames(Integer tile) {
+        ShipSystems.hitNames(tile);
     }
 
     /**
@@ -411,6 +423,16 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         fadeOut.setToValue(0);
         fadeOut.setOnFinished(_ -> pane.setVisible(false));
         fadeOut.play();
+    }
+
+    /** What is running on the ship follows what the card asks for and what has been picked. */
+    private void showPower() {
+        systems.update(actionState);
+    }
+
+    /** What was switched on has been accepted by the server, and is used. */
+    void usePower() {
+        systems.release(actionState);
     }
 
     /**

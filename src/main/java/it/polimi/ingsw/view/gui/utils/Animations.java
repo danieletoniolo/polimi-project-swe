@@ -50,6 +50,9 @@ public final class Animations {
     /** How long the ship rocks when it is struck. */
     public static final Duration SHAKE = Duration.millis(60);
 
+    /** The whole of a leap ahead, from the push to being back in the middle of the screen. */
+    public static final Duration SURGE = Duration.millis(1700);
+
     /** How long a glow lingers when it is someone's turn. */
     public static final Duration HIGHLIGHT = Duration.millis(450);
 
@@ -182,6 +185,19 @@ public final class Animations {
                 new KeyValue(node.scaleXProperty(), 1, Interpolator.EASE_OUT),
                 new KeyValue(node.scaleYProperty(), 1, Interpolator.EASE_OUT),
                 new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_OUT))).play();
+    }
+
+    /**
+     * A ship whose engines have just been opened up: it settles back, leaps ahead, and is caught up with.
+     *
+     * @param node the ship
+     */
+    public static void surge(Node node) {
+        double rest = node.getTranslateY();
+        new Timeline(
+                new KeyFrame(SURGE.multiply(0.15), new KeyValue(node.translateYProperty(), rest + 7, Interpolator.EASE_BOTH)),
+                new KeyFrame(SURGE.multiply(0.45), new KeyValue(node.translateYProperty(), rest - 34, Interpolator.EASE_OUT)),
+                new KeyFrame(SURGE, new KeyValue(node.translateYProperty(), rest, Interpolator.EASE_BOTH))).play();
     }
 
     /**

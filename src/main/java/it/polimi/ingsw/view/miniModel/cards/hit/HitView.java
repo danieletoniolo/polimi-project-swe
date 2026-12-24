@@ -20,6 +20,20 @@ public class HitView {
     }
 
     /**
+     * @return what is coming
+     */
+    public HitTypeView getType() {
+        return type;
+    }
+
+    /**
+     * @return the side it is coming from
+     */
+    public HitDirectionView getDirection() {
+        return direction;
+    }
+
+    /**
      * Draws the hit representation for text-based user interface.
      *
      * @return a string representation of the hit combining type and direction

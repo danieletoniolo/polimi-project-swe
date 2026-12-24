@@ -109,7 +109,6 @@ public class CrewController implements MiniModelObserver, Initializable {
                 }
 
                 Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
-                mine.getValue1().setFlying(false);
                 ship.getChildren().setAll(mine.getValue0());
 
                 manifest.getChildren().clear();

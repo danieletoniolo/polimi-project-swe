@@ -7,7 +7,8 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.Nodes;
-import it.polimi.ingsw.view.gui.effects.Exhaust;
+import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.gui.effects.ShipPower;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -22,10 +23,14 @@ import javafx.scene.layout.*;
 
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Map;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
+import javafx.geometry.Rectangle2D;
 
 /**
  * Controller class for managing the graphical user interface of the spaceship view.
@@ -66,8 +71,8 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      */
     @FXML GridPane reserveLostGrid;
 
-    /** The fire behind the engines, once the ship is under way. */
-    private final Exhaust exhaust = new Exhaust();
+    /** What the ship has switched on. */
+    private ShipPower power;
 
     /**
      * The SpaceShipView model associated with this controller.
@@ -210,13 +215,11 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
         shipGroup.translateXProperty().bind(centerXBinding);
         shipGroup.translateYProperty().bind(centerYBinding);
 
+        power = new ShipPower(shipGroup, shipGrid);
         DoubleBinding scaled = scaleFactorBinding;
         Runnable follow = () -> {
             double s = scaled.get();
-            exhaust.setWidth(ORIGINAL_IMAGE_WIDTH * s);
-            // Room below the hull for the flames of the last row.
-            exhaust.setHeight((ORIGINAL_IMAGE_HEIGHT + 120) * s);
-            exhaust.place(ORIGINAL_GRID_X * s, ORIGINAL_GRID_Y * s, ORIGINAL_GRID_WIDTH / GRID_COLS * s);
+            power.place(ORIGINAL_GRID_X * s, ORIGINAL_GRID_Y * s, ORIGINAL_GRID_WIDTH / GRID_COLS * s, GRID_COLS, GRID_ROWS);
         };
         scaled.addListener((_, _, _) -> follow.run());
         follow.run();
@@ -353,8 +356,6 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                     }
                 }
 
-                exhaust.light(spaceShipModel, rowOffset, colOffset);
-
                 ArrayList<ComponentView> reservedDiscardedList = spaceShipModel.getDiscardReservedPile().getReserved();
                 int size = reservedDiscardedList.size();
                 if (size > 0 && reservedDiscardedList.get(size - 1) != null) {
@@ -443,14 +444,34 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
     }
 
     /**
-     * Lights the engines, or puts them out.
+     * Switches modules on, and off all those not named.
      *
-     * @param flying whether the ship is under way
+     * @param wanted how strongly each should run, from nothing to one
+     * @return what they run on, to let it go
      */
-    public void setFlying(boolean flying) {
-        shipGroup.getChildren().remove(exhaust);
-        if (flying) {
-            shipGroup.getChildren().add(shipGroup.getChildren().indexOf(shipGrid), exhaust);
+    public ShipPower power(Map<ComponentView, Double> wanted) {
+        int firstCol = spaceShipModel.getLevel() == LevelView.SECOND ? 0 : 1;
+        Map<ComponentView, Point2D> places = new IdentityHashMap<>();
+        double minX = GRID_COLS, minY = GRID_ROWS, maxX = 0, maxY = 0;
+        ComponentView[][] tiles = spaceShipModel.getSpaceShip();
+        for (int row = 0; row < tiles.length; row++) {
+            for (int col = 0; col < tiles[row].length; col++) {
+                if (tiles[row][col] != null && tiles[row][col].getType() != ComponentTypeView.GENERIC) {
+                    // The model keeps only the part of the grid a ship can use, and already starts there.
+                    places.put(tiles[row][col], new Point2D(col - firstCol, row));
+                    minX = Math.min(minX, col - firstCol);
+                    maxX = Math.max(maxX, col - firstCol + 1);
+                    minY = Math.min(minY, row);
+                    maxY = Math.max(maxY, row + 1);
+                }
+            }
         }
+        power.want(wanted, places, new Rectangle2D(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY)));
+        return power;
+    }
+
+    /** What is running aboard. */
+    public ShipPower currentPower() {
+        return power;
     }
 }

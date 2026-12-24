@@ -32,17 +32,12 @@ import it.polimi.ingsw.utils.I18n;
 import javafx.application.Platform;
 import javafx.scene.layout.StackPane;
 import java.util.Objects;
-import javafx.animation.PauseTransition;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
-import javafx.scene.paint.Color;
-import javafx.util.Duration;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.gui.effects.Particles;
-import it.polimi.ingsw.view.miniModel.components.CannonView;
-import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import org.javatuples.Pair;
 
 /**
@@ -441,10 +436,13 @@ public class GuiEvents implements Manager {
             if (mm.getNickname().equals(data.nickname())) {
                 CardsGameController.actionAccept();
             }
-            // The guns won it, and it saved the whole table, so the whole table hears them.
-            Sounds.play(Sound.CANNON);
+            // The guns won it, and it saved the whole table, so the whole table hears them. Whoever
+            // fired them has already heard them go off: what is left to hear is the hit.
             if (mm.getNickname().equals(data.nickname())) {
-                Platform.runLater(this::fireCannons);
+                Sounds.play(Sound.HIT);
+                Platform.runLater(this::hitCard);
+            } else {
+                Sounds.play(Sound.CANNON);
             }
             message = I18n.get("combat.defeated", data.nickname());
         } else {
@@ -619,6 +617,9 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyCanProtect(CanProtect data) {
+        if (data.nickname().equals(mm.getNickname())) {
+            CardsGameController.hitNames(data.canProtect().getValue0());
+        }
         window.react();
         if (data.nickname().equals(mm.getNickname())) {
             String message = rollDice;
@@ -823,10 +824,8 @@ public class GuiEvents implements Manager {
      * @param nickname who the event is about
      * @param sound    what to play if that is us
      */
-    /**
-     * Every gun on this player's ship fires at the card it has just beaten, one after another.
-     */
-    private void fireCannons() {
+    /** The enemy on the card takes what the cannons sent. */
+    private void hitCard() {
         CardView card = mm.getShuffledDeckView().getDeck().peek();
         if (card == null) {
             return;
@@ -834,17 +833,10 @@ public class GuiEvents implements Manager {
         Node target = Nodes.of(card).getValue0();
         Particles.over(target).ifPresent(layer -> {
             Point2D at = layer.centreOf(target);
-            int shot = 0;
-            for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-                for (ComponentView component : row) {
-                    if (component instanceof CannonView && Nodes.of(component).getValue0().getScene() != null) {
-                        Point2D from = layer.centreOf(Nodes.of(component).getValue0());
-                        PauseTransition wait = new PauseTransition(Duration.millis(70 * shot++));
-                        wait.setOnFinished(_ -> layer.trail(from, at, Color.web("#FF6BF0")));
-                        wait.play();
-                    }
-                }
-            }
+            layer.debris(at, 1.6);
+            layer.debris(at.add(-52, 34), 1);
+            layer.debris(at.add(58, -28), 1);
+            Animations.shake(target);
         });
     }
 

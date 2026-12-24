@@ -30,6 +30,12 @@ public enum Sound {
     /** A cannon fired. */
     CANNON("cannon.wav"),
 
+    /** The engines pushed as far as they go. */
+    ENGINES("engines.wav"),
+
+    /** A shield coming up. */
+    SHIELD("shield.wav"),
+
     /** The server refused what was asked. */
     REFUSED("refused.wav"),
 

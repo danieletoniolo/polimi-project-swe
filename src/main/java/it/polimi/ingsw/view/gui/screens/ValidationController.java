@@ -108,7 +108,6 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
                 board.getChildren().setAll(Nodes.of(mm.getBoardView()).getValue0());
                 Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
-                mine.getValue1().setFlying(false);
                 clientShip.getChildren().setAll(mine.getValue0());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every

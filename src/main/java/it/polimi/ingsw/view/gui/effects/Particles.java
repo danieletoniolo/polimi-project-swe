@@ -100,6 +100,11 @@ public final class Particles extends Canvas {
         return root.sceneToLocal(scene.getCenterX(), scene.getCenterY());
     }
 
+    /** A point of the scene, in this layer's coordinates. */
+    public Point2D local(Point2D scene) {
+        return root.sceneToLocal(scene);
+    }
+
     /** A box in the scene, in this layer's coordinates. */
     public Bounds local(Bounds scene) {
         return root.sceneToLocal(scene);

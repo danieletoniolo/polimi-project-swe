@@ -4,6 +4,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Represents a view for the Meteor Swarm card in the mini model.
@@ -64,6 +65,13 @@ public class MeteorSwarmView extends CardView {
      */
     public List<HitView> getHits() {
         return hits;
+    }
+
+    /**
+     * @return the meteor the dice are about to be rolled for, or were just rolled for, if there is one left
+     */
+    public Optional<HitView> getComing() {
+        return currentHit < hits.size() ? Optional.of(hits.get(currentHit)) : Optional.empty();
     }
 
     /**

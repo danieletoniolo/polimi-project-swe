@@ -148,6 +148,15 @@ EFFECTS = {
                                   tone(659, 659, 130, "square", 0.3, release=0.45),
                                   tone(784, 784, 130, "square", 0.3, release=0.45),
                                   tone(1047, 1047, 300, "square", 0.32, release=0.7)), 0.28),
+
+    # The engines opened up: a roar that swells and runs out.
+    "engines": lambda: level(mix(noise(1300, 0.8, attack=0.12, release=0.75, colour=0.93),
+                                 tone(48, 92, 1300, "saw", 0.28, attack=0.15, release=0.7)), 0.30),
+
+    # A shield coming up: a hum with a shimmer over it.
+    "shield": lambda: level(mix(tone(180, 300, 700, "sine", 0.45, attack=0.08, release=0.7),
+                                tone(720, 1210, 700, "sine", 0.16, attack=0.2, release=0.7),
+                                noise(160, 0.12, attack=0.02, release=0.9, colour=0.4)), 0.24),
 }
 
 

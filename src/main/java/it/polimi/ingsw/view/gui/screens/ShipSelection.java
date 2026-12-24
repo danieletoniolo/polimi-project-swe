@@ -40,7 +40,9 @@ final class ShipSelection {
     private final Consumer<ComponentView> unmark;
 
     private final List<Integer> ids = new ArrayList<>();
+    private final List<ComponentView> order = new ArrayList<>();
     private final Map<ComponentView, Integer> picks = new IdentityHashMap<>();
+    private Runnable onChange = () -> { };
     private boolean offered;
 
     /**
@@ -59,16 +61,25 @@ final class ShipSelection {
         this.unmark = unmark;
     }
 
-    /** A gun or an engine: picked once, and faded once picked. */
+    /** A gun or an engine: picked once. The picks show as what they are: switched on. */
     static ShipSelection once(Predicate<ComponentView> eligible, Color light) {
-        return new ShipSelection(eligible, light, _ -> 1,
-                part -> Nodes.of(part).getValue0().setOpacity(0.5),
-                part -> Nodes.of(part).getValue0().setOpacity(1.0));
+        return new ShipSelection(eligible, light, _ -> 1, _ -> { }, _ -> { });
+    }
+
+    /** What to do whenever something is picked or let off. */
+    ShipSelection onChange(Runnable onChange) {
+        this.onChange = onChange;
+        return this;
     }
 
     /** The IDs picked, one entry per pick, in the order they were picked. */
     List<Integer> ids() {
         return Collections.unmodifiableList(ids);
+    }
+
+    /** The parts picked, in the order they were picked. */
+    List<ComponentView> picked() {
+        return Collections.unmodifiableList(order);
     }
 
     /** Lights the parts that can still be picked and lets them be clicked. */
@@ -100,10 +111,12 @@ final class ShipSelection {
             unmark.accept(part);
         }
         picks.clear();
+        order.clear();
         ids.clear();
         if (offered) {
             offer();
         }
+        onChange.run();
     }
 
     /** Forgets the picks and puts every part back as it was: no light, no click, no mark. */
@@ -118,6 +131,9 @@ final class ShipSelection {
             return;
         }
         picks.put(part, already + 1);
+        if (already == 0) {
+            order.add(part);
+        }
         ids.add(part.getID());
         mark.accept(part);
         if (already + 1 >= capacity.applyAsInt(part)) {
@@ -126,9 +142,15 @@ final class ShipSelection {
             node.setOnMouseClicked(null);
             node.setEffect(null);
         }
+        onChange.run();
     }
 
     private List<ComponentView> parts() {
+        return parts(eligible);
+    }
+
+    /** The parts of the player's ship that are of a kind. */
+    static List<ComponentView> parts(Predicate<ComponentView> eligible) {
         List<ComponentView> parts = new ArrayList<>();
         for (ComponentView[] row : MiniModel.getInstance().getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView part : row) {
