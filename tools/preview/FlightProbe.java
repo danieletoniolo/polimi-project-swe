@@ -13,9 +13,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import javafx.stage.Popup;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
-import javafx.stage.Window;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -134,6 +133,8 @@ public class FlightProbe {
     private static void open(Runnable state) throws Exception {
         fx(() -> {
             if (stage != null) {
+                // An empty screen first, or the animations of the last one go on behind this.
+                stage.getScene().setRoot(new Pane());
                 stage.close();
             }
             Nodes.clear();
@@ -184,8 +185,8 @@ public class FlightProbe {
 
     private static List<String> buttons() {
         List<String> labels = new ArrayList<>();
-        for (Node node : root.lookupAll(".gt-button")) {
-            if (node instanceof Button button && button.isVisible()) {
+        for (Node node : root.lookupAll(".button")) {
+            if (node instanceof Button button && button.isVisible() && !button.getStyleClass().contains("gt-gear")) {
                 labels.add(button.getText());
             }
         }
@@ -193,7 +194,7 @@ public class FlightProbe {
     }
 
     private static Object press(String label) {
-        for (Node node : root.lookupAll(".gt-button")) {
+        for (Node node : root.lookupAll(".button")) {
             if (node instanceof Button button && label.equals(button.getText())) {
                 click(button);
                 return null;
@@ -247,15 +248,20 @@ public class FlightProbe {
     /** How many messages have popped up since the last time this was asked. */
     private static int toasts() {
         int fresh = 0;
-        for (Window window : Window.getWindows()) {
-            if (window instanceof Popup && window.isShowing() && SEEN.add(window)) {
+        for (Node toast : root.lookupAll(".gt-toast-info")) {
+            if (SEEN.add(toast)) {
+                fresh++;
+            }
+        }
+        for (Node toast : root.lookupAll(".gt-toast-error")) {
+            if (SEEN.add(toast)) {
                 fresh++;
             }
         }
         return fresh;
     }
 
-    private static final java.util.Set<Window> SEEN = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private static final java.util.Set<Node> SEEN = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     /** The IDs chosen so far, wherever the screen keeps them. */
     @SuppressWarnings("unchecked")

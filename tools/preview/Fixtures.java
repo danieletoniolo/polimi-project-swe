@@ -9,14 +9,6 @@ import it.polimi.ingsw.view.miniModel.cards.SlaversView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
-import it.polimi.ingsw.view.miniModel.components.BatteryView;
-import it.polimi.ingsw.view.miniModel.components.CabinView;
-import it.polimi.ingsw.view.miniModel.components.CannonView;
-import it.polimi.ingsw.view.miniModel.components.ComponentView;
-import it.polimi.ingsw.view.miniModel.components.ConnectorsView;
-import it.polimi.ingsw.view.miniModel.components.EngineView;
-import it.polimi.ingsw.view.miniModel.components.ShieldView;
-import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
@@ -33,17 +25,11 @@ import java.util.List;
  * titles and backdrops over empty panes, and the building screen did not load at all. A screen
  * shot with no ship, no board and no cards in it says nothing about whether the screen works.
  *
- * None of this is a game anybody could play. It only has to be the shape of one.
+ * The ships are legal and the tiles are real; the rest only has to be the shape of a game.
  */
 final class Fixtures {
-    /** Where a tile may sit on a second-level hull, give or take. */
-    private static final int[][] HULL = {
-            {5, 5}, {5, 6}, {5, 7}, {6, 4}, {6, 5}, {6, 6}, {6, 7}, {6, 8},
-            {7, 4}, {7, 5}, {7, 6}, {7, 7}, {8, 4}, {8, 8}
-    };
-
-    /** Four open sides, which is the connector every tile here pretends to have. */
-    private static final int[] OPEN = {1, 1, 1, 1};
+    /** Everything on the table comes out of one box, so no tile is in two places. */
+    private static final Shipyard YARD = new Shipyard();
 
     private Fixtures() {
     }
@@ -99,12 +85,11 @@ final class Fixtures {
             board.getDecksView().getValue1()[i] = true;
         }
 
-        // Tiles to pick from, and one in hand. Spread across the artwork, or the shot shows
-        // fourteen copies of the same picture and says nothing about the screen.
+        // Tiles to pick from, and one in hand.
         for (int i = 0; i < 14; i++) {
-            mm.getViewablePile().addComponent(tile(11 * i + 3));
+            mm.getViewablePile().addComponent(YARD.draw());
         }
-        client.setHand(tile(142));
+        client.setHand(YARD.draw());
 
         mm.getLobbiesView().add(new LobbyView("Primo giro", 2, 4, LevelView.LEARNING));
         mm.getLobbiesView().add(new LobbyView("La seconda rotta", 0, 4, LevelView.SECOND));
@@ -121,7 +106,7 @@ final class Fixtures {
     /** A player with a ship that has something on it. */
     private static PlayerDataView player(String name, MarkerView colour, int coins) {
         SpaceShipView ship = new SpaceShipView(LevelView.SECOND);
-        build(ship);
+        YARD.build(ship, 152 + colour.getValue(), colour.getValue() + 3);
         PlayerDataView player = new PlayerDataView(name, colour, ship);
         player.setCoins(coins);
         player.setCannonsStrength(4);
@@ -129,53 +114,6 @@ final class Fixtures {
         player.setEnginesStrength(3);
         player.setMaxPotentialEnginesStrength(5);
         return player;
-    }
-
-    /** Puts a plausible spread of tiles on a hull: cabins, engines, guns, storage, batteries. */
-    private static void build(SpaceShipView ship) {
-        for (int i = 0; i < HULL.length; i++) {
-            int row = HULL[i][0];
-            int col = HULL[i][1];
-            // The id picks the artwork, so they are spread out for the same reason.
-            int artwork = 7 * i + 5;
-            ComponentView component = switch (i % 6) {
-                case 0 -> cabin(artwork);
-                case 1 -> battery(artwork);
-                case 2 -> storage(artwork);
-                // The second of each is double: those are the ones the flight lets you choose.
-                case 3 -> new CannonView(artwork, OPEN, 0, i < 6 ? 1 : 2);
-                case 4 -> new EngineView(artwork, OPEN, 0, i < 6 ? 1 : 2);
-                default -> new ShieldView(artwork, OPEN, 0, new boolean[]{true, true, false, false});
-            };
-            ship.placeComponent(component, row, col);
-        }
-    }
-
-    /** A battery with two of its three charges left. */
-    private static BatteryView battery(int id) {
-        BatteryView battery = new BatteryView(id, OPEN, 0, 3);
-        battery.setNumberOfBatteries(2);
-        return battery;
-    }
-
-    private static CabinView cabin(int id) {
-        CabinView cabin = new CabinView(id, OPEN, 0);
-        cabin.setCrewNumber(2);
-        return cabin;
-    }
-
-    private static StorageView storage(int id) {
-        StorageView storage = new StorageView(id, OPEN, 0, false, 3);
-        storage.addGood(GoodView.RED);
-        storage.addGood(GoodView.GREEN);
-        return storage;
-    }
-
-    /** A tile for the pile. Any id from 0 to 155 has artwork behind it. */
-    private static ComponentView tile(int id) {
-        ComponentView component = new ConnectorsView(id, OPEN, 0);
-        component.setCovered(false);
-        return component;
     }
 
     /** One card face up and two behind it. */

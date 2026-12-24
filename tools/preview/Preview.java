@@ -2,12 +2,19 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
+import javafx.scene.control.Button;
+import it.polimi.ingsw.view.miniModel.good.GoodView;
+import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
+import it.polimi.ingsw.view.gui.controllers.misc.CratePicker;
+import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -89,14 +96,25 @@ public class Preview {
         targets.add(new Target("board", () -> wrap(Nodes.of(mm.getBoardView()).getValue0()), false));
         targets.add(new Target("marker", () -> wrap(Nodes.of(it.polimi.ingsw.view.miniModel.player.MarkerView.RED)), false));
 
-        // These two have no model: they are shown with whatever text the game passes them.
-        targets.add(new Target("messageInfo", () -> load("/fxml/misc/messageInfo.fxml"), false));
-        targets.add(new Target("messageError", () -> load("/fxml/misc/messageError.fxml"), false));
+        // What the game says, in the two ways it says it.
+        targets.add(new Target("messageInfo", () -> wrap(MessageController.toast("Vittorio ha lanciato i dadi", false)), false));
+        targets.add(new Target("messageError", () -> wrap(MessageController.toast("Quella tessera non si può mettere lì", true)), false));
 
         // Panels that exist only in code, opened over a screen.
         targets.add(new Target("options", () -> load("/fxml/screens/menu.fxml"), true, Options::show));
         targets.add(new Target("host", () -> load("/fxml/screens/connect.fxml"), true,
                 pane -> HostDialog.show(pane, _ -> { })));
+        targets.add(new Target("newGame", () -> load("/fxml/screens/menu.fxml"), true,
+                pane -> ((Button) pane.lookup("#createLobbyButton")).fire()));
+        targets.add(new Target("positions", () -> load("/fxml/screens/validation.fxml"), true,
+                pane -> StartPositions.ask(pane, _ -> { })));
+        targets.add(new Target("crates", () -> load("/fxml/screens/cardsGame.fxml"), true,
+                pane -> Dialogs.show(pane, Dialogs.panel(620, new CratePicker(List.of(GoodView.values()))), true)));
+        targets.add(new Target("cabin", () -> load("/fxml/screens/crew.fxml"), true, pane -> Platform.runLater(() ->
+                mm.getClientPlayer().getShip().getMapCabins().values().stream().findFirst().ifPresent(cabin -> {
+                    cabin.setCrewNumber(0);
+                    Nodes.of(cabin).getValue0().getOnMouseClicked().handle(null);
+                }))));
         targets.add(new Target("connectionLost", () -> load("/fxml/screens/cardsGame.fxml"), true,
                 ConnectionLostDialog::show));
         targets.add(new Target("starfield", () -> load("/fxml/screens/menu.fxml"), true, null, Effects::starfield));
@@ -117,7 +135,9 @@ public class Preview {
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
             try {
-                Font.loadFont(Preview.class.getResourceAsStream("/font/Anton-Regular.ttf"), 12);
+                for (String face : List.of("Anton-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
+                    Font.loadFont(Preview.class.getResourceAsStream("/font/" + face + ".ttf"), 12);
+                }
                 Fixtures.populate();
                 next(out, targets(), 0, done);
             } catch (Throwable t) {
@@ -194,7 +214,12 @@ public class Preview {
                     if (target.atShot() != null && root instanceof StackPane pane) {
                         target.atShot().accept(pane);
                     }
-                    write(root.snapshot(new SnapshotParameters(), null), new File(out, target.name() + ".png"));
+                    SnapshotParameters frame = new SnapshotParameters();
+                    if (target.full()) {
+                        // The sky is larger than the window it is seen through.
+                        frame.setViewport(new Rectangle2D(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT));
+                    }
+                    write(root.snapshot(frame, null), new File(out, target.name() + ".png"));
                     System.out.println("  reso    " + target.name());
                 } catch (Throwable t) {
                     System.out.println("  fallito " + target.name() + " — " + t);
