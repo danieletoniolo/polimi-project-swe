@@ -5,6 +5,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
+import javafx.scene.transform.Scale;
 import javafx.stage.Window;
 
 /**
@@ -27,36 +28,33 @@ public final class Scaling {
     }
 
     /**
-     * A listener that scales {@code scaled} so the design canvas fits inside {@code parent},
-     * keeping its proportions.
-     *
-     * @param parent the container whose size to follow
-     * @param scaled the node to scale, usually the screen's whole content
-     * @return the listener, to attach to the parent's width and height
-     */
-    public static ChangeListener<Number> fitToParent(Region parent, Node scaled) {
-        return (_, _, _) -> {
-            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
-                return;
-            }
-            double scale = Math.min(parent.getWidth() / DESIGN_WIDTH, parent.getHeight() / DESIGN_HEIGHT);
-            scaled.setScaleX(scale);
-            scaled.setScaleY(scale);
-        };
-    }
-
-    /**
-     * Makes a screen's contents follow the window, now and whenever it changes.
+     * Makes a screen's contents follow the window, now and whenever it changes: as large as fits,
+     * keeping its proportions, in the middle.
      * <p>
      * Five screens carried this same block: the two listeners, and then the dance of waiting for a
      * scene and then for a window, because a screen is built before it has either and the first
      * fit would otherwise be computed against a size of zero.
+     * <p>
+     * It is the design canvas that goes in the middle, not whatever the contents happen to cover:
+     * a flame that reaches below the bottom edge used to push the whole screen up.
      *
      * @param parent the screen's root
      * @param scaled the group holding everything drawn against the design canvas
      */
     public static void attach(Region parent, Node scaled) {
-        ChangeListener<Number> fit = fitToParent(parent, scaled);
+        Scale scale = new Scale(1, 1);
+        scaled.getTransforms().add(scale);
+        scaled.setManaged(false);
+        ChangeListener<Number> fit = (_, _, _) -> {
+            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) {
+                return;
+            }
+            double by = Math.min(parent.getWidth() / DESIGN_WIDTH, parent.getHeight() / DESIGN_HEIGHT);
+            scale.setX(by);
+            scale.setY(by);
+            scaled.setLayoutX((parent.getWidth() - DESIGN_WIDTH * by) / 2);
+            scaled.setLayoutY((parent.getHeight() - DESIGN_HEIGHT * by) / 2);
+        };
         parent.widthProperty().addListener(fit);
         parent.heightProperty().addListener(fit);
 
