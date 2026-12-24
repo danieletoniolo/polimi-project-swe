@@ -4,6 +4,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import javafx.scene.control.Button;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
@@ -96,8 +97,7 @@ public class Preview {
         targets.add(new Target("lobbyBox", () -> wrap(Nodes.of(mm.getLobbiesView().getFirst())), false));
         targets.add(new Target("viewablePile", () -> wrap(Nodes.of(mm.getViewablePile()).getValue0()), false));
         targets.add(new Target("ship", () -> wrap(Nodes.of(mm.getClientPlayer().getShip()).getValue0()), false));
-        targets.add(new Target("board", () -> wrap(Nodes.of(mm.getBoardView()).getValue0()), false));
-        targets.add(new Target("marker", () -> wrap(Nodes.of(it.polimi.ingsw.view.miniModel.player.MarkerView.RED)), false));
+        targets.add(new Target("routes", Routes::all, false));
 
         // What the game says, in the two ways it says it.
         targets.add(new Target("messageInfo", () -> wrap(MessageController.toast("Vittorio ha lanciato i dadi", false)), false));
@@ -122,17 +122,17 @@ public class Preview {
                 ConnectionLostDialog::show));
         targets.add(new Target("starfield", () -> load("/fxml/screens/menu.fxml"), true, null, Effects::starfield));
         targets.add(new Target("debris", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::debris));
-        targets.add(new Target("engines", () -> flight(CardsGameController::actionEngine), true, null,
+        targets.add(new Target("engines", () -> flight(Fixtures.space(), CardsGameController::actionEngine), true, null,
                 Effects.power("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, 1, -1)));
-        targets.add(new Target("enginesFull", () -> flight(CardsGameController::actionEngine), true, null,
+        targets.add(new Target("enginesFull", () -> flight(Fixtures.space(), CardsGameController::actionEngine), true, null,
                 Effects.power("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, 1, 0.5)));
-        targets.add(new Target("cannons", () -> flight(CardsGameController::actionCannon), true, null,
+        targets.add(new Target("cannons", () -> flight(Fixtures.slavers(), CardsGameController::actionCannon), true, null,
                 Effects.power("cards.selectCannons", ComponentTypeView.DOUBLE_CANNON, 0, -1)));
-        targets.add(new Target("cannonsFull", () -> flight(CardsGameController::actionCannon), true, null,
+        targets.add(new Target("cannonsFull", () -> flight(Fixtures.slavers(), CardsGameController::actionCannon), true, null,
                 Effects.power("cards.selectCannons", ComponentTypeView.DOUBLE_CANNON, 1, 0.16)));
-        targets.add(new Target("shield", () -> flight(CardsGameController::actionShield), true, null,
+        targets.add(new Target("shield", () -> flight(Fixtures.swarm(), CardsGameController::actionShield), true, null,
                 Effects.power(null, null, 1, -1)));
-        targets.add(new Target("shieldFull", () -> flight(CardsGameController::actionShield), true, null,
+        targets.add(new Target("shieldFull", () -> flight(Fixtures.swarm(), CardsGameController::actionShield), true, null,
                 Effects.power(null, null, 1, 0.6)));
         targets.add(new Target("cardReveal", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::reveal));
 
@@ -269,8 +269,9 @@ public class Preview {
         }
     }
 
-    /** The flight, at the point where the game asks for something. */
-    private static Parent flight(Runnable asking) {
+    /** The flight, at the point where a card asks for something. */
+    private static Parent flight(CardView card, Runnable asking) {
+        Fixtures.play(card);
         asking.run();
         return load("/fxml/screens/cardsGame.fxml");
     }

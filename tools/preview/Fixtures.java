@@ -4,6 +4,8 @@ import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.CombatZoneView;
+import it.polimi.ingsw.view.miniModel.cards.MeteorSwarmView;
+import it.polimi.ingsw.view.miniModel.cards.OpenSpaceView;
 import it.polimi.ingsw.view.miniModel.cards.PlanetsView;
 import it.polimi.ingsw.view.miniModel.cards.SlaversView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
@@ -126,6 +128,33 @@ final class Fixtures {
                 new CombatZoneView(15, false, 2, 3, 4, hits),
                 new PlanetsView(11, false, 2, 3,
                         List.of(List.of(GoodView.RED, GoodView.YELLOW), List.of(GoodView.GREEN))),
-                new SlaversView(0, false, 2, 6, 5, 3, 2));
+                slavers());
+    }
+
+    static CardView space() {
+        return new OpenSpaceView(25, false, 2);
+    }
+
+    static CardView slavers() {
+        return new SlaversView(0, false, 2, 6, 5, 3, 2);
+    }
+
+    static CardView swarm() {
+        return new MeteorSwarmView(28, false, 2, List.of(
+                new HitView(HitTypeView.SMALLMETEOR, HitDirectionView.NORTH),
+                new HitView(HitTypeView.SMALLMETEOR, HitDirectionView.NORTH),
+                new HitView(HitTypeView.LARGEMETEOR, HitDirectionView.WEST),
+                new HitView(HitTypeView.SMALLMETEOR, HitDirectionView.WEST),
+                new HitView(HitTypeView.SMALLMETEOR, HitDirectionView.WEST)));
+    }
+
+    /** Puts a card on the table, in the place of the last one put there this way. */
+    static void play(CardView card) {
+        DeckView deck = MiniModel.getInstance().getShuffledDeckView();
+        while (deck.getDeck().size() > deck().size()) {
+            deck.popCard();
+        }
+        deck.addCard(card);
+        deck.setOnlyLast(true);
     }
 }
