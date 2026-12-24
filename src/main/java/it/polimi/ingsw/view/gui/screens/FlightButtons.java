@@ -128,8 +128,24 @@ final class FlightButtons {
         screen.onScreenButtons.addAll(List.of(buttons));
     }
 
+    /** Amber: moves the game on. */
     private Button button(String key, Runnable onClick) {
+        return button(key, "gt-button", onClick);
+    }
+
+    /** Green: commits to something that cannot be taken back. */
+    private Button commit(String key, Runnable onClick) {
+        return button(key, "gt-button-confirm", onClick);
+    }
+
+    /** Steel: takes back a choice. */
+    private Button undo(String key, Runnable onClick) {
+        return button(key, "gt-outline", onClick);
+    }
+
+    private Button button(String key, String kind, Runnable onClick) {
         Button button = new Button(I18n.get(key));
+        button.getStyleClass().add(kind);
         button.setOnMouseClicked(_ -> onClick.run());
         return button;
     }
@@ -145,7 +161,7 @@ final class FlightButtons {
                     screen.resetHandlers();
                     screen.cannons.offer();
                 }),
-                button("cards.cancelCannons", screen.cannons::cancel));
+                undo("cards.cancelCannons", screen.cannons::cancel));
     }
 
     private void engines() {
@@ -153,7 +169,7 @@ final class FlightButtons {
                     screen.resetHandlers();
                     screen.engines.offer();
                 }),
-                button("cards.cancelEngines", screen.engines::cancel));
+                undo("cards.cancelEngines", screen.engines::cancel));
     }
 
     private void batteries(Batteries purpose) {
@@ -162,11 +178,11 @@ final class FlightButtons {
                     screen.batteries.offer();
                     screen.displayMessageInfo(I18n.get("cards.nowSelectBatteries"));
                 }),
-                button("cards.cancelBatteries", screen.batteries::cancel));
+                undo("cards.cancelBatteries", screen.batteries::cancel));
 
         switch (purpose) {
-            case TO_POWER -> add(button("cards.active", this::power));
-            case TO_LOSE -> add(button("cards.sendBatteries", () -> {
+            case TO_POWER -> add(commit("cards.active", this::power));
+            case TO_LOSE -> add(commit("cards.sendBatteries", () -> {
                 List<Integer> batteries = new ArrayList<>(screen.batteries.ids());
                 Requests.send(
                         () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, batteries)),
@@ -218,8 +234,8 @@ final class FlightButtons {
     private void cabins() {
         // Giving up crew is the only thing to do here, so the cabins are on offer straight away.
         screen.cabins.offer();
-        add(button("cards.cancelCrew", screen.cabins::cancel),
-                button("cards.sendCrew", () -> {
+        add(undo("cards.cancelCrew", screen.cabins::cancel),
+                commit("cards.sendCrew", () -> {
                     List<Integer> cabins = new ArrayList<>(screen.cabins.ids());
                     Requests.send(
                             () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 2, cabins)),
@@ -229,7 +245,7 @@ final class FlightButtons {
     }
 
     private void shield() {
-        add(button("cards.activeShield", () -> {
+        add(commit("cards.activeShield", () -> {
             // No battery picked is still an answer: -1 tells the server the shield stays down.
             List<Integer> batteries = new ArrayList<>(screen.batteries.ids().isEmpty() ? List.of(-1) : screen.batteries.ids());
             Requests.send(
@@ -240,7 +256,7 @@ final class FlightButtons {
     }
 
     private void rollDice() {
-        add(button("cards.rollDice", () -> Requests.send(
+        add(commit("cards.rollDice", () -> Requests.send(
                 () -> RollDice.requester(Client.transceiver, new Object()).request(new RollDice(mm.getUserID())),
                 screen.thenEndTurn(this::putTheShipBack),
                 screen::error)));
@@ -272,7 +288,7 @@ final class FlightButtons {
      * a planet".
      */
     private void accept(CardView card) {
-        add(button("cards.accept", () -> Requests.send(
+        add(commit("cards.accept", () -> Requests.send(
                 () -> Play.requester(Client.transceiver, new Object()).request(new Play(mm.getUserID())),
                 () -> {
                     putTheShipBack();
@@ -337,7 +353,7 @@ final class FlightButtons {
     }
 
     private void giveUp(boolean forced) {
-        add(button("cards.giveUp", () -> Requests.send(
+        add(button("cards.giveUp", "gt-button-danger", () -> Requests.send(
                 () -> GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID())),
                 // Giving up under duress also ends the turn; giving up by choice does not.
                 forced ? screen.thenEndTurn(this::putTheShipBack) : this::putTheShipBack,

@@ -3,17 +3,24 @@ package it.polimi.ingsw.view.gui.screens;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.planets.SelectPlanet;
 import it.polimi.ingsw.utils.I18n;
+import it.polimi.ingsw.view.gui.controllers.misc.CratePicker;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
+import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.PlanetsView;
+import it.polimi.ingsw.view.miniModel.good.GoodView;
+import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 /**
  * Choosing which planet to land on.
@@ -26,7 +33,7 @@ import javafx.scene.layout.StackPane;
  */
 final class PlanetSelection {
     /** The dialog's width against the design canvas. */
-    private static final double WIDTH = 420;
+    private static final double WIDTH = 620;
 
     private PlanetSelection() {
     }
@@ -44,37 +51,48 @@ final class PlanetSelection {
         Label title = new Label(I18n.get("cards.selectPlanet"));
         title.getStyleClass().add("gt-title-small");
 
-        ComboBox<Integer> choice = new ComboBox<>();
-        for (int i = 0; i < planets.getNumberOfPlanets(); i++) {
-            choice.getItems().add(i + 1);
-        }
-        choice.setValue(1);
-        choice.getStyleClass().add("gt-combo");
-        choice.setPrefWidth(200);
-
-        Button confirm = new Button(I18n.get("common.confirm"));
-        confirm.getStyleClass().add("gt-button-confirm");
-
+        VBox list = new VBox(12);
         Button cancel = new Button(I18n.get("common.cancel"));
-        cancel.getStyleClass().addAll("gt-outline", "gt-button-compact");
-
-        HBox buttons = new HBox(12, cancel, confirm);
-        buttons.setAlignment(Pos.CENTER);
-
-        StackPane overlay = Dialogs.show(parent,
-                Dialogs.panel(WIDTH, title, choice, buttons), true);
-
+        cancel.getStyleClass().add("gt-outline");
+        StackPane overlay = Dialogs.show(parent, Dialogs.panel(WIDTH, title, list, cancel), true);
         cancel.setOnAction(_ -> Dialogs.dismiss(parent, overlay));
-        confirm.setOnAction(_ -> {
-            // Read the box now: by the time the reply lands the player may have moved it.
-            int planet = choice.getValue() - 1;
-            Dialogs.dismiss(parent, overlay);
-            Requests.send(
-                    () -> SelectPlanet.requester(Client.transceiver, new Object())
-                            .request(new SelectPlanet(mm.getUserID(), planet)),
-                    () -> landed(screen, mm),
-                    screen::error);
-        });
+
+        for (int i = 0; i < planets.getNumberOfPlanets(); i++) {
+            int planet = i;
+            MarkerView taken = planets.getPlayersPositions()[planet];
+            list.getChildren().add(row(planets, planet, taken, () -> {
+                Dialogs.dismiss(parent, overlay);
+                Requests.send(
+                        () -> SelectPlanet.requester(Client.transceiver, new Object())
+                                .request(new SelectPlanet(mm.getUserID(), planet)),
+                        () -> landed(screen, mm),
+                        screen::error);
+            }));
+        }
+    }
+
+    /** A planet with what is on it, which is the whole of the choice; and who got there first. */
+    private static HBox row(PlanetsView planets, int planet, MarkerView taken, Runnable land) {
+        Label name = new Label(I18n.get("cards.planet", planet + 1));
+        name.getStyleClass().add("gt-heading");
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+
+        HBox row = new HBox(8, name, gap);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(6, 12, 6, 12));
+        row.getStyleClass().add("gt-chip");
+        for (GoodView good : planets.getPlanet(planet)) {
+            row.getChildren().add(CratePicker.picture(good, 40));
+        }
+        if (taken == null) {
+            row.setOnMouseClicked(_ -> land.run());
+        } else {
+            row.getChildren().add(PlayerPlate.marker(taken, 36));
+            row.setDisable(true);
+        }
+        return row;
     }
 
     /** What the flight screen does once the planet is ours: the goods on it become pickable. */

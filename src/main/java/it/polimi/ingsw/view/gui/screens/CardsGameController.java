@@ -4,7 +4,6 @@ import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
-import it.polimi.ingsw.event.game.clientToServer.goods.ExchangeGoods;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
@@ -21,24 +20,32 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.controllers.misc.Die;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
+import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
+import it.polimi.ingsw.view.gui.utils.Animations;
+import it.polimi.ingsw.view.gui.effects.Magnifier;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
+
+import org.javatuples.Pair;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -63,7 +70,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Group used for resizing the main content. */
     @FXML private Group resizeGroup;
     /** Main vertical box layout for the game UI. */
-    @FXML VBox mainVBox;
+    @FXML private Pane hud;
     /** StackPane displaying the current card. */
     @FXML private StackPane currentCard;
     /** StackPane displaying the game board. */
@@ -72,6 +79,14 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     @FXML private StackPane clientSpaceShip;
     /** HBox containing the lower action buttons. */
     @FXML private HBox lowerHBox;
+
+    /** Whose turn it is, what they are asked for, and what the last roll was. */
+    @FXML private Label turnLabel;
+    @FXML private Label orderLabel;
+    @FXML private HBox dice;
+
+    /** Everybody in the flight, richest information first. */
+    @FXML private VBox plates;
 
 
     /** Pane for displaying another player's spaceship. */
@@ -121,9 +136,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.FLIGHT);
 
-        StackPane.setAlignment(mainVBox, Pos.CENTER);
-
         Scaling.attach(parent, resizeGroup);
+        Magnifier.on(board, 2.4);
+        Animations.drift(clientSpaceShip);
     }
 
 
@@ -176,22 +191,19 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                     buttons.giveUpByChoice();
                 }
 
-                for (PlayerDataView player : mm.getOtherPlayers()) {
-                    Button otherButtonPlayer = new Button(I18n.get("common.viewShipShort", player.getUsername()));
-                    otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
-                    onScreenButtons.add(otherButtonPlayer);
-                }
-
                 showButtons();
+                showPlayers();
+                showOrders();
 
                 clientSpaceShip.getChildren().clear();
-                clientSpaceShip.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
+                Pair<Node, SpaceShipController> ship = Nodes.of(mm.getClientPlayer().getShip());
+                ship.getValue1().setFlying(true);
+                clientSpaceShip.getChildren().add(ship.getValue0());
 
                 board.getChildren().clear();
                 board.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
 
-                currentCard.getChildren().clear();
-                currentCard.getChildren().add(Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0());
+                currentCard.getChildren().setAll(Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -332,11 +344,10 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
     /**
      * Applies a visual effect to Storage components in the player's spaceship.
-     * The behavior and effect applied depend on the mode parameter.
      *
-     * @param mode Selection/effect mode to apply to storages.
+     * @param step what clicking one of them will mean
      */
-    void setEffectStorages(int mode) {
+    void setEffectStorages(GoodsSelection.Step step) {
         for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView component : row) {
                 if (component != null) {
@@ -346,7 +357,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                         node.setEffect(Highlight.glow(Color.WHITE));
 
                         node.setOnMouseClicked(_ -> {
-                            goods.showGoodsToSelect(((StorageView) component), mode);
+                            goods.showGoodsToSelect(((StorageView) component), step);
                         });
                     }
                 }
@@ -361,8 +372,32 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      *
      * @param player The PlayerDataView representing the player whose spaceship is to be displayed.
      */
+    /** Everybody's plate, the player's own first; the one being waited for is lit. */
+    private void showPlayers() {
+        PlayerDataView playing = mm.getCurrentPlayer();
+        plates.getChildren().setAll(PlayerPlate.full(mm.getClientPlayer(), playing == mm.getClientPlayer(), null));
+        for (PlayerDataView player : mm.getOtherPlayers()) {
+            plates.getChildren().add(PlayerPlate.full(player, playing == player, () -> showOtherPlayer(player)));
+        }
+    }
+
+    /** Says what the game is waiting for, for as long as it is waiting. */
+    private void showOrders() {
+        PlayerDataView playing = mm.getCurrentPlayer();
+        boolean mine = playing == null || playing == mm.getClientPlayer();
+        turnLabel.setText(mine ? I18n.get("turn.yours") : I18n.get("turn.waiting", playing.getUsername()));
+
+        String order = actionState.order();
+        orderLabel.setText(order == null ? "" : I18n.get(order));
+
+        dice.getChildren().clear();
+        if (mm.getDice() != null) {
+            dice.getChildren().addAll(new Die(mm.getDice().getValue0()), new Die(mm.getDice().getValue1()));
+        }
+    }
+
     private void showOtherPlayer(PlayerDataView player) {
-        newOtherPlayerPane = OtherPlayerOverlay.show(parent, mainVBox, player, this::hideOptions);
+        newOtherPlayerPane = OtherPlayerOverlay.show(parent, hud, player, this::hideOptions);
     }
 
     /**
@@ -433,11 +468,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         // ExchangeGoods
         Button exchangeGoods = new Button(I18n.get("cards.exchangeGoods"));
         Button swapGoods = new Button(I18n.get("cards.swapGoods"));
+        exchangeGoods.getStyleClass().add("gt-button-confirm");
+        swapGoods.getStyleClass().add("gt-button");
 
-        exchangeGoods.setOnMouseClicked(_ -> setEffectStorages(2));
+        exchangeGoods.setOnMouseClicked(_ -> setEffectStorages(GoodsSelection.Step.UNLOAD));
 
         // Swaps from storage
-        swapGoods.setOnMouseClicked(_ -> setEffectStorages(0));
+        swapGoods.setOnMouseClicked(_ -> setEffectStorages(GoodsSelection.Step.SWAP_FROM));
 
         onScreenButtons.add(exchangeGoods);
         onScreenButtons.add(swapGoods);
@@ -448,9 +485,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * This method is typically called before adding new buttons to the UI.
      */
     private void showButtons() {
-        for (Button button : onScreenButtons) {
-            button.getStyleClass().add("gt-button");
-        }
         ActionBar.fill(lowerHBox, onScreenButtons);
     }
 

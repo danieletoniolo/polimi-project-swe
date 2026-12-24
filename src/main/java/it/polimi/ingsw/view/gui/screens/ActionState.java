@@ -7,20 +7,31 @@ package it.polimi.ingsw.view.gui.screens;
  * @author Daniele Toniolo
  */
 public enum ActionState {
-    RESET,
-    WAITING,
-    FORCE_GIVE_UP,
-    ROLL_DICE,
-    PROTECTION_NOT_POSSIBLE,
-    PROTECTION_NOT_REQUIRED,
-    SELECT_ACCEPT,
-    SELECT_CANNONS,
-    SELECT_ENGINES,
-    SELECT_PLANET,
-    SELECT_GOODS,
-    SELECT_SHIELD,
-    SELECT_FRAGMENT,
-    DISCARD_CABINS,
-    DISCARD_GOODS,
-    DISCARD_BATTERIES
+    RESET(null),
+    WAITING(null),
+    FORCE_GIVE_UP(null),
+    ROLL_DICE("turn.rollDice"),
+    PROTECTION_NOT_POSSIBLE("protect.cannot"),
+    PROTECTION_NOT_REQUIRED("protect.notNeeded"),
+    SELECT_ACCEPT("turn.accept"),
+    SELECT_CANNONS("turn.cannon"),
+    SELECT_ENGINES("turn.engine"),
+    SELECT_PLANET("cards.nowSelectPlanet"),
+    SELECT_GOODS("cards.nowExchange"),
+    SELECT_SHIELD("protect.can"),
+    SELECT_FRAGMENT("tui.fragmentsPrompt"),
+    DISCARD_CABINS("cards.nowSelectCrew"),
+    DISCARD_GOODS("penalty.goods"),
+    DISCARD_BATTERIES("penalty.batteries");
+
+    private final String order;
+
+    ActionState(String order) {
+        this.order = order;
+    }
+
+    /** @return the dictionary key of what to tell the player, or null if the buttons say it all */
+    String order() {
+        return order;
+    }
 }

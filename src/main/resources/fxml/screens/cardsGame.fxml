@@ -1,50 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-
+<!--
+  The ship is what the player looks at and acts on, so it stands in the middle, in open space, with
+  no box around it. What is happening is on its left, where everybody stands is on its right, and
+  what can be done about it is underneath.
+-->
 <StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="it.polimi.ingsw.view.gui.screens.CardsGameController">
    <Group fx:id="resizeGroup">
-      <StackPane fx:id="mainBox" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-                 prefHeight="900.0" prefWidth="1600.0">
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-         </padding>
-         <VBox fx:id="mainVBox" maxHeight="860.0" maxWidth="1560.0" prefHeight="860.0" prefWidth="1560.0">
-            <padding>
-               <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-            </padding>
-            <HBox fx:id="upperHBox" prefHeight="800.0" prefWidth="1560.0">
-               <VBox fx:id="upperLeftVBox" prefHeight="780.0" prefWidth="800.0" spacing="20.0">
-                  <HBox fx:id="titleCardHBox" prefHeight="240.0" prefWidth="280.0" spacing="30.0">
-                     <Label styleClass="gt-title" fx:id="titleLabel" prefHeight="95.0" prefWidth="366.0" text="%phase.cards"
-                           >
-                        <font>
-                           <Font name="System Bold" size="64.0"/>
-                        </font>
-                        <effect>
-                           <DropShadow/>
-                        </effect>
-                     </Label>
-                     <StackPane fx:id="currentCard" prefHeight="124.0" prefWidth="173.0"/>
-                  </HBox>
-                  <StackPane fx:id="board" prefHeight="500.0" prefWidth="780.0" styleClass="gt-stage"/>
-               </VBox>
-               <VBox fx:id="upperRightVBox" prefHeight="322.0" prefWidth="800.0" spacing="20.0">
-                  <StackPane fx:id="infos" prefHeight="150.0" prefWidth="200.0" styleClass="gt-stage"/>
-                  <StackPane fx:id="clientSpaceShip" prefHeight="580.0" prefWidth="730.0" styleClass="gt-stage"/>
-               </VBox>
-            </HBox>
-            <HBox fx:id="lowerHBox" prefHeight="100.0" prefWidth="200.0" spacing="10.0"/>
+      <Pane fx:id="hud" maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
+         <Label layoutX="38.0" layoutY="6.0" styleClass="gt-title" text="%phase.cards"/>
+
+         <StackPane fx:id="currentCard" layoutX="38.0" layoutY="100.0" prefHeight="414.0" prefWidth="270.0" styleClass="gt-card"/>
+         <VBox fx:id="orders" alignment="TOP_LEFT" layoutX="38.0" layoutY="538.0" maxWidth="270.0" minWidth="270.0"
+               prefHeight="196.0" prefWidth="270.0" spacing="6.0" styleClass="gt-stage">
+            <Label fx:id="turnLabel" styleClass="gt-order" wrapText="true"/>
+            <Label fx:id="orderLabel" styleClass="gt-label" wrapText="true"/>
+            <HBox fx:id="dice" alignment="CENTER_LEFT" spacing="10.0"/>
          </VBox>
-      </StackPane>
+
+         <StackPane fx:id="clientSpaceShip" layoutX="328.0" layoutY="92.0" prefHeight="640.0" prefWidth="876.0"/>
+
+         <StackPane fx:id="board" layoutX="1218.0" layoutY="92.0" prefHeight="208.0" prefWidth="344.0"/>
+         <VBox fx:id="plates" layoutX="1222.0" layoutY="322.0" prefWidth="340.0" spacing="14.0"/>
+
+         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
+      </Pane>
    </Group>
 </StackPane>
