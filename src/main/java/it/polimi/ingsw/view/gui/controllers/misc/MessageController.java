@@ -1,170 +1,150 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
+import it.polimi.ingsw.view.gui.GuiManager;
+import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
-
-import it.polimi.ingsw.view.gui.GuiManager;
-import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
 import javafx.animation.PauseTransition;
-import javafx.fxml.FXML;
-import it.polimi.ingsw.utils.I18n;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
+import javafx.animation.Timeline;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Popup;
-import javafx.stage.Window;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
+/**
+ * What the game has to say, sliding in at the top of the window.
+ * <p>
+ * Each message used to be a window of its own nine hundred pixels wide, opened on top of the last
+ * one, so that of two messages only the second could be read. They are part of the scene now, one
+ * below the other, and they follow the player from screen to screen: the news is usually about the
+ * very thing that changed the screen.
+ */
+public final class MessageController {
+    private static final Duration STAYS = Duration.seconds(5);
+    private static final Duration SLIDE = Duration.millis(260);
 
-public class MessageController implements Initializable {
+    /** More than this and the oldest goes: a wall of messages is not read. */
+    private static final int MOST = 4;
+
+    private static final double WIDTH = 560;
+
+    /** The messages on show, newest last. There is one window, so there is one of these. */
+    private static final VBox STACK = new VBox(10);
+
+    private static Scene followed;
+
+    static {
+        STACK.setAlignment(Pos.TOP_CENTER);
+        STACK.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
+        // Only the messages themselves are in the way of a click, not the gaps between them.
+        STACK.setPickOnBounds(false);
+        StackPane.setAlignment(STACK, Pos.TOP_CENTER);
+        StackPane.setMargin(STACK, new Insets(16, 0, 0, 0));
+    }
+
+    private MessageController() {
+    }
 
     /**
-     * The StackPane that serves as the parent container for the message.
-     */
-    @FXML private StackPane messageRoot;
-
-    /**
-     * The HBox that contains the message text and close button.
-     */
-    @FXML private HBox messageBox;
-
-    /**
-     * The Label that displays the message text.
-     */
-    @FXML private Label messageText;
-
-    /**
-     * The Button that allows the user to close the message.
-     */
-    @FXML private Button closeButton;
-
-    /**
-     * Initializes the controller class.
-     * This method is called by the FXMLLoader when the FXML file is loaded.
+     * Displays an informational message.
      *
-     * @param url The location used to resolve relative paths for the root object, or null if the location is not known.
-     * @param resourceBundle The resources used to localize the root object, or null if the root object was not localized.
-     */
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Set the handlers for the close button
-        closeButton.setOnAction(event -> closeMessage());
-
-        // Set the message box to disappear after a delay of 5 seconds
-        PauseTransition delay = new PauseTransition(Duration.seconds(5));
-        delay.setOnFinished(event -> closeMessage());
-        delay.play();
-
-        // Make the message box responsive to the width of the root container
-        messageBox.prefWidthProperty().bind(messageRoot.widthProperty().multiply(0.95));
-    }
-
-
-    /**
-     * Sets the message text to be displayed in the message box.
-     * @param message The message text to be displayed.
-     */
-    public void setMessage(String message) {
-        messageText.setText(message);
-    }
-
-    /**
-     * Closes the message box with a fade-out animation and hides the window.
-     */
-    private void closeMessage() {
-        FadeTransition fadeOut = new FadeTransition(Duration.seconds(0.5), messageRoot);
-        fadeOut.setFromValue(1.0);
-        fadeOut.setToValue(0.0);
-        fadeOut.setOnFinished(e -> messageRoot.getScene().getWindow().hide());
-        fadeOut.play();
-    }
-
-    /**
-     * Displays a message popup with the specified content and styling.
-     * The popup is automatically positioned relative to the owner window and includes
-     * responsive behavior for window resizing.
-     *
-     * @param message The text message to display in the popup
-     * @param path The path to the FXML file that defines the popup's appearance
-     */
-    private static void showMessage(String message, String path) {
-        try {
-            Window owner = GuiManager.getScene().getWindow();
-            // Load the FXML file for the message popup
-            FXMLLoader loader = new FXMLLoader(MessageController.class.getResource(path), I18n.bundle());
-            StackPane messagePane = loader.load();
-            MessageController controller = loader.getController();
-            controller.setMessage(message);
-
-            // Create a popup to display the message
-            Popup popup = new Popup();
-            popup.getContent().add(messagePane);
-            popup.setAutoHide(true);
-
-            // Initialize the popup position and size
-            positionPopup(owner, popup, messagePane);
-
-            // Add a listener to the owner window to reposition the popup when the window is resized
-            owner.widthProperty().addListener((obs, oldVal, newVal) -> {
-                double newWidth = Math.min(900, newVal.doubleValue() * 0.9);
-                messagePane.setPrefWidth(newWidth);
-                positionPopup(owner, popup, messagePane);
-            });
-
-            // Ensure the popup is positioned correctly when the owner window is moved
-            positionPopup(owner, popup, messagePane);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Positions the popup window relative to its owner window.
-     * If the popup is already showing, updates its position. Otherwise, shows the popup
-     * at the calculated position. The popup is centered horizontally and positioned
-     * 50 pixels from the top of the owner window.
-     *
-     * @param owner The parent window used as reference for positioning
-     * @param popup The popup window to be positioned
-     * @param messagePane The content pane of the popup, used for width calculations
-     */
-    private static void positionPopup(Window owner, Popup popup, StackPane messagePane) {
-        if (popup.isShowing()) {
-            // Update position of already visible popup
-            popup.setX(owner.getX() + (owner.getWidth() - messagePane.getWidth()) / 2);
-            popup.setY(owner.getY() + 50);
-        } else {
-            // Show popup at calculated position
-            popup.show(owner,
-                    owner.getX() + (owner.getWidth() - messagePane.getWidth()) / 2,
-                    owner.getY() + 50);
-        }
-    }
-
-    /**
-     * Sets the message text to be displayed in the window chosen by the user.
-     *
-     * @param message The message text to be displayed in the popup window.
+     * @param message what to say
      */
     public static void showInfoMessage(String message) {
-        showMessage(message, "/fxml/misc/messageInfo.fxml");
+        show(message, false);
     }
 
     /**
-     * Sets the message text to be displayed in the window chosen by the user.
+     * Displays an error message.
      *
-     * @param message The message text to be displayed in the popup window.
+     * @param message what went wrong
      */
     public static void showErrorMessage(String message) {
         // Every refusal the server sends is shown here, so this is the one place to be heard.
         Sounds.play(Sound.REFUSED);
-        showMessage(message, "/fxml/misc/messageError.fxml");
+        show(message, true);
+    }
+
+    private static void show(String message, boolean error) {
+        Scene scene = GuiManager.getScene();
+        if (scene != followed) {
+            followed = scene;
+            scene.rootProperty().addListener((_, _, root) -> settleOn(root));
+        }
+        settleOn(scene.getRoot());
+
+        HBox toast = toast(message, error);
+        STACK.getChildren().add(toast);
+        if (STACK.getChildren().size() > MOST) {
+            STACK.getChildren().removeFirst();
+        }
+
+        toast.setTranslateY(-70);
+        toast.setOpacity(0);
+        move(toast, 0, 1, Interpolator.SPLINE(0.16, 1, 0.3, 1)).play();
+
+        PauseTransition stay = new PauseTransition(STAYS);
+        stay.setOnFinished(_ -> leave(toast));
+        toast.setOnMouseClicked(_ -> leave(toast));
+        stay.play();
+    }
+
+    /** Puts the messages over that screen, taking them off the one before. */
+    private static void settleOn(Parent root) {
+        if (root instanceof StackPane pane && STACK.getParent() != pane) {
+            if (STACK.getParent() instanceof StackPane before) {
+                before.getChildren().remove(STACK);
+            }
+            pane.getChildren().add(STACK);
+        }
+        STACK.toFront();
+    }
+
+    /**
+     * One message, as it looks.
+     *
+     * @param message what it says
+     * @param error   whether something was refused
+     */
+    public static HBox toast(String message, boolean error) {
+        ImageView icon = new ImageView(Assets.image(error ? "/image/misc/warning.png" : "/image/misc/info.png"));
+        icon.setFitWidth(30);
+        icon.setFitHeight(30);
+        icon.setPreserveRatio(true);
+
+        Label text = new Label(message);
+        text.getStyleClass().add("gt-label");
+        text.setWrapText(true);
+        text.setMinHeight(Region.USE_PREF_SIZE);
+
+        HBox toast = new HBox(14, icon, text);
+        toast.setAlignment(Pos.CENTER_LEFT);
+        toast.setPadding(new Insets(2, 14, 2, 4));
+        toast.setMaxWidth(Region.USE_PREF_SIZE);
+        toast.setMinHeight(Region.USE_PREF_SIZE);
+        toast.getStyleClass().add(error ? "gt-toast-error" : "gt-toast-info");
+        return toast;
+    }
+
+    private static void leave(HBox toast) {
+        Timeline out = move(toast, -30, 0, Interpolator.EASE_IN);
+        out.setOnFinished(_ -> STACK.getChildren().remove(toast));
+        out.play();
+    }
+
+    private static Timeline move(HBox toast, double y, double opacity, Interpolator how) {
+        return new Timeline(new KeyFrame(SLIDE,
+                new KeyValue(toast.translateYProperty(), y, how),
+                new KeyValue(toast.opacityProperty(), opacity, how)));
     }
 }
