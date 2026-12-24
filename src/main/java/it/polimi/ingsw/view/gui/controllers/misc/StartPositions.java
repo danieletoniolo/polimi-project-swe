@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.gui.controllers.misc;
 
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModel;
-import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -22,10 +21,6 @@ import java.util.function.IntConsumer;
  */
 public final class StartPositions {
     private static final double WIDTH = 620;
-
-    /** The steps the four starting places are on, first place first. */
-    private static final int[] LEARNING = {4, 2, 1, 0};
-    private static final int[] SECOND = {6, 3, 1, 0};
 
     private StartPositions() {
     }
@@ -68,7 +63,7 @@ public final class StartPositions {
     /** Whose marker is on that starting place, if anybody's. */
     private static Optional<MarkerView> at(int place) {
         var board = MiniModel.getInstance().getBoardView();
-        int step = (board.getLevel() == LevelView.SECOND ? SECOND : LEARNING)[place];
+        int step = board.startingStep(place + 1);
         return board.getPlayerPositions().stream().filter(p -> p.getValue1() == step).map(Pair::getValue0).findFirst();
     }
 }

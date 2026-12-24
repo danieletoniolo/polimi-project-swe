@@ -11,8 +11,10 @@ import org.javatuples.Pair;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * View component for the game board, implementing both Structure and MiniModelObservable interfaces.
@@ -20,11 +22,18 @@ import java.util.Map;
  * level-specific configurations, and board layout rendering.
  */
 public class BoardView implements Structure, MiniModelObservable {
+    /** The step each place starts from, the first to finish building ahead of the others. */
+    private static final int[] STARTS_LEARNING = {4, 2, 1, 0};
+    private static final int[] STARTS_SECOND = {6, 3, 1, 0};
+
     /** Array representing the board path with positions marked by strings */
     private String[] path;
 
     /** Map storing player markers and their current positions on the board */
     private final Map<MarkerView, Integer> players;
+
+    /** How far each ship has flown, laps included */
+    private final Map<MarkerView, Integer> travelled;
 
     /** Total number of players in the game */
     private final int numberOfPlayers;
@@ -91,6 +100,7 @@ public class BoardView implements Structure, MiniModelObservable {
                 break;
         }
         this.players = new HashMap<>();
+        this.travelled = new HashMap<>();
         this.observers = new ArrayList<>();
         this.numberOfPlayers = numberOfPlayers;
         initializeBoard();
@@ -209,6 +219,10 @@ public class BoardView implements Structure, MiniModelObservable {
     public void movePlayer(MarkerView color, int step) {
         initializeBoard();
 
+        travelled.merge(color, step, (before, now) -> {
+            int back = stepsForALap / 3;
+            return before + Math.floorMod(now - before + back, stepsForALap) - back;
+        });
         players.put(color, step);
         players.forEach((key, value) -> {
             path[value] = key.drawTui();
@@ -227,10 +241,77 @@ public class BoardView implements Structure, MiniModelObservable {
         initializeBoard();
 
         players.remove(color);
+        travelled.remove(color);
         players.forEach((key, value) -> {
             path[value] = key.drawTui();
         });
         notifyObservers();
+    }
+
+    /**
+     * The step a ship that finishes building in that place starts from.
+     *
+     * @param place the place, counting from one
+     * @return the step
+     */
+    public int startingStep(int place) {
+        return (level == LevelView.LEARNING ? STARTS_LEARNING : STARTS_SECOND)[place - 1];
+    }
+
+    /**
+     * Which place starts from a step.
+     *
+     * @param step the step
+     * @return the place, counting from one, or zero if nobody starts from there
+     */
+    public int startingPlace(int step) {
+        for (int place = 1; place <= STARTS_SECOND.length; place++) {
+            if (startingStep(place) == step) {
+                return place;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * How far a ship has flown since the first step, laps included. The server only says where on the
+     * lap a ship is; which way it went to get there follows from ships going a long way forward, on
+     * their engines, but never very far back.
+     *
+     * @param marker whose ship
+     * @return the steps, or zero if the ship is not on the board
+     */
+    public int getTravelled(MarkerView marker) {
+        return travelled.getOrDefault(marker, 0);
+    }
+
+    /**
+     * How far a ship really gets. A step somebody is on does not count: it is flown over. Somebody a
+     * whole lap away is not in the way, even if the place on the board is the same.
+     *
+     * @param marker whose ship
+     * @param steps  how many steps it has to take, back if less than nothing
+     * @return how many steps away it ends up, the ones flown over included
+     */
+    public int landing(MarkerView marker, int steps) {
+        Integer from = travelled.get(marker);
+        if (from == null) {
+            return 0;
+        }
+        Set<Integer> taken = new HashSet<>();
+        travelled.forEach((other, step) -> {
+            if (other != marker) {
+                taken.add(step);
+            }
+        });
+        int away = 0;
+        for (int counted = 0; counted < Math.abs(steps); ) {
+            away += Integer.signum(steps);
+            if (!taken.contains(from + away)) {
+                counted++;
+            }
+        }
+        return away;
     }
 
     /**
