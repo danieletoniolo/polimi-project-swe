@@ -2,8 +2,10 @@ package it.polimi.ingsw.view.gui.utils;
 
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
+import javafx.stage.Window;
 
 /**
  * Keeps a screen's contents fitting inside the window.
@@ -64,11 +66,17 @@ public final class Scaling {
             }
             Platform.runLater(() -> {
                 fit.changed(null, null, null);
-                scene.windowProperty().addListener((_, _, window) -> {
-                    if (window != null) {
-                        Platform.runLater(() -> fit.changed(null, null, null));
-                    }
-                });
+                if (scene.getWindow() == null) {
+                    // Once only. The scene outlives every screen shown in it, so a listener left
+                    // on it kept the screen in memory for as long as the game was open.
+                    scene.windowProperty().addListener(new ChangeListener<>() {
+                        @Override
+                        public void changed(ObservableValue<? extends Window> window, Window before, Window now) {
+                            window.removeListener(this);
+                            Platform.runLater(() -> fit.changed(null, null, null));
+                        }
+                    });
+                }
             });
         });
 
