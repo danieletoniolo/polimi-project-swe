@@ -35,7 +35,6 @@ import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
 import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
-import it.polimi.ingsw.view.gui.effects.Magnifier;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.event.EventHandler;
@@ -114,7 +113,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
         Backdrop.apply(parent, Backdrop.DOCK);
 
         Scaling.attach(parent, resizeGroup);
-        Magnifier.on(board, 1.9);
 
         // The window outlives this screen: what listens to it has to be taken off it again, or the
         // screen stays in memory for as long as the game is open, and goes on answering the keys.

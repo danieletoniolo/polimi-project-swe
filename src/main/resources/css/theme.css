@@ -386,6 +386,44 @@
     -fx-opacity: 0.45;
 }
 
+/* ---- The middle of the route ---------------------------------------------------------------- */
+
+/* The one number the decision turns on. */
+.gt-route-figure {
+    -fx-font-family: "Anton";
+    -fx-font-size: 46px;
+    -fx-text-fill: -gt-text;
+    -fx-effect: dropshadow(gaussian, rgba(4, 2, 16, 0.95), 6, 0.6, 0, 2);
+}
+
+.gt-route-number {
+    -fx-font-family: "Anton";
+    -fx-font-size: 24px;
+    -fx-text-fill: -gt-text;
+}
+
+.gt-route-caption {
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 17px;
+    -fx-text-fill: #C9D0F2;
+    -fx-text-alignment: center;
+}
+
+.gt-route-good { -fx-text-fill: #6CF58A; }
+.gt-route-even { -fx-text-fill: -gt-gold; }
+.gt-route-bad { -fx-text-fill: #FF8A6B; }
+
+/* From what is coming to what stops it. */
+.gt-route-arrow {
+    -fx-min-width: 16;
+    -fx-min-height: 9;
+    -fx-max-width: 16;
+    -fx-max-height: 9;
+    -fx-shape: "M0 0 L16 0 L8 9 Z";
+    -fx-background-color: #8E7BE6;
+}
+
 /* The adventure card on the table: lit from behind, since it is the news. */
 .gt-card {
     -fx-background-color: linear-gradient(to bottom, #FFE79A, #C67A12);

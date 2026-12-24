@@ -95,4 +95,11 @@ public class AbandonedStationView extends CardView {
     public CardViewType getCardViewType() {
         return CardViewType.ABANDONEDSTATION;
     }
+
+    /**
+     * @return how many flight days stopping here costs
+     */
+    public int getFlightDays() {
+        return flightDays;
+    }
 }

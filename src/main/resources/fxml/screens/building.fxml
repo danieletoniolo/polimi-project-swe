@@ -31,8 +31,8 @@
             <Button fx:id="pickNewTile" maxWidth="Infinity" mnemonicParsing="false" styleClass="gt-button, gt-button-compact" text="%building.newTile"/>
          </VBox>
 
-         <StackPane fx:id="board" layoutX="1150.0" layoutY="408.0" prefHeight="250.0" prefWidth="412.0"/>
-         <HBox fx:id="decks" alignment="CENTER" layoutX="1150.0" layoutY="624.0" prefHeight="122.0" prefWidth="412.0" spacing="22.0"/>
+         <StackPane fx:id="board" layoutX="1150.0" layoutY="402.0" prefHeight="232.0" prefWidth="412.0"/>
+         <HBox fx:id="decks" alignment="CENTER" layoutX="1150.0" layoutY="638.0" prefHeight="122.0" prefWidth="412.0" spacing="22.0"/>
 
          <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
       </Pane>

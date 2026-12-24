@@ -29,7 +29,6 @@ import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Animations;
-import it.polimi.ingsw.view.gui.effects.Magnifier;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -116,6 +115,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** What is switched on aboard. */
     private final ShipSystems systems = new ShipSystems(this);
 
+    /** What the route is about. */
+    private final FlightBriefing briefing = new FlightBriefing(systems);
+
     /** The buttons for each thing the player can be asked to do. */
     private final FlightButtons buttons = new FlightButtons(this);
 
@@ -140,7 +142,6 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         Backdrop.apply(parent, Backdrop.FLIGHT);
 
         Scaling.attach(parent, resizeGroup);
-        Magnifier.on(board, 2.4);
         Animations.drift(clientSpaceShip);
     }
 
@@ -425,9 +426,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
         fadeOut.play();
     }
 
-    /** What is running on the ship follows what the card asks for and what has been picked. */
+    /** What is running on the ship, and what the route says of it, follow the card and the picks so far. */
     private void showPower() {
         systems.update(actionState);
+        if (!mm.getShuffledDeckView().getDeck().isEmpty()) {
+            Nodes.of(mm.getBoardView()).getValue1().brief(briefing.at(actionState, mm.getShuffledDeckView().getDeck().peek()));
+        }
     }
 
     /** What was switched on has been accepted by the server, and is used. */

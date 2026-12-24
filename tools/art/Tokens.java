@@ -5,7 +5,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * Draws what stands on the modules: the four goods, the crew, the two aliens and a charge.
+ * Draws what stands on the modules: the four goods, the crew, the two aliens and a charge. And the
+ * signs the route explains itself with: what can hit a ship, what stops it, what is worth something.
  *
  * They were a flat square, a line icon and a gem from an icon site, on top of painted machinery.
  * These are drawn the way the machinery is: an ink outline, one light from the upper left, a hot
@@ -38,6 +39,16 @@ public class Tokens {
         save(out, "coin", Tokens::coin);
         save(out, "firepower", Tokens::firepower);
         save(out, "thrust", Tokens::thrust);
+        save(out, "meteorSmall", g -> meteor(g, 0.70));
+        save(out, "meteorLarge", g -> meteor(g, 1));
+        save(out, "fireLight", g -> fire(g, false));
+        save(out, "fireHeavy", g -> fire(g, true));
+        save(out, "shield", Tokens::shield);
+        save(out, "smooth", Tokens::smooth);
+        save(out, "flag", Tokens::flag);
+        save(out, "star", Tokens::star);
+        save(out, "wreck", Tokens::wreck);
+        save(out, "never", Tokens::never);
         System.out.println("tokens in " + out);
     }
 
@@ -297,6 +308,164 @@ public class Tokens {
         inked(g, flame, new GradientPaint(50, 52, new Color(0xFFF6B0), 50, 97, new Color(0xFF4A12)), 3.2f);
         inked(g, bell, new LinearGradientPaint(22, 0, 78, 0, new float[]{0, 0.35f, 1}, new Color[]{new Color(0xC27A22), new Color(0xFFD98A), new Color(0x7A3E0A)}), 3.4f);
         inked(g, neck, new GradientPaint(32, 7, new Color(0xF4F7FF), 68, 29, new Color(0x7D88A8)), 3.4f);
+    }
+
+    /** A rock on its way down, burning. */
+    private static void meteor(Graphics2D g, double size) {
+        g.translate(50, 60);
+        g.scale(size, size);
+        g.translate(-50, -60);
+        Path2D tail = new Path2D.Double();
+        tail.moveTo(16, 60);
+        tail.curveTo(14, 40, 26, 34, 25, 16);
+        tail.curveTo(34, 20, 38, 26, 40, 32);
+        tail.curveTo(46, 24, 47, 15, 55, 8);
+        tail.curveTo(58, 18, 60, 24, 64, 30);
+        tail.curveTo(68, 26, 72, 20, 80, 16);
+        tail.curveTo(76, 36, 87, 42, 84, 62);
+        tail.closePath();
+        Path2D rock = poly(20, 60, 27, 41, 45, 33, 66, 37, 81, 52, 82, 72, 68, 90, 46, 94, 27, 83);
+        halo(g, tail, rock);
+        inked(g, tail, new GradientPaint(50, 4, new Color(0xFF4A12), 50, 58, new Color(0xFFE27A)), 3.2f);
+        inked(g, rock, new RadialGradientPaint(new Point2D.Double(40, 50), 56, new float[]{0, 0.5f, 1},
+                new Color[]{new Color(0xE0A27A), new Color(0x9A5136), new Color(0x4A1F1C)}), 3.6f);
+        for (double[] hole : new double[][]{{38, 56, 13}, {60, 68, 16}, {44, 78, 9}, {65, 48, 8}}) {
+            inked(g, new Ellipse2D.Double(hole[0] - hole[2] / 2, hole[1] - hole[2] / 2, hole[2], hole[2] * 0.85),
+                    new GradientPaint(0, (float) hole[1] - 6, new Color(0x4A1F1C), 0, (float) hole[1] + 6, new Color(0xB96A48)), 2f);
+        }
+    }
+
+    /** A shot from somebody else's cannon. */
+    private static void fire(Graphics2D g, boolean heavy) {
+        double w = heavy ? 1 : 0.62;
+        Path2D bolt = new Path2D.Double();
+        bolt.moveTo(50, 4);
+        bolt.curveTo(50 + 10 * w, 26, 50 + 40 * w, 44, 50 + 34 * w, 68);
+        bolt.curveTo(50 + 30 * w, 88, 50 + 14 * w, 96, 50, 96);
+        bolt.curveTo(50 - 14 * w, 96, 50 - 30 * w, 88, 50 - 34 * w, 68);
+        bolt.curveTo(50 - 40 * w, 44, 50 - 10 * w, 26, 50, 4);
+        bolt.closePath();
+        halo(g, bolt);
+        inked(g, bolt, new GradientPaint(50, 6, new Color(0x8A2BE8), 50, 92, new Color(0xFF6A2A)), 3.4f);
+        Shape clip = g.getClip();
+        g.clip(bolt);
+        g.setPaint(new RadialGradientPaint(new Point2D.Double(50, 72), (float) (34 * w + 6), new float[]{0, 0.45f, 1},
+                new Color[]{Color.WHITE, new Color(0xFFE27A), new Color(0xFF, 0xB0, 0x40, 0)}));
+        g.fill(new Ellipse2D.Double(50 - 40 * w, 38, 80 * w, 60));
+        g.setClip(clip);
+    }
+
+    /** A shield that is up. */
+    private static void shield(Graphics2D g) {
+        Path2D plate = new Path2D.Double();
+        plate.moveTo(50, 5);
+        plate.curveTo(62, 14, 76, 18, 88, 18);
+        plate.curveTo(90, 56, 76, 82, 50, 96);
+        plate.curveTo(24, 82, 10, 56, 12, 18);
+        plate.curveTo(24, 18, 38, 14, 50, 5);
+        plate.closePath();
+        halo(g, plate);
+        inked(g, plate, new GradientPaint(20, 10, new Color(0xD8FFB0), 80, 90, new Color(0x0E8A28)), 3.6f);
+        AffineTransform in = AffineTransform.getTranslateInstance(50, 49);
+        in.scale(0.70, 0.70);
+        in.translate(-50, -49);
+        inked(g, in.createTransformedShape(plate), new GradientPaint(30, 20, new Color(0x4CE04A), 70, 80, new Color(0x0B6B1D)), 2.4f);
+        inked(g, poly(56, 24, 36, 53, 48, 53, 43, 76, 65, 46, 52, 46), new GradientPaint(40, 24, Color.WHITE, 60, 76, new Color(0xE6FFB0)), 2.4f);
+    }
+
+    /** A side of a module with nothing sticking out of it: what hits it bounces off. */
+    private static void smooth(Graphics2D g) {
+        Shape block = new RoundRectangle2D.Double(10, 54, 80, 40, 10, 10);
+        Path2D bounce = new Path2D.Double();
+        bounce.moveTo(20, 8);
+        bounce.lineTo(44, 40);
+        bounce.lineTo(66, 18);
+        Shape head = poly(58, 10, 84, 4, 77, 31);
+        g.setStroke(new BasicStroke(21, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(RIM);
+        g.draw(bounce);
+        halo(g, block, head);
+        g.setColor(INK);
+        g.setStroke(new BasicStroke(16, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(bounce);
+        g.setColor(new Color(0xFF9A2E));
+        g.setStroke(new BasicStroke(8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(bounce);
+        inked(g, head, new Color(0xFF9A2E), 3f);
+        inked(g, block, new GradientPaint(10, 54, new Color(0xF4F7FF), 80, 94, new Color(0x6C789C)), 3.4f);
+        inked(g, new RoundRectangle2D.Double(10, 54, 80, 12, 8, 8), new Color(0xFFFFFF), 2.6f);
+        g.setColor(new Color(0x4A5478));
+        for (int x = 20; x <= 80; x += 20) g.fill(new Ellipse2D.Double(x - 3, 77, 6, 6));
+    }
+
+    /** The end of the flight. */
+    private static void flag(Graphics2D g) {
+        Shape pole = new RoundRectangle2D.Double(16, 6, 8, 88, 6, 6);
+        Path2D cloth = new Path2D.Double();
+        cloth.moveTo(24, 12);
+        cloth.curveTo(42, 2, 60, 24, 90, 12);
+        cloth.lineTo(90, 56);
+        cloth.curveTo(60, 68, 42, 46, 24, 56);
+        cloth.closePath();
+        halo(g, pole, cloth);
+        inked(g, cloth, Color.WHITE, 3.4f);
+        Shape clip = g.getClip();
+        g.clip(cloth);
+        g.setColor(INK);
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
+                if ((row + col) % 2 == 0) g.fill(new Rectangle2D.Double(24 + col * 13.2, 1 + row * 13.4 + Math.sin(col * 1.4) * -3, 13.2, 13.4));
+            }
+        }
+        g.setClip(clip);
+        g.setStroke(new BasicStroke(3.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(cloth);
+        inked(g, pole, new GradientPaint(16, 0, new Color(0xFFE08A), 24, 0, new Color(0xB5700E)), 3f);
+    }
+
+    /** The ship everybody would rather have built. */
+    private static void star(Graphics2D g) {
+        Path2D star = new Path2D.Double();
+        for (int i = 0; i < 10; i++) {
+            double r = i % 2 == 0 ? 46 : 21, a = -Math.PI / 2 + i * Math.PI / 5;
+            if (i == 0) star.moveTo(50 + r * Math.cos(a), 53 + r * Math.sin(a));
+            else star.lineTo(50 + r * Math.cos(a), 53 + r * Math.sin(a));
+        }
+        star.closePath();
+        halo(g, star);
+        inked(g, star, new GradientPaint(30, 8, new Color(0xFFF6B4), 70, 92, new Color(0xF08A0A)), 3.6f);
+        g.setColor(new Color(255, 255, 255, 170));
+        g.fill(poly(50, 17, 57, 39, 50, 53, 43, 39));
+    }
+
+    /** A module that is not there any more. */
+    private static void wreck(Graphics2D g) {
+        Path2D burst = new Path2D.Double();
+        double[] reach = {46, 24, 40, 20, 47, 25, 38, 22, 46, 20, 42, 24, 47, 21, 39, 23};
+        for (int i = 0; i < reach.length; i++) {
+            double a = -1.35 + i * 2 * Math.PI / reach.length;
+            if (i == 0) burst.moveTo(50 + reach[i] * Math.cos(a), 50 + reach[i] * Math.sin(a));
+            else burst.lineTo(50 + reach[i] * Math.cos(a), 50 + reach[i] * Math.sin(a));
+        }
+        burst.closePath();
+        halo(g, burst);
+        inked(g, burst, new RadialGradientPaint(new Point2D.Double(50, 50), 46, new float[]{0, 0.4f, 1},
+                new Color[]{new Color(0xFFF9C8), new Color(0xFFB52A), new Color(0xE8360C)}), 3.4f);
+        inked(g, poly(38, 40, 56, 34, 66, 48, 58, 64, 42, 62, 34, 52), new GradientPaint(36, 36, new Color(0xE8ECF8), 64, 64, new Color(0x59648A)), 3f);
+        g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Path2D crack = new Path2D.Double();
+        crack.moveTo(47, 37);
+        crack.lineTo(52, 47);
+        crack.lineTo(46, 52);
+        crack.lineTo(52, 63);
+        g.draw(crack);
+    }
+
+    /** Nothing will stop it. */
+    private static void never(Graphics2D g) {
+        Path2D cross = poly(22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22);
+        halo(g, cross);
+        inked(g, cross, new GradientPaint(20, 8, new Color(0xFF9A86), 80, 92, new Color(0xC2160C)), 3.6f);
     }
 
     /** The ink runs thicker around the whole figure than inside it, and the pale rim is outside the ink. */

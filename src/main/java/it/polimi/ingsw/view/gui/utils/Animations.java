@@ -7,8 +7,6 @@ import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
 import javafx.animation.Timeline;
-import javafx.animation.TranslateTransition;
-import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
@@ -120,38 +118,6 @@ public final class Animations {
         pulse.setCycleCount(ScaleTransition.INDEFINITE);
         pulse.setInterpolator(Interpolator.EASE_BOTH);
         return pulse;
-    }
-
-    /**
-     * Moves a node as if it had travelled, after it has already been put in its new place.
-     * <p>
-     * A marker is not moved along the route: it is taken out of one step and added to another, so
-     * it used to appear at its destination with nothing in between. The offset is measured between
-     * the two steps, which are laid out already, rather than between the marker's own positions,
-     * which are not yet.
-     *
-     * @param node the node that has just been re-parented
-     * @param from the container it came from
-     * @param to   the container it is now in
-     */
-    public static void slideBetween(Node node, Node from, Node to) {
-        if (node.getScene() == null || from.getScene() == null || to.getScene() == null) {
-            return;
-        }
-        Bounds was = from.localToScene(from.getBoundsInLocal());
-        Bounds now = to.localToScene(to.getBoundsInLocal());
-        double dx = was.getMinX() + was.getWidth() / 2 - (now.getMinX() + now.getWidth() / 2);
-        double dy = was.getMinY() + was.getHeight() / 2 - (now.getMinY() + now.getHeight() / 2);
-        if (dx == 0 && dy == 0) {
-            return;
-        }
-        node.setTranslateX(dx);
-        node.setTranslateY(dy);
-        TranslateTransition slide = new TranslateTransition(TRAVEL, node);
-        slide.setToX(0);
-        slide.setToY(0);
-        slide.setInterpolator(Interpolator.EASE_BOTH);
-        slide.play();
     }
 
     /**

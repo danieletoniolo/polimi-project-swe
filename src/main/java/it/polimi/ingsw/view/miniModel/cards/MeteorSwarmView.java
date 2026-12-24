@@ -75,6 +75,13 @@ public class MeteorSwarmView extends CardView {
     }
 
     /**
+     * @return how many meteors have already gone by
+     */
+    public int getCurrentHit() {
+        return currentHit;
+    }
+
+    /**
      * Advances to the next hit in the sequence.
      * Increments the currentHit index to move the selection indicator
      * to the next hit in the list.

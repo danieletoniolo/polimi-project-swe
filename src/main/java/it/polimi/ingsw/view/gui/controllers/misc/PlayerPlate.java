@@ -12,6 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
 
 /**
  * A player at a glance: whose colour, how rich, how strong.
@@ -85,7 +86,7 @@ public final class PlayerPlate {
      * @param size   how wide
      */
     public static ImageView marker(MarkerView marker, double size) {
-        return icon(PlayerMarkerController.image(marker), size);
+        return icon(image(marker), size);
     }
 
     private static HBox reading(String picture, String value) {
@@ -97,8 +98,23 @@ public final class PlayerPlate {
         return reading;
     }
 
-    private static ImageView icon(String picture, double size) {
-        ImageView icon = new ImageView(Assets.image(picture));
+    /** The picture a player's ship goes by. */
+    public static Image image(MarkerView marker) {
+        return Assets.image(switch (marker) {
+            case RED -> "/image/misc/redMarker.png";
+            case YELLOW -> "/image/misc/yellowMarker.png";
+            case GREEN -> "/image/misc/greenMarker.png";
+            case BLUE -> "/image/misc/blueMarker.png";
+        });
+    }
+
+    public static ImageView icon(String picture, double size) {
+        return icon(Assets.image(picture), size);
+    }
+
+    /** A picture in a square of that size. */
+    public static ImageView icon(Image picture, double size) {
+        ImageView icon = new ImageView(picture);
         icon.setFitWidth(size);
         icon.setFitHeight(size);
         icon.setPreserveRatio(true);
@@ -106,7 +122,8 @@ public final class PlayerPlate {
         return icon;
     }
 
-    private static int crew(PlayerDataView player) {
+    /** How many are aboard. */
+    public static int crew(PlayerDataView player) {
         return player.getShip().getMapCabins().values().stream().mapToInt(CabinView::getCrewNumber).sum();
     }
 
@@ -115,7 +132,8 @@ public final class PlayerPlate {
         return most > now ? number(now) + "–" + number(most) : number(now);
     }
 
-    private static String number(float value) {
+    /** A number without the decimals it does not have. */
+    public static String number(float value) {
         return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value);
     }
 }

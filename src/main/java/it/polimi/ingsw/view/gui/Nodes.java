@@ -6,7 +6,6 @@ import it.polimi.ingsw.view.gui.controllers.cards.CardController;
 import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.gui.controllers.deck.DeckController;
 import it.polimi.ingsw.view.gui.controllers.misc.LobbyBoxController;
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerMarkerController;
 import it.polimi.ingsw.view.gui.controllers.misc.TimerCountdownController;
 import it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController;
 import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
@@ -20,7 +19,6 @@ import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.components.ViewablePileView;
 import it.polimi.ingsw.view.miniModel.deck.DeckView;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
-import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.view.miniModel.timer.TimerView;
 import it.polimi.ingsw.utils.I18n;
@@ -58,9 +56,7 @@ public final class Nodes {
 
     /** @param board the board to draw @return its node and controller */
     public static Pair<Node, BoardController> of(BoardView board) {
-        return load(board, board.getLevel() == LevelView.LEARNING
-                        ? "/fxml/board/learningBoard.fxml" : "/fxml/board/secondBoard.fxml",
-                (BoardController controller) -> controller.setModel(board));
+        return load(board, "/fxml/board/route.fxml", (BoardController controller) -> controller.setModel(board));
     }
 
     /** @param ship the ship to draw @return its node and controller */
@@ -125,13 +121,6 @@ public final class Nodes {
     public static Node of(LobbyView lobby) {
         Pair<Node, LobbyBoxController> pair =
                 load(lobby, "/fxml/misc/lobbyBox.fxml", (LobbyBoxController c) -> c.setModel(lobby));
-        return pair == null ? null : pair.getValue0();
-    }
-
-    /** @param marker the marker to draw @return its node */
-    public static Node of(MarkerView marker) {
-        Pair<Node, PlayerMarkerController> pair =
-                load(marker, "/fxml/misc/playerMarker.fxml", (PlayerMarkerController c) -> c.setModel(marker));
         return pair == null ? null : pair.getValue0();
     }
 
