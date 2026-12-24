@@ -5,48 +5,33 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0"
-           xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.view.gui.screens.MenuController">
+<StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.view.gui.screens.MenuController">
    <Group fx:id="resizeGroup">
-    <StackPane prefHeight="900.0" prefWidth="1600.0">
-      <HBox fx:id="mainHBox" alignment="CENTER_LEFT" maxHeight="800.0" maxWidth="1410.0" nodeOrientation="LEFT_TO_RIGHT" prefHeight="800.0" prefWidth="1410.0" spacing="50.0" styleClass="gt-transparent" StackPane.alignment="CENTER">
-      <ImageView fx:id="titleImage" fitHeight="378.0" fitWidth="650.0" preserveRatio="true">
-         <Image url="@../../image/misc/title.png" />
-      </ImageView>
-      <VBox fx:id="rightVBox" alignment="TOP_RIGHT" prefHeight="800.0" prefWidth="750.0" spacing="20.0" styleClass="gt-transparent">
-         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="%menu.lobbies" textAlignment="CENTER">
-            <effect>
-               <DropShadow />
-            </effect>
-         </Label>
-         <Button fx:id="createLobbyButton" alignment="CENTER" mnemonicParsing="false" styleClass="gt-button" text="%menu.newLobby" textAlignment="CENTER">
-            <effect>
-               <DropShadow />
-            </effect>
-         </Button>
-         <ScrollPane fx:id="lobbyBoxScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" styleClass="gt-scroll" vbarPolicy="NEVER">
-            <VBox fx:id="lobbyBoxVBox" alignment="TOP_CENTER" prefHeight="660.0" prefWidth="680.0" spacing="10.0" styleClass="gt-surface">
-               <padding>
-                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-               </padding>
-            </VBox>
-         </ScrollPane>
-         <padding>
-            <Insets left="40.0" />
-         </padding>
-         <HBox.margin>
-            <Insets bottom="20.0" />
-         </HBox.margin>
-      </VBox>
-      </HBox>
-    </StackPane>
+      <Pane maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
+         <VBox alignment="CENTER" layoutX="60.0" layoutY="150.0" prefHeight="600.0" prefWidth="640.0" spacing="56.0">
+            <ImageView fitWidth="620.0" preserveRatio="true">
+               <Image url="@../../image/misc/title.png"/>
+            </ImageView>
+            <Button fx:id="createLobbyButton" minHeight="72.0" mnemonicParsing="false" prefWidth="360.0" styleClass="gt-button" text="%menu.newLobby"/>
+         </VBox>
+
+         <VBox layoutX="790.0" layoutY="96.0" prefHeight="708.0" prefWidth="720.0" spacing="16.0" styleClass="gt-stage">
+            <padding><Insets bottom="16.0" left="18.0" right="18.0" top="10.0"/></padding>
+            <Label styleClass="gt-title-small" text="%menu.lobbies"/>
+            <StackPane VBox.vgrow="ALWAYS">
+               <ScrollPane fx:id="lobbyBoxScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="gt-scroll">
+                  <VBox fx:id="lobbyBoxVBox" spacing="14.0" styleClass="gt-transparent"/>
+               </ScrollPane>
+               <Label fx:id="nobody" styleClass="gt-label-dim" text="%menu.empty" wrapText="true" textAlignment="CENTER"/>
+            </StackPane>
+         </VBox>
+      </Pane>
    </Group>
 </StackPane>

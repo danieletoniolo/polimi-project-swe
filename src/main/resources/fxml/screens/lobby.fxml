@@ -1,64 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.Group?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.effect.DropShadow?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.view.gui.screens.LobbyController">
+<!-- A seat for everybody who can play, taken or not: what a player wants to know here is who is missing. -->
+<StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.view.gui.screens.LobbyController">
    <Group fx:id="resizeGroup">
-    <StackPane prefHeight="900.0" prefWidth="1600.0">
-   <HBox fx:id="mainHBox" alignment="CENTER_LEFT" nodeOrientation="LEFT_TO_RIGHT" prefHeight="800.0" prefWidth="1410.0" spacing="50.0" styleClass="gt-transparent" StackPane.alignment="CENTER">
-      <ImageView fx:id="titleImage" fitHeight="378.0" fitWidth="650.0" preserveRatio="true">
-         <Image url="@../../image/misc/title.png" />
-      </ImageView>
-      <VBox fx:id="rightVBox" alignment="TOP_RIGHT" prefHeight="800.0" prefWidth="750.0" spacing="20.0" styleClass="gt-transparent">
-         <Label styleClass="gt-title" fx:id="lobbyNameLabel" alignment="TOP_RIGHT" contentDisplay="CENTER" graphicTextGap="5.0" prefHeight="89.0" prefWidth="680.0" text="%menu.lobbies" textAlignment="CENTER">
-            <effect>
-               <DropShadow />
-            </effect>
-         </Label>
-         <HBox fx:id="buttonsHBox" alignment="CENTER_RIGHT" spacing="20.0">
-            <Button fx:id="leaveLobbyButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0"
-                    prefWidth="125.0"
-                    styleClass="gt-button"
-                    text="%lobby.leave" textAlignment="CENTER" textFill="white">
-               <effect>
-                  <DropShadow/>
-               </effect>
-            </Button>
-            <Button fx:id="readyOrNotButton" alignment="CENTER" mnemonicParsing="false" prefHeight="35.0"
-                    prefWidth="125.0"
-                    styleClass="gt-button"
-                    text="%lobby.ready" textAlignment="CENTER" textFill="white">
-               <effect>
-                  <DropShadow/>
-               </effect>
-            </Button>
-         </HBox>
-         <ScrollPane fx:id="lobbyBoxScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" styleClass="gt-scroll" vbarPolicy="NEVER">
-            <VBox fx:id="lobbyBoxVBox" alignment="TOP_CENTER" prefHeight="660.0" prefWidth="680.0" spacing="10.0" styleClass="gt-surface">
-               <padding>
-                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-               </padding>
-            </VBox>
-         </ScrollPane>
-         <padding>
-            <Insets left="40.0" />
-         </padding>
-         <HBox.margin>
-            <Insets bottom="20.0" />
-         </HBox.margin>
-      </VBox>
-      </HBox>
-    </StackPane>
+      <Pane maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
+         <VBox alignment="CENTER" layoutX="100.0" layoutY="70.0" prefWidth="1400.0" spacing="4.0">
+            <Label fx:id="lobbyNameLabel" styleClass="gt-title"/>
+            <Label fx:id="about" styleClass="gt-heading"/>
+         </VBox>
+         <HBox fx:id="seats" alignment="CENTER" layoutX="100.0" layoutY="250.0" prefHeight="420.0" prefWidth="1400.0" spacing="36.0"/>
+         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="760.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
+      </Pane>
    </Group>
 </StackPane>
