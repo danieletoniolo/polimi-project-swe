@@ -14,11 +14,7 @@ import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.PlaceMarker;
 import it.polimi.ingsw.event.game.clientToServer.rotateTile.RotateTile;
 import it.polimi.ingsw.event.game.clientToServer.timer.FlipTimer;
-import it.polimi.ingsw.event.game.serverToClient.status.Pota;
-import it.polimi.ingsw.event.type.StatusEvent;
-import it.polimi.ingsw.view.gui.controllers.board.BoardController;
 import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
-import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController;
 import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -33,9 +29,16 @@ import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
+import it.polimi.ingsw.view.gui.utils.ActionBar;
+import it.polimi.ingsw.view.miniModel.cards.CardView;
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
+import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
+import it.polimi.ingsw.view.gui.effects.Magnifier;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -43,17 +46,19 @@ import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import javafx.scene.layout.Pane;
 import org.javatuples.Pair;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Controller for the main building screen in the GUI.
@@ -65,21 +70,21 @@ public class BuildingController implements MiniModelObserver, Initializable {
     /** The root StackPane of the scene. */
     @FXML private StackPane parent;
 
-    /** The main VBox containing the primary layout. */
-    @FXML private VBox mainVBox;
-    /** StackPane for the lower left section, typically the board. */
-    @FXML private StackPane lowerLeftStackPane;
-    /** StackPane for displaying the player's hand component. */
+    /** Everything on the screen but the sky, laid out for 1600 by 900. */
+    @FXML private Pane hud;
+
+    /** The other players, to go and look at. */
+    @FXML private HBox players;
+
+    @FXML private StackPane ship;
+    @FXML private StackPane timer;
+    @FXML private StackPane pile;
+    @FXML private VBox hand;
     @FXML private StackPane handComponent;
-    /** Button to rotate the current component. */
     @FXML private Button rotateButton;
-    /** Button to pick a new tile from the board. */
     @FXML private Button pickNewTile;
-    /** StackPane for the upper right section, typically the viewable pile. */
-    @FXML private StackPane upperRightStackPane;
-    /** StackPane for the lower right section, typically the spaceship. */
-    @FXML private StackPane lowerRightStackPane;
-    /** HBox containing lower action buttons. */
+    @FXML private StackPane board;
+    @FXML private HBox decks;
     @FXML private HBox lowerHBox;
 
     /** Group used for resizing the main content. */
@@ -92,14 +97,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * Reference to the singleton instance of MiniModel.
      */
     private final MiniModel mm = MiniModel.getInstance();
-
-    /**
-     * Original width of the main VBox, used for scaling.
-     */
-
-    /**
-     * Original height of the main VBox, used for scaling.
-     */
 
     /**
      * Tracks if the 'P' key has been pressed for cheat code activation.
@@ -116,109 +113,103 @@ public class BuildingController implements MiniModelObserver, Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.DOCK);
 
-        StackPane.setAlignment(mainVBox, Pos.CENTER);
-
         Scaling.attach(parent, resizeGroup);
+        Magnifier.on(board, 1.9);
 
-        mainVBox.sceneProperty().addListener((_, _, newScene) -> {
-            if (newScene != null) {
-                newScene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
-                    if (event.getCode() == KeyCode.P) {
-                        pKeyPressed = true;
-                        return;
-                    }
-
-                    if (pKeyPressed) {
-                        int cheatIndex = -1;
-                        boolean isLevelSecond = mm.getBoardView().getLevel() == LevelView.SECOND;
-                        switch (event.getCode()) {
-                            case DIGIT1:
-                            case NUMPAD1:
-                                cheatIndex = 0;
-                                break;
-                            case DIGIT2:
-                            case NUMPAD2:
-                                cheatIndex = 1;
-                                break;
-                            case DIGIT3:
-                            case NUMPAD3:
-                                if (isLevelSecond) {
-                                    cheatIndex = 2;
-                                }
-                                break;
-                            case DIGIT4:
-                            case NUMPAD4:
-                                if (isLevelSecond) {
-                                    cheatIndex = 3;
-                                }
-                                break;
-                            default:
-                                // Not a cheat key, do nothing
-                                break;
-                        }
-
-                        if (cheatIndex != -1) {
-                            Requests.send(CheatCode.requester(Client.transceiver, new Object()), new CheatCode(mm.getUserID(), cheatIndex));
-                        }
-                        pKeyPressed = false; // Reset after any key press following 'P'
-                    }
-                });
+        // The window outlives this screen: what listens to it has to be taken off it again, or the
+        // screen stays in memory for as long as the game is open, and goes on answering the keys.
+        EventHandler<KeyEvent> keys = this::keyPressed;
+        hud.sceneProperty().addListener((_, before, now) -> {
+            if (before != null) {
+                before.removeEventHandler(KeyEvent.KEY_PRESSED, keys);
+            }
+            if (now != null) {
+                now.addEventHandler(KeyEvent.KEY_PRESSED, keys);
             }
         });
 
-        // Initialize the board logic
-
-        Pair<Node, BoardController> board = Nodes.of(mm.getBoardView());
-        BoardController boardController = board.getValue1();
-
-        if (mm.getBoardView().getLevel() == LevelView.SECOND) {
-            for (int i = 0; i < boardController.getDeckControllers().size(); i++) {
-                int finalI = i;
-                boardController.getDeckControllers().get(i).getParent().setOnMouseClicked(_ -> {
-                    Requests.send(
-                            () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 0, finalI)),
-                            () -> showDeckView(mm.getDeckViews().getValue0()[finalI], finalI));
-                });
-            }
+        for (PlayerDataView player : mm.getOtherPlayers()) {
+            players.getChildren().add(PlayerPlate.small(player, () -> showOtherPlayer(player)));
         }
-
-        // Initialize lower buttons and interactions
 
         Button placeMarkerButton = new Button(I18n.get("building.placeMarker"));
-        placeMarkerButton.getStyleClass().add("gt-button");
-        placeMarkerButton.setOnMouseClicked(_ -> showMarkerPositionSelector());
-        lowerHBox.getChildren().add(placeMarkerButton);
+        placeMarkerButton.getStyleClass().add("gt-button-confirm");
+        placeMarkerButton.setOnMouseClicked(_ -> StartPositions.ask(parent, this::placeMarkerAtPosition));
+        List<Button> bar = new ArrayList<>(List.of(placeMarkerButton));
 
-        Button flipTimerButton = new Button(I18n.get("building.flipTimer"));
-        flipTimerButton.getStyleClass().add("gt-button");
-        flipTimerButton.setOnMouseClicked(_ -> {
-            Requests.send(() -> FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID())));
-        });
-        lowerHBox.getChildren().add(flipTimerButton);
-
-        int numOfButtons = mm.getOtherPlayers().size() + 2;
-        for (PlayerDataView playerDataView : mm.getOtherPlayers()) {
-            Button playerButton = new Button(I18n.get("common.viewShipShort", playerDataView.getUsername()));
-            playerButton.getStyleClass().add("gt-button");
-            playerButton.setOnMouseClicked(_ -> showOtherPlayer(playerDataView));
-            playerButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(numOfButtons));
-            lowerHBox.getChildren().add(playerButton);
+        // The first flight has no hourglass, and no cards to look at beforehand.
+        if (mm.getBoardView().getTimerView() != null) {
+            timer.getChildren().add(Nodes.of(mm.getBoardView().getTimerView()).getValue0());
+            Button flipTimerButton = new Button(I18n.get("building.flipTimer"));
+            flipTimerButton.getStyleClass().add("gt-button");
+            flipTimerButton.setOnMouseClicked(_ -> Requests.send(
+                    () -> FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID()))));
+            bar.addFirst(flipTimerButton);
         }
-        placeMarkerButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(numOfButtons));
-        flipTimerButton.prefWidthProperty().bind(lowerHBox.widthProperty().divide(numOfButtons));
+        ActionBar.fill(lowerHBox, bar);
 
-        // Initialize upper buttons and interactions
-
-        rotateButton.setText(I18n.get("building.rotate"));
-        rotateButton.setOnMouseClicked(_ -> {
-            Requests.send(() -> RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(MiniModel.getInstance().getUserID(), mm.getClientPlayer().getHand().getID())));
-        });
-
-        pickNewTile.setOnAction(_ -> {
-            Requests.send(() -> PickTileFromBoard.requester(Client.transceiver, new Object()).request(new PickTileFromBoard(MiniModel.getInstance().getUserID(), -1)));
-        });
+        rotateButton.setOnMouseClicked(_ -> rotate());
+        pickNewTile.setOnAction(_ -> Requests.send(
+                () -> PickTileFromBoard.requester(Client.transceiver, new Object()).request(new PickTileFromBoard(mm.getUserID(), -1))));
     }
 
+    /** R turns the tile in hand; P and then a number builds a whole ship, for whoever is testing. */
+    private void keyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.P) {
+            pKeyPressed = true;
+            return;
+        }
+        if (event.getCode() == KeyCode.R) {
+            rotate();
+        } else if (pKeyPressed) {
+            int ships = mm.getBoardView().getLevel() == LevelView.SECOND ? 4 : 2;
+            int ship = switch (event.getCode()) {
+                case DIGIT1, NUMPAD1 -> 0;
+                case DIGIT2, NUMPAD2 -> 1;
+                case DIGIT3, NUMPAD3 -> 2;
+                case DIGIT4, NUMPAD4 -> 3;
+                default -> ships;
+            };
+            if (ship < ships) {
+                Requests.send(CheatCode.requester(Client.transceiver, new Object()), new CheatCode(mm.getUserID(), ship));
+            }
+        }
+        pKeyPressed = false;
+    }
+
+    private void rotate() {
+        ComponentView held = mm.getClientPlayer().getHand();
+        if (held.getType() != ComponentTypeView.GENERIC) {
+            Requests.send(() -> RotateTile.requester(Client.transceiver, new Object()).request(new RotateTile(mm.getUserID(), held.getID())));
+        }
+    }
+
+    /** The decks that may be looked at, fanned out; one in somebody else's hands is a shadow. */
+    private void showDecks() {
+        decks.getChildren().clear();
+        if (mm.getBoardView().getLevel() != LevelView.SECOND) {
+            return;
+        }
+        DeckView[] all = mm.getDeckViews().getValue0();
+        Boolean[] there = mm.getDeckViews().getValue1();
+        for (int i = 0; i < all.length; i++) {
+            if (all[i] == null) {
+                continue;
+            }
+            int index = i;
+            StackPane place = new StackPane(Nodes.of(all[i]).getValue0());
+            place.setMinSize(76, 116);
+            place.setMaxSize(76, 116);
+            place.setRotate((i - 1) * 7);
+            place.setTranslateY(i == 1 ? 0 : 7);
+            place.getStyleClass().add("gt-deck");
+            place.setOpacity(there != null && Boolean.FALSE.equals(there[i]) ? 0.3 : 1);
+            place.setOnMouseClicked(_ -> Requests.send(
+                    () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 0, index)),
+                    () -> showDeckView(mm.getDeckViews().getValue0()[index], index)));
+            decks.getChildren().add(place);
+        }
+    }
 
     /**
      * Displays an overlay with the cards of the specified deck.
@@ -229,134 +220,28 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * @param position the position of the deck in the list
      */
     private void showDeckView(DeckView deck, int position) {
-        StackPane deckViewPane = new StackPane();
-        deckViewPane.getStyleClass().add("gt-scrim");
+        Label title = new Label(I18n.get("building.deckCards"));
+        title.getStyleClass().add("gt-title-small");
 
-        // Copre tutto il parent
-        deckViewPane.prefWidthProperty().bind(parent.widthProperty());
-        deckViewPane.prefHeightProperty().bind(parent.heightProperty());
-        deckViewPane.maxWidthProperty().bind(parent.widthProperty());
-        deckViewPane.maxHeightProperty().bind(parent.heightProperty());
-
-        VBox deckVBox = new VBox(20);
-        deckVBox.setAlignment(Pos.CENTER);
-
-        deckVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.8));
-        deckVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.7));
-
-        Label titleLabel = new Label(I18n.get("building.deckCards"));
-        titleLabel.getStyleClass().add("gt-title-small");
-        titleLabel.setEffect(new DropShadow());
-
-        HBox cardsHBox = new HBox(20);
-        cardsHBox.setAlignment(Pos.CENTER);
-
-        int cardCount = Math.min(3, deck.getDeck().size());
-        for (int i = 0; i < cardCount; i++) {
-            Node cardNode = Nodes.of(deck.getDeck().get(i)).getValue0();
-
-            StackPane cardContainer = new StackPane();
-            cardContainer.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.2));
-            cardContainer.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.4));
-            cardContainer.getChildren().add(cardNode);
-
-            cardsHBox.getChildren().add(cardContainer);
+        HBox cards = new HBox(26);
+        cards.setAlignment(Pos.CENTER);
+        for (CardView card : deck.getDeck().stream().limit(3).toList()) {
+            StackPane place = new StackPane(Nodes.of(card).getValue0());
+            place.setMinSize(250, 384);
+            place.setMaxSize(250, 384);
+            cards.getChildren().add(place);
         }
 
-        Button closeButton = new Button(I18n.get("common.close"));
-        closeButton.setPrefSize(200, 60);
-        closeButton.getStyleClass().add("gt-button-danger");
-        closeButton.setOnAction(_ -> {
-            Requests.send(
-                    () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position)),
-                    () -> hideOverlay(deckViewPane));
-        });
-
-        deckVBox.getChildren().addAll(titleLabel, cardsHBox, closeButton);
-        deckViewPane.getChildren().add(deckVBox);
-        StackPane.setAlignment(deckVBox, Pos.CENTER);
-
-        parent.getChildren().add(deckViewPane);
-        deckViewPane.setVisible(false);
-
-        Platform.runLater(() -> {
-            deckViewPane.setVisible(true);
-            deckViewPane.toFront();
-            parent.layout();
-
-            deckViewPane.setOpacity(0);
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), deckViewPane);
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
-    }
-
-    /**
-     * Displays an overlay that allows the user to select a position for placing a marker.
-     * The overlay presents four position buttons and a cancel button.
-     * On selection, the overlay is hidden and the marker is placed at the chosen position.
-     */
-    private void showMarkerPositionSelector() {
-        StackPane markerSelectorPane = new StackPane();
-        markerSelectorPane.getStyleClass().add("gt-scrim");
-
-        markerSelectorPane.prefWidthProperty().bind(parent.widthProperty());
-        markerSelectorPane.prefHeightProperty().bind(parent.heightProperty());
-        markerSelectorPane.maxWidthProperty().bind(parent.widthProperty());
-        markerSelectorPane.maxHeightProperty().bind(parent.heightProperty());
-
-        VBox selectorVBox = new VBox(20);
-        selectorVBox.setAlignment(Pos.CENTER);
-
-        selectorVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.5));
-        selectorVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.6));
-
-        Label titleLabel = new Label(I18n.get("validation.selectMarkerPosition"));
-        titleLabel.getStyleClass().add("gt-title-small");
-        titleLabel.setEffect(new DropShadow());
-
-        VBox buttonsVBox = new VBox(15);
-        buttonsVBox.setAlignment(Pos.CENTER);
-
-        for (int i = 1; i <= 4; i++) {
-            Button positionButton = new Button(I18n.get("common.position", i));
-            positionButton.setPrefSize(300, 60);
-            positionButton.getStyleClass().add("gt-button");
-
-            int position = i - 1;
-            positionButton.setOnAction(_ -> {
-                hideOverlay(markerSelectorPane);
-                placeMarkerAtPosition(position);
-            });
-
-            buttonsVBox.getChildren().add(positionButton);
-        }
-
-        Button cancelButton = new Button(I18n.get("common.cancel"));
-        cancelButton.setPrefSize(300, 60);
-        cancelButton.getStyleClass().add("gt-button-danger");
-        cancelButton.setOnAction(_ -> hideOverlay(markerSelectorPane));
-
-        selectorVBox.getChildren().addAll(titleLabel, buttonsVBox, cancelButton);
-        markerSelectorPane.getChildren().add(selectorVBox);
-        StackPane.setAlignment(selectorVBox, Pos.CENTER);
-
-        // Aggiungi al parent
-        parent.getChildren().add(markerSelectorPane);
-        markerSelectorPane.setVisible(false);
-
-        Platform.runLater(() -> {
-            markerSelectorPane.setVisible(true);
-            markerSelectorPane.toFront();
-            parent.layout();
-
-            markerSelectorPane.setOpacity(0);
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), markerSelectorPane);
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
+        Button close = new Button(I18n.get("common.close"));
+        close.getStyleClass().add("gt-button");
+        StackPane overlay = Dialogs.show(parent, Dialogs.panel(900, title, cards, close), false);
+        close.setOnAction(_ -> Requests.send(
+                () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position)),
+                () -> {
+                    Dialogs.dismiss(parent, overlay);
+                    // The cards were taken out of the deck to be shown, so it has to take them back.
+                    Nodes.of(deck).getValue1().react();
+                }));
     }
 
     /**
@@ -381,7 +266,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
      * @param player the PlayerDataView representing the other player whose spaceship is to be displayed
      */
     private void showOtherPlayer(PlayerDataView player) {
-        newOtherPlayerPane = OtherPlayerOverlay.show(parent, mainVBox, player, this::hideOverlay);
+        newOtherPlayerPane = OtherPlayerOverlay.show(parent, hud, player, this::hideOverlay);
     }
 
     /**
@@ -453,7 +338,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
         ViewablePileController viewablePileCtrl = viewablePile.getValue1();
 
         if (mm.getClientPlayer().getHand().getType() == ComponentTypeView.GENERIC) {
-            upperRightStackPane.setOnMouseClicked(null);
+            pile.setOnMouseClicked(null);
 
             for (int i = 0; i < viewablePileCtrl.getComponentControllers().size(); i++) {
                 int finalI = i;
@@ -474,7 +359,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
                 component.getParent().setOnMouseClicked(null);
             }
 
-            upperRightStackPane.setOnMouseClicked(_ -> {
+            pile.setOnMouseClicked(_ -> {
                 Requests.send(() -> PlaceTileToBoard.requester(Client.transceiver, new Object())
                         .request(new PlaceTileToBoard(mm.getUserID())));
             });
@@ -495,19 +380,19 @@ public class BuildingController implements MiniModelObserver, Initializable {
             setupPileInteraction();
 
             try {
-                lowerRightStackPane.getChildren().clear();
-                lowerRightStackPane.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
+                Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
+                mine.getValue1().setFlying(false);
+                ship.getChildren().setAll(mine.getValue0());
+                handComponent.getChildren().setAll(Nodes.of(mm.getClientPlayer().getHand()).getValue0());
+                pile.getChildren().setAll(Nodes.of(mm.getViewablePile()).getValue0());
+                board.getChildren().setAll(Nodes.of(mm.getBoardView()).getValue0());
+                showDecks();
 
-                handComponent.getChildren().clear();
-                handComponent.getChildren().add(Nodes.of(mm.getClientPlayer().getHand()).getValue0());
-
-                upperRightStackPane.getChildren().clear();
-                upperRightStackPane.getChildren().add(Nodes.of(mm.getViewablePile()).getValue0());
-
-                lowerLeftStackPane.getChildren().clear();
-                lowerLeftStackPane.getChildren().add(Nodes.of(mm.getBoardView()).getValue0());
-            } catch (Exception _) {
-                // Ignore any exceptions that may occur during the update
+                boolean holding = mm.getClientPlayer().getHand().getType() != ComponentTypeView.GENERIC;
+                rotateButton.setDisable(!holding);
+                pickNewTile.setDisable(holding);
+            } catch (Exception e) {
+                Logger.getInstance().logError("BuildingController.react() failed: " + e, true);
             }
         });
     }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.utils;
 
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -20,6 +21,9 @@ public final class ActionBar {
     private ActionBar() {
     }
 
+    /** As wide as a key gets, so that two of them do not stretch into slabs. */
+    private static final double WIDEST = 330;
+
     /**
      * Puts the buttons in the bar, sharing it between them but never below what their labels need.
      *
@@ -27,14 +31,14 @@ public final class ActionBar {
      * @param buttons what goes in it, in order
      */
     public static void fill(HBox bar, List<Button> buttons) {
+        bar.setAlignment(Pos.CENTER);
+        bar.setSpacing(16);
         bar.getChildren().clear();
         for (Button button : buttons) {
-            if (!button.getStyleClass().contains("gt-button-compact")) {
-                button.getStyleClass().add("gt-button-compact");
-            }
             // Never narrower than the label: the share is a maximum to grow into, not a size.
             button.setMinWidth(Region.USE_PREF_SIZE);
-            button.setMaxWidth(Double.MAX_VALUE);
+            button.setMaxWidth(WIDEST);
+            button.setMinHeight(58);
             HBox.setHgrow(button, Priority.ALWAYS);
             bar.getChildren().add(button);
         }

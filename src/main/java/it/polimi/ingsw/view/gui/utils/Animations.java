@@ -12,9 +12,12 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
+import javafx.scene.transform.Translate;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.util.Duration;
+import javafx.scene.Group;
+import javafx.scene.layout.Pane;
 
 /**
  * How long things take, in one place.
@@ -50,6 +53,15 @@ public final class Animations {
     /** How long a glow lingers when it is someone's turn. */
     public static final Duration HIGHLIGHT = Duration.millis(450);
 
+    /** Half of a slow breath: how long a ship takes from the top of its drift to the bottom. */
+    public static final Duration DRIFT = Duration.millis(2600);
+
+    /** How long something takes to come into its place. */
+    public static final Duration RISE = Duration.millis(520);
+
+    /** How long the next one waits behind it. */
+    public static final Duration STAGGER = Duration.millis(70);
+
     private static boolean swapping;
 
     private Animations() {
@@ -77,6 +89,7 @@ public final class Animations {
         out.setInterpolator(Interpolator.EASE_IN);
         out.setOnFinished(_ -> {
             scene.setRoot(next);
+            enter(next);
             next.setOpacity(0);
             FadeTransition in = new FadeTransition(SCREEN, next);
             in.setFromValue(0);
@@ -204,5 +217,60 @@ public final class Animations {
                 new KeyFrame(HIGHLIGHT.multiply(3), new KeyValue(glow.radiusProperty(), 0, Interpolator.EASE_IN)));
         flare.setOnFinished(_ -> node.setEffect(had));
         flare.play();
+    }
+
+    /**
+     * Brings something up from below into its place, after the ones that go before it.
+     *
+     * @param node  what comes in
+     * @param order how many come in first
+     */
+    public static void rise(Node node, int order) {
+        node.setTranslateY(46);
+        node.setOpacity(0);
+        Interpolator landing = Interpolator.SPLINE(0.16, 1, 0.3, 1);
+        Timeline rise = new Timeline(new KeyFrame(RISE,
+                new KeyValue(node.translateYProperty(), 0, landing),
+                new KeyValue(node.opacityProperty(), 1, landing)));
+        rise.setDelay(STAGGER.multiply(order));
+        rise.play();
+    }
+
+    /**
+     * Brings a whole screen in, a piece at a time.
+     *
+     * @param screen the screen, whose pieces are laid out on one pane
+     */
+    public static void enter(Parent screen) {
+        if (screen.lookup("#resizeGroup") instanceof Group group && !group.getChildren().isEmpty()
+                && group.getChildren().getFirst() instanceof Pane pieces) {
+            int order = 0;
+            for (Node piece : pieces.getChildren()) {
+                rise(piece, order++);
+            }
+        }
+    }
+
+    /**
+     * Something with nothing under it: it never stops moving, and never goes anywhere.
+     *
+     * @param node what floats
+     */
+    public static void drift(Node node) {
+        Translate sway = new Translate();
+        node.getTransforms().add(sway);
+        Timeline drift = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(sway.yProperty(), -3, Interpolator.EASE_BOTH)),
+                new KeyFrame(DRIFT, new KeyValue(sway.yProperty(), 3, Interpolator.EASE_BOTH)));
+        drift.setAutoReverse(true);
+        drift.setCycleCount(Timeline.INDEFINITE);
+        // A timeline with no end keeps the screen it moves alive, unless it is stopped with it.
+        node.sceneProperty().addListener((_, _, scene) -> {
+            if (scene == null) {
+                drift.stop();
+            } else {
+                drift.play();
+            }
+        });
     }
 }

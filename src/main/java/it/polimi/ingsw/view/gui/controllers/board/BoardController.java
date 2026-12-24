@@ -1,15 +1,11 @@
 package it.polimi.ingsw.view.gui.controllers.board;
 
-import it.polimi.ingsw.view.gui.controllers.deck.DeckController;
-import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import it.polimi.ingsw.view.miniModel.board.BoardView;
-import it.polimi.ingsw.view.miniModel.deck.DeckView;
-import it.polimi.ingsw.view.miniModel.player.MarkerView;
-import java.util.Map;
-import java.util.EnumMap;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Animations;
+import it.polimi.ingsw.view.miniModel.MiniModelObserver;
+import it.polimi.ingsw.view.miniModel.board.BoardView;
+import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -24,312 +20,76 @@ import org.javatuples.Pair;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 /**
- * Controller for managing the board view in the GUI application.
- * This class handles the visual representation and interaction of the game board,
- * including player markers, timer display, and deck management.
- *
- * <p>The controller implements the Observer pattern to react to changes in the board model
- * and provides responsive scaling functionality to adapt to different screen sizes.</p>
- *
- * <p>Key responsibilities include:</p>
- * <ul>
- *   <li>Managing the layout and positioning of board elements (steps, timers, decks)</li>
- *   <li>Updating player marker positions based on game state changes</li>
- *   <li>Providing responsive scaling for different screen resolutions</li>
- *   <li>Coordinating with deck and timer controllers</li>
- * </ul>
- *
- * @see MiniModelObserver
- * @see Initializable
- * @see BoardView
+ * The route: the board's art, and a marker for each ship on it.
+ * <p>
+ * It used to carry the hourglass and the little decks as well, as the cardboard does. On a table
+ * that is where there is room for them; on a screen it left the timer the size of a coin and the
+ * route surrounded by empty space in every phase that has neither. The building screen, the only
+ * one that needs them, lays them out itself.
  */
 public class BoardController implements MiniModelObserver, Initializable {
-
-    /**
-     * The parent StackPane that contains the board group.
-     */
     @FXML private StackPane parent;
 
-    /**
-     * The Group that contains the board elements, including steps and markers.
-     */
     @FXML private Group boardGroup;
 
-    /**
-     * The ImageView that displays the background image of the board.
-     */
     @FXML private ImageView backgroundImage;
 
-    /**
-     * A list of StackPane nodes representing the steps on the board.
-     * This list is initialized in the initialize method and sorted based on their IDs.
-     * Used to manage the placement of player markers on the board.
-     */
-    private List<Node> stepsNodes;
+    /** One place for each step of the lap, then one for each ship still waiting to start. */
+    private List<StackPane> steps;
 
-    /**
-     * A list of Node objects representing timer steps.
-     * This is used to display the timer steps on the board.
-     */
-    private List<Node> timerNodes;
-
-    /**
-     * A list of Node objects representing the decks on the board.
-     * This is used to display the decks in their respective positions.
-     */
-    private List<Node> decksNodes;
-
-    /**
-     * The BoardView model that this controller observes.
-     * It provides the current state of the board, including player positions and steps.
-     */
     private BoardView boardView;
 
-    /** Which flip the hourglass was last placed for, so it is only moved when it changes. */
-    private int placedTimerFlip = -1;
-
-    /** Which step each marker was last drawn on, so a move can be shown as a move. */
+    /** Where each marker was last drawn, so a move can be animated from there. */
     private final Map<MarkerView, Integer> markerSteps = new EnumMap<>(MarkerView.class);
 
-    /**
-     * The original dimensions of the background image.
-     */
-    private double ORIGINAL_WIDTH;
-    private double ORIGINAL_HEIGHT;
-
-    /**
-     * Original dimensions and positions of the background image used for scaling.
-     */
-    private double ORIGINAL_IMAGE_WIDTH;
-    private double ORIGINAL_IMAGE_HEIGHT;
-    private double ORIGINAL_IMAGE_X;
-    private double ORIGINAL_IMAGE_Y;
-
-    /**
-     * Lists to store the original positions and dimensions of steps, timers, and decks.
-     */
-    private final List<Double> originalStepX = new ArrayList<>();
-    private final List<Double> originalStepY = new ArrayList<>();
-    private final List<Double> originalStepWidth = new ArrayList<>();
-    private final List<Double> originalStepHeight = new ArrayList<>();
-
-    private final List<Double> originalTimerX = new ArrayList<>();
-    private final List<Double> originalTimerY = new ArrayList<>();
-    private final List<Double> originalTimerWidth = new ArrayList<>();
-    private final List<Double> originalTimerHeight = new ArrayList<>();
-
-    private final List<Double> originalDeckX = new ArrayList<>();
-    private final List<Double> originalDeckY = new ArrayList<>();
-    private final List<Double> originalDeckWidth = new ArrayList<>();
-    private final List<Double> originalDeckHeight = new ArrayList<>();
-
-    /**
-     * Initializes the board controller by setting up node collections, scaling bindings,
-     * and configuring the responsive layout system.
-     * <p>
-     * This method performs the following operations:
-     * 1. Filters and sorts board elements (steps, timers, decks) based on their IDs
-     * 2. Sets up default values for original dimensions and positions
-     * 3. Creates dynamic scaling bindings for responsive layout
-     * 4. Binds all elements to scale with parent container changes
-     *
-     * @param location The location used to resolve relative paths for the root object, or null if unknown
-     * @param resources The resources used to localize the root object, or null if not localized
-     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Filter and sort step nodes (IDs >= 0)
-        stepsNodes = new ArrayList<>(boardGroup.getChildren().filtered(node ->
-                node instanceof StackPane && node.getId() != null &&
-                        node.getId().matches("-?\\d+") && Integer.parseInt(node.getId()) >= 0));
-        stepsNodes.sort(Comparator.comparingInt(a -> Integer.parseInt(a.getId())));
+        parent.setMinSize(0, 0);
+        parent.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
-        // Filter and sort timer nodes (IDs between -3 and -1)
-        timerNodes = new ArrayList<>(boardGroup.getChildren().filtered(node ->
-                node instanceof StackPane && node.getId() != null &&
-                        node.getId().matches("-?\\d+") &&
-                        Integer.parseInt(node.getId()) >= -3 && Integer.parseInt(node.getId()) <= -1));
-        timerNodes.sort((a, b) -> Integer.compare(Integer.parseInt(b.getId()), Integer.parseInt(a.getId())));
+        steps = new ArrayList<>(boardGroup.getChildren().stream()
+                .filter(node -> node instanceof StackPane && node.getId() != null && node.getId().matches("\\d+"))
+                .map(node -> (StackPane) node)
+                .sorted(Comparator.comparingInt(node -> Integer.parseInt(node.getId())))
+                .toList());
 
-        // Filter and sort deck nodes (IDs between -7 and -4)
-        decksNodes = new ArrayList<>(boardGroup.getChildren().filtered(node ->
-                node instanceof StackPane && node.getId() != null &&
-                        node.getId().matches("-?\\d+") &&
-                        Integer.parseInt(node.getId()) >= -7 && Integer.parseInt(node.getId()) <= -4));
-        decksNodes.sort((a, b) -> Integer.compare(Integer.parseInt(b.getId()), Integer.parseInt(a.getId())));
-
-        // Store original dimensions and positions for scaling calculations
-        setDefaultValues();
-
-        // Disable automatic layout management for manual positioning
-        boardGroup.setManaged(false);
-
-        // Create dynamic scaling binding based on the parent container size
-        DoubleBinding scaleFactorBinding = Bindings.createDoubleBinding(() -> {
-            double parentWidth = parent.getWidth();
-            double parentHeight = parent.getHeight();
-            if (parentWidth <= 0 || parentHeight <= 0) return 1.0;
-            return Math.min(parentWidth / ORIGINAL_WIDTH, parentHeight / ORIGINAL_HEIGHT);
+        // The art is what has to fit; the places are given in its coordinates and follow it.
+        double width = backgroundImage.getFitWidth(), height = backgroundImage.getFitHeight();
+        double left = backgroundImage.getLayoutX(), top = backgroundImage.getLayoutY();
+        DoubleBinding scale = Bindings.createDoubleBinding(() -> {
+            if (parent.getWidth() <= 0 || parent.getHeight() <= 0) return 1.0;
+            return Math.min(parent.getWidth() / width, parent.getHeight() / height);
         }, parent.widthProperty(), parent.heightProperty());
 
-        // Bind background image properties to a scale factor for responsive sizing
-        backgroundImage.layoutXProperty().bind(scaleFactorBinding.multiply(ORIGINAL_IMAGE_X));
-        backgroundImage.layoutYProperty().bind(scaleFactorBinding.multiply(ORIGINAL_IMAGE_Y));
-        backgroundImage.fitWidthProperty().bind(scaleFactorBinding.multiply(ORIGINAL_IMAGE_WIDTH));
-        backgroundImage.fitHeightProperty().bind(scaleFactorBinding.multiply(ORIGINAL_IMAGE_HEIGHT));
+        boardGroup.setManaged(false);
+        boardGroup.translateXProperty().bind(parent.widthProperty().subtract(scale.multiply(width)).divide(2));
+        boardGroup.translateYProperty().bind(parent.heightProperty().subtract(scale.multiply(height)).divide(2));
 
-        // Bind element collections to scaling if they contain nodes
-        if (!stepsNodes.isEmpty()) {
-            bindStepsElements(scaleFactorBinding);
-        }
-        if (!timerNodes.isEmpty()) {
-            bindTimerElements(scaleFactorBinding);
-        }
-        if (!decksNodes.isEmpty()) {
-            bindDeckElements(scaleFactorBinding);
-        }
-    }
+        backgroundImage.setLayoutX(0);
+        backgroundImage.setLayoutY(0);
+        backgroundImage.fitWidthProperty().bind(scale.multiply(width));
+        backgroundImage.fitHeightProperty().bind(scale.multiply(height));
 
-    /**
-     * Sets the default values for original dimensions and positions of all board elements.
-     * This method captures the initial state of the board components to be used as reference
-     * for scaling calculations. It stores:
-     * - Board group dimensions (width and height)
-     * - Background image properties (dimensions and position)
-     * - Step nodes properties (position and size for each step)
-     * - Timer nodes properties (position and size for each timer)
-     * - Deck nodes properties (position and size for each deck)
-     * <p>
-     * This method should be called during initialization before any scaling operations.
-     */
-    private void setDefaultValues() {
-        // Store the original dimensions of the board group for scaling reference
-        ORIGINAL_WIDTH = boardGroup.getLayoutBounds().getWidth();
-        ORIGINAL_HEIGHT = boardGroup.getLayoutBounds().getHeight();
-
-        // Store the original background image properties
-        ORIGINAL_IMAGE_WIDTH = backgroundImage.getFitWidth();
-        ORIGINAL_IMAGE_HEIGHT = backgroundImage.getFitHeight();
-        ORIGINAL_IMAGE_X = backgroundImage.getLayoutX();
-        ORIGINAL_IMAGE_Y = backgroundImage.getLayoutY();
-
-        // Clear existing step position and dimension data
-        originalStepX.clear();
-        originalStepY.clear();
-        originalStepWidth.clear();
-        originalStepHeight.clear();
-
-        // Store the original position and dimensions for each step node
-        for (Node step : stepsNodes) {
-            originalStepX.add(step.getLayoutX());
-            originalStepY.add(step.getLayoutY());
-            originalStepWidth.add(((StackPane) step).getPrefWidth());
-            originalStepHeight.add(((StackPane) step).getPrefHeight());
-        }
-
-        // Clear existing timer position and dimension data
-        originalTimerX.clear();
-        originalTimerY.clear();
-        originalTimerWidth.clear();
-        originalTimerHeight.clear();
-
-        // Store the original position and dimensions for each timer node
-        for (Node timer : timerNodes) {
-            originalTimerX.add(timer.getLayoutX());
-            originalTimerY.add(timer.getLayoutY());
-            originalTimerWidth.add(((StackPane) timer).getPrefWidth());
-            originalTimerHeight.add(((StackPane) timer).getPrefHeight());
-        }
-
-        // Clear existing deck position and dimension data
-        originalDeckX.clear();
-        originalDeckY.clear();
-        originalDeckWidth.clear();
-        originalDeckHeight.clear();
-
-        // Store the original position and dimensions for each deck node
-        for (Node deck : decksNodes) {
-            originalDeckX.add(deck.getLayoutX());
-            originalDeckY.add(deck.getLayoutY());
-            originalDeckWidth.add(((StackPane) deck).getPrefWidth());
-            originalDeckHeight.add(((StackPane) deck).getPrefHeight());
+        for (StackPane step : steps) {
+            double x = step.getLayoutX() - left, y = step.getLayoutY() - top;
+            double w = step.getPrefWidth(), h = step.getPrefHeight();
+            step.layoutXProperty().bind(scale.multiply(x));
+            step.layoutYProperty().bind(scale.multiply(y));
+            step.prefWidthProperty().bind(scale.multiply(w));
+            step.prefHeightProperty().bind(scale.multiply(h));
         }
     }
 
     /**
-     * Binds the layout properties of step elements to a scale factor for responsive resizing.
-     * This method applies dynamic scaling to all step nodes by binding their position and size
-     * properties to the provided scale factor binding. The scale factor
-     * multiplies each step's layout properties to maintain proportional scaling when the parent container
-     * size changes.
+     * Sets the board to draw, and draws it.
      *
-     * @param scaleFactorBinding the DoubleBinding that calculates the current scale factor
-     *                          based on the parent container's size relative to original dimensions
-     */
-    private void bindStepsElements(DoubleBinding scaleFactorBinding) {
-        for (int i = 0; i < stepsNodes.size(); i++) {
-            Node step = stepsNodes.get(i);
-
-            step.layoutXProperty().bind(scaleFactorBinding.multiply(originalStepX.get(i)));
-            step.layoutYProperty().bind(scaleFactorBinding.multiply(originalStepY.get(i)));
-            ((StackPane) step).prefWidthProperty().bind(scaleFactorBinding.multiply(originalStepWidth.get(i)));
-            ((StackPane) step).prefHeightProperty().bind(scaleFactorBinding.multiply(originalStepHeight.get(i)));
-        }
-    }
-
-    /**
-     * Binds the layout properties of timer elements to a scale factor for responsive resizing.
-     * This method applies dynamic scaling to all timer nodes by binding their position and size
-     * properties to the provided scale factor binding. Each timer's layout properties are
-     * multiplied by the scale factor to maintain proportional scaling when the parent container
-     * size changes.
-     *
-     * @param scaleFactorBinding the DoubleBinding that calculates the current scale factor
-     *                          based on the parent container's size relative to original dimensions
-     */
-    private void bindTimerElements(DoubleBinding scaleFactorBinding) {
-        for (int i = 0; i < timerNodes.size(); i++) {
-            Node timer = timerNodes.get(i);
-
-            timer.layoutXProperty().bind(scaleFactorBinding.multiply(originalTimerX.get(i)));
-            timer.layoutYProperty().bind(scaleFactorBinding.multiply(originalTimerY.get(i)));
-            ((StackPane) timer).prefWidthProperty().bind(scaleFactorBinding.multiply(originalTimerWidth.get(i)));
-            ((StackPane) timer).prefHeightProperty().bind(scaleFactorBinding.multiply(originalTimerHeight.get(i)));
-        }
-    }
-
-    /**
-     * Binds the layout properties of deck elements to a scale factor for responsive resizing.
-     * This method applies dynamic scaling to all deck nodes by binding their position and size
-     * properties to the provided scale factor binding. Each deck's layout properties are
-     * multiplied by the scale factor to maintain proportional scaling when the parent container
-     * size changes.
-     *
-     * @param scaleFactorBinding the DoubleBinding that calculates the current scale factor
-     *                          based on the parent container's size relative to original dimensions
-     */
-    private void bindDeckElements(DoubleBinding scaleFactorBinding) {
-        for (int i = 0; i < decksNodes.size(); i++) {
-            Node deck = decksNodes.get(i);
-
-            deck.layoutXProperty().bind(scaleFactorBinding.multiply(originalDeckX.get(i)));
-            deck.layoutYProperty().bind(scaleFactorBinding.multiply(originalDeckY.get(i)));
-            ((StackPane) deck).prefWidthProperty().bind(scaleFactorBinding.multiply(originalDeckWidth.get(i)));
-            ((StackPane) deck).prefHeightProperty().bind(scaleFactorBinding.multiply(originalDeckHeight.get(i)));
-        }
-    }
-
-    /**
-     * Sets the BoardView model for this controller and establishes the observer relationship.
-     * This method assigns the provided BoardView to this controller, registers this controller
-     * as an observer of the model to receive updates when the board state changes, and triggers
-     * an initial reaction to update the UI with the current model state.
-     *
-     * @param boardView the BoardView model that this controller will observe and manage
+     * @param boardView the board
      */
     public void setModel(BoardView boardView) {
         this.boardView = boardView;
@@ -337,95 +97,29 @@ public class BoardController implements MiniModelObserver, Initializable {
         this.react();
     }
 
-    /**
-     * Reacts to changes in the board model by updating the UI components.
-     * This method is called when the observed BoardView model notifies of changes.
-     * It updates player markers, timer display, and deck representations on the board.
-     * <p>
-     * The method performs the following operations:
-     * 1. Clears all current markers from step nodes
-     * 2. Places markers in the waiting area based on number of players
-     * 3. Updates player positions on the board according to current game state
-     * 4. Updates timer display if present
-     * 5. Updates deck representations if present
-     * <p>
-     * All UI updates are executed on the JavaFX Application Thread using Platform.runLater().
-     */
     @Override
     public void react() {
         Platform.runLater(() -> {
             try {
-                // Clear the current steps from the board group
-                for (Node step : stepsNodes) {
-                    StackPane stepNode = (StackPane) step;
-                    stepNode.getChildren().clear();
+                steps.forEach(step -> step.getChildren().clear());
+
+                // Everybody waits by the yard until they are somewhere on the route.
+                for (int i = 0; i < boardView.getNumberOfPlayers(); i++) {
+                    waiting(i).getChildren().add(Nodes.of(MarkerView.fromValue(i)));
                 }
 
-                // Reinitialize the steps based on the board view
-                List<Pair<MarkerView, Integer>> playerPositions = boardView.getPlayerPositions();
-                int numPlayers = boardView.getNumberOfPlayers();
-                int numberOfSteps = stepsNodes.size();
-
-                // Reset the marker in the waiting area - place all player markers at the end positions
-                for (int i = 0; i < numPlayers; i++) {
-                    StackPane stepNode = (StackPane) stepsNodes.get(numberOfSteps - i - 1);
-                    stepNode.getChildren().add(Nodes.of(MarkerView.fromValue(i)));
-                }
-
-                // Place each player's marker on the corresponding step based on current positions
-                for (Pair<MarkerView, Integer> playerPosition : playerPositions) {
-                    MarkerView marker = playerPosition.getValue0();
-                    int step = playerPosition.getValue1();
-
-                    // Add marker to the current step position
-                    StackPane stepNode = (StackPane) stepsNodes.get(step);
-                    Node markerNode = Nodes.of(marker);
-                    stepNode.getChildren().add(markerNode);
+                for (Pair<MarkerView, Integer> position : boardView.getPlayerPositions()) {
+                    MarkerView marker = position.getValue0();
+                    int step = position.getValue1();
+                    Node node = Nodes.of(marker);
+                    waiting(marker.getValue()).getChildren().clear();
+                    steps.get(step).getChildren().add(node);
 
                     // A marker is taken out of one step and added to another, so it used to
                     // appear at its destination with nothing in between.
                     Integer was = markerSteps.put(marker, step);
                     if (was != null && was != step) {
-                        Animations.slideBetween(markerNode, stepsNodes.get(was), stepNode);
-                    }
-
-                    // Remove marker from the waiting area
-                    ((StackPane) stepsNodes.get(numberOfSteps - marker.getValue() - 1)).getChildren().clear();
-                }
-
-                // Update the timer if it exists
-                if (boardView.getTimerView() != null && !timerNodes.isEmpty()) {
-                    int numberOfFlip = boardView.getTimerView().getNumberOfFlips();
-                    // This runs once a second, and it used to take the timer out of the scene
-                    // and put it back every time — which is what made it flicker. It only has
-                    // to move when the hourglass is actually flipped.
-                    if (numberOfFlip != placedTimerFlip) {
-                        for (Node timerStep : timerNodes) {
-                            ((StackPane) timerStep).getChildren().clear();
-                        }
-                        StackPane stackPane = switch (numberOfFlip) {
-                            case 0, 1 -> (StackPane) timerNodes.get(0);
-                            case 2 -> (StackPane) timerNodes.get(1);
-                            case 3 -> (StackPane) timerNodes.get(2);
-                            default -> throw new IllegalStateException("Unexpected value: " + numberOfFlip);
-                        };
-                        stackPane.getChildren().add(Nodes.of(boardView.getTimerView()).getValue0());
-                        placedTimerFlip = numberOfFlip;
-                    }
-                }
-
-                // Update the decks if they exist
-                if (!decksNodes.isEmpty()) {
-                    DeckView[] decks = boardView.getDecksView().getValue0();
-                    int i = 0;
-                    // Iterate through available decks and update their visual representation
-                    for (DeckView deck : decks) {
-                        if (deck != null) {
-                            StackPane deckNode = (StackPane) decksNodes.get(i);
-                            deckNode.getChildren().clear();
-                            deckNode.getChildren().add(Nodes.of(deck).getValue0());
-                            i++;
-                        }
+                        Animations.slideBetween(node, steps.get(was), steps.get(step));
                     }
                 }
             } catch (Exception e) {
@@ -436,23 +130,7 @@ public class BoardController implements MiniModelObserver, Initializable {
         });
     }
 
-    /**
-     * Returns a list of DeckController instances for each deck in the board view.
-     * This method retrieves the DeckController from each DeckView in the board's decks.
-     *
-     * @return a List of DeckController instances
-     */
-    public List<DeckController> getDeckControllers() {
-        List<DeckController> deckControllers = new ArrayList<>();
-        for (DeckView deck : boardView.getDecksView().getValue0()) {
-            if (deck != null) {
-                Pair<Node, DeckController> pair = Nodes.of(deck);
-                if (pair != null) {
-                    deckControllers.add(pair.getValue1());
-                }
-            }
-        }
-
-        return deckControllers;
+    private StackPane waiting(int player) {
+        return steps.get(steps.size() - 1 - player);
     }
 }

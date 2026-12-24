@@ -4,12 +4,10 @@ import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.gui.utils.Assets;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
-import java.util.Objects;
 import java.util.ResourceBundle;
 
 
@@ -49,13 +47,21 @@ public class PlayerMarkerController implements Initializable {
      * @param markerView the MarkerView enum representing the player's marker color
      */
     public void setModel(MarkerView markerView) {
-        String path = switch (markerView) {
+        markerImage.setImage(Assets.image(image(markerView)));
+    }
+
+    /**
+     * The picture of a colour's ship, for anything that names a player.
+     *
+     * @param markerView the colour
+     * @return where the picture is
+     */
+    static String image(MarkerView markerView) {
+        return switch (markerView) {
             case RED -> "/image/misc/redMarker.png";
             case YELLOW -> "/image/misc/yellowMarker.png";
             case GREEN -> "/image/misc/greenMarker.png";
             case BLUE -> "/image/misc/blueMarker.png";
         };
-        Image img = Assets.image(path);
-        markerImage.setImage(img);
     }
 }

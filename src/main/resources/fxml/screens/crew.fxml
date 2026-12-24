@@ -3,41 +3,29 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-           prefHeight="900.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1"
-           xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.view.gui.screens.CrewController">
-   <opaqueInsets>
-      <Insets/>
-   </opaqueInsets>
+<!-- The ship where it was built, and beside it the list of who is on board. -->
+<StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.view.gui.screens.CrewController">
    <Group fx:id="resizeGroup">
-      <VBox fx:id="mainVBox" prefHeight="900.0" prefWidth="1600.0" spacing="20.0">
-         <opaqueInsets>
-            <Insets/>
-         </opaqueInsets>
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-         </padding>
-         <Label styleClass="gt-title" fx:id="titleLabel" alignment="CENTER" graphicTextGap="5.0" prefHeight="120.0" prefWidth="1560.0"
-                text="%phase.crew" textAlignment="CENTER">
-            <font>
-               <Font name="System Bold" size="79.0"/>
-            </font>
-            <effect>
-               <DropShadow/>
-            </effect>
-         </Label>
-         <StackPane fx:id="spaceShipStackPane" prefHeight="700.0" prefWidth="1000.0" styleClass="gt-stage">
-            <opaqueInsets>
-               <Insets right="50.0"/>
-            </opaqueInsets>
-         </StackPane>
-         <HBox fx:id="lowerHBox" prefHeight="100.0" prefWidth="1560.0" spacing="10.0"/>
-      </VBox>
+      <Pane fx:id="hud" maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
+         <Label layoutX="38.0" layoutY="6.0" styleClass="gt-title" text="%phase.crew"/>
+         <HBox fx:id="players" alignment="CENTER_RIGHT" layoutX="600.0" layoutY="26.0" prefHeight="44.0" prefWidth="900.0" spacing="18.0"/>
+
+         <StackPane fx:id="ship" layoutX="38.0" layoutY="100.0" prefHeight="640.0" prefWidth="878.0"/>
+
+         <VBox layoutX="1010.0" layoutY="150.0" prefHeight="540.0" prefWidth="480.0" spacing="22.0" alignment="CENTER_LEFT" styleClass="gt-stage">
+            <padding><Insets left="24.0" right="24.0"/></padding>
+            <Label styleClass="gt-title-small" text="%crew.manifest"/>
+            <Label styleClass="gt-label" text="%crew.hint" wrapText="true"/>
+            <VBox fx:id="manifest" spacing="16.0"/>
+         </VBox>
+
+         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
+      </Pane>
    </Group>
 </StackPane>

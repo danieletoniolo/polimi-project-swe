@@ -7,6 +7,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.effects.Exhaust;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
@@ -64,6 +65,9 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      * The secondary GridPane for additional UI elements.
      */
     @FXML GridPane reserveLostGrid;
+
+    /** The fire behind the engines, once the ship is under way. */
+    private final Exhaust exhaust = new Exhaust();
 
     /**
      * The SpaceShipView model associated with this controller.
@@ -206,6 +210,17 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
         shipGroup.translateXProperty().bind(centerXBinding);
         shipGroup.translateYProperty().bind(centerYBinding);
 
+        DoubleBinding scaled = scaleFactorBinding;
+        Runnable follow = () -> {
+            double s = scaled.get();
+            exhaust.setWidth(ORIGINAL_IMAGE_WIDTH * s);
+            // Room below the hull for the flames of the last row.
+            exhaust.setHeight((ORIGINAL_IMAGE_HEIGHT + 120) * s);
+            exhaust.place(ORIGINAL_GRID_X * s, ORIGINAL_GRID_Y * s, ORIGINAL_GRID_WIDTH / GRID_COLS * s);
+        };
+        scaled.addListener((_, _, _) -> follow.run());
+        follow.run();
+
         // Initialize the grid constraints to maintain a square layout
         setupShipGridConstraints();
     }
@@ -338,6 +353,8 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                     }
                 }
 
+                exhaust.light(spaceShipModel, rowOffset, colOffset);
+
                 ArrayList<ComponentView> reservedDiscardedList = spaceShipModel.getDiscardReservedPile().getReserved();
                 int size = reservedDiscardedList.size();
                 if (size > 0 && reservedDiscardedList.get(size - 1) != null) {
@@ -423,5 +440,17 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      */
     public GridPane getReserveLostGrid() {
         return reserveLostGrid;
+    }
+
+    /**
+     * Lights the engines, or puts them out.
+     *
+     * @param flying whether the ship is under way
+     */
+    public void setFlying(boolean flying) {
+        shipGroup.getChildren().remove(exhaust);
+        if (flying) {
+            shipGroup.getChildren().add(shipGroup.getChildren().indexOf(shipGrid), exhaust);
+        }
     }
 }

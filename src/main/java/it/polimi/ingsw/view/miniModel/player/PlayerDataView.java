@@ -151,6 +151,26 @@ public class PlayerDataView implements Structure {
         return markerView;
     }
 
+    /** @return what the ship's cannons are worth with nothing switched on */
+    public float getCannonsStrength() {
+        return cannonsStrength;
+    }
+
+    /** @return what they would be worth with every double cannon powered */
+    public float getMaxPotentialCannonsStrength() {
+        return maxPotentialCannonsStrength;
+    }
+
+    /** @return what the ship's engines are worth with nothing switched on */
+    public int getEnginesStrength() {
+        return enginesStrength;
+    }
+
+    /** @return what they would be worth with every double engine powered */
+    public int getMaxPotentialEnginesStrength() {
+        return maxPotentialEnginesStrength;
+    }
+
     /**
      * Sets the current strength of the player's cannons.
      *

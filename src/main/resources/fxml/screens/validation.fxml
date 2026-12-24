@@ -3,38 +3,29 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.view.gui.screens.ValidationController">
-   <opaqueInsets>
-      <Insets />
-   </opaqueInsets>
+<!-- The same yard as the building screen: the ship has not moved, only what is asked about it. -->
+<StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="it.polimi.ingsw.view.gui.screens.ValidationController">
    <Group fx:id="resizeGroup">
-      <VBox fx:id="mainVBox" prefHeight="900.0" prefWidth="1600.0" spacing="30.0">
-         <opaqueInsets>
-            <Insets />
-         </opaqueInsets>
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-         </padding>
-         <Label styleClass="gt-title" fx:id="titleLabel" alignment="CENTER" graphicTextGap="5.0" prefHeight="64.0" prefWidth="1948.0" text="%phase.validation" textAlignment="CENTER">
-            <effect>
-               <DropShadow />
-            </effect>
-         </Label>
-         <HBox fx:id="centerHBox" prefHeight="676.0" prefWidth="1560.0" spacing="20.0">
-            <StackPane fx:id="board" prefHeight="657.0" prefWidth="780.0" styleClass="gt-stage" />
-            <StackPane fx:id="clientShip" prefHeight="657.0" prefWidth="780.0" styleClass="gt-stage">
-               <opaqueInsets>
-                  <Insets right="50.0" />
-               </opaqueInsets>
-            </StackPane>
-         </HBox>
-         <HBox fx:id="lowerHBox" prefHeight="108.0" prefWidth="1560.0" spacing="10.0" />
-      </VBox>
+      <Pane fx:id="hud" maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
+         <Label layoutX="38.0" layoutY="6.0" styleClass="gt-title" text="%phase.validation"/>
+         <HBox fx:id="players" alignment="CENTER_RIGHT" layoutX="600.0" layoutY="26.0" prefHeight="44.0" prefWidth="900.0" spacing="18.0"/>
+
+         <StackPane fx:id="clientShip" layoutX="38.0" layoutY="100.0" prefHeight="640.0" prefWidth="878.0"/>
+
+         <VBox alignment="CENTER_LEFT" layoutX="938.0" layoutY="100.0" prefHeight="210.0" prefWidth="624.0" spacing="8.0" styleClass="gt-stage">
+            <padding><Insets left="20.0" right="20.0"/></padding>
+            <Label fx:id="verdict" styleClass="gt-title-small"/>
+            <Label fx:id="hint" styleClass="gt-label" wrapText="true"/>
+         </VBox>
+         <StackPane fx:id="board" layoutX="938.0" layoutY="340.0" prefHeight="390.0" prefWidth="624.0"/>
+
+         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
+      </Pane>
    </Group>
 </StackPane>

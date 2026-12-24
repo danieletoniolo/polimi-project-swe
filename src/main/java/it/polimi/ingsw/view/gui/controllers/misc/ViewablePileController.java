@@ -9,11 +9,12 @@ import it.polimi.ingsw.view.gui.Nodes;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.Node;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.TilePane;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -37,10 +38,8 @@ public class ViewablePileController implements MiniModelObserver, Initializable 
      */
     @FXML private ScrollPane scrollPane;
 
-    /**
-     * The HBox that contains the components of the viewable pile.
-     */
-    @FXML private HBox hBox;
+    /** The tiles themselves, five to a row. */
+    @FXML private TilePane tiles;
 
     /**
      * The ViewablePileView that represents the viewable pile.
@@ -57,14 +56,7 @@ public class ViewablePileController implements MiniModelObserver, Initializable 
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Bind the width and height of the scroll pane to the parent StackPane
-        scrollPane.prefWidthProperty().bind(parent.widthProperty());
-        scrollPane.prefHeightProperty().bind(parent.heightProperty());
-
-        // Bind the height of the HBox to the height of the scroll pane
-        hBox.prefHeightProperty().bind(scrollPane.heightProperty().subtract(20));
-        // The width should increase as we populate it with components
-        hBox.setAlignment(Pos.TOP_LEFT);
+        scrollPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
 
     /**
@@ -88,31 +80,14 @@ public class ViewablePileController implements MiniModelObserver, Initializable 
     public void react() {
         Platform.runLater(() -> {
             try {
-                // Clear the current components in the scroll pane
-                hBox.getChildren().clear();
-
-                List<ComponentView> components = viewablePileView.getViewableComponents();
-
-                VBox vBox = null;
-                for (ComponentView component : components) {
-                    if (vBox == null) {
-                        // Create a new VBox for the first component
-                        vBox = new VBox();
-                        vBox.setAlignment(Pos.CENTER);
-                        vBox.prefHeightProperty().bind(hBox.heightProperty());
-                        vBox.maxWidthProperty().bind((hBox.heightProperty().divide(2)).subtract(5));
-                        vBox.getChildren().add(Nodes.of(component).getValue0());
-                    } else {
-                        // If the current VBox is full, add it to the HBox and create a new one
-                        vBox.setSpacing(5);
-                        vBox.getChildren().add(Nodes.of(component).getValue0());
-                        hBox.getChildren().add(vBox);
-                        vBox = null;
+                tiles.getChildren().clear();
+                for (ComponentView component : viewablePileView.getViewableComponents()) {
+                    Node tile = Nodes.of(component).getValue0();
+                    // It may have been put back from a ship or a hand, which still holds it.
+                    if (tile.getParent() instanceof Pane before) {
+                        before.getChildren().remove(tile);
                     }
-                }
-                // If there's an unclosed VBox, add it to the HBox
-                if (vBox != null) {
-                    hBox.getChildren().add(vBox);
+                    tiles.getChildren().add(tile);
                 }
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every

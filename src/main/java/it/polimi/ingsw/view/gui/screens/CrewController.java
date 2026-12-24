@@ -1,189 +1,121 @@
 package it.polimi.ingsw.view.gui.screens;
 
-import java.util.List;
-import java.util.ArrayList;
-import it.polimi.ingsw.view.gui.utils.ActionBar;
-import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ManageCrewMember;
-import it.polimi.ingsw.event.game.serverToClient.status.Pota;
-import it.polimi.ingsw.event.type.StatusEvent;
+import it.polimi.ingsw.utils.I18n;
+import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
+import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
+import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
+import it.polimi.ingsw.view.gui.utils.ActionBar;
+import it.polimi.ingsw.view.gui.utils.Assets;
+import it.polimi.ingsw.view.gui.utils.Backdrop;
+import it.polimi.ingsw.view.gui.utils.Highlight;
+import it.polimi.ingsw.view.gui.utils.Requests;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
+import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import it.polimi.ingsw.utils.Logger;
-import it.polimi.ingsw.view.gui.utils.Requests;
-import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
-import it.polimi.ingsw.view.gui.utils.Scaling;
-import it.polimi.ingsw.view.gui.Nodes;
-import it.polimi.ingsw.view.gui.utils.Backdrop;
-import javafx.animation.FadeTransition;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.effect.Glow;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.util.Duration;
+import org.javatuples.Pair;
 
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
- * Controller for the Crew screen in the GUI.
- * Handles user interactions related to crew management, resizing, and displaying other players' spaceships.
- * Implements MiniModelObserver to react to model changes and Initializable for JavaFX initialization.
+ * Putting people on board: click a cabin, choose who lives in it.
  */
 public class CrewController implements MiniModelObserver, Initializable {
+    private static final double DIALOG_WIDTH = 720;
 
-    /** Root StackPane of the scene, used for layout and overlays. */
+    /** What the server calls the two things that can be done to a cabin. */
+    private static final int ADD = 0;
+    private static final int REMOVE = 1;
+
+    /** Who can live in a cabin. The model knows a fourth kind, which only its drawings use. */
+    private static final List<CrewView> KINDS = List.of(CrewView.HUMAN, CrewView.BROWALIEN, CrewView.PURPLEALIEN);
+
     @FXML private StackPane parent;
-
-    /** Group used for resizing the main content. */
     @FXML private Group resizeGroup;
-
-    /** Main VBox containing the primary UI elements. */
-    @FXML private VBox mainVBox;
-
-    /** Label displaying the title of the screen. */
-    @FXML private Label titleLabel;
-
-    /** StackPane containing the spaceship view. */
-    @FXML private StackPane spaceShipStackPane;
-
-    /** HBox containing the lower action buttons. */
+    @FXML private Pane hud;
+    @FXML private HBox players;
+    @FXML private StackPane ship;
+    @FXML private VBox manifest;
     @FXML private HBox lowerHBox;
 
-    /** Button to confirm the end of the turn. */
-    private Button endTurnButton;
-
-    /** Overlay pane for crew options. */
-    private StackPane newCrewOptionsPane;
-    /** VBox containing crew options UI. */
-    private VBox newCrewOptionsVBox;
-
-    /** Overlay pane for viewing another player's spaceship. */
-    private StackPane newOtherPlayerPane;
-    /** VBox containing other player's spaceship UI. */
-    private VBox newOtherPlayerVBox;
-
-
-    /** Reference to the MiniModel singleton instance. */
     private final MiniModel mm = MiniModel.getInstance();
 
-    /**
-     * Initializes the Crew screen controller.
-     * Sets up the background, layout alignment, resize listeners, and action buttons.
-     * Called automatically by JavaFX after the FXML fields are injected.
-     *
-     * @param url The location used to resolve relative paths for the root object, or null if not known.
-     * @param resourceBundle The resources used to localize the root object, or null if not localized.
-     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.DOCK);
-
-        StackPane.setAlignment(mainVBox, Pos.CENTER);
-
         Scaling.attach(parent, resizeGroup);
 
-        endTurnButton = new Button(I18n.get("crew.confirmShip"));
-        endTurnButton.getStyleClass().add("gt-button");
-
-        List<Button> bar = new ArrayList<>();
-        bar.add(endTurnButton);
         for (PlayerDataView player : mm.getOtherPlayers()) {
-            Button otherButtonPlayer = new Button(I18n.get("common.viewShipShort", player.getUsername()));
-            otherButtonPlayer.setOnMouseClicked(_ -> showOtherPlayer(player));
-            otherButtonPlayer.getStyleClass().add("gt-button");
-            bar.add(otherButtonPlayer);
+            players.getChildren().add(PlayerPlate.small(player,
+                    () -> OtherPlayerOverlay.show(parent, hud, player, overlay -> Dialogs.dismiss(parent, overlay))));
         }
-        ActionBar.fill(lowerHBox, bar);
-        endTurnButton.setOnMouseClicked(_ -> {
-            Requests.send(
-                    () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                    () -> MessageController.showInfoMessage(I18n.get("crew.waitingOthers")));
-        });
-        endTurnButton.getStyleClass().add("gt-button");
+
+        Button ready = new Button(I18n.get("crew.confirmShip"));
+        ready.getStyleClass().add("gt-button-confirm");
+        ready.setOnMouseClicked(_ -> Requests.send(
+                () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                () -> MessageController.showInfoMessage(I18n.get("crew.waitingOthers"))));
+        ActionBar.fill(lowerHBox, List.of(ready));
     }
 
-
-    /**
-     * Displays an overlay showing another player's spaceship.
-     * Creates a modal-like pane with the selected player's ship and a back button to close the overlay.
-     *
-     * @param player the PlayerDataView representing the player whose spaceship is to be displayed
-     */
-    private void showOtherPlayer(PlayerDataView player) {
-        newOtherPlayerPane = OtherPlayerOverlay.show(parent, mainVBox, player, this::hideOverlay);
-    }
-
-    /**
-     * Hides the specified overlay pane with a fade-out animation and removes it from the parent StackPane.
-     *
-     * @param paneToHide the StackPane overlay to hide and remove
-     */
-    private void hideOverlay(StackPane paneToHide) {
-        FadeTransition fadeOutContent = new FadeTransition(Duration.millis(300), paneToHide);
-        fadeOutContent.setFromValue(1);
-        fadeOutContent.setToValue(0);
-
-        fadeOutContent.setOnFinished(_ -> {
-            paneToHide.setVisible(false);
-            parent.getChildren().remove(paneToHide);
-        });
-
-        fadeOutContent.play();
-    }
-
-    /**
-     * Reacts to changes in the MiniModel.
-     * Updates the UI to reflect the current state of the player's spaceship,
-     * highlights interactable components, and sets up event handlers for crew management.
-     * This method is called on the JavaFX Application Thread.
-     */
     @Override
     public void react() {
         Platform.runLater(() -> {
             try {
-                resetHandlers();
-
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
-                        if (component != null && component.getType() == ComponentTypeView.CABIN) {
-                            Node node = Nodes.of(component).getValue0();
-
-                            DropShadow redGlow = new DropShadow();
-                            redGlow.setColor(Color.BLUE);
-                            redGlow.setRadius(20);
-                            redGlow.setSpread(0.6);
-
-                            Glow glow = new Glow(0.7);
-                            glow.setInput(redGlow);
-
-                            node.setEffect(glow);
-
-                            node.setOnMouseClicked(_ -> showCrewChoice(component));
+                        if (component == null) {
+                            continue;
+                        }
+                        Node node = Nodes.of(component).getValue0();
+                        if (component instanceof CabinView cabin) {
+                            // An empty one is still waiting for somebody; a full one can wait.
+                            node.setEffect(Highlight.glow(cabin.getCrewNumber() == 0 ? Color.web("#FECD0A") : Color.web("#5B8CFF")));
+                            node.setOnMouseClicked(_ -> choose(cabin));
+                        } else {
+                            node.setEffect(null);
+                            node.setOnMouseClicked(null);
                         }
                     }
                 }
 
-                spaceShipStackPane.getChildren().clear();
-                spaceShipStackPane.getChildren().add(Nodes.of(mm.getClientPlayer().getShip()).getValue0());
+                Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
+                mine.getValue1().setFlying(false);
+                ship.getChildren().setAll(mine.getValue0());
+
+                manifest.getChildren().clear();
+                for (CrewView type : KINDS) {
+                    manifest.getChildren().add(entry(type));
+                }
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -192,171 +124,72 @@ public class CrewController implements MiniModelObserver, Initializable {
         });
     }
 
-    /**
-     * Shows the crew choice overlay for the specified component.
-     * Opens a modal pane allowing the user to select the type of crew member and whether to add or remove them.
-     * Triggers a fade-in animation for the overlay.
-     *
-     * @param component the ComponentView representing the cabin to manage crew for
-     */
-    private void showCrewChoice(ComponentView component) {
-        createNewCrewOptionsPane(component);
+    /** One line of the list of who is on board. */
+    private HBox entry(CrewView type) {
+        int aboard = mm.getClientPlayer().getShip().getMapCabins().values().stream()
+                .filter(cabin -> cabin.getCrewNumber() > 0 && cabin.getCrewType() == type)
+                .mapToInt(CabinView::getCrewNumber).sum();
 
-        Platform.runLater(() -> {
-            newCrewOptionsPane.setVisible(true);
-            newCrewOptionsPane.toFront();
-            parent.layout();
+        Label name = new Label(name(type));
+        name.getStyleClass().add("gt-heading");
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label count = new Label(String.valueOf(aboard));
+        count.getStyleClass().add("gt-count");
 
-            newCrewOptionsPane.setOpacity(0);
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), newCrewOptionsPane);
-            fadeIn.setFromValue(0);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
+        HBox entry = new HBox(16, portrait(type, 58), name, gap, count);
+        entry.setAlignment(Pos.CENTER_LEFT);
+        entry.setOpacity(aboard == 0 ? 0.45 : 1);
+        return entry;
     }
 
-    /**
-     * Creates and displays a new overlay pane for crew options.
-     * This pane allows the user to select the type of crew member and whether to add or remove them
-     * for the specified component (cabin). The overlay is styled and sized relative to the main UI,
-     * and includes confirm and cancel actions.
-     *
-     * @param component the ComponentView representing the cabin to manage crew for
-     */
-    private void createNewCrewOptionsPane(ComponentView component) {
-        newCrewOptionsPane = new StackPane();
-        newCrewOptionsPane.getStyleClass().add("gt-scrim");
+    /** Asks who goes in a cabin; or, when somebody is in it already, whether they are to leave. */
+    private void choose(CabinView cabin) {
+        boolean empty = cabin.getCrewNumber() == 0;
+        Label title = new Label(I18n.get(empty ? "crew.addMember" : "crew.removeMembers"));
+        title.getStyleClass().add("gt-title-small");
+        HBox choices = new HBox(18);
+        choices.setAlignment(Pos.CENTER);
+        Button cancel = new Button(I18n.get("common.cancel"));
+        cancel.getStyleClass().add("gt-outline");
 
-        StackPane.setAlignment(newCrewOptionsPane, Pos.CENTER);
+        StackPane overlay = Dialogs.show(parent, Dialogs.panel(DIALOG_WIDTH, title, choices, cancel), true);
+        cancel.setOnAction(_ -> Dialogs.dismiss(parent, overlay));
 
-        newCrewOptionsPane.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        newCrewOptionsPane.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-
-        // Create a VBox to hold the new lobby options
-        newCrewOptionsVBox = new VBox(15);
-        newCrewOptionsVBox.setAlignment(javafx.geometry.Pos.CENTER);
-        newCrewOptionsVBox.getStyleClass().add("gt-dialog");
-
-        // Bind the size of the VBox to the main HBox
-        newCrewOptionsVBox.prefWidthProperty().bind(mainVBox.widthProperty().multiply(0.3));
-        newCrewOptionsVBox.prefHeightProperty().bind(mainVBox.heightProperty().multiply(0.5));
-        newCrewOptionsVBox.minWidthProperty().bind(newCrewOptionsVBox.prefWidthProperty());
-        newCrewOptionsVBox.minHeightProperty().bind(newCrewOptionsVBox.prefHeightProperty());
-        newCrewOptionsVBox.maxWidthProperty().bind(newCrewOptionsVBox.prefWidthProperty());
-        newCrewOptionsVBox.maxHeightProperty().bind(newCrewOptionsVBox.prefHeightProperty());
-
-        // Create a title label with a drop shadow effect
-        Label titleLabel = new Label(I18n.get("crew.selectType"));
-        titleLabel.getStyleClass().add("gt-heading");
-        titleLabel.setEffect(new DropShadow());
-
-
-        // ComboBox for type crew selection
-        ComboBox<String> crewType = new ComboBox<>();
-        // In the server's order: 0 a human, 1 a brown alien, 2 a purple one. What is sent is the
-        // position in the list, so the labels can be in whatever language the game is in.
-        crewType.getItems().addAll(I18n.get("crew.human"), I18n.get("crew.brownAlien"), I18n.get("crew.purpleAlien"));
-        crewType.getSelectionModel().selectFirst();
-        crewType.setPromptText(I18n.get("crew.selectTypeColon"));
-        crewType.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
-
-        // ComboBox for add or remove of players
-        ComboBox<String> modeChose = new ComboBox<>();
-        modeChose.getItems().addAll(I18n.get("crew.addMember"), I18n.get("crew.removeMembers"));
-        modeChose.getSelectionModel().selectFirst();
-        modeChose.setPromptText(I18n.get("crew.removeOrAdd"));
-        modeChose.setMaxWidth(newCrewOptionsVBox.getMaxWidth() * 0.8);
-
-        // Buttons box to hold the confirm and cancel buttons
-        HBox buttonsBox = new HBox(15);
-        buttonsBox.setAlignment(Pos.CENTER);
-
-        // Create confirm button
-        Button confirmButton = new Button(I18n.get("common.confirm"));
-        confirmButton.getStyleClass().add("gt-button-confirm");
-        confirmButton.setOnMouseClicked(_ -> {
-            int type = crewType.getSelectionModel().getSelectedIndex();
-            int mode = modeChose.getSelectionModel().getSelectedIndex();
-            Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object()).request(new ManageCrewMember(mm.getUserID(), mode, type, component.getID())));
-        });
-        confirmButton.setOnAction(_ -> hideOptions());
-
-        // Create cancel button
-        Button cancelButton = new Button(I18n.get("common.cancel"));
-        cancelButton.getStyleClass().add("gt-button-danger");
-        cancelButton.setOnAction(_ -> hideOptions());
-
-        buttonsBox.getChildren().addAll(confirmButton, cancelButton);
-
-        // Add all components to the VBox
-        newCrewOptionsVBox.getChildren().addAll(titleLabel,
-                new Label(I18n.get("crew.typeLabel")),
-                crewType,
-                new Label(I18n.get("common.numberOfPlayers")),
-                modeChose,
-                buttonsBox);
-
-        newCrewOptionsPane.getChildren().add(newCrewOptionsVBox);
-        StackPane.setAlignment(newCrewOptionsVBox, Pos.CENTER);
-
-        // Add the new lobby options pane to the parent StackPane
-        parent.getChildren().add(newCrewOptionsPane);
-        newCrewOptionsPane.setVisible(false);
-
-        // Force the layout to update and bring the new pane to the front
-        Platform.runLater(() -> {
-            newCrewOptionsPane.toFront();
-            parent.layout();
-        });
-
-        // Update the sizes of the new lobby options controls
-        Platform.runLater(() -> {
-            newCrewOptionsPane.toFront();
-            parent.layout();
-            //updateNewLobbyOptionsSizes();
-        });
-    }
-
-    /**
-     * Hides the crew options overlay with a fade-out animation.
-     * Sets the overlay as invisible after the animation completes.
-     */
-    private void hideOptions() {
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(300), newCrewOptionsPane);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
-        fadeOut.setOnFinished(_ -> newCrewOptionsPane.setVisible(false));
-        fadeOut.play();
-    }
-
-    /**
-     * Hides the specified crew options overlay pane with a fade-out animation.
-     * After the animation, sets the pane as invisible.
-     *
-     * @param pane the StackPane overlay to hide
-     */
-    private void hideCrewOptions(StackPane pane) {
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(300), pane);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
-        fadeOut.setOnFinished(_ -> pane.setVisible(false));
-        fadeOut.play();
-    }
-
-    /**
-     * Removes all mouse click handlers and visual effects from every component
-     * in the player's spaceship. This is used to reset the UI before reapplying
-     * new handlers or effects, ensuring no duplicate or stale listeners remain.
-     */
-    private void resetHandlers() {
-        for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
-            for (ComponentView component : row) {
-                if (component != null) {
-                    Node node = Nodes.of(component).getValue0();
-                    node.setOnMouseClicked(null);
-                    node.setEffect(null);
-                }
-            }
+        // A cabin holds one kind of crew, so a full one can only be emptied.
+        for (CrewView type : empty ? KINDS : List.of(cabin.getCrewType())) {
+            Button choice = new Button(name(type), portrait(type, 96));
+            choice.setContentDisplay(ContentDisplay.TOP);
+            choice.setGraphicTextGap(8);
+            choice.setPrefSize(192, 172);
+            choice.getStyleClass().add(empty ? "gt-button" : "gt-button-danger");
+            choice.setOnAction(_ -> {
+                Dialogs.dismiss(parent, overlay);
+                Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object())
+                        .request(new ManageCrewMember(mm.getUserID(), empty ? ADD : REMOVE, type.getValue(), cabin.getID())));
+            });
+            choices.getChildren().add(choice);
         }
+    }
+
+    private static String name(CrewView type) {
+        return I18n.get(switch (type) {
+            case HUMAN -> "crew.human";
+            case BROWALIEN -> "crew.brownAlien";
+            case PURPLEALIEN, UNCOLOREDALIEN -> "crew.purpleAlien";
+        });
+    }
+
+    private static ImageView portrait(CrewView type, double size) {
+        ImageView portrait = new ImageView(Assets.image(switch (type) {
+            case HUMAN -> "/image/misc/human.png";
+            case BROWALIEN -> "/image/misc/brownAlien.png";
+            case PURPLEALIEN, UNCOLOREDALIEN -> "/image/misc/purpleAlien.png";
+        }));
+        portrait.setFitWidth(size);
+        portrait.setFitHeight(size);
+        portrait.setPreserveRatio(true);
+        portrait.setSmooth(true);
+        return portrait;
     }
 }

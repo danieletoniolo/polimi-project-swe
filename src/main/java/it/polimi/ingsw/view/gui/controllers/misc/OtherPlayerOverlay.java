@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -40,7 +41,7 @@ public final class OtherPlayerOverlay {
      * @param onClose what to run when the player asks to go back
      * @return the panel that was added, so the caller can dismiss it later
      */
-    public static StackPane show(StackPane parent, VBox mainBox, PlayerDataView player, Consumer<StackPane> onClose) {
+    public static StackPane show(StackPane parent, Region mainBox, PlayerDataView player, Consumer<StackPane> onClose) {
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("gt-scrim");
         overlay.prefWidthProperty().bind(parent.widthProperty());
@@ -51,9 +52,9 @@ public final class OtherPlayerOverlay {
         VBox content = new VBox(15);
         content.setAlignment(Pos.CENTER);
         content.prefWidthProperty().bind(mainBox.widthProperty().multiply(0.8));
-        content.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.8));
+        content.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.95));
         content.maxWidthProperty().bind(mainBox.widthProperty().multiply(0.8));
-        content.maxHeightProperty().bind(mainBox.heightProperty().multiply(0.8));
+        content.maxHeightProperty().bind(mainBox.heightProperty().multiply(0.95));
         content.getStyleClass().add("gt-transparent");
 
         Label title = new Label(I18n.get("overlay.shipOf", player.getUsername()));
@@ -61,8 +62,8 @@ public final class OtherPlayerOverlay {
         title.setEffect(new DropShadow());
 
         StackPane ship = new StackPane();
-        ship.prefWidthProperty().bind(mainBox.widthProperty().multiply(0.6));
-        ship.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.5));
+        ship.prefWidthProperty().bind(mainBox.widthProperty().multiply(0.8));
+        ship.prefHeightProperty().bind(mainBox.heightProperty().multiply(0.72));
         ship.getStyleClass().add("gt-transparent");
         ship.getChildren().add(Nodes.of(player.getShip()).getValue0());
 

@@ -1,19 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.TilePane?>
 
+<!-- Down the page, the way a wheel turns: it went sideways, which half of all mice cannot do. -->
 <StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController"
-           prefHeight="320.0" prefWidth="600.0">
-   <ScrollPane fx:id="scrollPane" prefHeight="325.0" prefWidth="600.0" vbarPolicy="NEVER"
-               styleClass="gt-scroll-surface">
-      <HBox fx:id="hBox" spacing="5" styleClass="gt-transparent" >
-         <padding>
-            <Insets top="5.0"/>
-         </padding>
-      </HBox>
+           prefHeight="262.0" prefWidth="592.0">
+   <ScrollPane fx:id="scrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="gt-scroll">
+      <TilePane fx:id="tiles" hgap="6.0" prefColumns="5" prefTileHeight="105.0" prefTileWidth="105.0" styleClass="gt-transparent" vgap="6.0"/>
    </ScrollPane>
 </StackPane>
