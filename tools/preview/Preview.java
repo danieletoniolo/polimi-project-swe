@@ -3,6 +3,8 @@ import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import javafx.scene.control.Button;
+import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
 import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
@@ -25,6 +27,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
 import javax.imageio.ImageIO;
@@ -119,7 +122,18 @@ public class Preview {
                 ConnectionLostDialog::show));
         targets.add(new Target("starfield", () -> load("/fxml/screens/menu.fxml"), true, null, Effects::starfield));
         targets.add(new Target("debris", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::debris));
-        targets.add(new Target("cannons", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::cannons));
+        targets.add(new Target("engines", () -> flight(CardsGameController::actionEngine), true, null,
+                Effects.power("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, 1, -1)));
+        targets.add(new Target("enginesFull", () -> flight(CardsGameController::actionEngine), true, null,
+                Effects.power("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, 1, 0.5)));
+        targets.add(new Target("cannons", () -> flight(CardsGameController::actionCannon), true, null,
+                Effects.power("cards.selectCannons", ComponentTypeView.DOUBLE_CANNON, 0, -1)));
+        targets.add(new Target("cannonsFull", () -> flight(CardsGameController::actionCannon), true, null,
+                Effects.power("cards.selectCannons", ComponentTypeView.DOUBLE_CANNON, 1, 0.16)));
+        targets.add(new Target("shield", () -> flight(CardsGameController::actionShield), true, null,
+                Effects.power(null, null, 1, -1)));
+        targets.add(new Target("shieldFull", () -> flight(CardsGameController::actionShield), true, null,
+                Effects.power(null, null, 1, 0.6)));
         targets.add(new Target("cardReveal", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::reveal));
 
         return targets;
@@ -173,6 +187,7 @@ public class Preview {
         // for a given model object — right while a game shows one screen at a time, wrong here,
         // where the screens would take the ship away from each other.
         Nodes.clear();
+        CardsGameController.resetActionState();
 
         Stage stage = new Stage();
         try {
@@ -187,6 +202,9 @@ public class Preview {
             }
             stage.setScene(scene);
             stage.setOpacity(0);
+            // Off the desktop as well: a window nobody can see still takes the clicks meant for what is under it.
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setX(-20_000);
             stage.show();
 
             if (target.full() && root instanceof StackPane pane) {
@@ -198,7 +216,7 @@ public class Preview {
                 }
             }
 
-            PauseTransition settle = new PauseTransition(Duration.millis(1400));
+            PauseTransition settle = new PauseTransition(Duration.millis(2200));
             settle.setOnFinished(_ -> {
                 try {
                     // The root rather than the scene, at the size the layouts are drawn for: a
@@ -249,6 +267,12 @@ public class Preview {
         } catch (Exception e) {
             throw new IllegalStateException(path, e);
         }
+    }
+
+    /** The flight, at the point where the game asks for something. */
+    private static Parent flight(Runnable asking) {
+        asking.run();
+        return load("/fxml/screens/cardsGame.fxml");
     }
 
     /** A single piece needs a root to sit in, and a little air around it. */

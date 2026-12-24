@@ -15,6 +15,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -152,6 +153,9 @@ public class FlightProbe {
             stage = new Stage();
             stage.setScene(scene);
             stage.setOpacity(0);
+            // Off the desktop as well: a window nobody can see still takes the clicks meant for what is under it.
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setX(-20_000);
             stage.show();
             // Messages pop up over the game's window; here, over this one.
             try {

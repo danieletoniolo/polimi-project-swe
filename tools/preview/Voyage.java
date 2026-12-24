@@ -14,6 +14,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -51,6 +52,9 @@ public class Voyage {
             Stage stage = new Stage();
             stage.setScene(first);
             stage.setOpacity(0);
+            // Off the desktop as well: a window nobody can see still takes the clicks meant for what is under it.
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setX(-20_000);
             stage.show();
             return first;
         });
