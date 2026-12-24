@@ -101,7 +101,7 @@ The test suite is **2347 tests**, seeded so a failure can be reproduced:
 | `src/main/java/.../view/miniModel` | what both interfaces read |
 | `src/main/java/.../view/tui` | the terminal interface |
 | `src/main/java/.../view/gui` | the JavaFX interface |
-| `tools/` | the scripts that generate the card art, the sound effects, the music and the app icons |
+| `tools/` | the scripts that generate the skies, the tiles, the interface and the card art, the sound effects, the music and the app icons |
 | `docs/` | how to build it, play it, and read it |
 | `deliverables/` | the UML and protocol documents handed in with the project |
 

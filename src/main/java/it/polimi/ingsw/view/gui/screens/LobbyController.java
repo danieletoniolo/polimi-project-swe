@@ -160,7 +160,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Backdrop.apply(parent, Backdrop.MENU);
+        Backdrop.apply(parent, Backdrop.DOCK);
 
         // Load default values for ratios and dimensions from the FXML layout
         // One way of scaling, the same as every other screen.

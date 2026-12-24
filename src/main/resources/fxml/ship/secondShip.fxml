@@ -13,7 +13,7 @@
            fx:controller="it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController">
    <Group fx:id="shipGroup">
       <ImageView fx:id="backgroundImage" fitHeight="679.0" fitWidth="937.0" preserveRatio="true">
-         <Image url="@../../image/cardboard/ship_II.jpg"/>
+         <Image url="@../../image/cardboard/ship_II.png"/>
       </ImageView>
       <GridPane fx:id="shipGrid" layoutX="34.0" layoutY="28.0" pickOnBounds="false" prefHeight="620.0" prefWidth="868.0">
          <columnConstraints>

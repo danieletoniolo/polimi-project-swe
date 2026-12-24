@@ -1,384 +1,480 @@
 /*
- * Galaxy Trucker — the one place colour is decided.
+ * Galaxy Trucker — the one place the look of the interface is decided.
  *
- * Every value here was sampled from the game's own artwork rather than chosen: the brand from
- * the title logo's yellow-to-orange gradient, the surfaces from the two space backgrounds, and
- * the semantic colours from the card frames — the green of Planets, the red of a Combat Zone.
- * What they replace was a mix of hand-copied strings and Material Design defaults that had
- * wandered in from somewhere else.
+ * Colours were sampled from the game's own artwork: the brand from the title logo's gradient, the
+ * ground from the night the tiles are printed on, the meanings from the card frames. The shapes
+ * come from tools/art/Kit.java, which draws panels and keys as metal and glass; they are stretched
+ * from the middle here, so a slice is always "the air around the piece, plus its cut corner".
+ *
+ * A key says what it does by its colour, everywhere: amber moves the game on, green commits,
+ * red gives something up, steel looks at something or takes it back.
  */
 
 .root {
     /* Brand — the title logo's gradient */
-    -gt-gold:   #FECD0A;
+    -gt-gold:   #FFD23A;
     -gt-amber:  #F9AA07;
     -gt-bronze: #9E6815;
-    -gt-ink:    #0C0806;
+    -gt-ink:    #2A1402;
 
-    /* Surfaces — the two backgrounds the screens sit on */
-    -gt-void:   #0B0E24;
-    -gt-indigo: #223075;
-    -gt-scrim:  rgba(6, 8, 24, 0.72);
+    /* Ground */
+    -gt-void:   #070920;
+    -gt-indigo: #26326F;
 
     /* Text */
-    -gt-text:     #E8EAF6;
-    -gt-text-dim: #A9B0D0;
-    -gt-muted:    #6A7090;
+    -gt-text:     #F0F2FF;
+    -gt-text-dim: #AEB7DC;
+    -gt-muted:    #6F779C;
     -gt-inactive: #2A2E48;
+    -gt-line:     #6A78B0;
 
-    /* Semantics — lifted from the cards, brightened to read on a dark ground */
-    -gt-confirm: #0E8F1E;
-    -gt-danger:  #C4241A;
-    -gt-info:    #2A5BE0;
+    /* Meanings */
+    -gt-confirm: #3CDB5C;
+    -gt-danger:  #FF5A44;
 
-    -fx-font-family: "System";
+    -fx-font-family: "Barlow Semi Condensed Medium";
+    -fx-font-size: 17px;
 }
 
-/* ---- Buttons -------------------------------------------------------------------------------
- * Nothing here reacted to the pointer before: no hover, no pressed, no disabled state anywhere
- * in the interface. That absence is most of why it felt inert.
- */
+/* ---- Keys ---------------------------------------------------------------------------------- */
+
+.gt-button,
+.gt-button-confirm,
+.gt-button-danger,
+.gt-outline {
+    -fx-background-color: transparent;
+    -fx-border-image-slice: 46 46 54 46 fill;
+    -fx-border-image-width: 23 23 27 23;
+    -fx-border-image-insets: -12;
+    -fx-border-image-repeat: stretch;
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+    -fx-padding: 4 16 5 16;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
 
 .gt-button {
-    -fx-background-color: -gt-amber;
+    -fx-border-image-source: url("../image/ui/key-primary.png");
     -fx-text-fill: -gt-ink;
-    -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-border-color: -gt-gold;
-    -fx-border-width: 2;
-    -fx-padding: 8 22 8 22;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0.2, 0, 2);
 }
 
-.gt-button:hover {
-    -fx-background-color: -gt-gold;
+.gt-button:hover,
+.gt-button:focus-visible {
+    -fx-border-image-source: url("../image/ui/key-primary-hover.png");
 }
 
 .gt-button:pressed {
-    -fx-background-color: -gt-bronze;
-    /* Pressed sits flatter against the surface, as a real key would. */
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0.1, 0, 1);
-    -fx-translate-y: 1;
+    -fx-border-image-source: url("../image/ui/key-primary-down.png");
 }
 
-.gt-button:disabled {
-    -fx-background-color: -gt-inactive;
-    -fx-border-color: -gt-muted;
+.gt-button-confirm {
+    -fx-border-image-source: url("../image/ui/key-confirm.png");
+    -fx-text-fill: white;
+}
+
+.gt-button-confirm:hover,
+.gt-button-confirm:focus-visible {
+    -fx-border-image-source: url("../image/ui/key-confirm-hover.png");
+}
+
+.gt-button-confirm:pressed {
+    -fx-border-image-source: url("../image/ui/key-confirm-down.png");
+}
+
+.gt-button-danger {
+    -fx-border-image-source: url("../image/ui/key-danger.png");
+    -fx-text-fill: white;
+}
+
+.gt-button-danger:hover,
+.gt-button-danger:focus-visible {
+    -fx-border-image-source: url("../image/ui/key-danger-hover.png");
+}
+
+.gt-button-danger:pressed {
+    -fx-border-image-source: url("../image/ui/key-danger-down.png");
+}
+
+.gt-outline {
+    -fx-border-image-source: url("../image/ui/key-steel.png");
+    -fx-text-fill: -gt-text;
+}
+
+.gt-outline:hover,
+.gt-outline:focus-visible {
+    -fx-border-image-source: url("../image/ui/key-steel-hover.png");
+}
+
+.gt-outline:pressed {
+    -fx-border-image-source: url("../image/ui/key-steel-down.png");
+}
+
+/* One of a pair, chosen: lit, not merely pressed. */
+.gt-outline:selected {
+    -fx-border-image-source: url("../image/ui/key-primary.png");
+    -fx-text-fill: -gt-ink;
+}
+
+/* White lettering on a coloured key needs an edge of its own. */
+.gt-button-confirm .text,
+.gt-button-danger .text,
+.gt-outline .text {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.75), 3, 0.4, 0, 1);
+}
+
+.gt-outline:selected .text {
+    -fx-effect: null;
+}
+
+.gt-button:pressed .text,
+.gt-button-confirm:pressed .text,
+.gt-button-danger:pressed .text,
+.gt-outline:pressed .text {
+    -fx-translate-y: 2;
+}
+
+.gt-button:disabled,
+.gt-button-confirm:disabled,
+.gt-button-danger:disabled,
+.gt-outline:disabled {
+    -fx-border-image-source: url("../image/ui/key-off.png");
     -fx-text-fill: -gt-muted;
     -fx-cursor: default;
     -fx-opacity: 1;
 }
 
-.gt-button-confirm {
-    -fx-background-color: -gt-confirm;
-    -fx-text-fill: #F0FFF2;
-    -fx-border-color: derive(-gt-confirm, 40%);
+/* A narrow key, where a full-width one would clip its own label. */
+.gt-button-compact {
+    -fx-font-size: 18px;
+    -fx-padding: 1 6 2 6;
 }
 
-.gt-button-confirm:hover {
-    -fx-background-color: derive(-gt-confirm, 25%);
+/* A square one with a number on it. */
+.gt-button-large {
+    -fx-font-family: "Anton";
+    -fx-font-size: 44px;
+    -fx-padding: 0;
 }
 
-.gt-button-confirm:pressed {
-    -fx-background-color: derive(-gt-confirm, -25%);
+/* An answer to a question is worth a proper key, however short the word on it. */
+.gt-dialog .button {
+    -fx-min-width: 132;
+    -fx-min-height: 48;
 }
 
-.gt-button-danger {
-    -fx-background-color: -gt-danger;
-    -fx-text-fill: #FFF0EE;
-    -fx-border-color: derive(-gt-danger, 35%);
-}
-
-.gt-button-danger:hover {
-    -fx-background-color: derive(-gt-danger, 22%);
-}
-
-.gt-button-danger:pressed {
-    -fx-background-color: derive(-gt-danger, -25%);
+.gt-dialog .gt-button-large,
+.gt-dialog .gt-button-compact {
+    -fx-min-width: 0;
+    -fx-min-height: 0;
 }
 
 /* ---- Text ---------------------------------------------------------------------------------- */
 
-/* Anton: the face the card titles are drawn in, so the window matches the artwork. */
+/* Anton: the face the card titles are drawn in, cast in the logo's own gradient. */
+
+.gt-title,
+.gt-title-small,
+.gt-countdown {
+    -fx-font-family: "Anton";
+    -fx-text-fill: linear-gradient(from 0% 0% to 0% 100%, #FFF3A6 0%, #FFD23A 38%, #F79A08 72%, #D46A06 100%);
+}
 
 .gt-title {
-    -fx-font-family: "Anton";
-    -fx-font-size: 52px;
-    -fx-text-fill: -gt-gold;
-    /* The titles sit straight on the illustration, so they need to cast against it. */
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 14, 0.35, 0, 3);
+    -fx-font-size: 54px;
+    -fx-effect: dropshadow(gaussian, rgba(10, 2, 30, 0.95), 10, 0.55, 0, 4);
 }
 
 .gt-title-small {
-    -fx-font-family: "Anton";
     -fx-font-size: 38px;
-    -fx-text-fill: -gt-gold;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 12, 0.3, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(10, 2, 30, 0.95), 8, 0.5, 0, 3);
 }
 
 .gt-heading {
-    -fx-font-size: 24px;
+    -fx-font-family: "Barlow Semi Condensed";
     -fx-font-weight: bold;
+    -fx-font-size: 24px;
     -fx-text-fill: -gt-text;
 }
 
+/* Whose turn it is, above what they are to do with it. */
+.gt-order {
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-text-fill: -gt-gold;
+}
+
 .gt-label {
+    -fx-font-size: 20px;
     -fx-text-fill: -gt-text;
 }
 
 .gt-label-dim {
+    -fx-font-size: 19px;
     -fx-text-fill: -gt-text-dim;
+}
+
+/* The name of a panel, small and spaced, so it labels without competing. */
+.gt-caption {
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-text-fill: -gt-gold;
+}
+
+/* A number that is the point of its row: how many players, how many coins. */
+.gt-count {
+    -fx-font-family: "Anton";
+    -fx-font-size: 24px;
+    -fx-text-fill: -gt-gold;
+}
+
+/* A number on an instrument: a strength, a crew. */
+.gt-reading {
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: -gt-text;
+}
+
+.gt-countdown {
+    -fx-font-size: 88;
+}
+
+/* The seconds before a launch, filling the screen. */
+.gt-launch {
+    -fx-font-family: "Anton";
+    -fx-font-size: 300px;
+    -fx-text-fill: linear-gradient(from 0% 0% to 0% 100%, #FFF3A6 0%, #FFD23A 38%, #F79A08 72%, #D46A06 100%);
+    -fx-effect: dropshadow(gaussian, rgba(255, 120, 0, 0.55), 60, 0.2, 0, 0);
+}
+
+/* The countdown in its last ten seconds. */
+.gt-countdown-urgent {
+    -fx-text-fill: -gt-danger;
+}
+
+/* A player who has said they are ready. */
+.gt-ready {
+    -fx-font-family: "Barlow Semi Condensed";
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+    -fx-text-fill: #6BFF94;
 }
 
 /* ---- Surfaces ------------------------------------------------------------------------------ */
 
 .gt-scrim {
-    -fx-background-color: -gt-scrim;
+    -fx-background-color: radial-gradient(center 50% 45%, radius 75%, rgba(10, 8, 40, 0.80) 0%, rgba(2, 2, 12, 0.94) 100%);
 }
 
 .gt-transparent {
     -fx-background-color: transparent;
 }
 
-/* ---- Inputs -------------------------------------------------------------------------------- */
-
-.gt-field {
-    -fx-background-color: -gt-void;
-    -fx-text-fill: -gt-text;
-    -fx-prompt-text-fill: -gt-muted;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-    -fx-padding: 8 12 8 12;
+.gt-surface,
+.gt-stage,
+.gt-dialog,
+.gt-toast-info,
+.gt-toast-error {
+    -fx-border-image-slice: 64 fill;
+    -fx-border-image-width: 32;
+    -fx-border-image-insets: -12;
+    -fx-border-image-repeat: stretch;
+    -fx-border-image-source: url("../image/ui/panel.png");
 }
-
-.gt-field:focused {
-    -fx-border-color: -gt-gold;
-}
-
-/* The amber card that modal choices sit on, and the light row a ranking uses. */
 
 .gt-dialog {
-    -fx-background-color: rgba(11, 14, 36, 0.92);
-    -fx-background-radius: 10;
-    -fx-border-color: -gt-gold;
-    -fx-border-width: 3;
-    -fx-border-radius: 10;
-    -fx-padding: 20;
+    -fx-border-image-source: url("../image/ui/dialog.png");
+    -fx-padding: 14;
 }
 
-/* Classes the layouts ask for by name, in place of styles written into the FXML. */
-
-.gt-surface {
-    /* A container, not a control: dark and translucent so the art stays behind it. It was
-       amber at half opacity; making it solid turned the lobby list into a slab of orange. */
-    -fx-background-color: rgba(11, 14, 36, 0.55);
-    -fx-background-radius: 10;
-    -fx-border-color: -gt-gold;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-}
-
-.gt-outline {
-    -fx-background-color: transparent;
-    /* Without this the label falls back to JavaFX's near-black default, which on a transparent
-       button over a dark ground reads as barely-there grey. */
-    -fx-text-fill: -gt-text;
-    -fx-font-weight: bold;
-    -fx-border-color: -gt-text;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-    -fx-cursor: hand;
-}
-
-.gt-outline:hover {
-    -fx-background-color: rgba(232, 234, 246, 0.14);
-    -fx-border-color: -gt-gold;
-}
-
-.gt-outline:pressed {
-    -fx-background-color: rgba(232, 234, 246, 0.22);
-}
-
-.gt-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-control-inner-background: transparent;
-    -fx-viewport-border: transparent;
-    -fx-background-radius: 10;
-}
-
+/* A thing that holds other things: the pile, the hand, the row of controls. */
+.gt-tray,
 .gt-scroll-surface {
-    -fx-background: transparent;
-    -fx-control-inner-background: transparent;
-    -fx-viewport-border: transparent;
-    -fx-background-color: rgba(11, 14, 36, 0.55);
-    -fx-background-radius: 10;
-    -fx-border-color: -gt-gold;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
+    -fx-border-image-source: url("../image/ui/tray.png");
+    -fx-border-image-slice: 28 fill;
+    -fx-border-image-width: 14;
+    -fx-border-image-insets: 0;
+    -fx-border-image-repeat: stretch;
 }
 
-.gt-chip {
-    /* A row in a list, on the dark ground the rest of the game sits on. It used to be filled
-       with the text colour, which made the list of games read as a page from a spreadsheet. */
-    -fx-background-color: rgba(11, 14, 36, 0.78);
-    -fx-background-radius: 12;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-    -fx-border-radius: 12;
-    -fx-cursor: hand;
-}
-
-.gt-chip:hover {
-    -fx-background-color: rgba(34, 48, 117, 0.82);
-    -fx-border-color: -gt-gold;
-}
-
-/* A number that is the point of its row: how many players, how many coins. */
-
-.gt-count {
-    -fx-text-fill: -gt-gold;
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-}
-
-.gt-countdown {
-    -fx-font-family: "Anton";
-    -fx-font-size: 88;
-    -fx-text-fill: -gt-gold;
-}
-
-.gt-toast-info {
-    -fx-background-color: -gt-info;
-    -fx-background-radius: 15;
-}
-
-.gt-toast-error {
-    -fx-background-color: -gt-danger;
-    -fx-background-radius: 15;
-}
-
-/* A narrow button, where a full-width one would clip its own label. */
-
-.gt-button-compact {
-    -fx-font-size: 15px;
-    -fx-padding: 6 10 6 10;
-}
-
-/* An empty place a tile can go. Reads as a slot, not as a filled panel. */
-
+/* An empty place a tile can go. */
 .gt-slot {
-    -fx-background-color: rgba(11, 14, 36, 0.55);
-    -fx-background-radius: 10;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-    -fx-border-style: segments(8, 6) line-cap round;
+    -fx-border-image-source: url("../image/ui/slot.png");
+    -fx-border-image-slice: 44 fill;
+    -fx-border-image-width: 22;
+    -fx-border-image-insets: -6;
+    -fx-border-image-repeat: stretch;
 }
 
-/* ---- Options ---------------------------------------------------------------------------------
- * The controls the options panel needs. JavaFX dresses a slider and a check box in its own light
- * grey by default, which on this dark ground looked like two pieces of a different application.
- */
+.gt-slot-hot {
+    -fx-border-image-source: url("../image/ui/slot-hot.png");
+}
 
-/* The cog in the corner of every screen. Dim until the pointer finds it, so it stays out of the
-   way of the game. */
+/* A place at the table before the game: somebody's, somebody's who is ready, nobody's. */
+.gt-seat,
+.gt-seat-ready {
+    -fx-border-image-source: url("../image/ui/panel.png");
+    -fx-border-image-slice: 64 fill;
+    -fx-border-image-width: 32;
+    -fx-border-image-insets: -12;
+    -fx-border-image-repeat: stretch;
+}
 
-.gt-gear {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 6;
+.gt-seat-ready {
+    -fx-effect: dropshadow(gaussian, rgba(80, 255, 130, 0.6), 34, 0.12, 0, 0);
+}
+
+.gt-seat-empty {
+    -fx-border-image-source: url("../image/ui/slot.png");
+    -fx-border-image-slice: 44 fill;
+    -fx-border-image-width: 22;
+    -fx-border-image-repeat: stretch;
+    -fx-opacity: 0.7;
+}
+
+/* A player's ship, engines on and engines off. */
+.gt-lit {
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.55), 30, 0.1, 0, 0);
+}
+
+.gt-unlit {
+    -fx-opacity: 0.55;
+}
+
+/* What the winner stands on. */
+.gt-podium,
+.gt-podium-first {
+    -fx-border-image-source: url("../image/ui/panel.png");
+    -fx-border-image-slice: 64 fill;
+    -fx-border-image-width: 32;
+    -fx-border-image-insets: -12;
+    -fx-border-image-repeat: stretch;
+}
+
+.gt-podium-first {
+    -fx-effect: dropshadow(gaussian, rgba(255, 190, 60, 0.7), 40, 0.15, 0, 0);
+}
+
+/* One line of a list that can be chosen, and the plate a player is shown on. */
+.gt-chip,
+.gt-plate,
+.gt-plate-turn {
+    -fx-border-image-source: url("../image/ui/row.png");
+    -fx-border-image-slice: 30 fill;
+    -fx-border-image-width: 15;
+    -fx-border-image-insets: -6;
+    -fx-border-image-repeat: stretch;
+}
+
+.gt-chip,
+.gt-plate-open {
     -fx-cursor: hand;
+}
+
+/* Lit when pointed at, and when it is that player's turn. */
+.gt-chip:hover,
+.gt-plate-open:hover,
+.gt-plate-turn {
+    -fx-border-image-source: url("../image/ui/row-hover.png");
+}
+
+.gt-chip:disabled {
     -fx-opacity: 0.45;
 }
 
-.gt-gear:hover {
-    -fx-opacity: 1;
+/* The adventure card on the table: lit from behind, since it is the news. */
+.gt-card {
+    -fx-background-color: linear-gradient(to bottom, #FFE79A, #C67A12);
+    -fx-background-insets: -4;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(255, 196, 90, 0.65), 34, 0.18, 0, 0);
 }
 
-.gt-slider .track {
-    -fx-background-color: -gt-inactive;
-    -fx-background-radius: 4;
-    -fx-pref-height: 8;
+/* A little deck that can be looked through. */
+.gt-deck {
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 12, 0.2, 0, 4);
 }
 
-.gt-slider .thumb {
-    -fx-background-color: -gt-amber;
-    -fx-border-color: -gt-gold;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-pref-width: 18;
-    -fx-pref-height: 18;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 6, 0.2, 0, 1);
+.gt-deck:hover {
+    -fx-scale-x: 1.12;
+    -fx-scale-y: 1.12;
+    -fx-effect: dropshadow(gaussian, rgba(255, 178, 30, 0.8), 18, 0.25, 0, 0);
 }
 
-.gt-slider .thumb:hover {
-    -fx-background-color: -gt-gold;
+.gt-die {
+    -fx-background-color: linear-gradient(to bottom right, #8C93B5, #3A3F5E), linear-gradient(to bottom right, #FFFFFF, #C4CAE2);
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 11, 10;
 }
 
-.gt-slider:disabled .thumb {
-    -fx-background-color: -gt-muted;
-    -fx-border-color: -gt-muted;
-}
-
-.gt-toggle {
-    -fx-text-fill: -gt-text;
-    -fx-font-size: 16px;
+/* A crate that can be picked up. */
+.gt-crate {
+    -fx-background-color: transparent;
+    -fx-border-image-source: url("../image/ui/slot.png");
+    -fx-border-image-slice: 44 fill;
+    -fx-border-image-width: 22;
+    -fx-border-image-insets: 0;
+    -fx-padding: -12;
     -fx-cursor: hand;
 }
 
-.gt-toggle .box {
-    -fx-background-color: -gt-void;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 2;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-padding: 4;
+.gt-crate:hover {
+    -fx-translate-y: -3;
 }
 
-.gt-toggle:hover .box {
-    -fx-border-color: -gt-gold;
+.gt-crate:selected {
+    -fx-border-image-source: url("../image/ui/slot-hot.png");
+    -fx-effect: dropshadow(gaussian, rgba(255, 178, 30, 0.7), 16, 0.2, 0, 0);
 }
 
-.gt-toggle:selected .box {
-    -fx-background-color: -gt-amber;
-    -fx-border-color: -gt-gold;
+.gt-toast-error {
+    -fx-border-image-source: url("../image/ui/dialog.png");
 }
 
-.gt-toggle:selected .mark {
-    -fx-background-color: -gt-ink;
-}
+/* ---- Inputs -------------------------------------------------------------------------------- */
 
-/* A drop-down the player can also type into. JavaFX dresses one in its own light grey, which on
-   this ground reads as a hole cut out of the panel. */
-
+.gt-field,
 .gt-combo {
-    -fx-background-color: -gt-void;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-    -fx-cursor: hand;
+    -fx-background-color:
+            linear-gradient(to bottom, #02030C 0%, #55629C 100%),
+            linear-gradient(to bottom, #04061A 0%, #10153A 100%);
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
 }
 
+.gt-field {
+    -fx-text-fill: -gt-text;
+    -fx-prompt-text-fill: -gt-muted;
+    -fx-highlight-fill: -gt-bronze;
+    -fx-font-size: 20px;
+    -fx-padding: 11 16 11 16;
+}
+
+.gt-field:focused,
 .gt-combo:focused,
 .gt-combo:hover {
-    -fx-border-color: -gt-gold;
+    -fx-background-color:
+            linear-gradient(to bottom, -gt-amber 0%, -gt-gold 100%),
+            linear-gradient(to bottom, #04061A 0%, #151B48 100%);
+    -fx-effect: dropshadow(gaussian, rgba(255, 178, 30, 0.45), 14, 0.15, 0, 0);
+}
+
+.gt-combo {
+    -fx-cursor: hand;
 }
 
 .gt-combo .text-field,
 .gt-combo .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -gt-text;
-    -fx-padding: 6 10 6 10;
+    -fx-padding: 8 12 8 12;
 }
 
-.gt-combo .arrow,
 .gt-combo .arrow-button {
     -fx-background-color: transparent;
 }
@@ -387,55 +483,136 @@
     -fx-background-color: -gt-gold;
 }
 
-/* The countdown in its last ten seconds. A class rather than a style written at the call site,
-   which also meant the danger red was spelled out there instead of named. */
+/* The list a drop-down opens is a separate window, so nothing descending from the control's own
+   class can reach it. Every combo in the game is ours, so this is said once, globally. */
 
-.gt-countdown-urgent {
-    -fx-text-fill: -gt-danger;
+.combo-box-popup .list-view {
+    -fx-background-color: -gt-line, -gt-void;
+    -fx-background-insets: 0, 1.5;
 }
 
-/* A player who has said they are ready. The word alone, at the end of a sentence, was the only
-   thing telling the table apart. */
-
-.gt-ready {
-    -fx-text-fill: #35C44A;
-    -fx-font-weight: bold;
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: -gt-void;
+    -fx-text-fill: -gt-text;
+    -fx-padding: 8 12 8 12;
 }
 
-/* The ground a board, a ship or a pile of tiles is read against.
-   Not gt-surface: that carries a gold frame, and three of them around the pieces of one screen
-   compete with the artwork instead of letting it sit still. */
-
-.gt-stage {
-    -fx-background-color: rgba(8, 10, 28, 0.88);
-    -fx-background-radius: 14;
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:selected {
+    -fx-background-color: -gt-indigo;
+    -fx-text-fill: -gt-gold;
 }
 
-/* A scroll pane is three things: the pane, the viewport inside it and the bar beside it. Setting
-   the pane's own background left the viewport its default white, which is why a dark panel full
-   of tiles still read as a white tray. */
+.gt-slider .track {
+    -fx-background-color:
+            linear-gradient(to bottom, #02030C, #55629C),
+            linear-gradient(to bottom, #04061A, #1A2150);
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 6;
+    -fx-pref-height: 12;
+}
+
+.gt-slider .thumb {
+    -fx-background-color:
+            #1A0D02,
+            linear-gradient(to bottom, #FFF6C8, #C9690A),
+            linear-gradient(to bottom, #FFE36A, #FBB012 50%, #D47A0C);
+    -fx-background-insets: 0, 1.5, 3;
+    -fx-background-radius: 6, 5, 4;
+    -fx-pref-width: 18;
+    -fx-pref-height: 28;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 6, 0.3, 0, 2);
+    -fx-cursor: hand;
+}
+
+.gt-slider .thumb:hover {
+    -fx-effect: dropshadow(gaussian, rgba(255, 178, 30, 0.8), 12, 0.3, 0, 0);
+}
+
+.gt-slider:disabled .thumb {
+    -fx-background-color: #0A0C1A, #565D80, #2A2F4A;
+}
+
+.gt-toggle {
+    -fx-text-fill: -gt-text;
+    -fx-font-size: 18px;
+    -fx-cursor: hand;
+}
+
+.gt-toggle .box {
+    -fx-background-color:
+            linear-gradient(to bottom, #02030C, #55629C),
+            linear-gradient(to bottom, #04061A, #10153A);
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 6, 4;
+    -fx-padding: 6;
+}
+
+.gt-toggle:hover .box {
+    -fx-background-color: -gt-gold, linear-gradient(to bottom, #04061A, #10153A);
+}
+
+.gt-toggle:selected .box {
+    -fx-background-color: #1A0D02, linear-gradient(to bottom, #FFE36A, #D47A0C);
+}
+
+.gt-toggle:selected .mark {
+    -fx-background-color: -gt-ink;
+}
+
+/* The cog in the corner of every screen: there when looked for. */
+.gt-gear {
+    -fx-background-color: rgba(7, 9, 32, 0.65);
+    -fx-background-radius: 24;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+    -fx-opacity: 0.8;
+}
+
+.gt-gear:hover {
+    -fx-background-color: rgba(38, 50, 111, 0.95);
+    -fx-opacity: 1;
+}
+
+/* ---- Scrolling -------------------------------------------------------------------------------
+ * A scroll pane is three things: the pane, the viewport inside it and the bar beside it. All three
+ * are white until told otherwise.
+ */
+
+.gt-scroll,
+.gt-scroll-surface {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-control-inner-background: transparent;
+}
 
 .gt-scroll > .viewport,
 .gt-scroll-surface > .viewport {
     -fx-background-color: transparent;
 }
 
-.gt-scroll .scroll-bar:horizontal,
-.gt-scroll .scroll-bar:vertical,
-.gt-scroll-surface .scroll-bar:horizontal,
-.gt-scroll-surface .scroll-bar:vertical {
-    -fx-background-color: transparent;
+.gt-scroll .scroll-bar,
+.gt-scroll-surface .scroll-bar {
+    -fx-background-color: rgba(0, 0, 0, 0.35);
+    -fx-background-radius: 6;
+    -fx-padding: 2;
 }
 
 .gt-scroll .scroll-bar .thumb,
 .gt-scroll-surface .scroll-bar .thumb {
-    -fx-background-color: -gt-bronze;
-    -fx-background-radius: 6;
+    -fx-background-color: linear-gradient(to bottom, #8793C8, #46528C);
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
 }
 
 .gt-scroll .scroll-bar .thumb:hover,
 .gt-scroll-surface .scroll-bar .thumb:hover {
-    -fx-background-color: -gt-amber;
+    -fx-background-color: linear-gradient(to bottom, #FFE36A, #D47A0C);
+}
+
+.gt-scroll .scroll-bar .track,
+.gt-scroll-surface .scroll-bar .track {
+    -fx-background-color: transparent;
 }
 
 .gt-scroll .scroll-bar .increment-button,
@@ -444,25 +621,4 @@
 .gt-scroll-surface .scroll-bar .decrement-button {
     -fx-background-color: transparent;
     -fx-padding: 0;
-}
-
-/* The list a drop-down opens is a separate window, so nothing descending from the control's own
-   class can reach it. Every combo in the game is ours, so this is said once, globally. */
-
-.combo-box-popup .list-view {
-    -fx-background-color: -gt-void;
-    -fx-border-color: -gt-bronze;
-    -fx-border-width: 1;
-}
-
-.combo-box-popup .list-view .list-cell {
-    -fx-background-color: -gt-void;
-    -fx-text-fill: -gt-text;
-    -fx-padding: 6 10 6 10;
-}
-
-.combo-box-popup .list-view .list-cell:filled:hover,
-.combo-box-popup .list-view .list-cell:filled:selected {
-    -fx-background-color: -gt-indigo;
-    -fx-text-fill: -gt-text;
 }

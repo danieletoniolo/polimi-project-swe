@@ -63,7 +63,7 @@ public class ConnectController implements MiniModelObserver, Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Backdrop.apply(parent, Backdrop.MENU);
+        Backdrop.apply(parent, Backdrop.TITLE);
 
         // One way of scaling, the same as every other screen.
         Scaling.attach(parent, resizeGroup);

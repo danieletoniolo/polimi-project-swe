@@ -119,7 +119,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Backdrop.apply(parent, Backdrop.GAME);
+        Backdrop.apply(parent, Backdrop.FLIGHT);
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 

@@ -14,7 +14,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
-import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
@@ -103,7 +102,7 @@ public class ComponentController implements MiniModelObserver, Initializable {
                 if (componentView.isCovered()) {
                     path = "/image/components/covered.jpg";
                 } else {
-                    path = "/image/components/" + componentView.getID() + ".jpg";
+                    path = "/image/components/" + componentView.getID() + ".png";
                 }
                 Image img = Assets.image(path);
 

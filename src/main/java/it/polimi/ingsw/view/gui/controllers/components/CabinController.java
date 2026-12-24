@@ -8,10 +8,10 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 
 import java.net.URL;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
@@ -25,9 +25,9 @@ import java.util.ResourceBundle;
 public class CabinController extends ComponentController implements Initializable {
 
     /**
-     * The HBox container that holds the crew members in the cabin.
+     * What covers the tile and holds the crew members in the cabin.
      */
-    @FXML private HBox cabinPane;
+    @FXML private Pane cabinPane;
 
     /**
      * Static image resource for human crew members.
@@ -90,24 +90,14 @@ public class CabinController extends ComponentController implements Initializabl
                 // Update the batteryPane based on the model's state
                 CabinView cabin = ((CabinView) super.componentView);
 
-                cabinPane.getChildren().clear();
-                cabinPane.setSpacing(0);
-
-                for (int i = 0; i < cabin.getCrewNumber(); i++) {
-                    ImageView crew;
-                    crew = switch (cabin.getCrewType()) {
-                        case BROWALIEN -> new ImageView(BROWNALIEN);
-                        case PURPLEALIEN -> new ImageView(PURPLEALIEN);
-                        default -> new ImageView(HUMAN);
-                    };
-
-                    crew.setPreserveRatio(true);
-                    crew.fitWidthProperty().bind(componentImage.fitWidthProperty().divide(5));
-
-                    cabinPane.getChildren().add(crew);
-                }
-
-                //cabinPane.setRotate(super.componentView.getClockWise() * 90);
+                Image crew = switch (cabin.getCrewType()) {
+                    case BROWALIEN -> BROWNALIEN;
+                    case PURPLEALIEN -> PURPLEALIEN;
+                    default -> HUMAN;
+                };
+                boolean alone = cabin.getCrewNumber() == 1;
+                Sockets.fill(cabinPane, componentImage, Collections.nCopies(cabin.getCrewNumber(), crew),
+                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.46 : 0.38, 0);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.

@@ -9,7 +9,8 @@ import javafx.scene.paint.Color;
 import java.util.Random;
 
 /**
- * Stars drifting slowly past behind the menus, so the screen you wait on is not a still picture.
+ * Stars drifting past, so no screen is a still picture: idly in the yard, streaming down the
+ * window in flight, since the ship is drawn with its engines at the bottom and is going up.
  * <p>
  * Three depths: the far ones small, dim and slow, the near ones bigger and quicker, each with its
  * own slow twinkle. Every star's place is a function of time, not of the frame before it, so the
@@ -26,18 +27,30 @@ public final class Starfield extends Canvas {
     /** Pixels per second for the nearest stars, at the size the screens are drawn for. */
     private static final double DRIFT = 18;
 
+    /** How far the nearest stars go when the pointer crosses the whole window. */
+    private static final double LEAN = 90;
+
+    /** Which way the ship under the player is going. */
+    public enum Heading {
+        ADRIFT,
+        UP
+    }
+
+    private static Starfield shared;
+
+    private Heading heading = Heading.ADRIFT;
+    private double leanX;
+    private double leanY;
+
     private final double[] x = new double[STARS];
     private final double[] y = new double[STARS];
     private final double[] depth = new double[STARS];
     private final double[] phase = new double[STARS];
     private final double[] rate = new double[STARS];
 
-    private Starfield(StackPane root) {
+    private Starfield() {
         setMouseTransparent(true);
         setManaged(false);
-        widthProperty().bind(root.widthProperty());
-        heightProperty().bind(root.heightProperty());
-
         // The same sky every time: a field that rearranged itself on each screen would flicker.
         Random random = new Random(2550);
         for (int i = 0; i < STARS; i++) {
@@ -65,15 +78,41 @@ public final class Starfield extends Canvas {
     }
 
     /**
-     * Puts a field behind everything on that screen but its backdrop.
+     * Puts the stars behind a screen, taking them from the one that had them.
+     * <p>
+     * There is one field for the whole game. A canvas as large as the window costs some twenty
+     * megabytes of the graphics card, which are given back only when the garbage collector gets to
+     * it: with one for each screen, two games in a row were enough to run out. It also means that
+     * the sky does not start again whenever the screen changes.
      *
-     * @param root the screen's root, with its backdrop already at the bottom
-     * @param above how many of the root's children are backdrop, to go on top of
+     * @param root    the screen
+     * @param above   how many layers go below the stars
+     * @param heading which way the screen is going
+     * @return the stars
      */
-    public static Starfield behind(StackPane root, int above) {
-        Starfield field = new Starfield(root);
-        root.getChildren().add(Math.min(above, root.getChildren().size()), field);
-        return field;
+    public static Starfield behind(StackPane root, int above, Heading heading) {
+        if (shared == null) {
+            shared = new Starfield();
+        }
+        if (shared.getParent() instanceof StackPane before) {
+            before.getChildren().remove(shared);
+        }
+        shared.heading = heading;
+        shared.widthProperty().bind(root.widthProperty());
+        shared.heightProperty().bind(root.heightProperty());
+        root.getChildren().add(Math.min(above, root.getChildren().size()), shared);
+        return shared;
+    }
+
+    /**
+     * Shifts the whole field sideways, the near stars further than the far ones.
+     *
+     * @param x how far right, from -0.5 to 0.5
+     * @param y how far down, from -0.5 to 0.5
+     */
+    public void lean(double x, double y) {
+        leanX = x;
+        leanY = y;
     }
 
     /** The sky as it is that many seconds after it was made. */
@@ -87,8 +126,9 @@ public final class Starfield extends Canvas {
         // The screens are drawn for 1600 wide: the same drift looks the same at any size.
         double scale = w / 1600;
         for (int i = 0; i < STARS; i++) {
-            double px = ((x[i] * w - seconds * DRIFT * depth[i] * scale) % w + w) % w;
-            double py = y[i] * h;
+            double gone = seconds * DRIFT * depth[i] * scale;
+            double px = wrap(x[i] * w + leanX * LEAN * depth[i] * scale - (heading == Heading.ADRIFT ? gone : 0), w);
+            double py = wrap(y[i] * h + leanY * LEAN * depth[i] * scale + (heading == Heading.UP ? gone * 7 : 0), h);
             double twinkle = 0.65 + 0.35 * Math.sin(seconds * rate[i] + phase[i]);
             double size = (1.3 + 2.0 * depth[i]) * Math.max(0.6, scale);
             Color colour = depth[i] < 0.5 ? Color.web("#A9BDFF") : Color.web("#FFF6E0");
@@ -100,8 +140,14 @@ public final class Starfield extends Canvas {
             }
             g.setGlobalAlpha((0.45 + 0.5 * depth[i]) * twinkle);
             g.setFill(colour);
-            g.fillOval(px - size / 2, py - size / 2, size, size);
+            // At speed a star is a streak, and the longer the nearer.
+            double streak = heading == Heading.UP ? 26 * depth[i] * depth[i] * scale : 0;
+            g.fillRoundRect(px - size / 2, py - size / 2 - streak, size, size + streak, size, size);
         }
         g.setGlobalAlpha(1);
+    }
+
+    private static double wrap(double at, double size) {
+        return (at % size + size) % size;
     }
 }

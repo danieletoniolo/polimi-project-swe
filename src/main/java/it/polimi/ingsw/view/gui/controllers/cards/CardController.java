@@ -16,6 +16,7 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 
 import java.net.URL;
 import java.util.Objects;
@@ -39,6 +40,9 @@ public class CardController implements MiniModelObserver, Initializable {
     /**
      * The StackPane that serves as the parent container for the card image.
      */
+    /** How round a card's corners are, against its width. */
+    private static final double CORNER = 0.09;
+
     @FXML private StackPane parent;
 
     /**
@@ -69,6 +73,16 @@ public class CardController implements MiniModelObserver, Initializable {
         // Bind card image dimensions to parent container for responsive scaling
         cardImage.fitWidthProperty().bind(parent.widthProperty());
         cardImage.fitHeightProperty().bind(parent.heightProperty());
+
+        // Cards have round corners, and the scans of them do not.
+        Rectangle corners = new Rectangle();
+        cardImage.layoutBoundsProperty().addListener((_, _, now) -> {
+            corners.setWidth(now.getWidth());
+            corners.setHeight(now.getHeight());
+            corners.setArcWidth(now.getWidth() * CORNER);
+            corners.setArcHeight(now.getWidth() * CORNER);
+        });
+        cardImage.setClip(corners);
 
        // Drag & drop setup for the card image
        cardImage.setOnDragDetected(event -> {

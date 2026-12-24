@@ -16,9 +16,9 @@ import javafx.scene.paint.Color;
  */
 public final class Highlight {
     /** Wide enough to read around a tile, soft enough not to look like a border. */
-    private static final double RADIUS = 20;
+    private static final double RADIUS = 22;
     private static final double SPREAD = 0.6;
-    private static final double GLOW = 0.7;
+    private static final double GLOW = 0.25;
 
     private Highlight() {
     }

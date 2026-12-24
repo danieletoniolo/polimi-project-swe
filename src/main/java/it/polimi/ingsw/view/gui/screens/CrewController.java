@@ -95,7 +95,7 @@ public class CrewController implements MiniModelObserver, Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Backdrop.apply(parent, Backdrop.GAME);
+        Backdrop.apply(parent, Backdrop.DOCK);
 
         StackPane.setAlignment(mainVBox, Pos.CENTER);
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.components;
 
+import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
@@ -8,10 +9,11 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 
 import java.net.URL;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
@@ -29,29 +31,24 @@ import java.util.ResourceBundle;
 public class StorageController extends ComponentController implements Initializable {
 
     /**
-     * The HBox container that holds the visual representation of goods in the storage.
+     * What covers the tile and holds the visual representation of goods in the storage.
      */
-    @FXML private HBox storagePane;
+    @FXML private Pane storagePane;
 
     /**
-     * Static image for red cargo goods.
+     * What a good looks like, wherever it is shown.
+     *
+     * @param good the good
+     * @return its crate
      */
-    private static final Image REDCARGO = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/redCargo.png")).toExternalForm());
-
-    /**
-     * Static image for yellow cargo goods.
-     */
-    private static final Image YELLOWCARGO = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/yellowCargo.png")).toExternalForm());
-
-    /**
-     * Static image for green cargo goods.
-     */
-    private static final Image GREENCARGO = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/greenCargo.png")).toExternalForm());
-
-    /**
-     * Static image for blue cargo goods.
-     */
-    private static final Image BLUECARGO = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/blueCargo.png")).toExternalForm());
+    public static Image crate(GoodView good) {
+        return Assets.image(switch (good) {
+            case RED -> "/image/misc/redCargo.png";
+            case YELLOW -> "/image/misc/yellowCargo.png";
+            case GREEN -> "/image/misc/greenCargo.png";
+            case BLUE -> "/image/misc/blueCargo.png";
+        });
+    }
 
     /**
      * Initializes the storage controller by setting up the storage pane properties
@@ -102,31 +99,12 @@ public class StorageController extends ComponentController implements Initializa
                 // Update the storage pane based on the model's state
                 StorageView storage = ((StorageView) super.componentView);
 
-                // Clear existing goods and reset spacing
-                storagePane.getChildren().clear();
-                storagePane.setSpacing(0);
-
-                // Add visual representation for each good in storage
-                for (GoodView good : storage.getGoods()) {
-                    if (good != null) {
-                        ImageView goodView;
-                        // Create appropriate cargo image based on good color
-                        goodView = switch (good) {
-                            case RED -> new ImageView(REDCARGO);
-                            case YELLOW -> new ImageView(YELLOWCARGO);
-                            case GREEN -> new ImageView(GREENCARGO);
-                            case BLUE -> new ImageView(BLUECARGO);
-                        };
-
-                        // Configure image properties for proper display
-                        goodView.setPreserveRatio(true);
-                        goodView.fitWidthProperty().bind(componentImage.fitWidthProperty().divide(5));
-
-                        storagePane.getChildren().add(goodView);
-                    }
-                }
-
-                //cabinPane.setRotate(super.componentView.getClockWise() * 90);
+                List<Image> goods = Arrays.stream(storage.getGoods())
+                        .filter(Objects::nonNull)
+                        .map(StorageController::crate)
+                        .toList();
+                Sockets.fill(storagePane, componentImage, goods, Sockets.holds(storage.getCapacity()),
+                        storage.getCapacity() == 1 ? 0.44 : 0.36, storage.getClockWise());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.

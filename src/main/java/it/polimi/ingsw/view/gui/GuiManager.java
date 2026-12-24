@@ -28,6 +28,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Screen;
@@ -136,9 +137,11 @@ public class GuiManager extends Application {
     @Override
     public void start(Stage stage) {
         scene = new Scene(root);
-        // The same face the card titles are drawn in, so the window and the artwork agree.
-        Font.loadFont(Objects.requireNonNull(
-                getClass().getResourceAsStream("/font/Anton-Regular.ttf")), 12);
+        // Anton is the face the card titles are drawn in. Barlow is everything else: the system's own
+        // font is a different one on every machine, and on a Mac JavaFX sets it far too tight.
+        for (String face : List.of("Anton-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
+            Font.loadFont(Objects.requireNonNull(getClass().getResourceAsStream("/font/" + face + ".ttf")), 12);
+        }
 
         scene.getStylesheets().add(Objects.requireNonNull(
                 getClass().getResource("/css/theme.css")).toExternalForm());

@@ -116,7 +116,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        Backdrop.apply(parent, Backdrop.MENU);
+        Backdrop.apply(parent, Backdrop.DOCK);
         // One way of scaling, the same as every other screen: the layout is drawn against a fixed
         // canvas and scaled whole. The sixty lines this replaces computed a size for each piece
         // from a ratio of the window, and then a font size from that — which is why this screen

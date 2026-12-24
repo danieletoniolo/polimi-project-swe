@@ -77,7 +77,7 @@ public class LogInController implements MiniModelObserver, Initializable {
      * for the login box relative to its parent container.
      */
     private void setDefaultValue() {
-        Backdrop.apply(parent, Backdrop.MENU);
+        Backdrop.apply(parent, Backdrop.TITLE);
         // One way of scaling, the same as every other screen: the layout is drawn against a fixed
         // canvas and the whole thing is scaled to the window, rather than every property bound to
         // a ratio of it and the font sizes recomputed by hand.
