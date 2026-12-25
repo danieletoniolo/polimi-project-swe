@@ -36,6 +36,7 @@ public final class GameServer {
     private static final AtomicReference<GameServer> RUNNING = new AtomicReference<>();
 
     private final String advertisedAddress;
+    private ConnectionAcceptor acceptor;
 
     private GameServer(String advertisedAddress) {
         this.advertisedAddress = advertisedAddress;
@@ -68,7 +69,7 @@ public final class GameServer {
      * @throws RemoteException     if RMI cannot export the acceptor
      * @throws ConnectionException if either port is taken, naming which
      */
-    static GameServer start(String advertisedAddress, int tcpPort, int rmiPort)
+    public static GameServer start(String advertisedAddress, int tcpPort, int rmiPort)
             throws RemoteException, ConnectionException {
         GameServer server = new GameServer(advertisedAddress);
         if (!RUNNING.compareAndSet(null, server)) {
@@ -82,7 +83,7 @@ public final class GameServer {
             probe(rmiPort);
 
             ConnectionAcceptor.initialize(advertisedAddress);
-            ConnectionAcceptor acceptor = new ConnectionAcceptor(tcpPort, rmiPort);
+            server.acceptor = new ConnectionAcceptor(tcpPort, rmiPort);
 
             // Last, and deliberately: MatchController.setUp can only ever be called once, and it
             // has no way back. Doing it before the ports were open meant a clash left the program
@@ -90,7 +91,7 @@ public final class GameServer {
             NetworkTransceiver transceiver = new NetworkTransceiver();
             MatchController.setUp(transceiver);
 
-            accept(acceptor, transceiver);
+            accept(server.acceptor, transceiver);
             Logger.getInstance().logInfo("Server started at address: " + advertisedAddress
                     + " (TCP port: " + tcpPort + "; RMI port: " + rmiPort + ")", false);
             return server;
@@ -112,6 +113,15 @@ public final class GameServer {
      */
     public String advertisedAddress() {
         return advertisedAddress;
+    }
+
+    /**
+     * Seats a player who did not come in through a port, but with a code.
+     *
+     * @param connection the connection to them, ready to be used
+     */
+    public void admit(Connection connection) {
+        acceptor.admit(connection);
     }
 
     /**

@@ -3,6 +3,7 @@ package it.polimi.ingsw.network.tcp;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.event.game.HeartBeat;
 import it.polimi.ingsw.network.Connection;
+import it.polimi.ingsw.network.EventFilter;
 import it.polimi.ingsw.network.exceptions.BadHostException;
 import it.polimi.ingsw.network.exceptions.DisconnectedConnection;
 import it.polimi.ingsw.network.exceptions.SocketCreationException;
@@ -64,7 +65,7 @@ public class TCPConnection implements Connection {
             sendAtOnce(socket);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
-            in.setObjectInputFilter(EVENT_FILTER);
+            in.setObjectInputFilter(EventFilter.INSTANCE);
         } catch(IllegalArgumentException e) {
             throw new BadHostException("address is null", e);
         } catch(UnknownHostException e) {
@@ -79,20 +80,6 @@ public class TCPConnection implements Connection {
         // Start the heartbeat thread to maintain connection
         hearBeat();
     }
-
-    /**
-     * What a peer is allowed to send us.
-     * <p>
-     * readObject builds the whole object graph before anything checks its type, so any class on
-     * the classpath — jackson, javafx, jline — was reachable from the wire. The filter runs
-     * during deserialization instead: the game's own types and the handful of JDK ones they are
-     * made of, and nothing else.
-     */
-    private static final ObjectInputFilter EVENT_FILTER = ObjectInputFilter.Config.createFilter(
-            "it.polimi.ingsw.**;"
-                    + "org.javatuples.**;"
-                    + "java.lang.*;java.lang.reflect.*;java.util.*;java.time.*;java.math.*;"
-                    + "!*");
 
     /**
      * An event is written in more than one piece, and by default the last ones wait for the other
@@ -116,7 +103,7 @@ public class TCPConnection implements Connection {
         try {
             sendAtOnce(socket);
             in = new ObjectInputStream(socket.getInputStream());
-            in.setObjectInputFilter(EVENT_FILTER);
+            in.setObjectInputFilter(EventFilter.INSTANCE);
             out = new ObjectOutputStream(socket.getOutputStream());
             socket.setSoTimeout(5000);
         } catch (IOException ioException) {

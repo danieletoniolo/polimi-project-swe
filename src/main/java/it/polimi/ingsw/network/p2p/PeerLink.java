@@ -1,0 +1,310 @@
+package it.polimi.ingsw.network.p2p;
+
+import dev.kastle.webrtc.CreateSessionDescriptionObserver;
+import dev.kastle.webrtc.PeerConnectionFactory;
+import dev.kastle.webrtc.PeerConnectionObserver;
+import dev.kastle.webrtc.RTCAnswerOptions;
+import dev.kastle.webrtc.RTCConfiguration;
+import dev.kastle.webrtc.RTCDataChannel;
+import dev.kastle.webrtc.RTCDataChannelInit;
+import dev.kastle.webrtc.RTCIceCandidate;
+import dev.kastle.webrtc.RTCIceGatheringState;
+import dev.kastle.webrtc.RTCIceServer;
+import dev.kastle.webrtc.RTCOfferOptions;
+import dev.kastle.webrtc.RTCPeerConnection;
+import dev.kastle.webrtc.RTCSdpType;
+import dev.kastle.webrtc.RTCSessionDescription;
+import dev.kastle.webrtc.RTCStats;
+import dev.kastle.webrtc.RTCStatsReport;
+import dev.kastle.webrtc.RTCStatsType;
+import dev.kastle.webrtc.SetSessionDescriptionObserver;
+import it.polimi.ingsw.network.exceptions.ConnectionException;
+import it.polimi.ingsw.network.p2p.BadCodeException.Reason;
+
+import java.net.InetAddress;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
+
+/**
+ * One end of a connection between two players' machines, from the code to the first event.
+ * <p>
+ * Neither machine can simply call the other: a home router turns away whoever it was not expecting.
+ * It lets in the answer to something that went out, though, so both have to call at once, each
+ * knowing where the other is. That is why there are two codes, one each way, and why they go
+ * through the players' own chat: there is no server of ours to pass them on.
+ */
+public final class PeerLink {
+    /** Who tells a machine what its address looks like from outside. No event goes through it. */
+    private static final String STUN = System.getProperty("galaxytrucker.stun", "stun:stun.l.google.com:19302");
+
+    /** A server that does not answer must not keep the code waiting. */
+    private static final Duration LOOKING = Duration.ofSeconds(8);
+    private static final Duration NATIVE = Duration.ofSeconds(10);
+    private static final Duration KNOCK = Duration.ofSeconds(5);
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final RTCPeerConnection peer;
+    private final int invite;
+    private final CompletableFuture<Void> looked = new CompletableFuture<>();
+    private final CompletableFuture<P2PConnection> open = new CompletableFuture<>();
+    private String code;
+    private boolean closed;
+
+    /** The native half, loaded the first time somebody plays this way and kept. */
+    private static final class Library {
+        private static final PeerConnectionFactory FACTORY = new PeerConnectionFactory();
+    }
+
+    private PeerLink(int invite) {
+        this.invite = invite;
+        RTCConfiguration configuration = new RTCConfiguration();
+        if (!STUN.isBlank()) {
+            RTCIceServer server = new RTCIceServer();
+            server.urls = List.of(STUN);
+            configuration.iceServers.add(server);
+        }
+        peer = Library.FACTORY.createPeerConnection(configuration, new PeerConnectionObserver() {
+            @Override
+            public void onIceCandidate(RTCIceCandidate candidate) {
+            }
+
+            @Override
+            public void onIceGatheringChange(RTCIceGatheringState state) {
+                if (state == RTCIceGatheringState.COMPLETE) {
+                    looked.complete(null);
+                }
+            }
+
+            @Override
+            public void onDataChannel(RTCDataChannel channel) {
+                new P2PConnection(PeerLink.this, channel);
+            }
+        });
+    }
+
+    /**
+     * Gets ready for one more player, and makes the code to send them. It takes a moment.
+     *
+     * @throws ConnectionException if this machine cannot do it
+     */
+    public static PeerLink invite() {
+        PeerLink link = new PeerLink(RANDOM.nextInt(0x10000));
+        try {
+            // It says it is reliable and in order by not saying otherwise.
+            new P2PConnection(link, link.peer.createDataChannel("events", new RTCDataChannelInit()));
+            RTCSessionDescription offer = link.<RTCSessionDescription>ask(result ->
+                    link.peer.createOffer(new RTCOfferOptions(), created(result)));
+            link.publish(PeerCode.Kind.INVITE, offer);
+            return link;
+        } catch (RuntimeException e) {
+            link.close();
+            throw e;
+        }
+    }
+
+    /**
+     * Takes up an invitation, and makes the code to send back. It takes a moment.
+     *
+     * @param invitation what the host sent
+     * @throws BadCodeException    if it is no use
+     * @throws ConnectionException if this machine cannot do it
+     */
+    public static PeerLink join(String invitation) throws BadCodeException {
+        PeerCode host = PeerCode.decode(invitation, PeerCode.Kind.INVITE, Instant.now());
+        PeerLink link = new PeerLink(host.invite());
+        try {
+            link.hear(RTCSdpType.OFFER, host);
+            RTCSessionDescription answer = link.<RTCSessionDescription>ask(result ->
+                    link.peer.createAnswer(new RTCAnswerOptions(), created(result)));
+            link.publish(PeerCode.Kind.REPLY, answer);
+            link.keepKnocking(host);
+            return link;
+        } catch (RuntimeException e) {
+            link.close();
+            throw e;
+        }
+    }
+
+    /**
+     * Goes on calling the host until it answers.
+     * <p>
+     * The library calls for some fifteen seconds and then takes the place for a dead end, which is
+     * long before anybody has pasted a code from a chat. The calls themselves are lost, and that is
+     * fine: they are what keeps this side's router expecting something from over there, and it
+     * may forget in under a minute. Being told of the same place under a new name starts it again.
+     */
+    private void keepKnocking(PeerCode host) {
+        Thread.ofVirtual().name("p2p-knock").start(() -> {
+            try {
+                for (int round = 1; !open.isDone(); round++) {
+                    Thread.sleep(KNOCK);
+                    synchronized (this) {
+                        if (!closed && !open.isDone()) {
+                            host.candidates(round).forEach(place -> peer.addIceCandidate(new RTCIceCandidate("0", 0, place)));
+                        }
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    /** The code to send to the other player. */
+    public String code() {
+        return code;
+    }
+
+    /** Which invitation this is, for telling whose answer has come. */
+    int number() {
+        return invite;
+    }
+
+    /**
+     * Gives a host the answer to its invitation.
+     *
+     * @throws BadCodeException if it is no use, or answers another invitation
+     */
+    public void answer(String reply) throws BadCodeException {
+        answer(PeerCode.decode(reply, PeerCode.Kind.REPLY, Instant.now()));
+    }
+
+    void answer(PeerCode guest) throws BadCodeException {
+        if (guest.invite() != invite) {
+            throw new BadCodeException(Reason.UNKNOWN_INVITE);
+        }
+        hear(RTCSdpType.ANSWER, guest);
+    }
+
+    /**
+     * Waits for the two machines to find each other.
+     *
+     * @throws ConnectionException if they have not by then
+     */
+    public P2PConnection await(Duration patience) throws InterruptedException {
+        try {
+            P2PConnection connection = open.get(patience.toMillis(), TimeUnit.MILLISECONDS);
+            connection.start();
+            return connection;
+        } catch (TimeoutException | ExecutionException e) {
+            close();
+            throw new ConnectionException("the two machines cannot reach each other", e);
+        }
+    }
+
+    void opened(P2PConnection connection) {
+        open.complete(connection);
+    }
+
+    void close() {
+        synchronized (this) {
+            if (closed) {
+                return;
+            }
+            closed = true;
+        }
+        open.completeExceptionally(new ConnectionException("closed"));
+        // Never from where it may have been called: the library waits for its own threads to be done.
+        Thread.ofVirtual().name("p2p-close").start(peer::close);
+    }
+
+    private void publish(PeerCode.Kind kind, RTCSessionDescription description) {
+        this.<Void>ask(result -> peer.setLocalDescription(description, set(result)));
+        try {
+            looked.get(LOOKING.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            // What has been found so far may well do.
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            throw new ConnectionException("no way out of this machine", e);
+        }
+        code = PeerCode.of(kind, invite, Instant.now(), peer.getLocalDescription().sdp).encode();
+    }
+
+    private void hear(RTCSdpType type, PeerCode code) {
+        this.<Void>ask(result -> peer.setRemoteDescription(new RTCSessionDescription(type, code.description()), set(result)));
+    }
+
+    /** Which way the two machines found each other, if they still have. */
+    Optional<Path> path() {
+        synchronized (this) {
+            if (closed) {
+                return Optional.empty();
+            }
+        }
+        RTCStatsReport report = this.<RTCStatsReport>ask(result -> peer.getStats(result::complete));
+        Map<String, RTCStats> stats = report.getStats();
+        return stats.values().stream()
+                .filter(one -> one.getType() == RTCStatsType.CANDIDATE_PAIR)
+                .map(RTCStats::getAttributes)
+                .filter(pair -> Boolean.TRUE.equals(pair.get("nominated")) && "succeeded".equals(pair.get("state")))
+                .findFirst()
+                .map(pair -> {
+                    double answers = number(pair, "responsesReceived");
+                    double seconds = answers > 0 ? number(pair, "totalRoundTripTime") / answers : 0;
+                    return new Path(Path.route(address(stats, pair, "localCandidateId"), address(stats, pair, "remoteCandidateId")),
+                            Duration.ofNanos((long) (seconds * 1e9)));
+                });
+    }
+
+    private static double number(Map<String, Object> attributes, String name) {
+        return attributes.get(name) instanceof Number number ? number.doubleValue() : 0;
+    }
+
+    private static InetAddress address(Map<String, RTCStats> stats, Map<String, Object> pair, String end) {
+        return InetAddress.ofLiteral(String.valueOf(stats.get(String.valueOf(pair.get(end))).getAttributes().get("address")));
+    }
+
+    /** Everything in the library answers later, on a thread of its own. */
+    private <T> T ask(Consumer<CompletableFuture<T>> question) {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        question.accept(result);
+        try {
+            return result.get(NATIVE.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ConnectionException("interrupted", e);
+        } catch (ExecutionException | TimeoutException e) {
+            throw new ConnectionException("the connection library refused", e);
+        }
+    }
+
+    private static CreateSessionDescriptionObserver created(CompletableFuture<RTCSessionDescription> result) {
+        return new CreateSessionDescriptionObserver() {
+            @Override
+            public void onSuccess(RTCSessionDescription description) {
+                result.complete(description);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                result.completeExceptionally(new ConnectionException(error));
+            }
+        };
+    }
+
+    private static SetSessionDescriptionObserver set(CompletableFuture<Void> result) {
+        return new SetSessionDescriptionObserver() {
+            @Override
+            public void onSuccess() {
+                result.complete(null);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                result.completeExceptionally(new ConnectionException(error));
+            }
+        };
+    }
+}

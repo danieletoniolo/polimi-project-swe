@@ -152,6 +152,18 @@ public class ConnectionAcceptor extends UnicastRemoteObject implements RemoteSer
     }
 
     /**
+     * Lets in a connection that did not come through a port: two machines that found each other
+     * with a code are already connected by the time the server hears of it.
+     * @param connection the connection, ready to be used.
+     */
+    public void admit(Connection connection) {
+        synchronized (lock) {
+            connectionQueue.add(connection);
+            lock.notifyAll();
+        }
+    }
+
+    /**
      * This method will be called remotely by the connection that wants to be paired via RMI.
      * @return a string which represents the name of the newly created connection pair in RMI.
      */

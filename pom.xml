@@ -17,6 +17,7 @@
         <junit.version>5.10.2</junit.version>
         <jackson.version>2.15.0</jackson.version>
         <javafx.version>25.0.1</javafx.version>
+        <webrtc.version>1.0.4</webrtc.version>
     </properties>
 
     <dependencies>
@@ -58,6 +59,14 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-media</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- WebRTC with the audio and video left out: two players' machines talking to each other
+             with no server of ours in between. The native half is in the profiles below. -->
+        <dependency>
+            <groupId>dev.kastle.webrtc</groupId>
+            <artifactId>webrtc-java</artifactId>
+            <version>${webrtc.version}</version>
         </dependency>
 
         <dependency>
@@ -174,4 +183,80 @@
             </plugin>
         </plugins>
     </build>
+
+    <!-- The jar built here carries the host platform's native, as it does for JavaFX. -->
+    <profiles>
+        <profile>
+            <id>webrtc-macos-aarch64</id>
+            <activation><os><family>mac</family><arch>aarch64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>macos-aarch64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>webrtc-macos-x86_64</id>
+            <activation><os><family>mac</family><arch>x86_64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>macos-x86_64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>webrtc-windows-x86_64</id>
+            <activation><os><family>windows</family><arch>amd64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>windows-x86_64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>webrtc-windows-aarch64</id>
+            <activation><os><family>windows</family><arch>aarch64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>windows-aarch64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>webrtc-linux-x86_64</id>
+            <activation><os><name>linux</name><arch>amd64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>linux-x86_64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>webrtc-linux-aarch64</id>
+            <activation><os><name>linux</name><arch>aarch64</arch></os></activation>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.kastle.webrtc</groupId>
+                    <artifactId>webrtc-java</artifactId>
+                    <version>${webrtc.version}</version>
+                    <classifier>linux-aarch64</classifier>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

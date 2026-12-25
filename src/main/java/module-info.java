@@ -8,6 +8,7 @@ module GalaxyTrucker {
     requires java.rmi;
     requires org.jline;
     requires com.fasterxml.jackson.datatype.jsr310;
+    requires dev.kastle.webrtc;
     requires java.naming;
     requires java.desktop;
     requires java.prefs;
