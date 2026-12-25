@@ -77,24 +77,6 @@ jobs:
           fi
           echo "All ten effects reproduce."
 
-      - name: Install ImageMagick
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
-
-      # The cards are not compared byte for byte: they are JPEGs, and two builds of ImageMagick
-      # encode them differently. What is checked is that the recipe still runs and still produces
-      # a full deck, which is what would break if the script rotted.
-      - name: Regenerate the English cards
-        run: |
-          rm -rf /tmp/cards-check
-          cp -r src/main/resources/image/card/en /tmp/cards-check
-          tools/cards/generate-english-cards.sh
-          count=$(ls src/main/resources/image/card/en/*.jpg | wc -l)
-          if [ "$count" -ne 40 ]; then
-            echo "The generator produced $count cards, not 40."
-            exit 1
-          fi
-          echo "The deck regenerates: 40 cards."
-
   image:
     name: The app image opens on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

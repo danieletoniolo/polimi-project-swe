@@ -3,43 +3,43 @@
 Two things here are built by a script rather than drawn or recorded, so anyone who clones the
 repository can rebuild them instead of inheriting files nobody can reproduce.
 
-## The English cards
+## The cards
 
 ```bash
-tools/cards/generate-english-cards.sh
+python3 tools/art/cards/deck.py            # the whole deck, a little over a minute
+python3 tools/art/cards/deck.py 8 9 back1  # only these
 ```
 
-Reads `src/main/resources/image/card/it/{0..39}.jpg` and writes `en/`. Needs ImageMagick 7 and
-python3. The two card backs carry no text and are shared, so they are not touched.
+Writes `src/main/resources/image/card/{it,en}/{0..39}.jpg` and the two backs, `covered_1.jpg` and
+`covered_2.jpg`, at 720×1104. Nothing in them comes from the cards of the board game: ships, rocks,
+planets, icons and lettering are all drawn here.
 
-**Only the title plaque is Italian.** Everything else on a card is iconography — verified on the
-Slavers, Planets, Epidemic, Meteor Swarm, Abandoned Station and Combat Zone cards, the last being
-the most textual card in the game and still only icons.
+**What a card is worth is read from `Cards.json`**, never typed twice: cannons, credits, days,
+crates, and the side every shot and meteor comes from. The meteors in the picture arrive from the
+same sides as the ones in the row under them, and the crates on an abandoned station are the ones
+it gives. After changing a card in the deck, draw it again. `CardArtTest` fails if a card has no
+picture, but it cannot tell that a picture is out of date.
 
-**The plaque is identical and pixel-aligned across all forty.** That is what makes this possible:
-compositing the per-pixel maximum of the whole deck erases the dark lettering almost everywhere
-and leaves a clean plaque, rivets and edges sharp.
+**Only the title is language.** Everything else is a picture, so each drawing is made once and
+written on twice. The backs carry no text and are shared.
 
-The measurements, none of them guessed:
+It happens in two steps:
 
-| | | |
-|---|---|---|
-| Clean plaque | per-pixel maximum of the forty, then `-morphology Convolve Blur:0x7,0` | the **horizontal** blur removes what survives in the middle without touching the vertical gradient; the vertical one leaves streaks and a visible seam |
-| Rectangle replaced | `268×31+32+20` | inside the plaque, clear of the rivets at x≈19 and x≈309 |
-| Typeface | **Anton** (SIL Open Font License, so it lives in the repository) | ten candidates compared: the only one with the original's heavy condensed grotesque, flat-apex A and spurred G. Impact was close but is proprietary |
-| Cap height | **18 px** | measured on the ink bounding box of seven different cards — 18 on every one |
-| Ink | `#2A2A2D` | sampled from the core of the original glyphs |
-| Position | `gravity North`, offset `+0+28` | where the original's capitals start |
-| Widest title | **252 px** | `STAZIONE ABBANDONATA`, the longest, takes 250 |
-| Rendering | drawn at `pointsize 120`, then reduced by Lanczos to `18/cap` | no whole point size lands on exactly 18 px (20 gives 17, 21 gives 19); going through a reduction gets the sub-pixel placement and edges as soft as the original's |
-| Grain | **none** | tried and rejected: `-spread` plus noise corrodes the glyphs and reads far rougher than the original |
+| | |
+|---|---|
+| `draw.swift` | draws a scene through Metal, at three times the size it is kept |
+| `scenes/*.metal` | one scene for each kind of card: the shapes, and what they are painted with |
+| `hull.metal`, `world.metal`, `pen.metal` | what scenes share: plating and rivets, planets, and the ink strokes, flames and skies |
+| `draw.metal` | from shapes to a drawing: three flat tones, hatching that follows the form, ink where the shape ends, paper grain |
+| `Card.java` | the frame, the title and the numbers |
+| `deck.py` | which scene, sky and paint each card has |
 
-The titles are read from the `type` field of `src/main/resources/json/Cards.json`, so the art and
-the deck cannot drift apart, and they are the game's own English names — the same ones the
-terminal interface already printed.
+Level I and level II enemies are the same ship. The one at level I carries fewer guns and other
+colours.
 
-The artwork remains Cranio Creations'. This is the same image with its title redrawn, for the
-same university project.
+**It needs a Mac**, because of Metal, with the Xcode command line tools, python3 and the project's
+JDK. That is why the images are committed, and why continuous integration checks that they are all
+there rather than drawing them again. On the same machine they come out byte for byte the same.
 
 ## The sound effects
 

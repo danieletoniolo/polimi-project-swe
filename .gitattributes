@@ -7,6 +7,3 @@
 *.jpg binary
 *.ttf binary
 *.pdf binary
-
-# Vendored as published, including its CRLF line endings.
-tools/cards/OFL.txt -text

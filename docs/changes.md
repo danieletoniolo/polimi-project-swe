@@ -97,8 +97,8 @@ frame in both languages.
 
 ## The cards
 
-The forty images had Italian titles. They are redrawn rather than replaced, by a committed script
-— see [assets.md](assets.md) for the recipe and the measurements.
+The forty images were scans with Italian titles. They are drawings now, in both languages, made by
+a committed script from what `Cards.json` says each card is worth — see [assets.md](assets.md).
 
 ## What was deliberately not done
 

@@ -122,4 +122,4 @@ The code is under the GPL-3.0 — see [LICENSE](LICENSE).
 
 ## Copyright
 
-Galaxy Trucker is a board game by **Cranio Creations**, and the artwork in this repository is theirs. It is used here for a university project, and the English card images are the same artwork with the title redrawn, for the same purpose. All rights to the game and its art remain with Cranio Creations.
+Galaxy Trucker is a board game by **Cranio Creations**. All rights to the game, and to the tile artwork used in this repository, remain with Cranio Creations; it is used here for a university project. The adventure cards are drawn for this project by the scripts in `tools/art/cards`.

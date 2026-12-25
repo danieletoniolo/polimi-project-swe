@@ -75,9 +75,9 @@ not a fault in the screen.
 
 Two things in this repository are built rather than authored, and both have their script:
 
-- `tools/cards/generate-english-cards.sh` redraws the forty card images with English titles.
-  It needs ImageMagick 7 and python3. The recipe and the measurements behind it are in
-  [assets.md](assets.md).
+- `tools/art/cards/deck.py` draws the forty cards and the two backs, in both languages, from
+  what `Cards.json` says each is worth. It needs a Mac with the Xcode command line tools, since the
+  drawing is done through Metal. How it works is in [assets.md](assets.md).
 - `tools/sounds/generate-sounds.py` synthesises the ten sound effects. Pure Python, fixed seed,
   byte-identical anywhere — continuous integration regenerates them and fails if they moved.
 
