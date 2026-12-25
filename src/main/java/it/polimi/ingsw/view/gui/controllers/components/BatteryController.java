@@ -1,13 +1,11 @@
 package it.polimi.ingsw.view.gui.controllers.components;
 
-import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.miniModel.components.BatteryView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
@@ -36,9 +34,9 @@ public class BatteryController extends ComponentController implements Initializa
      */
     @FXML private Pane batteryPane;
 
-    private static final Image CHARGED = Assets.image("/image/misc/energy.png");
+    private static final String CHARGED = "/image/misc/energy.png";
 
-    private static final Image SPENT = Assets.image("/image/misc/energySpent.png");
+    private static final String SPENT = "/image/misc/energySpent.png";
 
     /**
      * Initializes the battery controller component.
@@ -91,15 +89,14 @@ public class BatteryController extends ComponentController implements Initializa
             try {
                 BatteryView battery = (BatteryView) super.componentView;
 
-                // Every cell is drawn, charged ones first: a spent one has to look spent, and the
-                // art underneath is always full.
-                List<Image> cells = new ArrayList<>(Collections.nCopies(battery.getNumberOfBatteries(), CHARGED));
+                // Every cell is drawn, charged ones first: a spent one is still in its place.
+                List<String> cells = new ArrayList<>(Collections.nCopies(battery.getNumberOfBatteries(), CHARGED));
                 while (cells.size() < battery.getMaximumBatteries()) {
                     cells.add(SPENT);
                 }
                 // Laid out as printed and then turned with the tile, since a cell has a direction.
                 int most = battery.getMaximumBatteries();
-                Sockets.fill(batteryPane, componentImage, Sockets.bay(most), false, cells, Sockets.cells(most), 0.60, 0);
+                Sockets.fill(batteryPane, componentImage, cells, Sockets.cells(most), 0.52, 0);
                 batteryPane.setRotate(battery.getClockWise() * 90);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.view.gui.controllers.components;
 
-import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
@@ -8,7 +7,6 @@ import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
@@ -41,13 +39,13 @@ public class StorageController extends ComponentController implements Initializa
      * @param good the good
      * @return its crate
      */
-    public static Image crate(GoodView good) {
-        return Assets.image(switch (good) {
+    public static String crate(GoodView good) {
+        return switch (good) {
             case RED -> "/image/misc/redCargo.png";
             case YELLOW -> "/image/misc/yellowCargo.png";
             case GREEN -> "/image/misc/greenCargo.png";
             case BLUE -> "/image/misc/blueCargo.png";
-        });
+        };
     }
 
     /**
@@ -99,11 +97,11 @@ public class StorageController extends ComponentController implements Initializa
                 // Update the storage pane based on the model's state
                 StorageView storage = ((StorageView) super.componentView);
 
-                List<Image> goods = Arrays.stream(storage.getGoods())
+                List<String> goods = Arrays.stream(storage.getGoods())
                         .filter(Objects::nonNull)
                         .map(StorageController::crate)
                         .toList();
-                Sockets.fill(storagePane, componentImage, Sockets.HOLD, true, goods, Sockets.holds(storage.getCapacity()),
+                Sockets.fill(storagePane, componentImage, goods, Sockets.holds(storage.getCapacity()),
                         storage.getCapacity() == 1 ? 0.54 : 0.45, storage.getClockWise());
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every

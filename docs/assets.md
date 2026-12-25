@@ -1,7 +1,7 @@
 # The generated assets
 
-Two things here are built by a script rather than drawn or recorded, so anyone who clones the
-repository can rebuild them instead of inheriting files nobody can reproduce.
+The pictures and sounds here are built by scripts rather than drawn or recorded by hand, so anyone
+who clones the repository can rebuild them instead of inheriting files nobody can reproduce.
 
 ## The cards
 
@@ -40,6 +40,32 @@ colours.
 **It needs a Mac**, because of Metal, with the Xcode command line tools, python3 and the project's
 JDK. That is why the images are committed, and why continuous integration checks that they are all
 there rather than drawing them again. On the same machine they come out byte for byte the same.
+
+## The modules, and what is loaded on them
+
+```bash
+python3 tools/art/cards/tiles.py                 # everything, about half a minute
+python3 tools/art/cards/tiles.py 96 119 covered  # only these modules
+python3 tools/art/cards/tiles.py human energy    # only these tokens
+```
+
+Writes `src/main/resources/image/components/{0..155}.png` and `covered.png` at 360×360, and the
+crates, the crew and the charges in `image/misc` at 192×192. They come out of the same drawing
+tools as the cards, so what is said above about them holds here too.
+
+**The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
+wants the connectors the rules give that side. The scans used before got one wrong: module 119, a
+cannon, has a pipe to the east that was not in the picture.
+
+| | |
+|---|---|
+| `scenes/tile.metal` | the nineteen shapes a module can have, and the lid of one still face down |
+| `scenes/icons.metal` | the crates, the crew and the charges, next to the icons of the cards |
+| `tiles.py` | which shape and which pipes each module has |
+| `Palette.java` | keeps each picture in 256 colours, transparency included, at a quarter of the size |
+
+A module is drawn empty. Where its crates, crew and charges go is in `Sockets.java`, and where its
+barrels and nozzles end is in `ShipPower.java`: a shape that moves in `tile.metal` moves there too.
 
 ## The sound effects
 

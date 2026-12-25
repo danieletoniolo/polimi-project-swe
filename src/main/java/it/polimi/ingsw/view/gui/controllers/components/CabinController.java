@@ -6,12 +6,10 @@ import it.polimi.ingsw.utils.Logger;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
 import java.util.Collections;
-import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
@@ -31,17 +29,17 @@ public class CabinController extends ComponentController implements Initializabl
     /**
      * Static image resource for human crew members.
      */
-    private static final Image HUMAN = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/human.png")).toExternalForm());
+    private static final String HUMAN = "/image/misc/human.png";
 
     /**
      * Static image resource for purple alien crew members.
      */
-    private static final Image PURPLEALIEN = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/purpleAlien.png")).toExternalForm());
+    private static final String PURPLEALIEN = "/image/misc/purpleAlien.png";
 
     /**
      * Static image resource for brown alien crew members.
      */
-    private static final Image BROWNALIEN = new Image(Objects.requireNonNull(CabinController.class.getResource("/image/misc/brownAlien.png")).toExternalForm());
+    private static final String BROWNALIEN = "/image/misc/brownAlien.png";
 
     /**
      * Initializes the cabin controller by setting up the cabin pane properties
@@ -89,14 +87,14 @@ public class CabinController extends ComponentController implements Initializabl
                 // Update the batteryPane based on the model's state
                 CabinView cabin = ((CabinView) super.componentView);
 
-                Image crew = switch (cabin.getCrewType()) {
+                String crew = switch (cabin.getCrewType()) {
                     case BROWALIEN -> BROWNALIEN;
                     case PURPLEALIEN -> PURPLEALIEN;
                     default -> HUMAN;
                 };
                 boolean alone = cabin.getCrewNumber() == 1;
-                Sockets.fill(cabinPane, componentImage, Sockets.WINDOW, false, Collections.nCopies(cabin.getCrewNumber(), crew),
-                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.62 : 0.50, 0);
+                Sockets.fill(cabinPane, componentImage, Collections.nCopies(cabin.getCrewNumber(), crew),
+                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.56 : 0.46, 0);
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.

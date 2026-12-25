@@ -1,66 +1,34 @@
 package it.polimi.ingsw.view.gui.controllers.components;
 
+import it.polimi.ingsw.view.gui.utils.Picture;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.Paint;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
-import javafx.scene.shape.Rectangle;
 
 import java.util.List;
 
 /**
- * Where on a module its goods, crew and charges sit, and what is behind them.
+ * Where on a module its goods, crew and charges sit.
  * <p>
- * The art has a place for each of them — a crate has its hold, a charge its cell — so they go where
- * it says. It is also as bright as they are: white suits on white glass, a crate as big as its
- * hold, green cells over printed green cells. So a place that is taken goes dark first, and what
- * stands in it is a little larger than the place.
- * Places are fractions of the tile as printed, before it was turned.
+ * A module is drawn empty, with a place for each of them: a crate has its hold, a charge its cell,
+ * and a trucker a seat behind the glass. These are those places, as fractions of the tile before it
+ * was turned, and they follow {@code tools/art/cards/scenes/tile.metal}.
  */
 final class Sockets {
     static final List<Point2D> ONE = List.of(new Point2D(0.50, 0.50));
 
     static final List<Point2D> CREW = List.of(new Point2D(0.365, 0.50), new Point2D(0.635, 0.50));
 
-    private static final List<Point2D> TWO_HOLDS = List.of(new Point2D(0.50, 0.32), new Point2D(0.50, 0.68));
+    private static final List<Point2D> TWO_HOLDS = List.of(new Point2D(0.50, 0.315), new Point2D(0.50, 0.685));
 
-    private static final List<Point2D> THREE_HOLDS = List.of(new Point2D(0.33, 0.50), new Point2D(0.69, 0.31), new Point2D(0.69, 0.69));
+    private static final List<Point2D> THREE_HOLDS = List.of(new Point2D(0.3225, 0.50), new Point2D(0.6825, 0.3175), new Point2D(0.6825, 0.6825));
 
-    private static final List<Point2D> TWO_CELLS = List.of(new Point2D(0.39, 0.50), new Point2D(0.61, 0.50));
+    private static final List<Point2D> TWO_CELLS = List.of(new Point2D(0.3925, 0.50), new Point2D(0.6075, 0.50));
 
     private static final List<Point2D> THREE_CELLS = List.of(new Point2D(0.285, 0.50), new Point2D(0.50, 0.50), new Point2D(0.715, 0.50));
-
-    /** The cabin's window with somebody at home. */
-    static final Back WINDOW = new Back(0.56, 0.56, 1, new RadialGradient(0, 0, 0.5, 0.42, 0.62, true, CycleMethod.NO_CYCLE,
-            new Stop(0, Color.web("#3D6FB5")), new Stop(0.6, Color.web("#16305F")), new Stop(1, Color.web("#081028"))), Color.web("#8FDCFF", 0.8));
-
-    /** A hold with a crate in it. */
-    static final Back HOLD = new Back(0.35, 0.35, 0.2, Color.web("#0A0E22", 0.88), null);
-
-    /** The bay the cells stand in, wide enough to hide the ones printed there. */
-    private static final Back TWO_BAY = new Back(0.42, 0.54, 0.1, Color.web("#0C1226"), Color.web("#46E05A", 0.55));
-
-    private static final Back THREE_BAY = new Back(0.61, 0.54, 0.1, Color.web("#0C1226"), Color.web("#46E05A", 0.55));
-
-    /**
-     * What is behind the tokens.
-     *
-     * @param width  how much of the tile it takes across
-     * @param height how much down
-     * @param round  how round its corners are, from square to a circle
-     * @param fill   what it is filled with
-     * @param edge   its edge, or nothing
-     */
-    record Back(double width, double height, double round, Paint fill, Paint edge) {
-    }
 
     private Sockets() {
     }
@@ -73,50 +41,31 @@ final class Sockets {
         return capacity >= 3 ? THREE_CELLS : TWO_CELLS;
     }
 
-    static Back bay(int capacity) {
-        return capacity >= 3 ? THREE_BAY : TWO_BAY;
-    }
-
     /**
-     * Puts one token in each place, in order, for as long as there are both.
+     * Puts tokens on a module, replacing the ones there were.
      *
-     * @param pane     what covers the tile
-     * @param tile     the tile, which is square but may be shown in a space that is not
-     * @param back     what goes behind the tokens
-     * @param each     whether every token has one of its own, or they share one in the middle
-     * @param tokens   what to put there
-     * @param places   where, on the tile as printed
-     * @param share    how much of the tile's width a token takes
-     * @param quarters how many quarter turns clockwise the tile has had; the tokens stay upright
+     * @param pane     what is laid over the tile
+     * @param tile     the tile
+     * @param tokens   the pictures of the tokens
+     * @param places   where they go; there may be more places than tokens
+     * @param share    how much of the tile a token takes
+     * @param quarters how many quarters the places are turned by, when the pane does not turn itself
      */
-    static void fill(Pane pane, ImageView tile, Back back, boolean each, List<Image> tokens, List<Point2D> places, double share, int quarters) {
+    static void fill(Pane pane, ImageView tile, List<String> tokens, List<Point2D> places, double share, int quarters) {
         NumberBinding size = Bindings.min(tile.fitWidthProperty(), tile.fitHeightProperty());
         NumberBinding left = tile.fitWidthProperty().subtract(size).divide(2);
         NumberBinding top = tile.fitHeightProperty().subtract(size).divide(2);
-        List<Point2D> taken = places.stream().limit(tokens.size()).map(place -> turned(place, quarters)).toList();
-
         pane.getChildren().clear();
-        for (Point2D place : each || taken.isEmpty() ? taken : ONE) {
-            Rectangle behind = new Rectangle();
-            behind.widthProperty().bind(size.multiply(back.width));
-            behind.heightProperty().bind(size.multiply(back.height));
-            behind.arcWidthProperty().bind(size.multiply(back.width * back.round));
-            behind.arcHeightProperty().bind(size.multiply(back.height * back.round));
-            behind.layoutXProperty().bind(left.add(size.multiply(place.getX() - back.width / 2)));
-            behind.layoutYProperty().bind(top.add(size.multiply(place.getY() - back.height / 2)));
-            behind.setFill(back.fill);
-            behind.setStroke(back.edge);
-            behind.setStrokeWidth(1.5);
-            pane.getChildren().add(behind);
-        }
-        for (int i = 0; i < taken.size(); i++) {
-            Point2D place = taken.get(i);
-            ImageView token = new ImageView(tokens.get(i));
+        for (int i = 0; i < Math.min(tokens.size(), places.size()); i++) {
+            Point2D place = turned(places.get(i), quarters);
+            ImageView token = new ImageView();
             token.setPreserveRatio(true);
             token.setSmooth(true);
             token.fitWidthProperty().bind(size.multiply(share));
+            token.fitHeightProperty().bind(size.multiply(share));
             token.layoutXProperty().bind(left.add(size.multiply(place.getX() - share / 2)));
             token.layoutYProperty().bind(top.add(size.multiply(place.getY() - share / 2)));
+            new Picture(token, Picture.TOKEN).show(tokens.get(i));
             pane.getChildren().add(token);
         }
     }
@@ -131,7 +80,7 @@ final class Sockets {
     /** Fades the first token still at full strength: it has been picked to be spent. */
     static void spendOne(Pane pane) {
         for (Node node : pane.getChildren()) {
-            if (node instanceof ImageView && node.getOpacity() == 1.0) {
+            if (node.getOpacity() == 1.0) {
                 node.setOpacity(0.3);
                 return;
             }

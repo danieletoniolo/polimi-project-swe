@@ -54,9 +54,9 @@ public final class ShipPower {
     private static final double MOUTH = 0.93;
 
     /** Where the barrels of a cannon end. */
-    private static final double[] SINGLE_BARREL = {0.495};
-    private static final double[] DOUBLE_BARREL = {0.41, 0.58};
-    private static final double TIP = 0.075;
+    private static final double[] SINGLE_BARREL = {0.50};
+    private static final double[] DOUBLE_BARREL = {0.3825, 0.6175};
+    private static final double TIP = 0.08;
 
     private static final Color CHARGE = Color.web("#FF6BF0");
     private static final Color FIELD = Color.web("#86FF6E");

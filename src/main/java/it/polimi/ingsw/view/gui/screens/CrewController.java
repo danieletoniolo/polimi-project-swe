@@ -180,15 +180,10 @@ public class CrewController implements MiniModelObserver, Initializable {
     }
 
     private static ImageView portrait(CrewView type, double size) {
-        ImageView portrait = new ImageView(Assets.image(switch (type) {
+        return PlayerPlate.icon(switch (type) {
             case HUMAN -> "/image/misc/human.png";
             case BROWALIEN -> "/image/misc/brownAlien.png";
             case PURPLEALIEN, UNCOLOREDALIEN -> "/image/misc/purpleAlien.png";
-        }));
-        portrait.setFitWidth(size);
-        portrait.setFitHeight(size);
-        portrait.setPreserveRatio(true);
-        portrait.setSmooth(true);
-        return portrait;
+        }, size);
     }
 }

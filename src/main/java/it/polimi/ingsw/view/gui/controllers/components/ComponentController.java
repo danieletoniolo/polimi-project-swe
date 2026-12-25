@@ -4,12 +4,11 @@ import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.utils.Animations;
-import it.polimi.ingsw.view.gui.utils.Assets;
+import it.polimi.ingsw.view.gui.utils.Picture;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
@@ -41,6 +40,8 @@ public class ComponentController implements MiniModelObserver, Initializable {
      */
     @FXML protected ImageView componentImage;
 
+    private Picture picture;
+
     /**
      * The ComponentView model associated with this controller.
      * It is set via the setModel method after the FXML has been loaded.
@@ -66,6 +67,7 @@ public class ComponentController implements MiniModelObserver, Initializable {
         // Bind the ImageView to the parent StackPane's size
         componentImage.fitWidthProperty().bind(parent.widthProperty());
         componentImage.fitHeightProperty().bind(parent.heightProperty());
+        picture = new Picture(componentImage, Picture.MODULE);
     }
 
     /**
@@ -100,18 +102,16 @@ public class ComponentController implements MiniModelObserver, Initializable {
                 String path;
                 // Update the image based on the component model
                 if (componentView.isCovered()) {
-                    path = "/image/components/covered.jpg";
+                    path = "/image/components/covered.png";
                 } else {
                     path = "/image/components/" + componentView.getID() + ".png";
                 }
-                Image img = Assets.image(path);
-
                 // Check the rotation of the component
                 componentImage.setRotate(componentView.getClockWise() * 90);
 
                 // Set the image to the ImageView
-                boolean arriving = componentImage.getImage() == null;
-                componentImage.setImage(img);
+                boolean arriving = picture.shown() == null;
+                picture.show(path);
                 if (arriving) {
                     // The square was empty a moment ago: this tile has just been put there.
                     Animations.settle(componentImage);

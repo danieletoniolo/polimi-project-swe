@@ -38,11 +38,7 @@ public final class CratePicker extends HBox {
      * @param size how wide
      */
     public static ImageView picture(GoodView good, double size) {
-        ImageView picture = new ImageView(StorageController.crate(good));
-        picture.setFitWidth(size);
-        picture.setPreserveRatio(true);
-        picture.setSmooth(true);
-        return picture;
+        return PlayerPlate.icon(StorageController.crate(good), size);
     }
 
     /** @return the goods picked so far, in the order they are laid out */

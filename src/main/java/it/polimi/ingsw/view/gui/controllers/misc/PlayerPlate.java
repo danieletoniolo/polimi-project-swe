@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
 import it.polimi.ingsw.view.gui.utils.Assets;
+import it.polimi.ingsw.view.gui.utils.Picture;
 import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
@@ -109,7 +110,9 @@ public final class PlayerPlate {
     }
 
     public static ImageView icon(String picture, double size) {
-        return icon(Assets.image(picture), size);
+        ImageView icon = icon((Image) null, size);
+        new Picture(icon, Picture.TOKEN).show(picture);
+        return icon;
     }
 
     /** A picture in a square of that size. */
