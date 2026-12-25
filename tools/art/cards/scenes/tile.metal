@@ -18,7 +18,7 @@
 #include_hull
 #define V VARIANT
 // what things are made of
-enum { STEEL=1, BRASS, FRAME, HULL, INSIDE, WORKS, GOLD, COIL, GREEN, GLASS, CRYSTAL, RED, HOSE, SEAT, LAMP, BLACK, DIAL };
+enum { STEEL=1, BRASS, FRAME, HULL, INSIDE, WORKS, GOLD, COIL, GREEN, GLASS, CRYSTAL, RED, HOSE, SEAT, LAMP, BLACK, DIAL, TRUSS, SOCKET, TINT };
 inline float2 pol(float2 p,float n,thread float& id){ float a=atan2(p.y,p.x),s=2*PI/n; id=round(a/s); a-=id*s; return length(p)*float2(cos(a),sin(a)); }
 inline float ring(float3 p,float R,float w,float h,float e){ float2 d=float2(abs(length(p.xy)-R)-w,abs(p.z)-h)+e; return min(max(d.x,d.y),0.0f)+length(max(d,0.0f))-e; }
 inline float eight(float2 p,float2 h,float cut){ float2 a=abs(p); return max(box2(p,h),(a.x+a.y-h.x-h.y+cut)*0.7071f); }
@@ -27,12 +27,34 @@ inline float slab(float d2,float z,float h,float e){ float2 d=float2(d2,abs(z)-h
 inline float hollow(float2 p){ if(V==0) return box2(p,float2(0.42f,0.55f)); if(V==1) return box2(p,float2(0.62f,0.55f)); if(V==2||V==5) return box2(p,float2(0.31f,0.68f)); if(V==3) return min(box2(p-float2(-0.355f,0),float2(0.30f)),box2(float2(p.x-0.365f,p.y),float2(0.30f,0.66f))); if(V==4) return box2(p,float2(0.43f)); if((V>=6&&V<=10)||V==16||V==17) return length(p)-(V==16||V==17?0.30f:0.56f); return 1e3f; }
 // a side of the tile: q.x runs along it, q.y out of it. The first turn is anticlockwise, like the order in Tiles.json.
 inline float2 facing(float2 p,int side){ return side==0?p:side==1?float2(p.y,-p.x):side==2?-p:float2(-p.y,p.x); }
-#define END 0.985f
-inline void pipes(thread D& r,float3 p,int side,int kind){ if(kind==0) return; float3 q=float3(facing(p.xy,side),p.z+0.03f); if(q.y<-0.25f) return; float a=abs(q.x);
-  if(kind!=2){ float rr=length(q.xz); add(r,max(rr-0.135f,max(q.y-END,-q.y)),STEEL,0); add(r,max(rr-0.180f,abs(q.y-0.925f)-0.060f)-0.004f,BRASS,0); add(r,max(rr-0.160f,abs(q.y-0.765f)-0.022f)-0.004f,FRAME,0); }
-  if(kind!=1){ float3 s=float3(a-0.53f,q.y,q.z); float rr=length(s.xz); float d=max(rr-0.088f,max(q.y-END,0.74f-q.y)); d=smin(d,capsule(float3(a,q.y,q.z),float3(0.53f,0.76f,0),float3(0.16f,0.39f,0),0.088f),0.05f); add(r,d,STEEL,0); add(r,max(rr-0.128f,abs(q.y-0.935f)-0.050f)-0.004f,BRASS,0); add(r,max(rr-0.112f,abs(q.y-0.775f)-0.018f)-0.004f,FRAME,0);
-    // the brace that holds the two apart
-    float3 b=float3(a,q.y-0.845f,q.z+0.03f); float w=box(b,float3(0.50f,0.055f,0.028f),0.010f); float h=abs(fract(b.x/0.150f+0.5f)-0.5f)*0.150f; w=max(w,0.034f-length(float2(h,b.y))); add(r,w,FRAME,0); } }
+// the outline of the module's hull, where the pipes go in
+inline float body(float2 p){ if(V==0) return eight(p,float2(0.54f,0.68f),0.22f); if(V==1) return eight(p,float2(0.74f,0.68f),0.22f); if(V==2||V==5) return min(eight(p,float2(0.52f,0.66f),0.30f),box2(p,float2(0.355f,0.725f)));
+  if(V==3) return min(eight(p-float2(0.02f,0),float2(0.70f,0.52f),0.44f),min(box2(p-float2(-0.355f,0),float2(0.345f)),box2(float2(p.x-0.365f,abs(p.y)-0.365f),float2(0.345f)))); if(V==4) return eight(p,float2(0.64f),0.30f); if(V>=6&&V<=10) return length(p)-0.745f; if(V==11) return length(p)-0.525f;
+  if(V==12) return eight(p-float2(0,0.12f),float2(0.50f,0.44f),0.24f); if(V==13) return eight(p-float2(0,0.12f),float2(0.68f,0.44f),0.24f); if(V==14) return eight(p+float2(0,0.30f),float2(0.52f,0.38f),0.22f); if(V==15) return eight(p+float2(0,0.30f),float2(0.64f,0.38f),0.22f); if(V==16||V==17) return eight(p,float2(0.60f),0.34f); return length(p)-0.60f; }
+// how far out the hull reaches towards a side; half is which of the two outer pipes, +1 or -1
+inline float reach(int side,float half_){ bool across=side==1||side==3; if(V==0) return across?0.54f:0.68f; if(V==1) return across?0.74f:0.68f; if(V==2||V==5) return across?0.52f:0.725f; if(V==3) return across?0.70f:((side==0)==(half_>0)?0.71f:0.345f); if(V==4) return 0.64f; if(V>=6&&V<=10) return 0.745f; if(V==11) return 0.54f; if(V==12) return across?0.50f:0.56f; if(V==13) return across?0.68f:0.56f; if(V==14) return across?0.52f:0.68f; if(V==15) return across?0.64f:0.68f; return 0.60f; }
+// whether there is hull behind that pipe, or it has to come round to it: guns are bare above, engines below
+inline bool backed(int side,float half_){ bool across=side==1||side==3; if(!across) return V!=2&&V!=5; bool up=(side==1)==(half_>0); if(V==14||V==15) return !up; if(V==12||V==13) return up; return V!=3||side==3; }
+struct Run { float d; float s; }; // how far from the middle of the pipe, and from its nearest weld
+inline void near(thread Run& r,float d,float s){ if(d<r.d) r=Run{d,s}; }
+inline float seg(float2 p,float2 a,float2 b){ float2 q=p-a,e=b-a; return length(q-e*sat1(dot(q,e)/dot(e,e))); }
+// in along the side, round a bend, and across to the hull. x is away from the middle of the side, y out of it
+inline Run elbow(float2 p,float x0,float y1,float B,float x1){ Run r{1e3f,1}; near(r,seg(p,float2(x0,1.4f),float2(x0,y1+B)),abs(p.y-y1-B)); near(r,seg(p,float2(x0-B,y1),float2(x1,y1)),abs(p.x-x0+B)); float2 v=p-float2(x0-B,y1+B); if(v.x>0&&v.y<0) near(r,abs(length(v)-B),B*min(atan2(v.x,-v.y),atan2(-v.y,v.x))); return r; }
+// a step to one side: two bends, one the opposite of the other
+inline Run swan(float2 p,float x0,float y0,float B,float t,float y1){ Run r{1e3f,1}; float c=cos(t),k=sin(t); float x2=x0-2*B*(1-c),y2=y0-2*B*k; near(r,seg(p,float2(x0,1.4f),float2(x0,y0)),abs(p.y-y0)); near(r,seg(p,float2(x2,y2),float2(x2,y1)),abs(p.y-y2)); float2 v=p-float2(x0-B,y0); float a=atan2(-v.y,v.x); if(a>=0&&a<=t) near(r,abs(length(v)-B),B*a); v=p-float2(x0-B+2*B*c,y0-2*B*k); a=atan2(v.y,-v.x); if(a>=0&&a<=t) near(r,abs(length(v)-B),B*a); return r; }
+// a pipe along a run, with a ring at each weld and a boot where it goes into the hull
+inline void lay_pipe(thread D& r,Run k,float2 p,float z,float R,float hull,int m){ float rr=length(float2(k.d,z)); add(r,rr-R,m,0); if(m==STEEL){ add(r,max(rr-R-0.020f,abs(k.s-0.020f)-0.017f)*0.9f,FRAME,0); add(r,max(rr-R-0.030f,abs(hull-0.022f)-0.032f)*0.8f,FRAME,1); } }
+inline void pipes(thread D& all,float3 p,int side,int kind,uint seed){ if(kind==0) return; D r{1e9f,0,0}; float3 q=float3(facing(p.xy,side),p.z+0.03f); if(q.y<-0.30f) return; float h=q.x<0?-1.0f:1.0f,a=abs(q.x),hull=body(p.xy); bool behind=backed(side,h); float top=reach(side,h); float3 w=h33(int3(int(seed),side,17)),u=h33(int3(int(seed),side*2+(h>0?1:0),29));
+  if(kind!=2){ float rr=length(q.xz); float R=0.130f; bool flex=kind==1&&w.x<0.30f&&top<0.70f; if(flex&&q.y>top+0.04f&&q.y<0.84f) R+=0.018f*cos(q.y*2*PI/0.052f); add(r,max(rr-R,-q.y)*(flex?0.8f:1.0f),STEEL,0); add(r,max(rr-0.158f,abs(q.y-0.862f)-0.020f)-0.004f,FRAME,0); if(kind==3) add(r,max(rr-0.178f,0.915f-q.y)-0.004f,SOCKET,0); add(r,max(rr-0.163f,abs(hull-0.022f)-0.032f)*0.8f,FRAME,1);
+    // a thin line taps it on either side
+    if(kind==1&&!flex&&behind&&(w.y>0.45f||(h>0)==(w.z>0.5f))){ float B=0.085f; float2 e=float2(a,q.y); Run t{1e3f,1}; near(t,seg(e,float2(0.10f,0.862f),float2(0.215f,0.862f)),1); near(t,seg(e,float2(0.300f,0.777f),float2(0.300f,0.20f)),1); float2 v=e-float2(0.215f,0.777f); if(v.x>0&&v.y>0) near(t,abs(length(v)-B),1); float d=length(float2(t.d,q.z)); add(r,d-0.040f,TINT,0); add(r,max(d-0.058f,abs(a-0.178f)-0.016f),FRAME,1); add(r,max(d-0.060f,abs(hull-0.018f)-0.026f)*0.8f,FRAME,1); } }
+  if(kind!=1){ float2 e=float2(a,q.y); float R=0.092f; // two bends in one corner would run into each other, so on a small hull those above and below step aside instead
+    bool tight=!(V==1||V==2||V==3||V==5||(V>=6&&V<=10))&&(side==0||side==2); bool step_=behind&&(tight||(top<0.76f&&u.x<0.42f)); Run k=step_?swan(e,0.53f,0.955f-0.03f*u.y,0.125f,0.82f+0.30f*u.z,0.0f):elbow(e,0.53f,min(top-0.115f-0.05f*u.y,0.62f),behind?0.150f:0.190f,behind?0.05f:-0.05f); lay_pipe(r,k,e,q.z,R,hull,STEEL); float rr=length(float3(a-0.53f,q.z,0)); if(kind==3) add(r,max(rr-0.132f,0.925f-q.y)-0.004f,SOCKET,0);
+    if(kind==2){ // a lattice holds the two apart
+      float y0=max(top+0.060f,0.780f),y1=0.915f; float d=min(length(float2(q.y-y0,q.z)),length(float2(q.y-y1,q.z)))-0.017f; float g=0.125f; float x=abs(fract(q.x/g*0.5f+0.25f)-0.5f)*2*g; float2 n=normalize(float2(y1-y0,g)); d=min(d,(length(float2((x)*n.x-(q.y-y0)*n.y,q.z))-0.013f)*0.9f); add(r,max(d,max(a-0.50f,max(y0-0.02f-q.y,q.y-y1-0.02f))),TRUSS,2); }
+    else { // a bar braces each one against the middle
+      float2 A=float2(0.12f,0.820f),E=float2(0.50f,0.880f),n=normalize(E-A); float2 v=e-A; float x=dot(v,n),y=dot(v,float2(-n.y,n.x)); float d=box(float3(x-0.19f,y,q.z+0.03f),float3(0.19f,0.036f,0.026f),0.012f); add(r,d,TRUSS,2); add(r,length(float3(abs(x-0.19f)-0.105f,y,(q.z-0.005f)*1.3f))-0.020f,STEEL,3); } }
+  add(all,max(r.d,-hull-0.06f),r.m,r.part); } // what is under the hull is not there
 inline void bolts(thread D& r,float3 p,float2 at,float z,float s){ add(r,length(float3(abs(p.xy)-at,(p.z-z)*1.3f))-s,STEEL,3); }
 inline void plate(thread D& r,float3 p,float2 h,float cut){ add(r,max(slab(eight(p.xy,h,cut),p.z+0.06f,0.10f,0.022f),-hollow(p.xy)),HULL,2); }
 // a hold: a frame round a pit, with a strap at each corner
@@ -43,7 +65,7 @@ inline void engine(thread D& r,float3 p,float a,float b){ float rr=length(p.xz),
 inline void cannon(thread D& r,float3 p,float s){ float rr=length(p.xz); add(r,capsule(p,float3(0,-0.1f,0),float3(0,0.76f,0),0.050f*s),GOLD,0); add(r,length(p-float3(0,0.84f,0))-0.088f*s,LAMP,0); add(r,cyly(p-float3(0,0.735f,0),0.080f*s,0.026f,0.008f),BRASS,0);
   float tt=sat1((p.y-0.02f)/0.66f); float R=mix(0.150f,0.090f,tt)*s,an=atan2(p.z,p.x)/(2*PI),pitch=0.148f; float y=p.y-0.08f-an*pitch; float k=clamp(round(y/pitch),0.0f,4.0f); add(r,(length(float2(rr-R,(y-k*pitch)*0.97f))-mix(0.064f,0.050f,tt)*s)*0.72f,COIL,0); add(r,cyly(p-float3(0,-0.02f,0),0.215f*s,0.050f,0.016f),FRAME,0); }
 inline void tank(thread D& r,float3 p,float2 a,float2 b,float R,int m){ float3 A=float3(a,0.06f),B=float3(b,0.06f); add(r,capsule(p,A,B,R),m,0); float3 u=normalize(B-A); float L=length(B-A),t=dot(p-A,u); float rr=length(p-A-u*t); add(r,max(rr-R-0.018f,abs(abs(t-L*0.5f)-L*0.42f)-0.026f)-0.003f,FRAME,0); }
-inline D scene(float3 p,int4 side){ D r{1e9f,0,0}; for(int s=0;s<4;s++) pipes(r,p,s,side[s]); r.d=max(r.d,-hollow(p.xy)); float3 m=float3(abs(p.x),p.yz); float rr=length(p.xy); float id;
+inline D scene(float3 p,int4 side,uint seed){ D r{1e9f,0,0}; for(int s=0;s<4;s++) pipes(r,p,s,side[s],seed); r.d=max(r.d,-hollow(p.xy)); float3 m=float3(abs(p.x),p.yz); float rr=length(p.xy); float id;
   if(V<=1){ float n=V==0?2:3,w=V==0?0.44f:0.64f; plate(r,p,float2(w+0.10f,0.68f),0.22f); float o=slab(eight(p.xy,float2(w+0.03f,0.61f),0.14f),p.z-0.10f,0.14f,0.03f),in=box2(p.xy,float2(w-0.05f,0.52f)); add(r,max(o,-in),FRAME,2); add(r,max(in-0.04f,abs(p.z+0.06f)-0.03f),INSIDE,2);
     float x=p.x/0.43f+(V==0?0.5f:0.0f); float c=clamp(round(x),V==0?0.0f:-1.0f,1.0f); float3 q=float3((x-c)*0.43f,abs(p.y),p.z); add(r,box(q-float3(0,0.475f,0.10f),float3(0.130f,0.050f,0.085f),0.02f),BRASS,2); add(r,cyly(q-float3(0,0.415f,0.10f),0.050f,0.030f,0.01f),STEEL,0);
     float g=1e9f; for(int k=0;k<int(n)-1;k++) g=min(g,box(p-float3(V==0?0.0f:(k==0?-0.215f:0.215f),0,0.08f),float3(0.022f,0.50f,0.09f),0.012f)); add(r,g,FRAME,2); bolts(r,p,float2(w-0.02f,0.45f),0.245f,0.030f); add(r,box(float3(m.x-w+0.01f,p.y,p.z-0.235f),float3(0.020f,0.300f,0.022f),0.012f),GREEN,2); return r; }
@@ -70,8 +92,8 @@ inline D scene(float3 p,int4 side){ D r{1e9f,0,0}; for(int s=0;s<4;s++) pipes(r,
     float a=atan2(p.x,p.y),s=2*PI/5; a=abs(a-round(a/s)*s); float2 e=rr*float2(cos(a),sin(a)),A=float2(0.380f,0),B=0.46f*0.380f*float2(cos(PI/5),sin(PI/5)),w=normalize(B-A); float st=dot(e-A,float2(w.y,-w.x)); add(r,max(st,abs(p.z-0.05f)-0.09f+0.20f*rr)*0.8f,LAMP,2); return r; }
   return r; }
 inline int4 sides(device const float4* it){ return int4(it[0]); }
-inline float map(float3 p,constant Params& P,device const float4* it){ return scene(p/K,sides(it)).d*K; }
-inline Flat surface(float3 w,float3 n,constant Params& P,device const float4* it){ float3 p=w/K; D r=scene(p,sides(it)); Flat f; f.bright=0.30f; f.emi=0; f.metal=0; f.ink=0; f.id=r.m*4+r.part; float sd=float(P.seed)*1.37f; float n1=fbm(p*4+sd,3),n3=gn(p*15+sd); float edge=sat1((scene(p-n*0.022f,sides(it)).d+0.022f)/0.022f*1.1f-0.2f); bool chip=edge+0.50f*n3>0.92f; float2 side=abs(n.z)>0.6f?p.xy:abs(n.x)>abs(n.y)?p.yz:p.xz;
+inline float map(float3 p,constant Params& P,device const float4* it){ return scene(p/K,sides(it),P.seed).d*K; }
+inline Flat surface(float3 w,float3 n,constant Params& P,device const float4* it){ float3 p=w/K; D r=scene(p,sides(it),P.seed); Flat f; f.bright=0.30f; f.emi=0; f.metal=0; f.ink=0; f.id=r.m*4+r.part; float sd=float(P.seed)*1.37f; float n1=fbm(p*4+sd,3),n3=gn(p*15+sd); float edge=sat1((scene(p-n*0.022f,sides(it),P.seed).d+0.022f)/0.022f*1.1f-0.2f); bool chip=edge+0.50f*n3>0.92f; float2 side=abs(n.z)>0.6f?p.xy:abs(n.x)>abs(n.y)?p.yz:p.xz;
   switch(r.m){
     case HULL:{ Paint k={hex(0x6A7899),hex(0x5C6A8C),hex(0x4E5B7C),hex(0xB4C2DE),hex(0x9AA6BE),hex(0xE8EEF8),0.55f,0.45f}; plates(f,side+sd,p*2+sd,n,edge,k,float2(0.36f,0.24f)); break; }
     case STEEL: f.base=hex(0x9AA8C4); f.lit=hex(0xF2F6FF); f.metal=0.45f; if(n1>0.34f&&r.part==0) f.base=mix(f.base,hex(0xA05A34),0.55f); break;
@@ -86,6 +108,10 @@ inline Flat surface(float3 w,float3 n,constant Params& P,device const float4* it
     case GLASS:{ float e=n.z; float b=cells(float3(p.xy*9+sd,2)).x; f.emi=e>0.9f?hex(0xFFC04A):e>0.68f?hex(0xF09022):hex(0xB85A14); if(b<0.24f) f.emi=hex(0xFFE9A8); else if(b<0.31f) f.emi=hex(0x8A3E10); break; }
     case CRYSTAL:{ float e=dot(n,SUN); f.emi=e>0.86f?hex(0xFFE6FF):e>0.62f?hex(0xE88CFF):e>0.30f?hex(0xB044E8):hex(0x6A1CA8); break; }
     case HOSE: f.base=(V==16)?hex(0x7A4A2A):hex(0x5A6688); f.lit=(V==16)?hex(0xE0A468):hex(0xC2D0EC); { float s=abs(fract((p.x*0.7f+p.y)*16)-0.5f); if(s<0.10f) f.ink=0.55f; } break;
+    case TRUSS: f.base=hex(0xBE8A62); f.lit=hex(0xF6D2AC); if(n1>0.36f) f.base=hex(0x94603F); break;
+    case SOCKET: f.base=hex(0xB87A3C); f.lit=hex(0xFFD49A); f.metal=0.35f; break;
+    // the thin lines are the module's own, and in its colour
+    case TINT: f.base=V==14||V==15?hex(0x9A38B4):V==17?hex(0xD83CB4):V==16?hex(0x9A5E2C):V==12||V==13?hex(0xC47A28):V<=1||V==18?hex(0x3CAA3C):V==4||V==5?hex(0xB83228):V==7?hex(0x1F78E8):V==8?hex(0x2CA83C):V==9?hex(0xDC2C28):V==10?hex(0xF0AC1C):hex(0x5E7CB8); f.lit=mix(f.base,float3(1),0.55f); f.bright=0.5f; break;
     case SEAT: f.base=hex(0x3E5FA8); f.lit=hex(0x8CB4F4); if(abs(abs(fract(p.y*9)-0.5f)-0.46f)<0.05f) f.ink=0.5f; break;
     case LAMP: if(V==14||V==15||V==19){ f.base=hex(0xFFB62E); f.lit=hex(0xFFF2B0); f.bright=1; } else if(V==18) f.emi=n.z>0.8f?hex(0xF6FFE8):n.z>0.45f?hex(0x9CF25A):hex(0x3EB03A); else { f.base=V==7?hex(0x1F78E8):V==8?hex(0x2CA83C):V==9?hex(0xDC2C28):hex(0xF0AC1C); f.lit=V==7?hex(0x9CD4FF):V==8?hex(0xA4F294):V==9?hex(0xFF9A7C):hex(0xFFEFA0); f.bright=0.5f; if(chip){ f.base=hex(0xB4BED2); f.lit=float3(1); } } break;
     case BLACK: f.base=hex(0x232A4A); f.lit=hex(0x5C6A9A); if(V>=6&&V<=10&&n.z>0.7f){ float2 g=fract(p.xy*float2(13,13)); int2 c=int2(floor(p.xy*13)); float3 h=h33(int3(c,int(P.seed))); if(max(abs(g.x-0.5f),abs(g.y-0.5f))<0.28f) f.emi=h.x<0.30f?hex(0x6CF0FF):h.x<0.5f?hex(0xFFB03A):h.x<0.62f?hex(0xFF4A3A):f.emi; } break;

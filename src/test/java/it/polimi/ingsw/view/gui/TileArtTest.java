@@ -31,7 +31,7 @@ class TileArtTest {
     private static final String[] SIDES = {"north", "west", "south", "east"};
 
     /** How far from the edge to look, where there is nothing but the end of a pipe. */
-    private static final double EDGE = 0.02;
+    private static final double EDGE = 0.01;
 
     /** How far the two outer pipes are from the middle one. */
     private static final double APART = 0.265;

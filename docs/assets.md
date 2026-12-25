@@ -64,6 +64,11 @@ cannon, has a pipe to the east that was not in the picture.
 | `tiles.py` | which shape and which pipes each module has |
 | `Palette.java` | keeps each picture in 256 colours, transparency included, at a quarter of the size |
 
+Each kind of connector has a look of its own: one wide pipe, sometimes tapped by a thin line or with
+a bellows in it; two pipes held apart by a lattice; all three in brass sockets, which is what takes
+either of the others. A pipe runs off the edge of the picture and into the next one. How it bends on
+its way to the hull, and what it carries, changes with the number of the module.
+
 A module is drawn empty. Where its crates, crew and charges go is in `Sockets.java`, and where its
 barrels and nozzles end is in `ShipPower.java`: a shape that moves in `tile.metal` moves there too.
 
