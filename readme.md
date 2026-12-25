@@ -25,10 +25,10 @@ It speaks **English and Italian**, both interfaces, the card art and the server'
   <img src="docs/screenshots/options.png" width="620" alt="The settings panel in English and in Italian">
 </p>
 
-The forty card images are Italian in the original artwork, because the title is painted into the plaque at the top. They are redrawn rather than replaced: the plaque is rebuilt from the deck's own per-pixel maximum and the English title drawn back on in the same typeface.
+The forty adventure cards are drawn for this project, by a script that reads what each is worth from the same file the rules do. Only the title is written in a language; the rest is pictures.
 
 <p align="center">
-  <img src="docs/screenshots/cards.png" width="720" alt="Two cards, Italian original and English rebuild">
+  <img src="docs/screenshots/cards.png" width="720" alt="Two cards, in Italian and in English">
 </p>
 
 ## Playing it
@@ -122,4 +122,4 @@ The code is under the GPL-3.0 — see [LICENSE](LICENSE).
 
 ## Copyright
 
-Galaxy Trucker is a board game by **Cranio Creations**. All rights to the game, and to the tile artwork used in this repository, remain with Cranio Creations; it is used here for a university project. The adventure cards are drawn for this project by the scripts in `tools/art/cards`.
+Galaxy Trucker is a board game by **Cranio Creations**. All rights to the game remain with Cranio Creations; this is a university project. The adventure cards and the ship modules are drawn for this project by the scripts in `tools/art/cards`. The logo, the picture behind the title screens and the application's icon are still those of the original game, and are its owners'.
