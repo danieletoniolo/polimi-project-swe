@@ -28,7 +28,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -63,7 +65,15 @@ public final class PeerLink {
     /** The native half, loaded the first time somebody plays this way and kept. */
     private static final class Library {
         private static final PeerConnectionFactory FACTORY = new PeerConnectionFactory();
+
+        // A socket is closed by the system when the program ends. This one has to say it is leaving,
+        // or the other side takes ten seconds of silence to believe it.
+        static {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> LIVE.forEach(PeerLink::hangUp), "p2p-goodbye"));
+        }
     }
+
+    private static final Set<PeerLink> LIVE = ConcurrentHashMap.newKeySet();
 
     private PeerLink(int invite) {
         this.invite = invite;
@@ -90,6 +100,7 @@ public final class PeerLink {
                 new P2PConnection(PeerLink.this, channel);
             }
         });
+        LIVE.add(this);
     }
 
     /**
@@ -215,7 +226,14 @@ public final class PeerLink {
         }
         open.completeExceptionally(new ConnectionException("closed"));
         // Never from where it may have been called: the library waits for its own threads to be done.
-        Thread.ofVirtual().name("p2p-close").start(peer::close);
+        Thread.ofVirtual().name("p2p-close").start(this::hangUp);
+    }
+
+    /** Once only: the library does not forgive closing twice. */
+    private void hangUp() {
+        if (LIVE.remove(this)) {
+            peer.close();
+        }
     }
 
     private void publish(PeerCode.Kind kind, RTCSessionDescription description) {
