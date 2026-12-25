@@ -17,6 +17,8 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.transform.Transform;
+import javafx.stage.Window;
 
 import java.net.URL;
 import java.util.Objects;
@@ -42,6 +44,9 @@ public class CardController implements MiniModelObserver, Initializable {
      */
     /** How round a card's corners are, against its width. */
     private static final double CORNER = 0.09;
+
+    /** How tall the pictures of the cards are. */
+    private static final int PICTURE = 1104;
 
     @FXML private StackPane parent;
 
@@ -74,14 +79,16 @@ public class CardController implements MiniModelObserver, Initializable {
         cardImage.fitWidthProperty().bind(parent.widthProperty());
         cardImage.fitHeightProperty().bind(parent.heightProperty());
 
-        // Cards have round corners, and the scans of them do not.
+        // Cards have round corners, and a JPEG cannot be cut to them.
         Rectangle corners = new Rectangle();
         cardImage.layoutBoundsProperty().addListener((_, _, now) -> {
             corners.setWidth(now.getWidth());
             corners.setHeight(now.getHeight());
             corners.setArcWidth(now.getWidth() * CORNER);
             corners.setArcHeight(now.getWidth() * CORNER);
+            draw();
         });
+        cardImage.localToSceneTransformProperty().addListener((_, _, _) -> draw());
         cardImage.setClip(corners);
 
        // Drag & drop setup for the card image
@@ -125,6 +132,33 @@ public class CardController implements MiniModelObserver, Initializable {
     /** The face currently on show, so a redraw is told apart from a turn. */
     private String shown;
 
+    /** The picture to draw: the face on show, or the one before while the card is still turning. */
+    private String picture;
+
+    /**
+     * Draws the picture from a copy near the size it has on the screen. A card is anything from a
+     * thumbnail in a pile to a third of the window, and the window itself can be any size.
+     */
+    private void draw() {
+        if (picture == null) {
+            return;
+        }
+        // Measured downwards: a card that turns gets narrower, not shorter.
+        Transform placed = cardImage.getLocalToSceneTransform();
+        double scale = Math.hypot(placed.getMxy(), placed.getMyy());
+        Window window = cardImage.getScene() == null ? null : cardImage.getScene().getWindow();
+        double pixels = window == null ? 1 : window.getOutputScaleY();
+        Image image = Assets.image(picture, PICTURE, cardImage.getLayoutBounds().getHeight() * scale * pixels);
+        if (image != cardImage.getImage()) {
+            cardImage.setImage(image);
+        }
+    }
+
+    private void draw(String path) {
+        picture = path;
+        draw();
+    }
+
     @Override
     public void react() {
         Platform.runLater(() -> {
@@ -142,10 +176,9 @@ public class CardController implements MiniModelObserver, Initializable {
                     // images. Only the backs are shared, since they carry no text.
                     path = "/image/card/" + I18n.getLocale().getLanguage() + "/" + cardView.getID() + ".jpg";
                 }
-                Image img = Assets.image(path);
                 // react() runs on every model change, so only an actual change of face is a turn.
                 if (shown != null && !shown.equals(path)) {
-                    Animations.flip(cardImage, () -> cardImage.setImage(img));
+                    Animations.flip(cardImage, () -> draw(path));
                     // Turned face up, not face down: that is the moment the table looks at.
                     if (!path.contains("covered")) {
                         Animations.highlight(cardImage);
@@ -153,7 +186,7 @@ public class CardController implements MiniModelObserver, Initializable {
                                 layer.local(cardImage.localToScene(cardImage.getBoundsInLocal())), Color.web("#FFD54A")));
                     }
                 } else {
-                    cardImage.setImage(img);
+                    draw(path);
                 }
                 shown = path;
             } catch (Exception e) {
