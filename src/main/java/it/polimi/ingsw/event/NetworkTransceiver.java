@@ -240,7 +240,9 @@ public class NetworkTransceiver implements EventTransceiver {
                 }
 
                 synchronized (receivedQueue) {
-                    receivedQueue.add(new Pair<>(userID, event));
+                    // A loss is noticed here, not said by the client: with the client as its
+                    // sender the handler took it for a forged one, and the game never ended.
+                    receivedQueue.add(new Pair<>(disconnected ? null : userID, event));
                     receivedQueue.notifyAll();
                 }
 
