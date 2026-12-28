@@ -114,6 +114,8 @@
                         <!-- Card draws, the tile pile and the dice all come from one generator.
                              Fixing its seed is what stops a test passing or failing on a roll. -->
                         <galaxytrucker.seed>20250830</galaxytrucker.seed>
+                        <!-- An invitation asks the router for a port. A test is not to ask yours. -->
+                        <galaxytrucker.router>off</galaxytrucker.router>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

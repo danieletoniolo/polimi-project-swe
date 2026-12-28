@@ -145,6 +145,21 @@ class PeerCodeTest {
         return new PeerCode(Kind.INVITE, 1, Instant.now(), any.user(), any.password(), any.fingerprint(), List.of(place)).encode();
     }
 
+    @Test
+    @DisplayName("The router's port is one more place to look in, unless it is there already")
+    void onePlaceMore() throws BadCodeException {
+        PeerCode code = code(Kind.INVITE);
+        Place port = new Place(InetAddress.ofLiteral("198.51.100.4"), 41000, true);
+        PeerCode more = PeerCode.decode(code.with(port).encode(), Kind.INVITE, NOW);
+        assertEquals(code.places().size() + 1, more.places().size());
+        assertEquals(port, more.places().getLast());
+        assertEquals(more.places(), more.with(port).places());
+        for (int i = 0; i < 20; i++) {
+            more = more.with(new Place(port.address(), 42000 + i, true));
+        }
+        assertEquals(42019, PeerCode.decode(more.encode(), Kind.INVITE, NOW).places().getLast().port(), "a full code is still one that can be read");
+    }
+
     private static Path.Route route(String here, String there) {
         return Path.route(InetAddress.ofLiteral(here), InetAddress.ofLiteral(there));
     }

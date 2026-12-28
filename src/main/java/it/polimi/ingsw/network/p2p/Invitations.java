@@ -18,10 +18,7 @@ public final class Invitations {
     /** How an invitation starts, and how the answer to one does. */
     public static final String INVITE_MARK = PeerCode.Kind.INVITE.mark, REPLY_MARK = PeerCode.Kind.REPLY.mark;
 
-    private record Waiting(PeerLink link, Instant since) {
-    }
-
-    private final Map<Integer, Waiting> waiting = new HashMap<>();
+    private final Map<Integer, PeerLink> waiting = new HashMap<>();
 
     /**
      * A code for one more player.
@@ -31,17 +28,11 @@ public final class Invitations {
     public String next() {
         PeerLink link = PeerLink.invite();
         synchronized (waiting) {
-            // Nobody can answer these any more, and each holds a socket open.
-            waiting.values().removeIf(old -> {
-                boolean over = old.since().plus(PeerCode.LASTS).isBefore(Instant.now());
-                if (over) {
-                    old.link().close();
-                }
-                return over;
-            });
-            Waiting before = waiting.put(link.number(), new Waiting(link, Instant.now()));
+            // They give up by themselves, once nobody can answer them any more.
+            waiting.values().removeIf(PeerLink::isClosed);
+            PeerLink before = waiting.put(link.number(), link);
             if (before != null) {
-                before.link().close();
+                before.close();
             }
         }
         return link.code();
@@ -57,15 +48,15 @@ public final class Invitations {
      */
     public P2PConnection accept(String reply, Duration patience) throws BadCodeException, InterruptedException {
         PeerCode guest = PeerCode.decode(reply, PeerCode.Kind.REPLY, Instant.now());
-        Waiting invitation;
+        PeerLink link;
         synchronized (waiting) {
-            invitation = waiting.remove(guest.invite());
+            link = waiting.remove(guest.invite());
         }
-        if (invitation == null) {
+        if (link == null || link.isClosed()) {
             throw new BadCodeException(Reason.UNKNOWN_INVITE);
         }
-        invitation.link().answer(guest);
-        return invitation.link().await(patience);
+        link.answer(guest);
+        return link.await(patience);
     }
 
     /**
@@ -82,10 +73,15 @@ public final class Invitations {
         }
     }
 
+    /** Closes the ports an earlier run of the game has left open on a router that knows no time. */
+    public static void tidyUp() {
+        RouterPort.LEFT_OPEN.closeAll();
+    }
+
     /** Stops waiting for whoever has not answered. */
     public void close() {
         synchronized (waiting) {
-            waiting.values().forEach(invitation -> invitation.link().close());
+            waiting.values().forEach(PeerLink::close);
             waiting.clear();
         }
     }

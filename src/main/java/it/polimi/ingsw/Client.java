@@ -3,6 +3,7 @@ package it.polimi.ingsw;
 import it.polimi.ingsw.client.GuiEntry;
 import it.polimi.ingsw.client.TuiEntry;
 import it.polimi.ingsw.event.NetworkTransceiver;
+import it.polimi.ingsw.network.p2p.Invitations;
 import it.polimi.ingsw.utils.Args;
 import it.polimi.ingsw.utils.I18n;
 
@@ -26,6 +27,9 @@ public class Client {
     public static void main(String[] args) {
         // Before anything is shown: even the first prompt is a translated string.
         I18n.fromArguments(args);
+
+        // Something only after a crash, and only with some routers. Nothing waits for it.
+        Thread.ofVirtual().name("router-tidy").start(Invitations::tidyUp);
 
         if (Args.has(args, "--tui")) {
             TuiEntry.run(args);

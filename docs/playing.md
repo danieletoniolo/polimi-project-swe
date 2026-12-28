@@ -32,7 +32,7 @@ While hosting, the settings panel shows the address, so you can read it out agai
 
 ## Friends on another network
 
-Nothing to set up on the router and no server in between: the two machines find each other, once
+Nothing you have to set up on the router and no server in between: the two machines find each other, once
 each knows where to look. That takes a code each way, through any chat you both have.
 
 1. Whoever hosts creates the game and presses **Invite a friend** on an empty seat, copies the code
@@ -45,10 +45,18 @@ each knows where to look. That takes a code each way, through any chat you both 
 A code is good for one friend and for half an hour. More friends take an invitation each, and
 somebody else on the host's own network can still come in with the address.
 
+**The router can help.** If yours takes requests from the programs in the house — it is called UPnP
+or NAT-PMP, and it may be off in its settings — the game asks it for a port, and then the friend
+gets in from many networks that would not make it otherwise. One of the two routers is enough. The
+port is random and leads only to the game. The game closes it when the friend leaves or the game
+ends, and after a crash the router does, within the hour. The few routers that know no time limit
+are cleaned up the next time the game starts. Turning UPnP on lets every program in the house do the
+same, so it is worth it only if you cannot connect without.
+
 **It does not work from everywhere.** Two ordinary home routers let it through, and so does IPv6
 wherever both have it. Some networks give a machine a different way out for every place it calls,
-or let nothing in at all — offices, schools, most phones — and with one of those at one end it may
-fail. The host is told after half a minute; the friend is not, because from there it looks like
+or let nothing in at all — offices, schools, most phones — and with one of those at one end, and no
+port on the other, it may fail. The host is told after half a minute; the friend is not, because from there it looks like
 somebody who has not pasted the code yet. Another network at either end is the way round it.
 
 To learn what the machine looks like from outside, the game asks a public server

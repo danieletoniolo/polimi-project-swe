@@ -200,6 +200,16 @@ record PeerCode(Kind kind, int invite, Instant made, String user, String passwor
         return lines;
     }
 
+    /** The same, with one more place to look in. */
+    PeerCode with(Place place) {
+        if (places.stream().anyMatch(one -> one.address().equals(place.address()) && one.port() == place.port())) {
+            return this;
+        }
+        List<Place> more = new ArrayList<>(places.subList(0, Math.min(places.size(), MOST_PLACES - 1)));
+        more.add(place);
+        return new PeerCode(kind, invite, made, user, password, fingerprint, more);
+    }
+
     /** Whether any of the places can be found from another network. */
     boolean reachesInternet() {
         InetAddress here = InetAddress.getLoopbackAddress();

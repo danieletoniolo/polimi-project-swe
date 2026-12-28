@@ -20,6 +20,7 @@ import dev.kastle.webrtc.RTCStatsType;
 import dev.kastle.webrtc.SetSessionDescriptionObserver;
 import it.polimi.ingsw.network.exceptions.ConnectionException;
 import it.polimi.ingsw.network.p2p.BadCodeException.Reason;
+import it.polimi.ingsw.utils.Logger;
 
 import java.net.InetAddress;
 import java.security.SecureRandom;
@@ -54,6 +55,12 @@ public final class PeerLink {
     private static final Duration NATIVE = Duration.ofSeconds(10);
     private static final Duration KNOCK = Duration.ofSeconds(5);
 
+    /** The router has more to say than most. Without its port the code is still good for most. */
+    private static final Duration ASKING = Duration.ofSeconds(5);
+
+    /** An answer can be made as long as the invitation lasts, and be pasted as long again after that. */
+    private static final Duration WAITING = PeerCode.LASTS.multipliedBy(2);
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final RTCPeerConnection peer;
@@ -61,6 +68,7 @@ public final class PeerLink {
     private final CompletableFuture<Void> looked = new CompletableFuture<>();
     private final CompletableFuture<P2PConnection> open = new CompletableFuture<>();
     private String code;
+    private RouterPort port;
     private boolean closed;
 
     /** The native half, loaded the first time somebody plays this way and kept. */
@@ -117,6 +125,7 @@ public final class PeerLink {
             RTCSessionDescription offer = link.<RTCSessionDescription>ask(result ->
                     link.peer.createOffer(new RTCOfferOptions(), created(result)));
             link.publish(PeerCode.Kind.INVITE, offer);
+            link.keepWaiting();
             return link;
         } catch (RuntimeException e) {
             link.close();
@@ -165,6 +174,20 @@ public final class PeerLink {
                             host.candidates(round).forEach(place -> peer.addIceCandidate(new RTCIceCandidate("0", 0, place)));
                         }
                     }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    /** Gives up on whoever has not answered by the time nobody can any more. */
+    private void keepWaiting() {
+        Thread.ofVirtual().name("p2p-wait").start(() -> {
+            try {
+                Thread.sleep(WAITING);
+                if (!open.isDone()) {
+                    close();
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -235,8 +258,20 @@ public final class PeerLink {
             closed = true;
         }
         open.completeExceptionally(new ConnectionException("closed"));
-        // Never from where it may have been called: the library waits for its own threads to be done.
-        Thread.ofVirtual().name("p2p-close").start(this::hangUp);
+        // Never from where it may have been called: the library waits for its own threads to be done,
+        // and the router takes its time.
+        Thread.ofVirtual().name("p2p-close").start(() -> {
+            hangUp();
+            if (port != null) {
+                port.close();
+            }
+        });
+    }
+
+    boolean isClosed() {
+        synchronized (this) {
+            return closed;
+        }
     }
 
     /** Once only: the library does not forgive closing twice. */
@@ -247,6 +282,8 @@ public final class PeerLink {
     }
 
     private void publish(PeerCode.Kind kind, RTCSessionDescription description) {
+        // Looked for while the library does its own looking.
+        Thread.ofVirtual().name("router-early").start(RouterPort::router);
         this.<Void>ask(result -> peer.setLocalDescription(description, set(result)));
         try {
             looked.get(LOOKING.toMillis(), TimeUnit.MILLISECONDS);
@@ -257,7 +294,43 @@ public final class PeerLink {
         } catch (ExecutionException e) {
             throw new ConnectionException("no way out of this machine", e);
         }
-        code = PeerCode.of(kind, invite, Instant.now(), peer.getLocalDescription().sdp).encode();
+        PeerCode found = PeerCode.of(kind, invite, Instant.now(), peer.getLocalDescription().sdp);
+        // Two machines on the same network need nothing from the router.
+        if (!found()) {
+            askRouter(found.places());
+        }
+        code = (port == null ? found : found.with(port.outside())).encode();
+    }
+
+    private void askRouter(List<PeerCode.Place> places) {
+        CompletableFuture<Optional<RouterPort>> asked = new CompletableFuture<>();
+        Thread.ofVirtual().name("router-ask").start(() -> {
+            try {
+                asked.complete(RouterPort.open(places));
+            } catch (RuntimeException e) {
+                asked.completeExceptionally(e);
+            }
+        });
+        Optional<RouterPort> opened = Optional.empty();
+        try {
+            opened = asked.get(ASKING.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            Logger.getInstance().logInfo("The router was no help: " + e, false);
+        }
+        if (opened.isEmpty()) {
+            // Too late for the code, so it would be open for nobody.
+            asked.thenAccept(late -> late.ifPresent(RouterPort::close));
+            return;
+        }
+        synchronized (this) {
+            if (!closed) {
+                port = opened.get();
+                return;
+            }
+        }
+        opened.get().close();
     }
 
     private void hear(RTCSdpType type, PeerCode code) {

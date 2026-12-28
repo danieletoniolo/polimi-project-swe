@@ -66,6 +66,8 @@ the event, through the queue and the dispatch, in a `ThreadLocal` the controller
 channel (`network/p2p`): the server is handed the connection and never learns which one it is. The
 player who hosts is still the server; a guest opens one connection, to them. `client/Online` is
 what both interfaces call, and only `PeerLink` and `P2PConnection` know there is a library.
+`RouterPort` asks the router for a way in and gives it back: every port has a time, so that a crash
+leaves nothing open for long, and `LeftOpen` writes down the ones that do not.
 
 **One bad event no longer stops a game.** The dispatch loop called `listener.handle(event)` with
 no try/catch, so the first unhandled exception killed the only consumer of the queue: that lobby
