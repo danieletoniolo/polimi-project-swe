@@ -2483,4 +2483,65 @@ class SpaceShipTest {
     }
 
  */
+
+    @Test
+    void takeOffComponent_isNotALoss() {
+        SpaceShip built = new SpaceShip(Level.SECOND, PlayerColor.BLUE);
+        ConnectorType[] all = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        built.placeComponent(new Storage(1, all, true, 2), 6, 7);
+        built.takeOffComponent(6, 7);
+
+        assertNull(built.getComponent(6, 7));
+        assertTrue(built.getLostComponents().isEmpty());
+    }
+
+    @Test
+    void destroyComponent_takesTheValueOfItsGoods() {
+        SpaceShip loaded = new SpaceShip(Level.SECOND, PlayerColor.BLUE);
+        ConnectorType[] all = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        loaded.placeComponent(new Storage(1, all, true, 2), 6, 7);
+        loaded.exchangeGood(List.of(new Good(GoodType.RED), new Good(GoodType.BLUE)), null, 1);
+        assertEquals(5, loaded.getGoodsValue());
+
+        loaded.destroyComponent(6, 7);
+        assertEquals(0, loaded.getGoodsValue());
+        assertEquals(1, loaded.getLostComponents().size());
+    }
+
+    @Test
+    void destroyComponent_anAlienGoesWithItsCabin() {
+        SpaceShip built = shipWithAPurpleAlien();
+        assertEquals(1, built.getCrewNumber());
+
+        built.destroyComponent(6, 7);
+
+        assertFalse(built.hasPurpleAlien());
+        assertEquals(0, built.getCrewNumber());
+        assertEquals(0, built.getHumanCrewNumber(), "and it is not taken off the humans");
+    }
+
+    @Test
+    void destroyComponent_anAlienStaysWhileItCanBreathe() {
+        SpaceShip built = shipWithAPurpleAlien();
+
+        built.destroyComponent(5, 7);
+        assertTrue(built.hasPurpleAlien(), "the other support is still there");
+
+        built.destroyComponent(7, 7);
+        assertFalse(built.hasPurpleAlien());
+        assertEquals(0, built.getCrewNumber());
+    }
+
+    /** A cabin at (6, 7) with a purple alien in it, and a life support above and one below. */
+    private static SpaceShip shipWithAPurpleAlien() {
+        SpaceShip built = new SpaceShip(Level.SECOND, PlayerColor.BLUE);
+        ConnectorType[] all = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        Cabin cabin = new Cabin(1, all);
+        built.placeComponent(cabin, 6, 7);
+        built.placeComponent(new LifeSupportPurple(2, all), 5, 7);
+        built.placeComponent(new LifeSupportPurple(3, all), 7, 7);
+        cabin.isValid();
+        built.addCrewMember(1, false, true);
+        return built;
+    }
 }

@@ -49,7 +49,7 @@ public class CrewState extends State {
      * @see State#manageCrewMember(PlayerData, int, int, int)
      */
     public void manageCrewMember(PlayerData player, int mode, int crewType, int cabinID) {
-        if (super.played) {
+        if (super.played || hasPlayed(player)) {
             throw new GameException(GameError.ALREADY_PLAYED);
         }
         if (cabinID >= 152 && cabinID <= 155 && crewType >= 1) {
@@ -67,7 +67,9 @@ public class CrewState extends State {
                 eventCallback.trigger(updateCrewMembers);
             }
             case 1 -> { // Remove crew member
-                spaceShip.removeCrewMember(cabinID, crewType == 0 ? 2 : 1);
+                // Everybody in it, whoever they are said to be: one left behind could neither be
+                // joined by another nor sent away.
+                spaceShip.removeCrewMember(cabinID, Math.max(1, spaceShip.getCabin(cabinID).getCrewNumber()));
                 crewMembers.add(new Triplet<>(cabinID, player.getSpaceShip().getCabin(cabinID).getCrewNumber(), crewType));
                 updateCrewMembers = new UpdateCrewMembers(player.getUsername(), crewMembers);
                 eventCallback.trigger(updateCrewMembers);

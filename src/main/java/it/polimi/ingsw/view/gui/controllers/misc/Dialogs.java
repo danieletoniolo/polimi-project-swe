@@ -81,6 +81,9 @@ public final class Dialogs {
      * @param overlay what {@link #show} gave back
      */
     public static void dismiss(StackPane parent, StackPane overlay) {
+        // Closed as soon as it is told to: while it faded a second click still chose something, and
+        // the screen underneath did not answer.
+        overlay.setMouseTransparent(true);
         FadeTransition out = new FadeTransition(Animations.OVERLAY, overlay);
         out.setFromValue(overlay.getOpacity());
         out.setToValue(0);

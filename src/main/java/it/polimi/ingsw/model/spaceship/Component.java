@@ -124,6 +124,17 @@ public abstract class Component implements Serializable {
     }
 
     /**
+     * Whether something could walk from this component to the one next to it: two smooth sides may
+     * lie against each other, but nothing goes through them.
+     * @param next the component on that side
+     * @param face the side it is on (0: north, 1: west, 2: south, 3: east)
+     * @return true if a connector meets a connector
+     */
+    public boolean joinedTo(Component next, int face) {
+        return getConnection(face) != ConnectorType.EMPTY && next.getConnection((face + 2) % 4) != ConnectorType.EMPTY;
+    }
+
+    /**
      * Returns the clockwise rotation of the component
      * @return The clockwise rotation of the component (0: 0 degrees, 1: 90 degrees, 2: 180 degrees, 3: 270 degrees)
      */

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -113,6 +114,56 @@ class EpidemicStateTest {
         assertEquals(1, player.getSpaceShip().getCabin(2).getCrewNumber());
         assertEquals(2, player.getSpaceShip().getCabin(4).getCrewNumber());
         assertEquals(1, player.getSpaceShip().getCabin(6).getCrewNumber());
+    }
+
+    @Test
+    void execute_countsTheCrewOnce() {
+        ConnectorType[] open = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        PlayerData player = state.board.getInGamePlayers().getFirst();
+        SpaceShip ship = player.getSpaceShip();
+        ship.placeComponent(new Cabin(2, open), 6, 7);
+        ship.addCrewMember(152, false, false);
+        ship.addCrewMember(2, false, false);
+
+        state.execute(player);
+
+        assertEquals(2, ship.getCrewNumber(), "the ship knows how many are left");
+        assertThrows(GameException.class, () -> state.execute(player), "nobody is ill twice");
+        assertEquals(2, ship.getCrewNumber());
+    }
+
+    @Test
+    void execute_doesNotGoThroughSmoothSides() {
+        ConnectorType[] closed = {ConnectorType.EMPTY, ConnectorType.EMPTY, ConnectorType.EMPTY, ConnectorType.EMPTY};
+        PlayerData player = state.board.getInGamePlayers().getFirst();
+        SpaceShip ship = player.getSpaceShip();
+        ship.placeComponent(new Cabin(2, closed), 6, 7);
+        ship.addCrewMember(152, false, false);
+        ship.addCrewMember(2, false, false);
+
+        state.execute(player);
+
+        assertEquals(4, ship.getCrewNumber());
+    }
+
+    @Test
+    void execute_whoIsLeftWithoutHumansGivesUp() {
+        ConnectorType[] open = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        PlayerData player = state.board.getInGamePlayers().getFirst();
+        SpaceShip ship = player.getSpaceShip();
+        ship.placeComponent(new Cabin(2, open), 6, 7);
+        ship.addCrewMember(152, false, false);
+        ship.addCrewMember(2, false, false);
+        ship.removeCrewMember(152, 1);
+        ship.removeCrewMember(2, 1);
+
+        state.execute(player);
+
+        assertEquals(State.PlayerStatus.WAITING, state.playersStatus.get(player.getColor()));
+        assertSame(player, state.givingUp(player.getUUID()));
+        state.giveUp(player);
+        state.execute(player);
+        assertNotEquals(State.PlayerStatus.WAITING, state.playersStatus.get(player.getColor()));
     }
 
     @Test

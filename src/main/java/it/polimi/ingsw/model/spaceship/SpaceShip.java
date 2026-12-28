@@ -504,12 +504,10 @@ public class SpaceShip {
         if (cabin == null) {
             throw new IllegalArgumentException("The cabin with the given ID does not exist");
         }
-        if (cabin.hasBrownAlien()) {
-            brownAlien = false;
-        } else if (cabin.hasPurpleAlien()) {
-            purpleAlien = false;
-        }
+        boolean brown = cabin.hasBrownAlien(), purple = cabin.hasPurpleAlien();
         cabin.removeCrewMember(num);
+        brownAlien &= !brown;
+        purpleAlien &= !purple;
         crewNumber -= num;
     }
 
@@ -918,30 +916,17 @@ public class SpaceShip {
                 Cabin cabin = (Cabin) destroyedComponent;
                 cabins.remove(cabin.getID());
                 crewNumber -= cabin.getCrewNumber();
+                // Its alien goes with it, and so does what the alien was worth.
+                brownAlien &= !cabin.hasBrownAlien();
+                purpleAlien &= !cabin.hasPurpleAlien();
                 break;
             case BROWN_LIFE_SUPPORT:
-                for (Component c : getSurroundingComponents(row, column)) {
-                    if (c != null && c.getComponentType() == ComponentType.CABIN) {
-                        Cabin cabinBrown = (Cabin) c;
-                        if (cabinBrown.hasBrownAlien()) {
-                            brownAlien = false;
-                            crewNumber -= cabinBrown.getCrewNumber();
-                            cabinBrown.removeCrewMember(1);
-                            break;
-                        }
-                    }
-                }
-                break;
             case PURPLE_LIFE_SUPPORT:
                 for (Component c : getSurroundingComponents(row, column)) {
-                    if (c != null && c.getComponentType() == ComponentType.CABIN) {
-                        Cabin cabinPurple = (Cabin) c;
-                        if (cabinPurple.hasPurpleAlien()) {
-                            purpleAlien = false;
-                            crewNumber -= cabinPurple.getCrewNumber();
-                            cabinPurple.removeCrewMember(1);
-                            break;
-                        }
+                    if (c instanceof Cabin supported
+                            && (supported.hasBrownAlien() || supported.hasPurpleAlien())
+                            && !supported.supportedBy(supported.hasBrownAlien() ? ComponentType.BROWN_LIFE_SUPPORT : ComponentType.PURPLE_LIFE_SUPPORT)) {
+                        removeCrewMember(supported.getID(), 1);
                     }
                 }
                 break;

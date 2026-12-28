@@ -69,6 +69,11 @@ public class CrewController implements MiniModelObserver, Initializable {
 
     private final MiniModel mm = MiniModel.getInstance();
 
+    private final Button ready = new Button(I18n.get("crew.confirmShip"));
+
+    /** Everybody is in their place, and said so: there is only to wait. */
+    private boolean confirmed;
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.DOCK);
@@ -79,11 +84,14 @@ public class CrewController implements MiniModelObserver, Initializable {
                     () -> OtherPlayerOverlay.show(parent, hud, player, overlay -> Dialogs.dismiss(parent, overlay))));
         }
 
-        Button ready = new Button(I18n.get("crew.confirmShip"));
         ready.getStyleClass().add("gt-button-confirm");
         ready.setOnMouseClicked(_ -> Requests.send(
                 () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                () -> MessageController.showInfoMessage(I18n.get("crew.waitingOthers"))));
+                () -> {
+                    confirmed = true;
+                    MessageController.showInfoMessage(I18n.get("crew.waitingOthers"));
+                    react();
+                }));
         ActionBar.fill(lowerHBox, List.of(ready));
     }
 
@@ -91,13 +99,14 @@ public class CrewController implements MiniModelObserver, Initializable {
     public void react() {
         Platform.runLater(() -> {
             try {
+                ready.setDisable(confirmed);
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
                         if (component == null) {
                             continue;
                         }
                         Node node = Nodes.of(component).getValue0();
-                        if (component instanceof CabinView cabin) {
+                        if (component instanceof CabinView cabin && !confirmed) {
                             // An empty one is still waiting for somebody; a full one can wait.
                             node.setEffect(Highlight.glow(cabin.getCrewNumber() == 0 ? Color.web("#FECD0A") : Color.web("#5B8CFF")));
                             node.setOnMouseClicked(_ -> choose(cabin));

@@ -160,17 +160,26 @@ public class Cabin extends Component {
      */
     @Override
     public boolean isValid() {
-        ArrayList<Component> components = ship.getSurroundingComponents(row, column);
-        for (Component c : components) {
-            if (c != null) {
-                if (c.getComponentType() == ComponentType.BROWN_LIFE_SUPPORT) {
-                    brownLifeSupport = true;
-                } else if (c.getComponentType() == ComponentType.PURPLE_LIFE_SUPPORT) {
-                    purpleLifeSupport = true;
-                }
+        // Looked for afresh every time: a support that has been taken away supports nobody.
+        brownLifeSupport = supportedBy(ComponentType.BROWN_LIFE_SUPPORT);
+        purpleLifeSupport = supportedBy(ComponentType.PURPLE_LIFE_SUPPORT);
+        return super.isValid();
+    }
+
+    /**
+     * Whether there is a life support of that kind joined to the cabin
+     * @param support the kind of life support
+     * @return true if an alien of that colour can breathe in here
+     */
+    boolean supportedBy(ComponentType support) {
+        ArrayList<Component> around = ship.getSurroundingComponents(row, column);
+        for (int face = 0; face < around.size(); face++) {
+            Component next = around.get(face);
+            if (next != null && next.getComponentType() == support && joinedTo(next, face)) {
+                return true;
             }
         }
-        return super.isValid();
+        return false;
     }
 
     /**

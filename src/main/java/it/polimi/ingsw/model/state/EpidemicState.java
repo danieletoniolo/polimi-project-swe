@@ -6,15 +6,17 @@ import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.player.PlayerData;
 import it.polimi.ingsw.model.spaceship.Cabin;
 import it.polimi.ingsw.model.spaceship.Component;
-import it.polimi.ingsw.model.spaceship.ComponentType;
 import it.polimi.ingsw.model.spaceship.SpaceShip;
 import it.polimi.ingsw.controller.EventCallback;
-import it.polimi.ingsw.event.game.serverToClient.spaceship.UpdateCrewMembers;
+import it.polimi.ingsw.event.game.serverToClient.forcingInternalState.ForcingGiveUp;
+import it.polimi.ingsw.event.type.Event;
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.model.state.exception.SynchronousStateException;
-import org.javatuples.Triplet;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * State class that handles epidemic events in the game.
@@ -27,7 +29,8 @@ public class EpidemicState extends State {
      * two builds of the same type and fail deserialization at runtime. */
     private static final long serialVersionUID = 1L;
 
-
+    /** Who the epidemic has left without a single human aboard */
+    private final List<PlayerData> playersGivenUp = new ArrayList<>();
 
     /**
      * Constructor for EpidemicState
@@ -61,70 +64,69 @@ public class EpidemicState extends State {
     }
 
     /**
-     * Executes the epidemic event for a specific player.
-     * Eliminates crew members from adjacent cabins by iterating through all cabins
-     * and removing one crew member from both the current cabin and any adjacent
-     * cabins that contain crew members. Tracks processed cabins to avoid duplicate
-     * processing and triggers an UpdateCrewMembers event with the modified cabin data.
+     * Makes the crew of a player ill, once: whoever is left without humans has to give up first,
+     * and only then is done with the card.
      *
      * @param player The player data for whom the epidemic event is being executed
      */
     @Override
     public void execute(PlayerData player) {
-        // Create a list to store the IDs, crew numbers and the type of the crew members in each cabin
-        ArrayList<Triplet<Integer, Integer, Integer>> cabinsIDs = new ArrayList<>();
+        if (hasPlayed(player)) {
+            throw new GameException(GameError.ALREADY_PLAYED);
+        }
 
-        // Initialize a check array to keep track of which cabins have been processed
-        boolean[][] check = new boolean[SpaceShip.getRows()][SpaceShip.getCols()];
+        if (!playersGivenUp.contains(player)) {
+            SpaceShip ship = player.getSpaceShip();
+            boolean hadHumans = ship.getHumanCrewNumber() > 0;
+            Handler.Snapshot before = Handler.Snapshot.of(ship);
 
+            // Who is ill is settled before anybody leaves: a cabin emptied first used to spare the
+            // ones around it.
+            for (Cabin cabin : infected(ship)) {
+                ship.removeCrewMember(cabin.getID(), 1);
+            }
+            for (Event event : before.changes(player)) {
+                eventCallback.trigger(event);
+            }
 
-        // Iterate through the player's spaceship cabins
-        List<Cabin> cabins = player.getSpaceShip().getCabins();
-        for(Cabin currentCabin : cabins) {
-
-            // If the current cabin has not been processed yet search for surrounding components
-            if(!check[currentCabin.getRow()][currentCabin.getColumn()]) {
-                check[currentCabin.getRow()][currentCabin.getColumn()] = true;
-                ArrayList<Component> surroundingComponents = player.getSpaceShip().getSurroundingComponents(currentCabin.getRow(), currentCabin.getColumn());
-
-                boolean removedFromCurrent = false;
-                // Iterate through the surrounding components
-                for(Component surroundingComponent : surroundingComponents) {
-
-                    // If the surrounding component is a cabin and has crew members, remove one crew member from the current cabin
-                    if(surroundingComponent != null && surroundingComponent.getComponentType() == ComponentType.CABIN && ((Cabin) surroundingComponent).getCrewNumber() > 0) {
-                        if (!removedFromCurrent) {
-                            if (currentCabin.getCrewNumber() > 0) {
-                                currentCabin.removeCrewMember(1);
-                            }
-                            removedFromCurrent = true;
-                        }
-
-                        // If we have not already processed the surrounding cabin, remove a crew member from it as well and mark it as processed
-                        Cabin surroundingCabin = (Cabin) surroundingComponent;
-                        if(!check[surroundingCabin.getRow()][surroundingCabin.getColumn()]) {
-                            if (surroundingCabin.getCrewNumber() > 0) {
-                                surroundingCabin.removeCrewMember(1);
-                            }
-                            check[surroundingCabin.getRow()][surroundingCabin.getColumn()] = true;
-
-                            // Add the surrounding cabin's ID, crew numbers and types of the crew members in both cabins to the list of modified cabins
-                            cabinsIDs.add(new Triplet<>(surroundingCabin.getID(), surroundingCabin.getCrewNumber(), surroundingCabin.hasBrownAlien() ? 1 : (surroundingCabin.hasPurpleAlien() ? 2 : 0)));
-                        }
-
-                        // Add the current cabin's ID, crew number and type of crew member to the list of modified cabins
-                        cabinsIDs.add(new Triplet<>(currentCabin.getID(), currentCabin.getCrewNumber(), currentCabin.hasBrownAlien() ? 1 : (currentCabin.hasPurpleAlien() ? 2 : 0)));
-                    }
-                }
+            if (hadHumans && ship.getHumanCrewNumber() == 0) {
+                playersGivenUp.add(player);
+                eventCallback.trigger(new ForcingGiveUp(player.getUsername(), "forced.noHumans"), player.getUUID());
+                return;
             }
         }
 
-        // Trigger the UpdateCrewMembers event with the modified cabins' IDs and crew information
-        UpdateCrewMembers crewEvent = new UpdateCrewMembers(player.getUsername(), cabinsIDs);
-        eventCallback.trigger(crewEvent);
-
         super.execute(player);
         super.nextState(GameState.CARDS);
+    }
+
+    /**
+     * The cabins with somebody in them that are joined to another with somebody in it.
+     *
+     * @param ship the ship to look in
+     * @return the cabins that lose one
+     */
+    private static List<Cabin> infected(SpaceShip ship) {
+        List<Cabin> infected = new ArrayList<>();
+        for (Cabin cabin : ship.getCabins()) {
+            List<Component> around = ship.getSurroundingComponents(cabin.getRow(), cabin.getColumn());
+            for (int face = 0; face < around.size(); face++) {
+                if (cabin.getCrewNumber() > 0 && around.get(face) instanceof Cabin next
+                        && next.getCrewNumber() > 0 && cabin.joinedTo(next, face)) {
+                    infected.add(cabin);
+                    break;
+                }
+            }
+        }
+        return infected;
+    }
+
+    /** Everybody plays at once here, so whoever has been told to give up is who can. */
+    @Override
+    public PlayerData givingUp(UUID uuid) {
+        return playersGivenUp.stream()
+                .filter(player -> player.getUUID().equals(uuid) && !hasPlayed(player))
+                .findFirst().orElseThrow(() -> new GameException(GameError.WRONG_STATE));
     }
 
     /**
