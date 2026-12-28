@@ -12,6 +12,5 @@ paint() {
     "$JAVA" -Djava.awt.headless=true "tools/art/$tool.java" "$@"
 }
 
-paint Space "$IMAGES/space"
 paint Kit "$IMAGES/ui"
 paint Blueprint "$IMAGES/cardboard" src/main/resources/font/Anton-Regular.ttf
