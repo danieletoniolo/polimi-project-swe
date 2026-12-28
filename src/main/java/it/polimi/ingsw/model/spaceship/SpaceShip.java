@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.spaceship;
 
+import it.polimi.ingsw.model.cards.hits.Direction;
 import it.polimi.ingsw.model.cards.hits.Hit;
 import it.polimi.ingsw.model.game.board.Level;
 import it.polimi.ingsw.model.good.Good;
@@ -511,6 +512,26 @@ public class SpaceShip {
     }
 
     /**
+     * The part of the ship that something reaches first
+     * @param dice row or column it comes along (Number picked by dice roll)
+     * @param direction side it comes from
+     * @return the first component on its way, or null if there is none
+     */
+    public Component getFirstHit(int dice, Direction direction) {
+        boolean vertical = direction == Direction.NORTH || direction == Direction.SOUTH;
+        boolean fromStart = direction == Direction.NORTH || direction == Direction.WEST;
+        int length = vertical ? rows : cols;
+        for (int i = 0; i < length; i++) {
+            int at = fromStart ? i : length - 1 - i;
+            Component component = vertical ? components[at][dice] : components[dice][at];
+            if (component != null) {
+                return component;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Check if the ship can shield from a hit
      * @param dice direction of the hit (Number picked by dice roll)
      * @param hit hit class containing the type of the hit and the direction (North, West, South, East) of the hit and Hit object
@@ -518,31 +539,7 @@ public class SpaceShip {
      * @throws IllegalArgumentException if the direction or the type of the hit is not valid
      */
     public Pair<Component, Integer> canProtect(int dice, Hit hit) throws IllegalArgumentException {
-        Component component = null;
-        switch (hit.getDirection()) {
-            case NORTH:
-                for (int i = 0; i < rows && component == null; i++) {
-                    component = components[i][dice];
-                }
-                break;
-            case WEST:
-                for (int i = 0; i < cols && component == null; i++) {
-                    component = components[dice][i];
-                }
-                break;
-            case SOUTH:
-                for (int i = rows-1; i >= 0 && component == null; i--) {
-                    component = components[i][dice];
-                }
-                break;
-            case EAST:
-                for (int i = cols-1; i >= 0 && component == null; i--) {
-                    component = components[dice][i];
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("The direction of the hit is not valid");
-        }
+        Component component = getFirstHit(dice, hit.getDirection());
         if (component == null) {
             return new Pair<>(null, 1);
         }

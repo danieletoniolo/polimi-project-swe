@@ -136,7 +136,14 @@ public class MeteorSwarmState extends State {
             throw new GameException(GameError.CANNOT_SHIELD);
         }
 
-        List<Event> events = Handler.protectFromHit(player, protectionResult.get(player), batteryID.getFirst());
+        MutablePair<Component, Integer> result = protectionResult.get(player);
+        if (batteryID.getFirst() == -1 && result.getSecond() == 0) {
+            // Against a large meteor what was named is the cannon that could have shot it, which can be in the
+            // row next to it: what is lost by not shooting is what the meteor reaches.
+            Component reached = player.getSpaceShip().getFirstHit(dice.getFirst() + dice.getSecond() - 1, card.getMeteors().get(meteorsIndex).getDirection());
+            result = new MutablePair<>(reached, 0);
+        }
+        List<Event> events = Handler.protectFromHit(player, result, batteryID.getFirst());
         if (events != null) {
             for (Event event : events ) {
                 eventCallback.trigger(event);

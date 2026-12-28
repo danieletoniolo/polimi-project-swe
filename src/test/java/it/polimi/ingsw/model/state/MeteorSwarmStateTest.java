@@ -2,17 +2,21 @@ package it.polimi.ingsw.model.state;
 
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
+import it.polimi.ingsw.event.game.serverToClient.spaceship.CanProtect;
+import it.polimi.ingsw.event.game.serverToClient.spaceship.ComponentDestroyed;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.model.cards.hits.*;
 import it.polimi.ingsw.model.cards.MeteorSwarm;
 import it.polimi.ingsw.model.game.board.*;
 import it.polimi.ingsw.model.player.*;
 import it.polimi.ingsw.model.spaceship.Battery;
+import it.polimi.ingsw.model.spaceship.Cannon;
 import it.polimi.ingsw.model.spaceship.ConnectorType;
 import it.polimi.ingsw.model.spaceship.Connectors;
 import it.polimi.ingsw.model.spaceship.SpaceShip;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.model.state.exception.SynchronousStateException;
+import it.polimi.ingsw.model.state.utils.MutablePair;
 import org.javatuples.Pair;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -198,5 +202,72 @@ class MeteorSwarmStateTest {
 
         assertDoesNotThrow(() -> state.exit());
         assertFalse(state.played);
+    }
+
+    /** A large meteor along row 7, on a ship whose only gun that way is a double cannon in row 8. */
+    private List<Event> largeMeteorPastADoubleCannon(SpaceShip ship, int battery) throws ReflectiveOperationException, JsonProcessingException {
+        ConnectorType[] c = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        ship.placeComponent(new Connectors(1, c.clone()), 6, 5);
+        ship.placeComponent(new Connectors(2, c.clone()), 7, 5);
+        ship.placeComponent(new Battery(4, c.clone(), 2), 6, 7);
+        Cannon gun = new Cannon(3, c.clone(), 2);
+        for (int turn = 0; turn < 3; turn++) {
+            gun.rotateClockwise();
+        }
+        ship.placeComponent(gun, 7, 4);
+
+        PlayerData player = new PlayerData("p0", "123e4567-e89b-12d3-a456-426614174001", PlayerColor.BLUE, ship);
+        Board board = new Board(Level.SECOND);
+        board.clearInGamePlayers();
+        board.setPlayer(player, 0);
+        PlayerColor[] others = {PlayerColor.RED, PlayerColor.GREEN, PlayerColor.YELLOW};
+        for (int i = 0; i < others.length; i++) {
+            board.setPlayer(new PlayerData("p" + (i + 1), UUID.randomUUID().toString(), others[i], new SpaceShip(Level.SECOND, others[i])), i + 1);
+        }
+        List<Event> sent = new ArrayList<>();
+        MeteorSwarmState swarm = new MeteorSwarmState(board, new EventCallback() {
+            @Override
+            public void trigger(Event event) {
+                sent.add(event);
+            }
+
+            @Override
+            public void trigger(Event event, UUID targetUser) {
+                sent.add(event);
+            }
+
+            @Override
+            public void triggerEndGame() {
+            }
+        }, new MeteorSwarm(2, 1, List.of(new Hit(HitType.LARGEMETEOR, Direction.WEST))), th);
+
+        swarm.rollDice(player);
+        Field dice = MeteorSwarmState.class.getDeclaredField("dice");
+        dice.setAccessible(true);
+        ((MutablePair<Integer, Integer>) dice.get(swarm)).setFirst(3);
+        ((MutablePair<Integer, Integer>) dice.get(swarm)).setSecond(4);
+        swarm.execute(player);
+        assertTrue(sent.contains(new CanProtect("p0", new Pair<>(3, 0))), "the cannon that can shoot it is the one named");
+        swarm.setProtect(player, List.of(battery));
+        return sent;
+    }
+
+    @Test
+    void setProtect_withoutShooting_losesWhatTheMeteorHitsAndNotTheCannon() throws ReflectiveOperationException, JsonProcessingException {
+        SpaceShip ship = new SpaceShip(Level.SECOND, PlayerColor.BLUE);
+        List<Event> sent = largeMeteorPastADoubleCannon(ship, -1);
+        assertNull(ship.getComponent(6, 5));
+        assertNotNull(ship.getComponent(7, 4));
+        assertTrue(sent.contains(new ComponentDestroyed("p0", List.of(new Pair<>(6, 5)))));
+    }
+
+    @Test
+    void setProtect_byShooting_losesNothing() throws ReflectiveOperationException, JsonProcessingException {
+        SpaceShip ship = new SpaceShip(Level.SECOND, PlayerColor.BLUE);
+        List<Event> sent = largeMeteorPastADoubleCannon(ship, 4);
+        assertNotNull(ship.getComponent(6, 5));
+        assertNotNull(ship.getComponent(7, 4));
+        assertEquals(1, ship.getBattery(4).getEnergyNumber());
+        assertTrue(sent.stream().noneMatch(ComponentDestroyed.class::isInstance));
     }
 }
