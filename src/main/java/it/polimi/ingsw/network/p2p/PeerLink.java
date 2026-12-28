@@ -280,8 +280,10 @@ public final class PeerLink {
         return attributes.get(name) instanceof Number number ? number.doubleValue() : 0;
     }
 
+    /** @return null for a place no code had, which the library keeps to itself */
     private static InetAddress address(Map<String, RTCStats> stats, Map<String, Object> pair, String end) {
-        return InetAddress.ofLiteral(String.valueOf(stats.get(String.valueOf(pair.get(end))).getAttributes().get("address")));
+        Object address = stats.get(String.valueOf(pair.get(end))).getAttributes().get("address");
+        return address == null ? null : InetAddress.ofLiteral(address.toString());
     }
 
     /** Everything in the library answers later, on a thread of its own. */

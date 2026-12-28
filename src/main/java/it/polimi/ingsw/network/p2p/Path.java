@@ -23,9 +23,13 @@ public record Path(Route route, Duration roundTrip) {
 
     /**
      * @param here  the address on this side
-     * @param there the address on the other, as this side sees it
+     * @param there the address on the other, as this side sees it. Null if it is not known, because
+     *              no code had it: a router on the way has called from a place of its own choosing
      */
     static Route route(InetAddress here, InetAddress there) {
+        if (there == null) {
+            return here instanceof Inet6Address ? Route.IPV6 : Route.IPV4;
+        }
         byte[] address = there.getAddress();
         if (there instanceof Inet6Address) {
             // Two machines on one network have the same first half; unique local ones start with fc or fd.

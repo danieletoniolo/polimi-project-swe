@@ -122,6 +122,9 @@ class PeerCodeTest {
         assertEquals(Path.Route.IPV6, route("2001:db8:1::2", "2001:db8:2::3"));
         assertEquals(Path.Route.LOCAL, route("2001:db8:1::2", "2001:db8:1::3"));
         assertEquals(Path.Route.LOCAL, route("fd00::1", "fd00:1::1"));
+        // A strict router calls from a place that was in no code, and the library does not say which.
+        assertEquals(Path.Route.IPV4, Path.route(InetAddress.ofLiteral("192.168.1.2"), null));
+        assertEquals(Path.Route.IPV6, Path.route(InetAddress.ofLiteral("2001:db8:1::2"), null));
         assertEquals(Duration.ofMinutes(30), PeerCode.LASTS);
     }
 
