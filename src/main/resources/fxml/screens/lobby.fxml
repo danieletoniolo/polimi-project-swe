@@ -16,8 +16,8 @@
             <Label fx:id="lobbyNameLabel" styleClass="gt-title"/>
             <Label fx:id="about" styleClass="gt-heading"/>
          </VBox>
-         <HBox fx:id="seats" alignment="CENTER" layoutX="100.0" layoutY="250.0" prefHeight="420.0" prefWidth="1400.0" spacing="36.0"/>
-         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="760.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
+         <HBox fx:id="seats" alignment="CENTER" layoutX="100.0" layoutY="260.0" prefHeight="420.0" prefWidth="1400.0" spacing="36.0"/>
+         <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>
       </Pane>
    </Group>
 </StackPane>

@@ -12,10 +12,10 @@
 <StackPane fx:id="parent" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController">
    <Group fx:id="shipGroup">
-      <ImageView fx:id="backgroundImage" fitHeight="679.0" fitWidth="937.0" preserveRatio="true">
+      <ImageView fx:id="backgroundImage" fitHeight="692.0" fitWidth="948.0" preserveRatio="true">
          <Image url="@../../image/cardboard/ship_II.png"/>
       </ImageView>
-      <GridPane fx:id="shipGrid" layoutX="34.0" layoutY="28.0" pickOnBounds="false" prefHeight="620.0" prefWidth="868.0">
+      <GridPane fx:id="shipGrid" layoutX="40.0" layoutY="36.0" pickOnBounds="false" prefHeight="620.0" prefWidth="868.0">
          <columnConstraints>
             <ColumnConstraints hgrow="ALWAYS"/>
             <ColumnConstraints hgrow="ALWAYS"/>
@@ -33,7 +33,7 @@
             <RowConstraints vgrow="ALWAYS"/>
          </rowConstraints>
       </GridPane>
-      <GridPane fx:id="reserveLostGrid" hgap="10" layoutX="670.0" layoutY="21.0" prefHeight="124.0" prefWidth="248.0">
+      <GridPane fx:id="reserveLostGrid" hgap="18" layoutX="679.0" layoutY="35.0" prefHeight="106.0" prefWidth="230.0">
          <columnConstraints>
             <ColumnConstraints hgrow="ALWAYS"/>
             <ColumnConstraints hgrow="ALWAYS"/>

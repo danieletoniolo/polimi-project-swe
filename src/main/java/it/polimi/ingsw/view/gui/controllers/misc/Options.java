@@ -5,8 +5,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Music;
 import it.polimi.ingsw.view.gui.sound.Sounds;
-import it.polimi.ingsw.view.gui.utils.Animations;
-import javafx.animation.FadeTransition;
+import it.polimi.ingsw.view.gui.utils.Scaling;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -44,6 +43,9 @@ public final class Options {
     /** How wide the panel is, at the size the screens are drawn for. */
     private static final double PANEL_WIDTH = 420;
 
+    /** How large the cog is, at the same size. */
+    private static final double COG = 44;
+
     /** The width every setting's name gets, so the controls beside them line up. */
     private static final double LABEL_WIDTH = 90;
 
@@ -65,15 +67,15 @@ public final class Options {
         cog.setFocusTraversable(false);
         cog.setOnAction(_ -> show(root));
 
-        root.getChildren().add(cog);
+        // Laid out with everything else, level with the title and the names, whatever the size of the window.
+        cog.setPrefSize(COG, COG);
+        cog.relocate(Scaling.DESIGN_WIDTH - 38 - COG, 48 - COG / 2);
+        Scaling.canvas(root).getChildren().add(cog);
         if (reopen) {
             // The language changed a moment ago and the screen was rebuilt underneath the panel.
             reopen = false;
             show(root);
         }
-        StackPane.setAlignment(cog, Pos.TOP_RIGHT);
-        StackPane.setMargin(cog, new javafx.geometry.Insets(10, 14, 0, 0));
-        cog.toFront();
     }
 
     /**

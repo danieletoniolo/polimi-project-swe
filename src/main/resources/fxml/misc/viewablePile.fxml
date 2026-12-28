@@ -9,6 +9,6 @@
            fx:controller="it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController"
            prefHeight="262.0" prefWidth="592.0">
    <ScrollPane fx:id="scrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="gt-scroll">
-      <TilePane fx:id="tiles" hgap="6.0" prefColumns="5" prefTileHeight="105.0" prefTileWidth="105.0" styleClass="gt-transparent" vgap="6.0"/>
+      <TilePane fx:id="tiles" hgap="14.0" prefColumns="5" prefTileHeight="100.0" prefTileWidth="100.0" styleClass="gt-transparent" vgap="16.0"/>
    </ScrollPane>
 </StackPane>

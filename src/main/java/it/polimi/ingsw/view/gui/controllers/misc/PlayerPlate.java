@@ -21,6 +21,9 @@ import javafx.scene.image.Image;
  * ship in turn instead, which is still what clicking a plate does.
  */
 public final class PlayerPlate {
+    /** How tall a plate gets when there is room to spare. */
+    private static final double TALLEST = 120;
+
     private PlayerPlate() {
     }
 
@@ -37,18 +40,26 @@ public final class PlayerPlate {
                 reading("/image/misc/firepower.png", range(player.getCannonsStrength(), player.getMaxPotentialCannonsStrength())),
                 reading("/image/misc/thrust.png", range(player.getEnginesStrength(), player.getMaxPotentialEnginesStrength())),
                 reading("/image/misc/human.png", String.valueOf(crew(player))));
-        VBox middle = new VBox(3, name, readings);
-        middle.setAlignment(Pos.CENTER_LEFT);
-        middle.setMinWidth(0);
-        HBox.setHgrow(middle, Priority.ALWAYS);
-
         Label coins = new Label(String.valueOf(player.getCoins()));
         coins.getStyleClass().add("gt-count");
         coins.setMinWidth(Region.USE_PREF_SIZE);
         HBox purse = new HBox(6, icon("/image/misc/coin.png", 28), coins);
         purse.setAlignment(Pos.CENTER_RIGHT);
 
-        return dress(new HBox(12, Players.face(player.getMarkerView(), 66), middle, purse), turn, onClick);
+        name.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        HBox first = new HBox(8, name, purse);
+        first.setAlignment(Pos.CENTER_LEFT);
+        VBox lines = new VBox(3, first, readings);
+        lines.setAlignment(Pos.CENTER_LEFT);
+        lines.setMinWidth(0);
+        HBox.setHgrow(lines, Priority.ALWAYS);
+
+        HBox plate = new HBox(12, Players.face(player.getMarkerView(), 64), lines);
+        // Fewer players get taller plates, up to a point: together they reach the bottom of the screen.
+        plate.setMaxHeight(TALLEST);
+        VBox.setVgrow(plate, Priority.ALWAYS);
+        return dress(plate, turn, onClick);
     }
 
     /**

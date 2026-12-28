@@ -12,7 +12,6 @@ import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
 import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
 import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
-import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.Requests;
@@ -65,6 +64,7 @@ public class CrewController implements MiniModelObserver, Initializable {
     @FXML private HBox players;
     @FXML private StackPane ship;
     @FXML private VBox manifest;
+    @FXML private StackPane board;
     @FXML private HBox lowerHBox;
 
     private final MiniModel mm = MiniModel.getInstance();
@@ -110,6 +110,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
                 Pair<Node, SpaceShipController> mine = Nodes.of(mm.getClientPlayer().getShip());
                 ship.getChildren().setAll(mine.getValue0());
+                board.getChildren().setAll(Nodes.of(mm.getBoardView()).getValue0());
 
                 manifest.getChildren().clear();
                 for (CrewView type : KINDS) {

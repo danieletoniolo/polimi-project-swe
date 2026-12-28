@@ -84,6 +84,9 @@ public class BuildingController implements MiniModelObserver, Initializable {
     @FXML private Button pickNewTile;
     @FXML private StackPane board;
     @FXML private HBox decks;
+
+    /** Where the decks are, which is nowhere on the first flight. */
+    @FXML private StackPane deckShelf;
     @FXML private HBox lowerHBox;
 
     /** Group used for resizing the main content. */
@@ -182,10 +185,13 @@ public class BuildingController implements MiniModelObserver, Initializable {
         }
     }
 
-    /** The decks that may be looked at, fanned out; one in somebody else's hands is a shadow. */
+    /** The decks that may be looked at, side by side; one in somebody else's hands is a shadow. */
     private void showDecks() {
         decks.getChildren().clear();
-        if (mm.getBoardView().getLevel() != LevelView.SECOND) {
+        boolean any = mm.getBoardView().getLevel() == LevelView.SECOND;
+        deckShelf.setVisible(any);
+        deckShelf.setManaged(any);
+        if (!any) {
             return;
         }
         DeckView[] all = mm.getDeckViews().getValue0();
@@ -196,10 +202,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
             }
             int index = i;
             StackPane place = new StackPane(Nodes.of(all[i]).getValue0());
-            place.setMinSize(76, 116);
-            place.setMaxSize(76, 116);
-            place.setRotate((i - 1) * 7);
-            place.setTranslateY(i == 1 ? 0 : 7);
+            place.setMinSize(83, 98);
+            place.setMaxSize(83, 98);
             place.getStyleClass().add("gt-deck");
             place.setOpacity(there != null && Boolean.FALSE.equals(there[i]) ? 0.3 : 1);
             place.setOnMouseClicked(_ -> Requests.send(

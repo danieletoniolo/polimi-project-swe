@@ -412,6 +412,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
 
         String order = actionState.order();
         orderLabel.setText(order == null ? "" : I18n.get(order));
+        orderLabel.setManaged(order != null);
 
         dice.getChildren().clear();
         if (mm.getDice() != null) {

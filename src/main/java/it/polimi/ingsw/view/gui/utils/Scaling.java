@@ -3,8 +3,10 @@ package it.polimi.ingsw.view.gui.utils;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.transform.Scale;
 import javafx.stage.Window;
 
@@ -25,6 +27,15 @@ public final class Scaling {
     public static final double DESIGN_HEIGHT = 900;
 
     private Scaling() {
+    }
+
+    /**
+     * What a screen is drawn on, at the size it is drawn for: whatever is put here follows the window with the rest.
+     *
+     * @param root the screen's root
+     */
+    public static Group canvas(StackPane root) {
+        return (Group) root.getChildren().stream().filter(Group.class::isInstance).findFirst().orElseThrow();
     }
 
     /**

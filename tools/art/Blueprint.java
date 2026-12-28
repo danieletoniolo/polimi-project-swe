@@ -6,12 +6,15 @@ import java.io.File;
 
 /**
  * Draws the plan a ship is built on: the squares of the hull and nothing else, so the sky is the
- * sky and not a photograph of cardboard. The geometry is the board's: 937 by 679, squares of 124.
+ * sky and not a photograph of cardboard. Squares of 124, with room
+ * around them for the numbers. The two layouts in fxml/ship have the same measures.
  *
  *   java tools/art/Blueprint.java src/main/resources/image/cardboard src/main/resources/font/Anton-Regular.ttf
  */
 public class Blueprint {
-    private static final int W = 937, H = 679, CELL = 124, LEFT = 34, TOP = 28;
+    private static final int W = 948, H = 692, CELL = 124, LEFT = 40, TOP = 36;
+    /** The places off the ship: as far from the hull as from each other, and level with its top. */
+    private static final int SPARE = 112, APART = 12;
     private static final String[] LEARNING = {"...x...", "..xxx..", ".xxxxx.", ".xxxxx.", ".xx.xx."};
     private static final String[] SECOND = {"..x.x..", ".xxxxx.", "xxxxxxx", "xxxxxxx", "xxx.xxx"};
 
@@ -54,13 +57,20 @@ public class Blueprint {
         }
         spare(g, line);
 
-        g.setFont(face.deriveFont(15f));
+        g.setFont(face.deriveFont(17f));
         FontMetrics m = g.getFontMetrics();
         for (int c = 0; c < 7; c++) {
-            for (int y : new int[]{16, H - 8}) label(g, m, String.valueOf(4 + c), LEFT + c * CELL + CELL / 2.0, y, line);
+            // A small ship has no first and no last column.
+            if (hull[3].charAt(c) != 'x') continue;
+            for (int y : new int[]{18, H - 4}) label(g, m, String.valueOf(4 + c), LEFT + c * CELL + CELL / 2.0, y, line);
         }
+        int first = hull[3].indexOf('x'), last = hull[3].lastIndexOf('x') + 1;
+        double left = LEFT + first * CELL - 26, right = LEFT + last * CELL + 26;
         for (int r = 0; r < 5; r++) {
-            for (int x : new int[]{16, W - 16}) label(g, m, String.valueOf(5 + r), x, TOP + r * CELL + CELL / 2.0 + 6, line);
+            double y = TOP + r * CELL + CELL / 2.0 + 6;
+            label(g, m, String.valueOf(5 + r), left, y, line);
+            // Beside a small ship, the first row has the places off the ship where its number would go.
+            if (r > 0 || right > W - 30) label(g, m, String.valueOf(5 + r), right, y, line);
         }
         g.dispose();
         return image;
@@ -103,12 +113,15 @@ public class Blueprint {
 
     /** Two places off the ship: for tiles put aside, and later for the ones shot off it. */
     private static void spare(Graphics2D g, Color line) {
-        RoundRectangle2D tray = new RoundRectangle2D.Double(664, 17, 256, 130, 14, 14);
-        g.setPaint(new GradientPaint(0, 17, new Color(2, 3, 12, 190), 0, 147, new Color(12, 14, 40, 150)));
-        g.fill(tray);
-        g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[]{7, 5}, 0));
-        g.setColor(alpha(line, 120));
-        g.draw(tray);
+        for (int i = 1; i <= 2; i++) {
+            double x = LEFT + 7 * CELL + 4 - i * SPARE - (i - 1) * APART, y = TOP - 4;
+            RoundRectangle2D place = new RoundRectangle2D.Double(x, y, SPARE, SPARE, 14, 14);
+            g.setPaint(new GradientPaint(0, (float) y, new Color(2, 3, 12, 190), 0, (float) y + SPARE, new Color(12, 14, 40, 150)));
+            g.fill(place);
+            g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[]{8, 6}, 0));
+            g.setColor(alpha(line, 150));
+            g.draw(place);
+        }
     }
 
     private static Color alpha(Color c, int a) {
