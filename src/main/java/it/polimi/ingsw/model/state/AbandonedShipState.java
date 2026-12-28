@@ -120,7 +120,7 @@ public class AbandonedShipState extends State {
         } else if (playersStatus.get(player.getColor()).equals(PlayerStatus.PLAYING)) {
             player.addCoins(card.getCredit());
 
-            UpdateCoins coinsEvent = new UpdateCoins(player.getUsername(), card.getCredit());
+            UpdateCoins coinsEvent = new UpdateCoins(player.getUsername(), player.getCoins());
             eventCallback.trigger(coinsEvent);
 
             if (player.getSpaceShip().getHumanCrewNumber() == 0) {

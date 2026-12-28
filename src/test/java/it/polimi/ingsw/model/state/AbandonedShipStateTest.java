@@ -4,6 +4,7 @@ import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
+import it.polimi.ingsw.event.game.serverToClient.player.UpdateCoins;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.model.cards.AbandonedShip;
 import it.polimi.ingsw.model.game.board.*;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -153,6 +155,34 @@ class AbandonedShipStateTest {
 
         assertDoesNotThrow(() -> state.execute(player));
         assertEquals(((AbandonedShip) card.get(state)).getCredit(), player.getCoins());
+    }
+
+    /** Clients show the number they are sent as what the player has: it has to be all of it, not what the ship was worth. */
+    @Test
+    void execute_saysHowMuchThePlayerHasNow() throws IllegalAccessException {
+        PlayerData player = ((Board) board.get(state)).getInGamePlayers().getFirst();
+        ((Map<PlayerColor, State.PlayerStatus>) playersStatus.get(state)).put(player.getColor(), State.PlayerStatus.PLAYING);
+        player.addCoins(5);
+        List<Integer> said = new ArrayList<>();
+        eventCallback.set(state, new EventCallback() {
+            @Override
+            public void trigger(Event event) {
+                if (event instanceof UpdateCoins update) {
+                    said.add(update.coins());
+                }
+            }
+
+            @Override
+            public void trigger(Event event, UUID targetUser) {
+            }
+
+            @Override
+            public void triggerEndGame() {
+            }
+        });
+
+        state.execute(player);
+        assertEquals(List.of(5 + ((AbandonedShip) card.get(state)).getCredit()), said);
     }
 
     @Test
