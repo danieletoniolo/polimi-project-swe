@@ -94,6 +94,13 @@ public final class Sounds {
     private static void play(Sound sound, double balance) {
         if (enabled && volume > 0) {
             speaker.play(next(sound), volume, balance);
+            switch (sound) {
+                case HIT, ROCK_BROKEN -> Music.makeRoom(0.4, 0.3);
+                // These two are music themselves, and in a key of their own.
+                case HORN, REWARD -> Music.makeRoom(0, 1.4);
+                default -> {
+                }
+            }
         }
     }
 

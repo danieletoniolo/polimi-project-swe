@@ -170,3 +170,27 @@ to losing a piece of the ship, the loudest.
 
 `tools/preview/Film.java` films the animations with what the game plays under them, which is how to
 hear whether the two go together.
+
+## The music
+
+```bash
+java tools/sounds/Music.java src/main/resources/music          # all three
+java tools/sounds/Music.java src/main/resources/music flight   # only this one
+```
+
+One tune, played three ways, a minute and a half each. It is country and blues, because they are
+truckers. In flight a bent electric guitar has it over a train beat; in the menu it is slow, and a pedal
+steel has the last word; while the ship is built the same notes lie over G major instead of E minor,
+where they are cheerful, among a banjo and somebody hitting a plate with a wrench.
+
+Nothing is recorded here either. A string is a burst of noise going round a loop as long as its note
+and losing a little of itself each time; the drums are noise and falling tones. The number written next
+to each instrument is how loud it is to be for an ear, and that is what the balance is: with
+`-Dparts=true` it prints how loud each one is, four bars at a time.
+
+They go round without a seam: what still rings after the last bar rings over the first. That is why they
+are WAVs, and why they weigh twelve megabytes each. The game's player starts a WAV over at once, and
+takes half a second for an mp3 or an m4a, which in the middle of a train beat is a hole.
+
+The game turns the music down for a moment when a piece of the ship blows up, and off for the horn and
+the fanfare, which are in a key of their own.
