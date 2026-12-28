@@ -81,7 +81,7 @@ final class Effects {
             }
             Particles layer = Particles.on(screen);
             Point2D card = layer.centreOf(Nodes.of(MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getValue0());
-            power.muzzles().forEach(muzzle -> layer.trail(layer.local(muzzle.at()), card, Color.web("#FF6BF0")));
+            power.muzzles().forEach(muzzle -> layer.trail(layer.local(muzzle.at()), card));
             power.release();
             step(power, after);
             layer.advance(Math.min(after, 0.2));

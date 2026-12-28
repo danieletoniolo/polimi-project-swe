@@ -41,17 +41,18 @@ colours.
 JDK. That is why the images are committed, and why continuous integration checks that they are all
 there rather than drawing them again. On the same machine they come out byte for byte the same.
 
-## The modules, and what is loaded on them
+## The modules, what is loaded on them, and the icons
 
 ```bash
 python3 tools/art/cards/tiles.py                 # everything, about a minute
 python3 tools/art/cards/tiles.py 96 119 covered  # only these modules
 python3 tools/art/cards/tiles.py load human      # only what goes in the modules, and this token
+python3 tools/art/cards/tiles.py tokens          # only the icons, a few seconds
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
-goes in them in `components/load`, and the crates and the crew on their own in `image/misc` at
-192×192. They come out of the same drawing tools as the cards, so what is said above about them holds
+goes in them in `components/load`, and in `image/misc`, at 192×192, what is drawn by itself: the
+crates, the crew, and the signs of the route, the players' plates and the messages. They come out of the same drawing tools as the cards, so what is said above about them holds
 here too.
 
 **Each module is drawn four times**, once for every way it can be turned. They are seen from a little
@@ -65,7 +66,8 @@ cannon, has a pipe to the east that was not in the picture.
 | | |
 |---|---|
 | `scenes/tile.metal` | the nineteen shapes a module can have, and the lid of one still face down |
-| `scenes/icons.metal` | the crates and the crew on their own, next to the icons of the cards |
+| `scenes/icons.metal` | the crates, the crew and the signs, which are also the icons of the cards |
+| `scenes/meteors.metal` | the meteors, on the cards and without their sky as icons |
 | `tiles.py` | which shape and which pipes each module has |
 | `Palette.java` | keeps each picture in 96 colours, transparency included, and takes the load off a module |
 
@@ -81,6 +83,10 @@ knows no positions. The deck of a module that carries something must therefore l
 its number is, and only the pipes may vary.
 
 Where barrels and nozzles end is in `ShipPower.java`: a shape that moves in `tile.metal` moves there too.
+
+**What moves is drawn by the game, not here**: the flames of the engines, the shots, the explosions.
+`Ink.java` does it, with the colours and the shapes of `pen.metal`. A colour that changes in one
+changes in the other.
 
 ## The sound effects
 

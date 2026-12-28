@@ -19,7 +19,6 @@ import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
-import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import org.javatuples.Pair;
 
@@ -38,8 +37,6 @@ import java.util.Map;
 final class ShipSystems {
     /** What a double engine adds, and a double cannon that points ahead. */
     private static final int DOUBLE = 2;
-
-    private static final Color SHOT = Color.web("#FF6BF0");
 
     /** The tile the server named with the last hit: the one it lands on, or the cannon that can stop it. */
     private static Integer named;
@@ -121,7 +118,7 @@ final class ShipSystems {
                 Point2D from = layer.local(muzzle.at());
                 Point2D at = target == null ? layer.local(muzzle.beyond()) : layer.centreOf(target);
                 PauseTransition wait = new PauseTransition(Duration.millis(70 * shot++));
-                wait.setOnFinished(_ -> layer.trail(from, at, SHOT));
+                wait.setOnFinished(_ -> layer.trail(from, at));
                 wait.play();
             }
         });

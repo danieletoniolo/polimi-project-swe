@@ -18,6 +18,14 @@ public class Kit {
     /** Room around each piece for the shadow or the glow it throws. */
     private static final int AIR = 24;
 
+    static Color mix(int rgb, int with, double t) {
+        int r = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            r |= (int) ((rgb >> shift & 255) * (1 - t) + (with >> shift & 255) * t) << shift;
+        }
+        return new Color(r);
+    }
+
     public static void main(String[] args) throws Exception {
         File out = new File(args[0]);
         out.mkdirs();
@@ -43,11 +51,11 @@ public class Kit {
     }
 
     private static int lighter(int c) {
-        return Tokens.mix(c, 0xFFFFFF, 0.20).getRGB() & 0xFFFFFF;
+        return mix(c, 0xFFFFFF, 0.20).getRGB() & 0xFFFFFF;
     }
 
     private static int darker(int c) {
-        return Tokens.mix(c, 0x0A0418, 0.28).getRGB() & 0xFFFFFF;
+        return mix(c, 0x0A0418, 0.28).getRGB() & 0xFFFFFF;
     }
 
     /** A rectangle with its corners cut, the outline everything here shares. */
@@ -109,7 +117,7 @@ public class Kit {
         Area metal = new Area(outer);
         metal.subtract(new Area(inner));
         g.setPaint(new LinearGradientPaint(0, (float) a, 0, (float) (a + s), new float[]{0, 0.10f, 0.5f, 0.92f, 1}, new Color[]{
-                Tokens.mix(bright, 0xFFFFFF, 0.45), new Color(bright), Tokens.mix(bright, dim, 0.55), new Color(dim), Tokens.mix(dim, 0, 0.35)}));
+                mix(bright, 0xFFFFFF, 0.45), new Color(bright), mix(bright, dim, 0.55), new Color(dim), mix(dim, 0, 0.35)}));
         g.fill(metal);
         g.setStroke(new BasicStroke(1.4f));
         g.setColor(new Color(4, 5, 16, 230));
@@ -139,7 +147,7 @@ public class Kit {
     private static void rivet(Graphics2D g, double x, double y, int bright, int dim) {
         g.setColor(new Color(0, 0, 0, 150));
         g.fill(new Ellipse2D.Double(x - 5.5, y - 4.5, 11, 11));
-        g.setPaint(new RadialGradientPaint(new Point2D.Double(x - 1.5, y - 2), 7, new float[]{0, 1}, new Color[]{Tokens.mix(bright, 0xFFFFFF, 0.6), new Color(dim)}));
+        g.setPaint(new RadialGradientPaint(new Point2D.Double(x - 1.5, y - 2), 7, new float[]{0, 1}, new Color[]{mix(bright, 0xFFFFFF, 0.6), new Color(dim)}));
         g.fill(new Ellipse2D.Double(x - 4.5, y - 4.5, 9, 9));
     }
 
@@ -214,7 +222,7 @@ public class Kit {
         hollow(g, body);
         g.setPaint(new GradientPaint(0, 12, new Color(top, true), 0, h, new Color(low, true)));
         g.fill(body);
-        g.setPaint(new GradientPaint(0, 12, Tokens.mix(edge, 0xFFFFFF, 0.35), 0, h, Tokens.mix(edge, 0x05060F, 0.45)));
+        g.setPaint(new GradientPaint(0, 12, mix(edge, 0xFFFFFF, 0.35), 0, h, mix(edge, 0x05060F, 0.45)));
         g.setStroke(new BasicStroke(2.4f));
         g.draw(body);
         Shape clip = g.getClip();
@@ -242,17 +250,17 @@ public class Kit {
 
         double drop = down ? 5 : 0;
         Path2D side = cut(a + 4, a + 4 + drop, cw - 8, ch - 8 - drop, cut - 2);
-        g.setColor(Tokens.mix(low, 0x05020A, 0.45));
+        g.setColor(mix(low, 0x05020A, 0.45));
         g.fill(side);
         Path2D cap = cut(a + 4, a + 4 + drop, cw - 8, ch - 15 - (down ? 0 : 1), cut - 2);
         g.setPaint(new LinearGradientPaint(0, (float) (a + 4), 0, (float) (a + ch - 11), new float[]{0, 0.46f, 0.54f, 1},
-                new Color[]{new Color(top), new Color(mid), Tokens.mix(mid, low, 0.35), new Color(low)}));
+                new Color[]{new Color(top), new Color(mid), mix(mid, low, 0.35), new Color(low)}));
         g.fill(cap);
         Shape clip = g.getClip();
         g.clip(cap);
         g.setStroke(new BasicStroke(5));
         g.setPaint(new LinearGradientPaint(0, (float) (a + 4), 0, (float) (a + ch - 11), new float[]{0, 0.35f, 1},
-                new Color[]{new Color(edge), Tokens.mix(edge, mid, 0.75), Tokens.mix(low, 0x05020A, 0.15)}));
+                new Color[]{new Color(edge), mix(edge, mid, 0.75), mix(low, 0x05020A, 0.15)}));
         g.draw(cap);
         g.setClip(clip);
         g.dispose();

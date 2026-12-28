@@ -14,10 +14,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.LinearGradient;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -68,8 +64,8 @@ public final class ShipPower {
     private static final double BARREL_HEIGHT = 0.0375;
     private static final double HEART_HEIGHT = 0.055;
 
-    private static final Color CHARGE = Color.web("#FF6BF0");
     private static final Color FIELD = Color.web("#86FF6E");
+    private static final Color[] SPECK = {Ink.SHOT[2], Ink.SHOT[4]};
 
     /** One module that is on, or on its way out. */
     private static final class Running {
@@ -243,8 +239,8 @@ public final class ShipPower {
         GraphicsContext g = canvas.getGraphicsContext2D();
         g.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         for (Running module : running.values()) {
-            // Fire hides what is behind it; the rest is light, and adds to it.
-            g.setGlobalBlendMode(module.part instanceof EngineView ? BlendMode.SRC_OVER : BlendMode.ADD);
+            // Fire and shots hide what is behind them; a field is light, and adds to it.
+            g.setGlobalBlendMode(module.part instanceof ShieldView ? BlendMode.ADD : BlendMode.SRC_OVER);
             switch (module.part) {
                 case EngineView _ -> flames(g, module);
                 case CannonView _ -> charge(g, module);
@@ -284,51 +280,32 @@ public final class ShipPower {
     private void flames(GraphicsContext g, Running module) {
         boolean twin = module.part.getType() == ComponentTypeView.DOUBLE_ENGINE;
         double push = module.level;
+        double mouthWide = (twin ? DOUBLE_MOUTH : SINGLE_MOUTH) * cell;
         for (double at : twin ? DOUBLE_NOZZLE : SINGLE_NOZZLE) {
             double seed = module.seed + at * 9;
             Point2D mouth = onTile(module, at, MOUTH);
             double x = mouth.getX(), y = mouth.getY();
-            double beat = flicker(seed);
-            double sway = Math.sin(clock * 5.1 + seed) * 0.02 * cell;
-            double width = (twin ? DOUBLE_MOUTH : SINGLE_MOUTH) * cell * (0.70 + 0.30 * push);
-            double length = cell * (0.20 + 1.15 * push) * beat;
-            double glow = cell * (0.34 + 0.42 * push);
+            double width = mouthWide * (0.78 + 0.34 * push);
+            double length = cell * (0.16 + 1.20 * push) * (0.92 + 0.10 * flicker(seed));
 
-            g.setGlobalAlpha(Math.min(1, push * 5));
-            g.setFill(new RadialGradient(0, 0, x, y + length * 0.25, glow, false, CycleMethod.NO_CYCLE,
-                    new Stop(0, Color.rgb(255, 150, 50, 0.46 * beat)), new Stop(1, Color.TRANSPARENT)));
-            g.fillOval(x - glow, y + length * 0.25 - glow, glow * 2, glow * 2);
+            // It swells and shrinks, but it is never half there: ink does not fade.
+            double lit = Math.min(1, push * 8);
+            Ink.ball(g, x, y, mouthWide * lit, mouthWide * LEAN * lit, Ink.FIRE, 0);
+            Ink.flame(g, x, y, 0, width * lit, length * lit, clock, seed, Ink.FIRE, line());
 
-            // The mouth, lit from inside, is where the fire starts.
-            double mouthWide = (twin ? DOUBLE_MOUTH : SINGLE_MOUTH) * cell, mouthTall = mouthWide * LEAN;
-            g.setFill(new RadialGradient(0, 0, 0.5, 0.5, 0.5, true, CycleMethod.NO_CYCLE,
-                    new Stop(0, Color.rgb(255, 250, 215)), new Stop(0.55, Color.rgb(255, 190, 70)), new Stop(1, Color.rgb(235, 90, 25, 0.9))));
-            g.fillOval(x - mouthWide / 2, y - mouthTall / 2, mouthWide, mouthTall);
-
-            tongue(g, x, y, width, length, sway, Color.rgb(255, 176, 40, 0.85), Color.rgb(255, 60, 20, 0));
-            tongue(g, x, y, width * 0.66, length * 0.70, sway * 0.7, Color.rgb(255, 238, 150, 0.95), Color.rgb(255, 150, 30, 0));
-            tongue(g, x, y, width * 0.36, length * 0.46, sway * 0.4, Color.rgb(255, 255, 255, 1), Color.rgb(170, 220, 255, 0));
-
-            // Flat out, the jet breaks into the bright knots of a real one.
+            // Flat out, it throws sparks.
             double hard = Math.max(0, (push - 0.65) / 0.35);
-            for (int knot = 1; knot <= 4 && hard > 0; knot++) {
-                double size = width * (0.46 - knot * 0.07);
-                g.setGlobalAlpha(hard * (1 - knot * 0.18) * beat);
-                g.setFill(Color.rgb(210, 240, 255));
-                g.fillOval(x - size / 2 + sway * knot / 4, y + length * 0.15 * knot - size * 0.35, size, size * 0.7);
+            for (int i = 0; i < 5 && hard > 0; i++) {
+                double gone = (clock * 1.7 + i / 5.0 + seed) % 1;
+                double aside = Math.sin(i * 2.4 + seed) * width * (0.35 + 0.55 * gone);
+                Ink.spark(g, x + aside, y + length * (0.45 + 0.85 * gone), 90, cell * 0.05 * hard * (1 - gone), Ink.SPARK, line() * 0.7);
             }
         }
-        g.setGlobalAlpha(1);
     }
 
-    private static void tongue(GraphicsContext g, double x, double y, double width, double length, double sway, Color hot, Color cold) {
-        g.setFill(new LinearGradient(0, y, 0, y + length, false, CycleMethod.NO_CYCLE, new Stop(0, hot), new Stop(0.35, hot.deriveColor(0, 1, 1, 0.8)), new Stop(1, cold)));
-        g.beginPath();
-        g.moveTo(x - width / 2, y);
-        g.bezierCurveTo(x - width * 0.72, y + length * 0.38, x - width * 0.18 + sway, y + length * 0.72, x + sway, y + length);
-        g.bezierCurveTo(x + width * 0.18 + sway, y + length * 0.72, x + width * 0.72, y + length * 0.38, x + width / 2, y);
-        g.closePath();
-        g.fill();
+    /** How thick the ink is, on a ship of this size. */
+    private double line() {
+        return Math.max(0.8, cell * 0.014);
     }
 
     // Cannons -----------------------------------------------------------------------------------
@@ -343,32 +320,26 @@ public final class ShipPower {
             // A pulse climbs the coil and feeds the ball at the end of it.
             for (int i = 0; i < 3; i++) {
                 double climb = (clock * 1.5 + i / 3.0) % 1;
-                spot(g, barrel(module, at, TIP + 0.34 * (1 - climb)), cell * 0.075, CHARGE, power * climb);
+                Point2D on = barrel(module, at, TIP + 0.34 * (1 - climb));
+                double size = cell * 0.10 * Math.min(1, power * 2) * climb;
+                Ink.ball(g, on.getX(), on.getY(), size, size, Ink.SHOT, line() * 0.7);
             }
             // Specks drawn in from around, faster as it nears.
             for (int i = 0; i < 6; i++) {
                 double near = (clock * 1.1 + i / 6.0) % 1;
                 double angle = i * 2.4 + seed, away = (1 - near * near) * cell * 0.36;
-                spot(g, tip.add(Math.cos(angle) * away, Math.sin(angle) * away), cell * 0.022, Color.WHITE, power * near);
+                Ink.spark(g, tip.getX() + Math.cos(angle) * away, tip.getY() + Math.sin(angle) * away, Math.toDegrees(angle),
+                        cell * 0.045 * Math.min(1, power * 2) * near, SPECK, line() * 0.6);
             }
-            spot(g, tip, cell * (0.13 + 0.17 * power) * beat, CHARGE, Math.min(1, 0.35 + power));
-            spot(g, tip, cell * (0.06 + 0.08 * power) * beat, Color.WHITE, Math.min(1, 0.4 + power));
+            double ball = cell * (0.13 + 0.17 * power) * Math.min(1, power * 8) * beat;
+            Ink.ball(g, tip.getX(), tip.getY(), ball, ball, Ink.SHOT, line());
 
             // The moment it fires.
             double flash = module.left > 0 ? Math.max(0, 1 - (RELEASE - module.left) / 0.45) : 0;
             if (flash > 0) {
-                spot(g, tip, cell * 0.62 * Math.sqrt(1 - flash + 0.2), CHARGE, flash);
-                spot(g, tip, cell * 0.34 * Math.sqrt(1 - flash + 0.2), Color.WHITE, flash);
+                Ink.star(g, tip.getX(), tip.getY(), cell * 0.38 * Math.sqrt(flash), 45 + seed * 20, Ink.FLASH, line());
             }
         }
-        g.setGlobalAlpha(1);
-    }
-
-    private static void spot(GraphicsContext g, Point2D at, double radius, Color colour, double alpha) {
-        g.setGlobalAlpha(Math.clamp(alpha, 0, 1));
-        g.setFill(new RadialGradient(0, 0, at.getX(), at.getY(), radius, false, CycleMethod.NO_CYCLE,
-                new Stop(0, colour), new Stop(0.4, colour.deriveColor(0, 1, 1, 0.55)), new Stop(1, Color.TRANSPARENT)));
-        g.fillOval(at.getX() - radius, at.getY() - radius, radius * 2, radius * 2);
     }
 
     // Shields -----------------------------------------------------------------------------------
@@ -381,7 +352,7 @@ public final class ShipPower {
         double power = module.level;
         double beat = flicker(module.seed);
         Point2D core = onTile(module, 0.5, 0.5).subtract(0, HEART_HEIGHT * cell);
-        spot(g, core, cell * (0.42 + 0.30 * power) * beat, FIELD, 0.25 + 0.5 * power);
+        glow(g, core, cell * (0.34 + 0.24 * power) * beat, 0.10 + 0.16 * power);
 
         double full = Math.max(0, (power - 0.3) / 0.7);
         double from = -135 + 90 * Math.floorMod(module.part.getClockWise(), 4) - 12;
@@ -419,6 +390,15 @@ public final class ShipPower {
             }
         }
         g.setGlobalAlpha(1);
+    }
+
+    /** The heart of a shield, lit: rings of light one inside the other, each as strong as the last. */
+    private static void glow(GraphicsContext g, Point2D at, double radius, double alpha) {
+        g.setGlobalAlpha(alpha);
+        g.setFill(FIELD);
+        for (double share : new double[]{1, 0.72, 0.42}) {
+            g.fillOval(at.getX() - radius * share, at.getY() - radius * share, radius * share * 2, radius * share * 2);
+        }
     }
 
     /** A stretch of the wall, from one distance to another. The stretches meet without overlapping. */

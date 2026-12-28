@@ -27,9 +27,12 @@ inline Flat surface(float3 p,float3 n,constant Params& P,device const float4* it
 #define VIEW 3.0f
 inline void camera(float2 uv,constant Params& P,thread float3& ro,thread float3& rd){ ro=float3(uv*VIEW,12); rd=float3(0,0,-1); }
 #include_worlds
-inline float4 under(float2 uv,constant Params& P,device const float4* it){ float2 sun=float2(-1.0f,1.6f); float3 c=wash(uv,float(P.seed)+2,hex(0x1A0B24),hex(0x47192E),hex(0x8A3424),hex(0xD96A22),hex(0xFFC45A),sun,0.00f); c=max(c,dots(uv,float(P.seed),0.7f)*step(lum(c),0.035f));
+inline float4 sky(float2 uv,constant Params& P){ if(P.alpha>0) return 0; float2 sun=float2(-1.0f,1.6f); float3 c=wash(uv,float(P.seed)+2,hex(0x1A0B24),hex(0x47192E),hex(0x8A3424),hex(0xD96A22),hex(0xFFC45A),sun,0.00f); c=max(c,dots(uv,float(P.seed),0.7f)*step(lum(c),0.035f));
   float4 w=world(uv,float2(0.95f,-2.75f),1.85f,1,float(P.seed),normalize(float3(-0.55f,0.66f,0.10f)),P); c=mix(c,w.rgb*float3(0.86f,0.66f,0.60f),w.a);
-  for(uint i=0;i<P.count;i++){ float2 h=it[i].xy/VIEW,d=way(it[i].w); float R=it[i].z/VIEW; float4 f=flame(uv,h+d*R*0.12f,h-d*R*4.3f,R*1.20f,float(i)*2.3f+float(P.seed),0); c=mix(c,f.rgb,f.a);
-    for(int k=0;k<14;k++){ float3 g=h33(int3(k,int(i),int(P.seed)+3)); float2 e=h-d*R*(1.4f+4.2f*g.x)+float2(-d.y,d.x)*R*(g.y-0.5f)*(1.0f+2.4f*g.x); float r=R*(0.03f+0.07f*g.z*g.z); float2 z=uv-e; float al=dot(z,d),ac=dot(z,float2(-d.y,d.x)); float m=length(float2(al*0.45f,ac)); if(m<r+0.0035f) c=INK; if(m<r) c=hex(0xFF7A14); if(m<r*0.55f) c=hex(0xFFE27A); } } return float4(c,1); }
+  return float4(c,1); }
+// on its own, with no sky behind, a rock has a shorter tail: it is the rock that has to be seen
+inline float4 under(float2 uv,constant Params& P,device const float4* it){ float4 o=sky(uv,P); float3 c=o.rgb; float solid=o.a,tail=P.alpha>0?1.9f:4.3f;
+  for(uint i=0;i<P.count;i++){ float2 h=it[i].xy/VIEW,d=way(it[i].w); float R=it[i].z/VIEW; float4 f=flame(uv,h+d*R*0.12f,h-d*R*tail,R*1.20f,float(i)*2.3f+float(P.seed),0); c=mix(c,f.rgb,f.a); solid=max(solid,f.a);
+    for(int k=0;k<14;k++){ float3 g=h33(int3(k,int(i),int(P.seed)+3)); float2 e=h-d*R*(1.4f+(P.alpha>0?0.9f:4.2f)*g.x)+float2(-d.y,d.x)*R*(g.y-0.5f)*(1.0f+2.4f*g.x); float r=R*(0.03f+0.07f*g.z*g.z); float2 z=uv-e; float al=dot(z,d),ac=dot(z,float2(-d.y,d.x)); float m=length(float2(al*0.45f,ac)); if(m<r+0.0035f){ c=INK; solid=1; } if(m<r) c=hex(0xFF7A14); if(m<r*0.55f) c=hex(0xFFE27A); } } return float4(c,solid); }
 // the air burning in front of the rock wraps round its edge
 inline float4 front(float2 uv,float4 c,float dep,constant Params& P,device const float4* it){ for(uint i=0;i<P.count;i++){ float2 d=way(it[i].w),q=uv-it[i].xy/VIEW; float R=it[i].z/VIEW; float a=dot(q,d)/R,b=dot(q,float2(-d.y,d.x))/R; float r=length(float2(a,b)); float ang=atan2(b,a); float n=0.10f*gn(float3(ang*3.2f,float(i),1))+0.07f*gn(float3(ang*8.0f,float(i),4)); float in=1.12f+n*0.5f,wd=(0.24f+n)*pow(max(cos(ang*0.62f),0.0f),1.5f); if(abs(ang)<2.3f&&r>in&&r<in+wd){ float h=(r-in)/wd; c.rgb=h<0.30f?hex(0xFFF0A0):h<0.60f?hex(0xFFB020):h<0.88f?hex(0xF0500E):hex(0x6A1408); c.a=1; } } return c; }

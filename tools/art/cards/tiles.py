@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the modules of the ships, and what is loaded on them.
+"""Draws the modules of the ships, what is loaded on them, and the signs the game explains itself with.
 
     python3 tools/art/cards/tiles.py                 everything
     python3 tools/art/cards/tiles.py 96 119 covered  only these modules
     python3 tools/art/cards/tiles.py load human      only what goes in the modules, and this token
+    python3 tools/art/cards/tiles.py tokens          only what is drawn by itself, all of it
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -41,9 +42,18 @@ HOLDS = {"storage2": (2, 2), "storage3": (3, 3), "dangerous1": (4, 1), "dangerou
 GOODS = {"red": 1, "yellow": 2, "green": 3, "blue": 4}
 CREW = {"human-0": (1, 0, 0), "human-1": (0, 1, 0), "purpleAlien": (0, 0, 1), "brownAlien": (0, 0, 2)}
 
-# The variant of icons.metal each token is.
+# What is drawn by itself: the variant of icons.metal it is.
 TOKEN_SHAPES = {"redCargo": 0, "yellowCargo": 1, "greenCargo": 2, "blueCargo": 3, "human": 18,
-                "purpleAlien": 16, "brownAlien": 17}
+                "purpleAlien": 16, "brownAlien": 17, "coin": 4, "firepower": 5, "thrust": 10,
+                "fireLight": 8, "fireHeavy": 9, "shield": 19, "smooth": 20, "flag": 21, "star": 22,
+                "wreck": 23, "never": 24, "warning": 25, "info": 26}
+
+# These reach the edge of the picture, where a card has room around them.
+BURNING = {"thrust", "fireLight", "fireHeavy", "wreck"}
+
+# The meteors are the ones on the cards: a seed, and where the rock is, how large and which way it goes.
+METEORS = {"meteorLarge": (9, "-0.12,-0.75,1.4,0"), "meteorSmall": (12, "-0.06,-0.62,1.05,0")}
+TOKENS_DRAWN = [*TOKEN_SHAPES, *METEORS]
 
 
 def variant(module):
@@ -64,7 +74,9 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", *TOKEN_SHAPES]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens"]
+    if "tokens" in wanted:
+        wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
@@ -111,9 +123,14 @@ def main():
             draw(tool, "tile", f"@{work}/{shape}.txt", MODULE, MODULE, variant=shape, alpha=1, line=2, glow=0, hatch=0.55)
 
         def draw_token(name):
-            draw(tool, "icons", work / f"token-{name}.png", TOKEN, TOKEN, variant=TOKEN_SHAPES[name], alpha=1, line=2.6, glow=0, hatch=0.55)
+            if name in METEORS:
+                seed, rock = METEORS[name]
+                scene, which = "meteors", {"seed": seed, "items": rock}
+            else:
+                scene, which = "icons", {"variant": TOKEN_SHAPES[name], "u0": 0.13 if name in BURNING else 0}
+            draw(tool, scene, work / f"token-{name}.png", TOKEN, TOKEN, **which, alpha=1, line=2.6, glow=0, hatch=0.55)
 
-        tokens = [name for name in wanted if name in TOKEN_SHAPES]
+        tokens = [name for name in wanted if name in TOKENS_DRAWN]
         kept += [(work / f"token-{name}.png", TOKENS / f"{name}.png") for name in tokens]
         # The graphics card does the drawing, but preparing it is the processor's work.
         with ThreadPoolExecutor(3) as pool:

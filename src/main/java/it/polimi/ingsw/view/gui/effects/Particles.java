@@ -9,9 +9,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -31,17 +28,26 @@ import java.util.Random;
 public final class Particles extends Canvas {
     private static final double GRAVITY = 520;
 
+    /** How long a shot takes to get there, and how long the light of it stays. */
+    private static final double FLIGHT = 0.32;
+    private static final double LANDING = 0.18;
+
     private final List<Particle> alive = new ArrayList<>();
     private final Random random = new Random();
     private final StackPane root;
     private final AnimationTimer timer;
     private boolean running;
 
+    private enum Kind { BLAST, SHARD, SPARK, SHOT, GLINT }
+
     private static final class Particle {
+        Kind kind;
         double x, y, vx, vy, spin, angle, size, life, age, drag;
-        double fromX, fromY;
-        boolean square, falls, streak, flash;
-        Color color;
+        /** How large what it came off is drawn, and so how thick the ink is. */
+        double scale = 1;
+        double seed;
+        boolean falls;
+        Color[] colours;
     }
 
     private Particles(StackPane root) {
@@ -118,59 +124,49 @@ public final class Particles extends Canvas {
      * @param scale how big the thing that broke is drawn, so a tile on a small ship breaks small
      */
     public void debris(Point2D at, double scale) {
-        // The blow itself: a flash that swells and is gone before the pieces have flown.
-        Particle flash = spawn(at, 0, 0.28);
-        flash.flash = true;
-        flash.size = 70 * scale;
-        flash.color = Color.web("#FFE2A8");
-        for (int i = 0; i < 18; i++) {
-            Particle p = spawn(at, 90 + random.nextDouble() * 170, 0.7 + random.nextDouble() * 0.5);
+        // The blow itself, behind the pieces it throws.
+        Particle blast = spawn(Kind.BLAST, at, 0, 0.55);
+        blast.size = 74 * scale;
+        blast.scale = scale;
+        for (int i = 0; i < 10; i++) {
+            Particle p = spawn(Kind.SHARD, at, 90 + random.nextDouble() * 170, 0.7 + random.nextDouble() * 0.5);
             p.vy -= 120;
-            p.square = true;
             p.falls = true;
             p.size = (6 + random.nextDouble() * 9) * scale;
+            p.scale = scale;
             p.spin = (random.nextDouble() - 0.5) * 14;
-            p.color = Color.hsb(25 + random.nextDouble() * 20, 0.25, 0.55 + random.nextDouble() * 0.35);
+            p.colours = random.nextInt(3) == 0 ? Ink.RUST : Ink.HULL;
         }
-        for (int i = 0; i < 22; i++) {
-            Particle p = spawn(at, 200 + random.nextDouble() * 260, 0.25 + random.nextDouble() * 0.3);
+        for (int i = 0; i < 12; i++) {
+            Particle p = spawn(Kind.SPARK, at, 200 + random.nextDouble() * 260, 0.25 + random.nextDouble() * 0.3);
             p.drag = 3;
             p.size = (2.5 + random.nextDouble() * 2.5) * scale;
-            p.color = Color.hsb(30 + random.nextDouble() * 25, 0.8, 1);
+            p.scale = scale;
+            p.colours = Ink.SPARK;
         }
         start();
     }
 
-    /**
-     * A shot leaving a gun: a bright head that crosses from one point to the other with a tail
-     * that fades behind it.
-     */
-    public void trail(Point2D from, Point2D to, Color color) {
-        Particle p = new Particle();
-        p.fromX = from.getX();
-        p.fromY = from.getY();
-        p.x = from.getX();
-        p.y = from.getY();
-        double flight = 0.32;
-        p.vx = (to.getX() - from.getX()) / flight;
-        p.vy = (to.getY() - from.getY()) / flight;
-        p.life = flight + 0.18;
-        p.streak = true;
-        p.size = 6;
-        p.color = color;
-        alive.add(p);
+    /** A shot leaving a gun: a drop of fire that crosses from one point to the other, and bursts there. */
+    public void trail(Point2D from, Point2D to) {
+        Particle p = spawn(Kind.SHOT, from, 0, FLIGHT + LANDING);
+        p.vx = (to.getX() - from.getX()) / FLIGHT;
+        p.vy = (to.getY() - from.getY()) / FLIGHT;
+        p.size = 17;
+        p.colours = Ink.SHOT;
         start();
     }
 
     /** A few sparks thrown off the edge of something that has just appeared. */
     public void sparkle(Bounds around, Color color) {
+        Color[] glint = {color, Color.WHITE};
         for (int i = 0; i < 26; i++) {
             double edge = random.nextDouble() * 2 * (around.getWidth() + around.getHeight());
             Point2D at = pointOnEdge(around, edge);
-            Particle p = spawn(at, 30 + random.nextDouble() * 70, 0.5 + random.nextDouble() * 0.5);
+            Particle p = spawn(Kind.GLINT, at, 30 + random.nextDouble() * 70, 0.5 + random.nextDouble() * 0.5);
             p.drag = 1.5;
-            p.size = 1.5 + random.nextDouble() * 2.5;
-            p.color = color.deriveColor(0, 1, 0.9 + random.nextDouble() * 0.2, 1);
+            p.size = 3 + random.nextDouble() * 4;
+            p.colours = glint;
         }
         start();
     }
@@ -183,9 +179,11 @@ public final class Particles extends Canvas {
         return new Point2D(b.getMinX(), b.getMaxY() - (d - 2 * w - h));
     }
 
-    private Particle spawn(Point2D at, double speed, double life) {
+    private Particle spawn(Kind kind, Point2D at, double speed, double life) {
         double angle = random.nextDouble() * 2 * Math.PI;
         Particle p = new Particle();
+        p.kind = kind;
+        p.seed = random.nextDouble() * 10;
         p.x = at.getX();
         p.y = at.getY();
         p.vx = Math.cos(angle) * speed;
@@ -218,7 +216,7 @@ public final class Particles extends Canvas {
             double slow = Math.exp(-p.drag * seconds);
             p.vx *= slow;
             p.vy = p.vy * slow + (p.falls ? GRAVITY * seconds : 0);
-            if (!p.streak || p.age < p.life - 0.18) {
+            if (p.kind != Kind.SHOT || p.age < FLIGHT) {
                 p.x += p.vx * seconds;
                 p.y += p.vy * seconds;
             }
@@ -231,51 +229,30 @@ public final class Particles extends Canvas {
         GraphicsContext g = getGraphicsContext2D();
         g.clearRect(0, 0, getWidth(), getHeight());
         for (Particle p : alive) {
-            double fade = 1 - p.age / p.life;
-            if (p.streak) {
-                drawStreak(g, p, fade);
-            } else if (p.flash) {
-                // Grows fast and fades as it grows.
-                double grown = p.size * (0.3 + 0.7 * Math.sqrt(p.age / p.life));
-                g.setGlobalAlpha(0.85 * fade);
-                g.setFill(new RadialGradient(0, 0, p.x, p.y, grown / 2, false, CycleMethod.NO_CYCLE,
-                        new Stop(0, p.color), new Stop(0.45, p.color.deriveColor(0, 1, 1, 0.5)), new Stop(1, Color.TRANSPARENT)));
-                g.fillOval(p.x - grown / 2, p.y - grown / 2, grown, grown);
-            } else if (p.square) {
-                g.save();
-                g.translate(p.x, p.y);
-                g.rotate(Math.toDegrees(p.angle));
-                g.setGlobalAlpha(Math.min(1, fade * 1.6));
-                g.setFill(p.color);
-                g.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
-                g.restore();
-            } else {
-                g.setGlobalAlpha(fade);
-                g.setFill(p.color);
-                g.fillOval(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            // Ink does not fade: what is on its way out gets smaller.
+            double left = 1 - p.age / p.life, size = p.size * Math.min(1, left * 2.5);
+            double line = Math.clamp(1.6 * p.scale, 0.7, 2.4) * Math.min(1, left * 2.5);
+            double heading = Math.toDegrees(Math.atan2(p.vy, p.vx));
+            switch (p.kind) {
+                case BLAST -> Ink.burst(g, p.x, p.y, p.size, p.age / p.life, p.seed, line);
+                case SHARD -> Ink.shard(g, p.x, p.y, Math.toDegrees(p.angle), size, p.seed, p.colours, line);
+                case SPARK -> Ink.spark(g, p.x, p.y, heading, size, p.colours, line * 0.7);
+                case GLINT -> Ink.star(g, p.x, p.y, size, 0, p.colours, 0);
+                case SHOT -> shot(g, p, heading, line);
             }
         }
-        g.setGlobalAlpha(1);
     }
 
-    /** The tail runs back from the head towards the gun, at most a third of the way. */
-    private static void drawStreak(GraphicsContext g, Particle p, double fade) {
-        double tailX = p.x - (p.x - p.fromX) / 3;
-        double tailY = p.y - (p.y - p.fromY) / 3;
-        int steps = 10;
-        g.setStroke(p.color);
-        // A wide faint stroke under a narrow bright one: the shot glows instead of being a line.
-        for (double[] pass : new double[][]{{3.2, 0.3}, {1, 1}}) {
-            for (int i = 0; i < steps; i++) {
-                double t0 = (double) i / steps, t1 = (double) (i + 1) / steps;
-                g.setGlobalAlpha(fade * t1 * pass[1]);
-                g.setLineWidth(p.size * pass[0] * (0.3 + 0.7 * t1));
-                g.strokeLine(tailX + (p.x - tailX) * t0, tailY + (p.y - tailY) * t0,
-                        tailX + (p.x - tailX) * t1, tailY + (p.y - tailY) * t1);
-            }
+    private static void shot(GraphicsContext g, Particle p, double heading, double line) {
+        if (p.age < FLIGHT) {
+            // The tail grows out of the gun, and is never longer than the way it has come.
+            double come = Math.hypot(p.vx, p.vy) * p.age;
+            Ink.ball(g, p.x, p.y, p.size, p.size, Ink.SHOT, line);
+            Ink.flame(g, p.x, p.y, heading + 90, p.size, Math.min(come, p.size * 5), p.age, p.seed, Ink.SHOT, line);
+            Ink.ball(g, p.x, p.y, p.size * 0.8, p.size * 0.8, new Color[]{Ink.SHOT[2], Ink.SHOT[3], Ink.SHOT[4]}, 0);
+        } else {
+            double landed = (p.age - FLIGHT) / LANDING;
+            Ink.star(g, p.x, p.y, p.size * 2.4 * Math.sqrt(1 - landed), 20 + p.seed * 36, Ink.FLASH, line);
         }
-        g.setGlobalAlpha(fade);
-        g.setFill(Color.WHITE);
-        g.fillOval(p.x - p.size * 0.8, p.y - p.size * 0.8, p.size * 1.6, p.size * 1.6);
     }
 }
