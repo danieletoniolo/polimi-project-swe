@@ -658,6 +658,8 @@ public class EventHandlerClient {
                     ((MeteorSwarmView) card).nextHit();
                 } else if (card.getCardViewType() == CardViewType.PIRATES) {
                     ((PiratesView) card).nextHit();
+                } else if (card.getCardViewType() == CardViewType.COMBATZONE) {
+                    ((CombatZoneView) card).nextHit();
                 }
             }
 

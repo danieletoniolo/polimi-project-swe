@@ -10,22 +10,22 @@ import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
-import it.polimi.ingsw.view.miniModel.cards.MeteorSwarmView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
 import it.polimi.ingsw.view.miniModel.components.CannonView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiFunction;
 import javafx.animation.Animation;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.util.Duration;
 import org.javatuples.Pair;
-
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Which of the player's modules are running, how much they add up to, and the moment they are used.
@@ -100,12 +100,18 @@ final class ShipSystems {
                 Animations.surge(ship);
                 Starfield.rush();
             }
-            case SELECT_CANNONS -> shoot(muzzles, Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0());
+            case SELECT_CANNONS -> {
+                Node enemy = Nodes.of(mm.getShuffledDeckView().getDeck().peek()).getValue0();
+                shoot(muzzles, (layer, _) -> layer.centreOf(enemy));
+            }
             case SELECT_SHIELD -> {
                 if (!muzzles.isEmpty()) {
-                    shoot(muzzles, null);
+                    Optional<Point2D> meteor = FlightHits.where();
+                    shoot(muzzles, (layer, muzzle) -> layer.local(meteor.orElse(muzzle.beyond())));
+                    whenShotsLand(FlightHits::shotDown);
                 } else if (!screen.batteries.ids().isEmpty()) {
                     Sounds.play(Sound.SHIELD);
+                    FlightHits.stopped();
                 }
             }
             default -> {
@@ -118,7 +124,7 @@ final class ShipSystems {
      *
      * @param target what is being shot at, or nothing to shoot straight ahead
      */
-    private void shoot(List<ShipPower.Muzzle> muzzles, Node target) {
+    private void shoot(List<ShipPower.Muzzle> muzzles, BiFunction<Particles, ShipPower.Muzzle, Point2D> target) {
         if (muzzles.isEmpty()) {
             return;
         }
@@ -128,7 +134,7 @@ final class ShipSystems {
         Particles.over(ship().getValue0()).ifPresent(layer -> {
             for (ShipPower.Muzzle muzzle : muzzles) {
                 Point2D from = layer.local(muzzle.at());
-                Point2D at = target == null ? layer.local(muzzle.beyond()) : layer.centreOf(target);
+                Point2D at = target.apply(layer, muzzle);
                 PauseTransition wait = new PauseTransition(Duration.seconds(muzzle.after()));
                 wait.setOnFinished(_ -> layer.trail(from, at));
                 wait.play();
@@ -158,7 +164,7 @@ final class ShipSystems {
         Map<ComponentView, Double> on = new IdentityHashMap<>();
         double level = screen.batteries.ids().isEmpty() ? ShipPower.PILOT : ShipPower.READY;
         CardView card = mm.getShuffledDeckView().getDeck().peek();
-        boolean large = card instanceof MeteorSwarmView swarm && swarm.getComing().filter(hit -> hit.getType() == HitTypeView.LARGEMETEOR).isPresent();
+        boolean large = card.getComing().filter(hit -> hit.getType() == HitTypeView.LARGEMETEOR).isPresent();
         for (ComponentView part : parts()) {
             boolean stops = large ? part instanceof CannonView && named != null && part.getID() == named
                     : part.getType() == ComponentTypeView.SHIELD;

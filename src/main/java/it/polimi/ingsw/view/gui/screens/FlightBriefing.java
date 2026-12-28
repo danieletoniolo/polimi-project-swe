@@ -93,9 +93,8 @@ final class FlightBriefing {
         if (hits.isEmpty()) {
             return arrival();
         }
-        // Only a swarm is followed from its first rock to its last: elsewhere it is not known which one this is.
-        HitTypeView now = card instanceof MeteorSwarmView swarm ? swarm.getComing().map(HitView::getType).orElse(null) : null;
-        int which = card instanceof MeteorSwarmView swarm && now != null ? swarm.getCurrentHit() + 1 : 0;
+        HitTypeView now = card.getComing().map(HitView::getType).orElse(null);
+        int which = card.getComing().map(hits::indexOf).orElse(-1) + 1;
         return Briefing.hits(hits.stream().map(HitView::getType).toList(), now, which);
     }
 

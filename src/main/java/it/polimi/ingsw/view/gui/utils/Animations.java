@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.utils;
 
+import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -47,6 +48,9 @@ public final class Animations {
 
     /** How long the ship rocks when it is struck. */
     public static final Duration SHAKE = Duration.millis(60);
+
+    /** How long the eye takes to move away from something, or back. */
+    private static final Duration LOOK = Duration.millis(420);
 
     /** The whole of a leap ahead, from the push to being back in the middle of the screen. */
     public static final Duration SURGE = Duration.millis(1700);
@@ -164,6 +168,21 @@ public final class Animations {
                 new KeyFrame(SURGE.multiply(0.15), new KeyValue(node.translateYProperty(), rest + 7, Interpolator.EASE_BOTH)),
                 new KeyFrame(SURGE.multiply(0.45), new KeyValue(node.translateYProperty(), rest - 34, Interpolator.EASE_OUT)),
                 new KeyFrame(SURGE, new KeyValue(node.translateYProperty(), rest, Interpolator.EASE_BOTH))).play();
+    }
+
+    /**
+     * Moves the eye away from a node, or back to it.
+     *
+     * @param node  what is looked at
+     * @param share how large it is to look, one being as large as it was laid out
+     * @return the move, already going: two of them at once would pull the node both ways
+     */
+    public static Animation look(Node node, double share) {
+        Timeline move = new Timeline(new KeyFrame(LOOK,
+                new KeyValue(node.scaleXProperty(), share, Interpolator.EASE_BOTH),
+                new KeyValue(node.scaleYProperty(), share, Interpolator.EASE_BOTH)));
+        move.play();
+        return move;
     }
 
     /**

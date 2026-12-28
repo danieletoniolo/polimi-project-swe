@@ -4,6 +4,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Represents a pirate card view that extends the base CardView.
@@ -134,5 +135,10 @@ public class PiratesView extends CardView {
     @Override
     public CardViewType getCardViewType() {
         return CardViewType.PIRATES;
+    }
+
+    @Override
+    public Optional<HitView> getComing() {
+        return currentHit >= 0 && currentHit < hits.size() ? Optional.of(hits.get(currentHit)) : Optional.empty();
     }
 }

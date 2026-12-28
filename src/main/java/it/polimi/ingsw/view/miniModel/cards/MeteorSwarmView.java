@@ -70,15 +70,9 @@ public class MeteorSwarmView extends CardView {
     /**
      * @return the meteor the dice are about to be rolled for, or were just rolled for, if there is one left
      */
+    @Override
     public Optional<HitView> getComing() {
         return currentHit < hits.size() ? Optional.of(hits.get(currentHit)) : Optional.empty();
-    }
-
-    /**
-     * @return how many meteors have already gone by
-     */
-    public int getCurrentHit() {
-        return currentHit;
     }
 
     /**

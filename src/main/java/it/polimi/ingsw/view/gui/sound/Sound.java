@@ -27,6 +27,9 @@ public enum Sound {
     /** Something struck the ship. */
     HIT("hit.wav"),
 
+    /** A small meteor on the smooth side of a part, going back where it came from. */
+    BOUNCE("bounce.wav"),
+
     /** A cannon fired. */
     CANNON("cannon.wav"),
 

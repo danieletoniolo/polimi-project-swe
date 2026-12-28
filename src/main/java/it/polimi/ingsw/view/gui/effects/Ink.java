@@ -22,10 +22,13 @@ final class Ink {
     /** From the rim to the heart. */
     static final Color[] FIRE = colours("#8E140A", "#E23A0C", "#FF8412", "#FFC62E", "#FFF6B8");
     static final Color[] SHOT = colours("#5A0F86", "#B321B8", "#FF4FB2", "#FFA9D8", "#FFF4FF");
+    static final Color[] SHELL = colours("#7A0F4A", "#E01F4E", "#FF7A1E", "#FFD04A", "#FFFBE0");
     static final Color[] FLASH = colours("#FF9A1E", "#FFE262", "#FFFDF0");
     static final Color[] SPARK = colours("#FF7A14", "#FFE27A");
     static final Color[] HULL = colours("#7484AA", "#D2DCF2");
     static final Color[] RUST = colours("#9A5A36", "#E8A060");
+    static final Color[] ROCK = colours("#7A4A38", "#F0BE8C");
+    static final Color[] TARGET = colours("#E23A0C", "#FFC62E");
 
     private static final Color[] BLAST = colours("#A8220A", "#F2580E", "#FFA41E", "#FFE062", "#FFFBE0");
     private static final Color[] SMOKE = colours("#36202E", "#5A3444", "#8A5A5E");

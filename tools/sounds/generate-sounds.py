@@ -157,6 +157,11 @@ EFFECTS = {
     "shield": lambda: level(mix(tone(180, 300, 700, "sine", 0.45, attack=0.08, release=0.7),
                                 tone(720, 1210, 700, "sine", 0.16, attack=0.2, release=0.7),
                                 noise(160, 0.12, attack=0.02, release=0.9, colour=0.4)), 0.24),
+
+    # A small meteor thrown back by the plating: a knock, and the plate ringing after it.
+    "bounce": lambda: level(mix(noise(40, 0.45, colour=0.6),
+                                tone(410, 380, 260, "sine", 0.40, release=0.85),
+                                tone(1130, 1090, 340, "sine", 0.18, release=0.9)), 0.24),
 }
 
 

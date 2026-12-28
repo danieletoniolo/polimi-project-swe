@@ -405,5 +405,16 @@ public class SpaceShipView implements Structure, MiniModelObservable {
         copy.getDiscardReservedPile().setIsDiscarded();
         return copy;
     }
-}
 
+    /** Whether that very part is still on the ship. */
+    public boolean has(ComponentView component) {
+        for (ComponentView[] row : spaceShip) {
+            for (ComponentView here : row) {
+                if (here == component && here != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}

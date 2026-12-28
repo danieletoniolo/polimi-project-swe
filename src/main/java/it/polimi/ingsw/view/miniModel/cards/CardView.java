@@ -4,10 +4,12 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.Structure;
+import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 import it.polimi.ingsw.view.tui.frame.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Abstract class representing a view of a card in the game.
@@ -275,5 +277,9 @@ public abstract class CardView implements Structure, MiniModelObservable {
      * @return the specific type of this card view
      */
     public abstract CardViewType getCardViewType();
-}
 
+    /** The hit that is coming at the ships, on a card that has any and has not finished with them. */
+    public Optional<HitView> getComing() {
+        return Optional.empty();
+    }
+}

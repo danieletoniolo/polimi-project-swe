@@ -167,6 +167,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                         deckLen = mm.getShuffledDeckView().getDeck().size();
                         resetHandlers();
                         resetEffects();
+                        FlightHits.forget();
                     }
                 }
 

@@ -4,6 +4,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Represents a Combat Zone card in the view layer of the MiniModel.
@@ -19,6 +20,8 @@ public class CombatZoneView extends CardView {
     private final List<HitView> hits;
     /** Counter for tracking combat zone state */
     private int cont;
+    /** Which of the hits is coming: none, until the first one is announced. */
+    private int currentHit = -1;
 
     /**
      * Constructs a new CombatZoneView with the specified parameters.
@@ -121,5 +124,15 @@ public class CombatZoneView extends CardView {
     @Override
     public CardViewType getCardViewType() {
         return CardViewType.COMBATZONE;
+    }
+
+    /** The next hit is announced. */
+    public void nextHit() {
+        this.currentHit++;
+    }
+
+    @Override
+    public Optional<HitView> getComing() {
+        return currentHit >= 0 && currentHit < hits.size() ? Optional.of(hits.get(currentHit)) : Optional.empty();
     }
 }

@@ -1,22 +1,25 @@
+import it.polimi.ingsw.event.game.serverToClient.spaceship.CanProtect;
+import it.polimi.ingsw.event.game.serverToClient.spaceship.ComponentDestroyed;
 import it.polimi.ingsw.utils.I18n;
+import it.polimi.ingsw.view.gui.GuiEvents;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
-import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
-import it.polimi.ingsw.view.gui.effects.Particles;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
 import it.polimi.ingsw.view.gui.sound.Sounds;
-import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
+import it.polimi.ingsw.view.miniModel.cards.MeteorSwarmView;
+import it.polimi.ingsw.view.miniModel.cards.PiratesView;
+import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
+import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
+import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
@@ -68,7 +71,7 @@ public class Film {
 
     private static Map<String, Clip> clips() {
         Map<String, Clip> clips = new LinkedHashMap<>();
-        Rectangle2D ship = new Rectangle2D(340, 90, 860, 700), flight = new Rectangle2D(20, 80, 1180, 700);
+        Rectangle2D ship = new Rectangle2D(340, 90, 860, 700), flight = new Rectangle2D(20, 80, 1180, 700), sky = new Rectangle2D(300, 0, 800, 760);
 
         clips.put("motori", new Clip(4.4, new Rectangle2D(340, 330, 860, 560), "cardsGame", asking(Fixtures::space, CardsGameController::actionEngine), List.of(
                 new Cue(0.5, () -> choose("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, Integer.MAX_VALUE)),
@@ -88,6 +91,44 @@ public class Film {
         clips.put("colpo", new Clip(3.4, ship, "cardsGame", asking(Fixtures::swarm, CardsGameController::actionCantProtect), List.of(
                 new Cue(0.6, () -> lose(new int[]{6, 5})),
                 new Cue(1.9, () -> lose(new int[]{6, 9}, new int[]{7, 9}, new int[]{8, 9})))));
+
+        // Every way a hit can end, each with the dice that make it so on the ship of the fixtures.
+        clips.put("meteora", new Clip(4.2, sky, "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.NORTH, 6, CardsGameController::actionCantProtect), List.of(
+                new Cue(0.4, () -> comes(0, -1)),
+                new Cue(2.4, () -> lose(new int[]{4, 5})))));
+        clips.put("macigno", new Clip(4.6, new Rectangle2D(20, 40, 1080, 720), "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.WEST, 8, CardsGameController::actionCantProtect), List.of(
+                new Cue(0.4, () -> comes(0, -1)),
+                new Cue(2.4, () -> lose(new int[]{7, 3})))));
+        clips.put("rimbalzo", new Clip(2.6, sky, "cardsGame", coming(HitTypeView.SMALLMETEOR, HitDirectionView.NORTH, 8, CardsGameController::actionProtectionNotRequired), List.of(
+                new Cue(0.4, () -> comes(0, 1)))));
+        clips.put("parata", new Clip(4.6, new Rectangle2D(280, 40, 1140, 720), "cardsGame", coming(HitTypeView.SMALLMETEOR, HitDirectionView.EAST, 8, CardsGameController::actionShield), List.of(
+                new Cue(0.4, () -> comes(0, 0)),
+                new Cue(1.7, () -> choose("cards.selectBatteries", ComponentTypeView.BATTERY, 1)),
+                new Cue(2.6, Film::use))));
+        clips.put("abbattuta", new Clip(2.8, sky, "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.NORTH, 10, CardsGameController::actionProtectionNotRequired), List.of(
+                new Cue(0.4, () -> comes(0, 1)))));
+        clips.put("doppio", new Clip(4.6, sky, "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.NORTH, 4, CardsGameController::actionShield), List.of(
+                new Cue(0.4, () -> comes(MiniModel.getInstance().getClientPlayer().getShip().getSpaceShip()[2][0].getID(), 0)),
+                new Cue(1.7, () -> choose("cards.selectBatteries", ComponentTypeView.BATTERY, 1)),
+                new Cue(2.6, Film::use))));
+        clips.put("mancata", new Clip(3.0, new Rectangle2D(20, 40, 1400, 760), "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.WEST, 10, CardsGameController::actionProtectionNotRequired), List.of(
+                new Cue(0.4, () -> comes(null, 1)))));
+        PiratesView pirates = new PiratesView(22, false, 2, 6, 7, 2, List.of(new HitView(HitTypeView.HEAVYFIRE, HitDirectionView.NORTH),
+                new HitView(HitTypeView.LIGHTFIRE, HitDirectionView.NORTH), new HitView(HitTypeView.HEAVYFIRE, HitDirectionView.NORTH)));
+        clips.put("cannonate", new Clip(4.8, new Rectangle2D(20, 0, 1400, 760), "cardsGame", () -> {
+            Fixtures.play(pirates);
+            pirates.nextHit();
+            roll(6);
+            CardsGameController.actionCantProtect();
+        }, List.of(
+                new Cue(0.4, () -> comes(0, -1)),
+                new Cue(1.9, () -> lose(new int[]{4, 5})),
+                new Cue(2.9, () -> {
+                    pirates.nextHit();
+                    roll(9);
+                    comes(0, -1);
+                }),
+                new Cue(4.0, () -> lose(new int[]{5, 8})))));
 
         clips.put("carta", new Clip(2.4, new Rectangle2D(10, 70, 330, 470), "cardsGame", () -> {
             Fixtures.play(Fixtures.swarm());
@@ -219,6 +260,19 @@ public class Film {
         };
     }
 
+    /** A card with only that on it, and the dice that send it down that row or column. */
+    private static Runnable coming(HitTypeView type, HitDirectionView side, int dice, Runnable question) {
+        return () -> {
+            Fixtures.play(new MeteorSwarmView(28, false, 2, List.of(new HitView(type, side))));
+            roll(dice);
+            question.run();
+        };
+    }
+
+    private static void roll(int dice) {
+        MiniModel.getInstance().setDice(new Pair<>(dice / 2, dice - dice / 2));
+    }
+
     private static void choose(String button, ComponentTypeView type, int most) {
         Effects.press(pane, button);
         Effects.pick(type, most);
@@ -231,11 +285,33 @@ public class Film {
 
     /** What it does when the enemy on the card is beaten. */
     private static void hitCard() {
+        call(GuiEvents.class, events(), "hitCard");
+    }
+
+    /** What it does when the server has said what can be done about the next hit. */
+    private static void comes(Integer tile, int protection) {
+        event("notifyCanProtect", new CanProtect(MiniModel.getInstance().getNickname(), new Pair<>(tile, protection)));
+    }
+
+    /** Has the game react to something the server says, as it does when it arrives. */
+    private static void event(String reaction, Object data) {
         try {
-            Class<?> events = Class.forName("it.polimi.ingsw.view.gui.GuiEvents");
-            Constructor<?> made = events.getDeclaredConstructors()[0];
+            Method method = GuiEvents.class.getMethod(reaction, data.getClass());
+            method.invoke(events(), data);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** What reacts to the server, in a window that shows this screen. */
+    private static GuiEvents events() {
+        try {
+            Field shown = GuiManager.class.getDeclaredField("controller");
+            shown.setAccessible(true);
+            shown.set(null, controller);
+            Constructor<GuiEvents> made = GuiEvents.class.getDeclaredConstructor(GuiManager.class);
             made.setAccessible(true);
-            call(events, made.newInstance((Object) null), "hitCard");
+            return made.newInstance(new GuiManager());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -254,18 +330,12 @@ public class Film {
     /** What it does when parts of the ship are blown off. */
     private static void lose(int[]... cells) {
         var model = MiniModel.getInstance().getClientPlayer().getShip();
-        Pair<Node, SpaceShipController> ship = Nodes.of(model);
+        List<Pair<Integer, Integer>> gone = new ArrayList<>();
         for (int[] cell : cells) {
             model.removeComponent(cell[0], cell[1]);
+            gone.add(new Pair<>(cell[0], cell[1]));
         }
-        ship.getValue1().react();
-        Platform.runLater(() -> {
-            Particles layer = Particles.on(pane);
-            for (int[] cell : cells) {
-                Bounds where = layer.local(ship.getValue1().cellBounds(cell[0], cell[1]));
-                layer.debris(new Point2D(where.getCenterX(), where.getCenterY()), where.getWidth() / 100);
-            }
-            Animations.shake(ship.getValue0());
-        });
+        Nodes.of(model).getValue1().react();
+        event("notifyComponentDestroyed", new ComponentDestroyed(MiniModel.getInstance().getNickname(), gone));
     }
 }

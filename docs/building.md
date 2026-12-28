@@ -91,7 +91,7 @@ Three things in this repository are built rather than authored, and each has its
   drawing is done through Metal. How it works is in [assets.md](assets.md).
 - `tools/art/cards/tiles.py` draws the 156 ship modules, with the pipes `Tiles.json` gives them, and
   the crates, crew and charges that go on them, and the icons. Same tools, same needs.
-- `tools/sounds/generate-sounds.py` synthesises the ten sound effects. Pure Python, fixed seed,
+- `tools/sounds/generate-sounds.py` synthesises the sound effects. Pure Python, fixed seed,
   byte-identical anywhere — continuous integration regenerates them and fails if they moved.
 
 ## Continuous integration

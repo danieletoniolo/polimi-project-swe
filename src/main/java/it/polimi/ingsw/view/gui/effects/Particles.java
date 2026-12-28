@@ -38,7 +38,7 @@ public final class Particles extends Canvas {
     private final AnimationTimer timer;
     private boolean running;
 
-    private enum Kind { BLAST, SHARD, SPARK, SHOT, GLINT }
+    private enum Kind { BLAST, SHARD, SPARK, SHOT, FLASH, GLINT }
 
     private static final class Particle {
         Kind kind;
@@ -147,6 +147,33 @@ public final class Particles extends Canvas {
         start();
     }
 
+    /**
+     * A rock knocked to pieces, on its own or on something harder.
+     *
+     * @param at    where, in this layer's coordinates
+     * @param scale how big what it hits is drawn, as for {@link #debris}
+     * @param many  how many pieces it leaves
+     */
+    public void rubble(Point2D at, double scale, int many) {
+        for (int i = 0; i < many; i++) {
+            Particle p = spawn(Kind.SHARD, at, 120 + random.nextDouble() * 240, 0.6 + random.nextDouble() * 0.5);
+            p.drag = 1;
+            p.size = (5 + random.nextDouble() * 11) * scale;
+            p.scale = scale;
+            p.spin = (random.nextDouble() - 0.5) * 16;
+            p.colours = Ink.ROCK;
+        }
+        start();
+    }
+
+    /** Light where one thing stops another. */
+    public void flash(Point2D at, double size) {
+        Particle p = spawn(Kind.FLASH, at, 0, LANDING);
+        p.size = size;
+        p.colours = Ink.FLASH;
+        start();
+    }
+
     /** A shot leaving a gun: a drop of fire that crosses from one point to the other, and bursts there. */
     public void trail(Point2D from, Point2D to) {
         Particle p = spawn(Kind.SHOT, from, 0, FLIGHT + LANDING);
@@ -199,6 +226,8 @@ public final class Particles extends Canvas {
             running = true;
             timer.start();
         }
+        // The timer begins with the next frame, and what this is the end of is gone from this one.
+        draw();
     }
 
     /**
@@ -238,6 +267,7 @@ public final class Particles extends Canvas {
                 case SHARD -> Ink.shard(g, p.x, p.y, Math.toDegrees(p.angle), size, p.seed, p.colours, line);
                 case SPARK -> Ink.spark(g, p.x, p.y, heading, size, p.colours, line * 0.7);
                 case GLINT -> Ink.star(g, p.x, p.y, size, 0, p.colours, 0);
+                case FLASH -> landing(g, p, p.age / p.life, p.size, line);
                 case SHOT -> shot(g, p, heading, line);
             }
         }
@@ -249,8 +279,11 @@ public final class Particles extends Canvas {
             double come = Math.hypot(p.vx, p.vy) * p.age;
             Ink.flame(g, p.x, p.y, heading + 90, new Ink.Mouth(p.size, 1, 0), Math.min(come, p.size * 5), p.age, p.seed, Ink.SHOT, line);
         } else {
-            double landed = (p.age - FLIGHT) / LANDING;
-            Ink.star(g, p.x, p.y, p.size * 2.4 * Math.sqrt(1 - landed), 20 + p.seed * 36, Ink.FLASH, line);
+            landing(g, p, (p.age - FLIGHT) / LANDING, p.size * 2.4, line);
         }
+    }
+
+    private static void landing(GraphicsContext g, Particle p, double gone, double size, double line) {
+        Ink.star(g, p.x, p.y, size * Math.sqrt(1 - gone), 20 + p.seed * 36, Ink.FLASH, line);
     }
 }

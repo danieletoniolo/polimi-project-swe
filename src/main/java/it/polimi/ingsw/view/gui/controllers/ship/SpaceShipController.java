@@ -1,36 +1,43 @@
 package it.polimi.ingsw.view.gui.controllers.ship;
 
-import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
-import it.polimi.ingsw.view.miniModel.MiniModelObserver;
-import it.polimi.ingsw.view.miniModel.board.LevelView;
-import it.polimi.ingsw.view.miniModel.components.ComponentView;
-import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.Nodes;
-import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
+import it.polimi.ingsw.view.gui.effects.Incoming;
 import it.polimi.ingsw.view.gui.effects.ShipPower;
+import it.polimi.ingsw.view.miniModel.MiniModelObserver;
+import it.polimi.ingsw.view.miniModel.board.LevelView;
+import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
+import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.miniModel.components.ComponentView;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.ResourceBundle;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.geometry.HPos;
+import javafx.geometry.Point2D;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.VPos;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.ResourceBundle;
-import java.util.Map;
-import javafx.geometry.BoundingBox;
-import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;
-import javafx.geometry.Rectangle2D;
+import javafx.scene.paint.Color;
+import javafx.scene.transform.Scale;
 
 /**
  * Controller class for managing the graphical user interface of the spaceship view.
@@ -73,6 +80,9 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
 
     /** What the ship has switched on. */
     private ShipPower power;
+
+    /** What is flying at it. */
+    private Incoming incoming;
 
     /**
      * The SpaceShipView model associated with this controller.
@@ -216,10 +226,12 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
         shipGroup.translateYProperty().bind(centerYBinding);
 
         power = new ShipPower(shipGroup, shipGrid);
+        incoming = new Incoming(shipGroup);
         DoubleBinding scaled = scaleFactorBinding;
         Runnable follow = () -> {
             double s = scaled.get();
             power.place(ORIGINAL_GRID_X * s, ORIGINAL_GRID_Y * s, ORIGINAL_GRID_WIDTH / GRID_COLS * s, GRID_COLS, GRID_ROWS);
+            incoming.place(ORIGINAL_GRID_X * s, ORIGINAL_GRID_Y * s, ORIGINAL_GRID_WIDTH / GRID_COLS * s, GRID_COLS, GRID_ROWS);
         };
         scaled.addListener((_, _, _) -> follow.run());
         follow.run();
@@ -427,11 +439,81 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      * @return the cell's bounds in the scene
      */
     public Bounds cellBounds(int row, int col) {
-        int rowOffset = SpaceShipView.ROW_OFFSET;
-        int colOffset = spaceShipModel.getLevel() == LevelView.SECOND ? SpaceShipView.COL_OFFSET : SpaceShipView.COL_OFFSET + 1;
+        Point2D at = place(row, col);
         double w = shipGrid.getWidth() / GRID_COLS;
         double h = shipGrid.getHeight() / GRID_ROWS;
-        return shipGrid.localToScene(new BoundingBox((col - colOffset) * w, (row - rowOffset) * h, w, h));
+        return shipGrid.localToScene(new BoundingBox(at.getX() * w, at.getY() * h, w, h));
+    }
+
+    /** The column and the row that cell of the model is drawn at. */
+    public Point2D place(int row, int col) {
+        return new Point2D(col - SpaceShipView.COL_OFFSET - firstCol(), row - SpaceShipView.ROW_OFFSET);
+    }
+
+    /** The column and the row a part of the ship is drawn at, if it is on the ship. */
+    public Optional<Point2D> place(ComponentView part) {
+        return Optional.ofNullable(places().get(part));
+    }
+
+    /** The middle of the column or the row something from that side comes along, as the ship is drawn. */
+    public double lane(HitDirectionView side, int line) {
+        boolean upright = side == HitDirectionView.NORTH || side == HitDirectionView.SOUTH;
+        return 0.5 + (upright ? place(0, line).getX() : place(line, 0).getY());
+    }
+
+    /** The end of a cannon's barrels, in the scene. */
+    public Point2D muzzle(ComponentView cannon) {
+        Node tile = Nodes.of(cannon).getValue0();
+        Bounds where = tile.getLayoutBounds();
+        double turned = Math.toRadians(90 * cannon.getClockWise()), reach = where.getHeight() * 0.38;
+        return tile.localToScene(where.getCenterX() + Math.sin(turned) * reach, where.getCenterY() - Math.cos(turned) * reach);
+    }
+
+    /** A part of the ship as it looks now, with whatever is on it. */
+    public Image picture(ComponentView part) {
+        Node tile = Nodes.of(part).getValue0();
+        Bounds where = tile.localToParent(tile.getLayoutBounds());
+        // Twice what it measures on paper is as much as any screen shows of it.
+        SnapshotParameters twice = new SnapshotParameters();
+        twice.setFill(Color.TRANSPARENT);
+        twice.setTransform(new Scale(2, 2));
+        twice.setViewport(new Rectangle2D(where.getMinX() * 2, where.getMinY() * 2, where.getWidth() * 2, where.getHeight() * 2));
+        return tile.snapshot(twice, null);
+    }
+
+    /** The model keeps only the part of the grid a ship can use, and a small ship does not use the first column of it. */
+    private int firstCol() {
+        return spaceShipModel.getLevel() == LevelView.SECOND ? 0 : 1;
+    }
+
+    /** The column and the row every part of the ship is drawn at. */
+    private Map<ComponentView, Point2D> places() {
+        Map<ComponentView, Point2D> places = new IdentityHashMap<>();
+        ComponentView[][] tiles = spaceShipModel.getSpaceShip();
+        for (int row = 0; row < tiles.length; row++) {
+            for (int col = 0; col < tiles[row].length; col++) {
+                if (tiles[row][col] != null && tiles[row][col].getType() != ComponentTypeView.GENERIC) {
+                    places.put(tiles[row][col], new Point2D(col - firstCol(), row));
+                }
+            }
+        }
+        return places;
+    }
+
+    /** The columns and the rows the ship takes up. */
+    public Rectangle2D hull() {
+        return around(places().values());
+    }
+
+    private static Rectangle2D around(Collection<Point2D> places) {
+        double minX = GRID_COLS, minY = GRID_ROWS, maxX = 0, maxY = 0;
+        for (Point2D at : places) {
+            minX = Math.min(minX, at.getX());
+            maxX = Math.max(maxX, at.getX() + 1);
+            minY = Math.min(minY, at.getY());
+            maxY = Math.max(maxY, at.getY() + 1);
+        }
+        return new Rectangle2D(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY));
     }
 
     /**
@@ -450,24 +532,14 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      * @return what they run on, to let it go
      */
     public ShipPower power(Map<ComponentView, Double> wanted) {
-        int firstCol = spaceShipModel.getLevel() == LevelView.SECOND ? 0 : 1;
-        Map<ComponentView, Point2D> places = new IdentityHashMap<>();
-        double minX = GRID_COLS, minY = GRID_ROWS, maxX = 0, maxY = 0;
-        ComponentView[][] tiles = spaceShipModel.getSpaceShip();
-        for (int row = 0; row < tiles.length; row++) {
-            for (int col = 0; col < tiles[row].length; col++) {
-                if (tiles[row][col] != null && tiles[row][col].getType() != ComponentTypeView.GENERIC) {
-                    // The model keeps only the part of the grid a ship can use, and already starts there.
-                    places.put(tiles[row][col], new Point2D(col - firstCol, row));
-                    minX = Math.min(minX, col - firstCol);
-                    maxX = Math.max(maxX, col - firstCol + 1);
-                    minY = Math.min(minY, row);
-                    maxY = Math.max(maxY, row + 1);
-                }
-            }
-        }
-        power.want(wanted, places, new Rectangle2D(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY)));
+        Map<ComponentView, Point2D> places = places();
+        power.want(wanted, places, around(places.values()));
         return power;
+    }
+
+    /** What is flying at the ship. */
+    public Incoming incoming() {
+        return incoming;
     }
 
     /** What is running aboard. */

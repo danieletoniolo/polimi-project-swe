@@ -101,7 +101,7 @@ Italian cards and forty English ones; the backs carry no text and are shared.
 
 ## The settings panel
 
-Sound on or off, how loud, and the language. The sound is ten short effects on the moments that
+Sound on or off, how loud, and the language. The sound is short effects on the moments that
 carry information — a tile settling, the hourglass turning, a card revealed, the hull being hit.
 A tile only sounds when it is *your* tile: four people building at once would otherwise be a
 constant clatter. The hourglass and a won fight belong to the whole table, so everyone hears

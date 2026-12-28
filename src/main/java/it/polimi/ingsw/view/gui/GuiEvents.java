@@ -23,6 +23,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.gui.screens.FlightHits;
 import it.polimi.ingsw.view.gui.screens.FlightPrompt;
 import it.polimi.ingsw.view.miniModel.GamePhases;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -32,13 +33,10 @@ import it.polimi.ingsw.utils.I18n;
 import javafx.application.Platform;
 import javafx.scene.layout.StackPane;
 import java.util.Objects;
-import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import it.polimi.ingsw.view.gui.utils.Animations;
-import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
 import it.polimi.ingsw.view.gui.effects.Particles;
-import org.javatuples.Pair;
 
 /**
  * What the window does when the server says something: which screen to open, what to tell the
@@ -637,6 +635,7 @@ public class GuiEvents implements Manager {
                     message += " -> " + I18n.get("protect.notNeeded");
                     break;
             };
+            FlightHits.comes(data.canProtect().getValue1());
 
             String finalMessage = message;
             Platform.runLater(() -> MessageController.showInfoMessage(finalMessage));
@@ -654,22 +653,9 @@ public class GuiEvents implements Manager {
     @Override
     public void notifyComponentDestroyed(ComponentDestroyed data) {
         window.react();
-        own(data.nickname(), Sound.HIT);
         if (mm.getNickname() != null && mm.getNickname().equals(data.nickname())) {
-            // Tiles simply vanished before. The ship now takes the blow where it is felt, and
-            // comes apart where it was hit.
-            Platform.runLater(() -> {
-                Pair<Node, SpaceShipController> ship = Nodes.of(mm.getClientPlayer().getShip());
-                Particles.over(ship.getValue0()).ifPresent(layer -> {
-                    for (Pair<Integer, Integer> cell : data.destroyedComponents()) {
-                        Bounds where = layer.local(ship.getValue1().cellBounds(cell.getValue0(), cell.getValue1()));
-                        layer.debris(new Point2D(where.getCenterX(), where.getCenterY()), where.getWidth() / 100);
-                    }
-                });
-                Animations.shake(ship.getValue0());
-            });
+            Platform.runLater(() -> FlightHits.destroyed(data.destroyedComponents()));
         }
-
     }
 
     /**

@@ -78,7 +78,7 @@ public final class ShipPower {
      * How far from the hull the wall of a shield stands, in tiles: past the numbers of the rows and the
      * columns, which say where a hit lands, and short of the panels on either side of the ship.
      */
-    private static final double WALL = 0.23;
+    static final double WALL = 0.23;
 
     /** How square the wall is. Any rounder this close to the hull, and it would cut across the corners. */
     private static final double SQUARE = 11;
