@@ -61,6 +61,9 @@ public final class Animations {
     /** How long a glow lingers when it is someone's turn. */
     public static final Duration HIGHLIGHT = Duration.millis(450);
 
+    /** On a node while it is lit up. */
+    private static final Object HIGHLIGHTED = new Object();
+
     /** Half of a slow breath: how long a ship takes from the top of its drift to the bottom. */
     public static final Duration DRIFT = Duration.millis(2600);
 
@@ -212,6 +215,11 @@ public final class Animations {
      * @param node what to light up
      */
     public static void highlight(Node node) {
+        // One at a time: a second one took the first for what the node looked like at rest, and put
+        // it back when it was done. A ship was left yellow for the rest of the flight.
+        if (node.getProperties().putIfAbsent(HIGHLIGHTED, true) != null) {
+            return;
+        }
         DropShadow glow = new DropShadow(0, Color.web("#FECD0A"));
         glow.setSpread(0.4);
         javafx.scene.effect.Effect had = node.getEffect();
@@ -219,7 +227,10 @@ public final class Animations {
         Timeline flare = new Timeline(
                 new KeyFrame(HIGHLIGHT, new KeyValue(glow.radiusProperty(), 38, Interpolator.EASE_OUT)),
                 new KeyFrame(HIGHLIGHT.multiply(3), new KeyValue(glow.radiusProperty(), 0, Interpolator.EASE_IN)));
-        flare.setOnFinished(_ -> node.setEffect(had));
+        flare.setOnFinished(_ -> {
+            node.getProperties().remove(HIGHLIGHTED);
+            node.setEffect(had);
+        });
         flare.play();
     }
 
