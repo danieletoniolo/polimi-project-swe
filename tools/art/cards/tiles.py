@@ -5,6 +5,7 @@
     python3 tools/art/cards/tiles.py 96 119 covered  only these modules
     python3 tools/art/cards/tiles.py load human      only what goes in the modules, and this token
     python3 tools/art/cards/tiles.py tokens          only what is drawn by itself, all of it
+    python3 tools/art/cards/tiles.py flight          only the meteors that fly at a ship
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -25,6 +26,7 @@ from deck import HERE, RESOURCES, draw
 MODULES = RESOURCES / "image/components"
 LOAD = MODULES / "load"
 TOKENS = RESOURCES / "image/misc"
+FLIGHT = RESOURCES / "image/flight"
 
 # How large they are kept. Picture.java halves them for the screen, and both can be halved three times.
 MODULE, TOKEN = 360, 192
@@ -55,6 +57,14 @@ BURNING = {"thrust", "fireLight", "fireHeavy", "wreck"}
 METEORS = {"meteorLarge": (9, "-0.12,-0.75,1.4,0"), "meteorSmall": (12, "-0.06,-0.62,1.05,0")}
 TOKENS_DRAWN = [*TOKEN_SHAPES, *METEORS]
 
+# In flight they are a film that goes round, one for each side they can come from: the light stays
+# where it is. How large each is kept, how many pictures there are, and where the rock is in them:
+# Incoming.java has the same numbers.
+FLYING = {"meteorLarge": 384, "meteorSmall": 240}
+PICTURES = 8
+SIDES = {"north": (0, -1), "east": (-1, 0), "south": (0, 1), "west": (1, 0)}
+AHEAD, ROCK = 1.22, 1.12
+
 
 def variant(module):
     """Which of the shapes in tile.metal it is."""
@@ -74,7 +84,7 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens"]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight"]
     if "tokens" in wanted:
         wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
@@ -130,14 +140,29 @@ def main():
                 scene, which = "icons", {"variant": TOKEN_SHAPES[name], "u0": 0.13 if name in BURNING else 0}
             draw(tool, scene, work / f"token-{name}.png", TOKEN, TOKEN, **which, alpha=1, line=2.6, glow=0, hatch=0.55)
 
+        def draw_flight(name):
+            lines = []
+            for side, (across, up) in SIDES.items():
+                rock = f"{across * AHEAD},{up * AHEAD},{ROCK},{4 + list(SIDES).index(side)}"
+                for i in range(PICTURES):
+                    lines.append(f"{work}/{name}-{side}-{i}.png items={rock} u0={1 + (i + 0.5) / PICTURES}")
+            (work / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
+            draw(tool, "meteors", f"@{work}/{name}.txt", FLYING[name], FLYING[name], seed=METEORS[name][0], alpha=1, line=2.4, glow=0, hatch=0.55)
+
+        flying = FLYING if "flight" in wanted else {}
+        for name in flying:
+            kept += [(work / f"{name}-{side}-{i}.png", FLIGHT / f"{name}-{side}-{i}.png") for side in SIDES for i in range(PICTURES)]
+
         tokens = [name for name in wanted if name in TOKENS_DRAWN]
         kept += [(work / f"token-{name}.png", TOKENS / f"{name}.png") for name in tokens]
         # The graphics card does the drawing, but preparing it is the processor's work.
         with ThreadPoolExecutor(3) as pool:
             longest_first = sorted(jobs, key=lambda shape: -len(jobs[shape]))
-            for drawn in [*[pool.submit(draw_shape, shape) for shape in longest_first], *[pool.submit(draw_token, name) for name in tokens]]:
+            for drawn in [*[pool.submit(draw_shape, shape) for shape in longest_first], *[pool.submit(draw_token, name) for name in tokens],
+                          *[pool.submit(draw_flight, name) for name in flying]]:
                 drawn.result()
         LOAD.mkdir(exist_ok=True)
+        FLIGHT.mkdir(exist_ok=True)
         (work / "list.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in kept), encoding="utf-8")
         subprocess.run([java, "-Djava.awt.headless=true", HERE / "Palette.java", work / "list.tsv"], check=True)
 

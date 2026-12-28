@@ -48,6 +48,7 @@ python3 tools/art/cards/tiles.py                 # everything, about a minute
 python3 tools/art/cards/tiles.py 96 119 covered  # only these modules
 python3 tools/art/cards/tiles.py load human      # only what goes in the modules, and this token
 python3 tools/art/cards/tiles.py tokens          # only the icons, a few seconds
+python3 tools/art/cards/tiles.py flight          # only the meteors that fly at a ship
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
@@ -58,6 +59,12 @@ here too.
 **Each module is drawn four times**, once for every way it can be turned. They are seen from a little
 below, so they have a near side, and the light comes from the upper left: turning the picture would
 turn both, and a ship would be lit from four directions at once.
+
+**The meteors that fly at a ship are a film**: in `image/flight`, eight pictures that go round, for
+each of the two sizes and each side they can come from. They are the rocks of the cards, and only the
+fire moves. A flame in `pen.metal` takes a time for this: left out, it is the picture it always was,
+so the cards do not change. Where the rock is in the picture is written in `tiles.py` and in
+`Incoming.java`, and `FlightArtTest` checks that it is there.
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a
