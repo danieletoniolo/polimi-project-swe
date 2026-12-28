@@ -168,7 +168,9 @@ public final class Sounds {
         } else {
             try {
                 clip = new AudioClip(url.toExternalForm());
-            } catch (Exception e) {
+            } catch (Exception | LinkageError e) {
+                // Without the system's sound libraries the first call says so in one way and every
+                // later one in another: they are both this, and neither may reach a button.
                 Logger.getInstance().logWarning("Could not load " + path + ": " + e, false);
             }
         }

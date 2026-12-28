@@ -147,7 +147,7 @@ public final class Music {
         MediaPlayer next;
         try {
             next = new MediaPlayer(new Media(url.toExternalForm()));
-        } catch (RuntimeException | UnsatisfiedLinkError e) {
+        } catch (RuntimeException | LinkageError e) {
             // Some systems have no media support at all; the game is still a game without music.
             unavailable = true;
             Logger.getInstance().logWarning("Music cannot play here: " + e, false);
