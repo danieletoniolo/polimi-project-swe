@@ -1,5 +1,11 @@
 // The four who fly, each leaning out of a porthole of their colour.
 // variant: 0 red, a beard under a cap; 1 yellow, a robot with a beacon; 2 green, a lizard on the radio; 3 blue, a pilot with goggles
+// 4 is the icon of the game: the red one again, nearer, in a frame of the same sheet metal as the title
+#if VARIANT==4
+#undef VARIANT
+#define VARIANT 0
+#define ICON
+#endif
 #define STEP 0.62f
 #define FAR 30.0f
 #define SHADOWFAR 5.0f
@@ -31,6 +37,12 @@ inline float3 head(float3 p){
 #endif
   return p; }
 inline float strands(float3 h,float n,float s){ return 0.022f*sin(atan2(h.x,h.z+0.25f)*n+6*gn(h*2.1f+s)+h.y*3.5f); }
+#ifdef ICON
+#define EDGE 0.150f
+#define NEAR 1.09f
+#define MIDDLE float2(0,0.06f)
+inline float frame(float2 p){ return box2(p-MIDDLE,float2(1.05f-0.32f))-0.32f; }
+#endif
 inline D scene(float3 p){ D r{1e9,0}; float3 a=side(p),h=head(p),b=side(h);
   // the coat, the same cut for whoever has shoulders
   float body=smin(egg3(p-float3(0,-1.18f,-0.08f),float3(0.80f,0.62f,0.46f)),egg3(a-float3(0.66f,-1.02f,-0.08f),float3(0.36f,0.34f,0.34f)),0.22f);
@@ -80,7 +92,11 @@ inline D scene(float3 p){ D r{1e9,0}; float3 a=side(p),h=head(p),b=side(h);
   { float band=max(abs(length((h.xz+float2(0,0.03f))/float2(0.505f,0.545f))-1)*0.5f-0.022f,abs(h.y-0.44f+0.10f*(h.z-0.4f))-0.055f)-0.010f; add(r,band*0.8f,STRAP); float3 q=b-float3(0.205f,0.485f,0.455f); q.yz=rot(-0.36f)*q.yz; q.xz=rot(0.30f)*q.xz; add(r,max(cylz(q,0.200f,0.070f,0.025f),0.140f-length(q.xy)),METAL); add(r,length(q-float3(0,0,-0.15f))-0.215f,GLASS); add(r,box(h-float3(0,0.475f,0.53f),float3(0.05f,0.028f,0.03f),0.015f),METAL+20); }
 #endif
   // the porthole ends what is below, not what leans out of it
+#ifdef ICON
+  r.d=max(r.d,min(frame(p.xy)+EDGE,-0.10f-p.y)); return r; }
+#else
   r.d=max(r.d,min(length(p.xy-HOLE)-RADIUS,HOLE.y+0.12f-p.y)); return r; }
+#endif
 inline float map(float3 p,constant Params& P,device const float4* it){ return scene(p).d; }
 
 #if VARIANT==0
@@ -155,9 +171,18 @@ inline Flat surface(float3 p,float3 n,constant Params& P,device const float4* it
 #endif
   else { f.base=hex(0xDDE5F2); f.lit=float3(1); }
   return f; }
+#ifdef ICON
+inline void camera(float2 uv,constant Params& P,thread float3& ro,thread float3& rd){ ro=float3(uv*NEAR+MIDDLE,12); rd=float3(0,0,-1); }
+inline float4 under(float2 uv,constant Params& P,device const float4* it){ float2 q=uv*NEAR+MIDDLE; float d=frame(q),line=0.024f; if(d>0) return 0; if(d>-line||abs(d+EDGE)<line*0.6f) return float4(INK,1);
+  if(d>-EDGE){ // sheet metal: which way each side of it looks, a bright edge, and its rivets
+    float2 n=normalize(float2(frame(q+float2(0.004f,0))-frame(q-float2(0.004f,0)),frame(q+float2(0,0.004f))-frame(q-float2(0,0.004f)))+1e-5f); float l=dot(n,float2(-0.58f,0.81f))+0.12f*gn(float3(q*3,1)); float3 c=l>0.45f?hex(0xFFDC5A):l>-0.45f?hex(0xFBA41A):hex(0xDE6A12); float u=-d/EDGE; if(u<0.36f) c=l>-0.2f?hex(0xFFF1A8):hex(0xFFB63A); if(abs(u-0.36f)<0.035f) c=INK;
+    float2 a=abs(q-MIDDLE); float2 b=a.x>a.y?a:a.yx; float at=clamp(round(b.y/0.30f),0.0f,2.0f)*0.30f; float2 v=(a.x>a.y?float2(b.x-0.955f,b.y-at):float2(b.y-at,b.x-0.955f)); float k=length(v); if(k<0.036f) c=k>0.024f?INK:dot(v*sign(q-MIDDLE),float2(-0.7f,0.7f))>0.0f?hex(0xFFF6CC):hex(0xB85E10); return float4(c,1); }
+  float3 c=wash(uv*1.1f,23,hex(0x120A33),hex(0x2C1560),hex(0x5B2391),hex(0xA445BC),hex(0xF29AD8),float2(-0.9f,1.5f),0.06f); c=max(c,dots(uv*1.4f,5,0.55f)); if(d>-EDGE-0.055f&&q.y>MIDDLE.y-0.2f) c*=0.45f; return float4(c,1); }
+#else
 inline void camera(float2 uv,constant Params& P,thread float3& ro,thread float3& rd){ ro=float3(uv*VIEW,12); rd=float3(0,0,-1); }
 // the porthole: night inside, lit in the colour of who is there, and a ring with its bolts
 inline float4 under(float2 uv,constant Params& P,device const float4* it){ float2 q=uv*VIEW-HOLE; float r=length(q),out=RADIUS+RIM; if(r>out) return 0; float line=0.026f; if(r>out-line||abs(r-RADIUS)<line*0.5f) return float4(INK,1); float2 d=q/max(r,1e-3f); float l=dot(d,normalize(float2(-0.58f,0.81f)));
   if(r>RADIUS){ float u=(r-RADIUS)/RIM; float side=l*(u-0.45f)*2.0f; float3 c=TONE; if(side>0.16f+0.10f*gn(float3(q*3,1))) c=PALE; if(side<-0.20f+0.10f*gn(float3(q*3,4))) c=mix(TONE,DEEP,0.75f); float a=atan2(q.y,q.x)/(2*PI)*12; float2 b=float2((fract(a)-0.5f)*2*PI*(RADIUS+RIM*0.45f)/12,r-RADIUS-RIM*0.45f); float e=length(b); if(e<0.040f) c=e>0.026f?INK:(b.x-b.y<0?float3(1.0f,0.97f,0.9f):PALE); return float4(c,1); }
   float g=length(q-float2(-0.30f,0.42f))+0.16f*gn(float3(q*2.1f,3)); float3 c=DEEP*0.50f; if(g<1.12f) c=DEEP; if(g<0.84f) c=mix(DEEP,TONE,0.45f); if(g<0.58f) c=mix(DEEP,TONE,0.85f); float st=hatch(uv*360,0.55f,0.85f,7.0f); if(g>1.0f) c=mix(c,INK,0.35f*st); float shade=ss(RADIUS-0.13f,RADIUS-0.11f,r)*step(0.1f,l); c*=1-0.45f*shade; return float4(c,1); }
+#endif
 inline float4 front(float2 uv,float4 c,float dep,constant Params& P,device const float4* it){ return c; }

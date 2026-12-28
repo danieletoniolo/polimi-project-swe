@@ -53,6 +53,7 @@ python3 tools/art/cards/tiles.py players         # only the truckers and their s
 python3 tools/art/cards/tiles.py route           # only the ring they go round
 python3 tools/art/cards/tiles.py skies           # only what is behind the screens
 python3 tools/art/cards/tiles.py timer           # only the hourglass
+python3 tools/art/cards/tiles.py title           # only the name of the game and its icon
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
@@ -85,6 +86,14 @@ the menus and for building, open space for the flight. They are dark where the p
 
 **The hourglass** is drawn 25 times, from full to run out, in `image/timer`. `Hourglass.java` fades one
 picture into the next while the seconds go by, and turns it over when a player does.
+
+**The name of the game** is `scenes/title.metal`: letters cut from sheet metal and bolted to pipes, none of
+them from a font. `variant=1` leaves out the plate under it. **The icon** is the red trucker of
+`scenes/truckers.metal` in a frame of the same metal. After drawing it, make the ones of the packages again:
+
+```bash
+java tools/icons/Icons.java src/main/resources/image/background/galaxyTruckerIcon.png packaging
+```
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a

@@ -18,14 +18,14 @@ import java.util.Map;
  * Makes the packaged app's icons from the game's own, in the three forms jpackage wants.
  *
  * Without them the installed game showed Java's mascot in the Dock, the Finder and the taskbar,
- * while the astronaut the game already had was only ever seen in the window's title bar. Written
+ * while the face the game already had was only ever seen in the window's title bar. Written
  * in Java rather than with the Mac's iconutil so that it runs wherever the game is built: both
  * containers are a header and a list of PNGs.
  *
  *   java tools/icons/Icons.java src/main/resources/image/background/galaxyTruckerIcon.png packaging
  *
- * The source is 240 pixels square, so nothing bigger than 256 is made: a 1024 drawn from it would
- * only be the same picture, blurred.
+ * The source is 512 pixels square, drawn by tools/art/cards/tiles.py, so nothing bigger is made: a
+ * 1024 drawn from it would only be the same picture, blurred.
  */
 public class Icons {
     public static void main(String[] args) throws IOException {
@@ -33,9 +33,9 @@ public class Icons {
         Path out = Path.of(args[1]);
         Files.createDirectories(out);
 
-        ImageIO.write(scaled(source, 256), "png", out.resolve("icon.png").toFile());
+        ImageIO.write(scaled(source, 512), "png", out.resolve("icon.png").toFile());
 
-        // macOS: the PNG-carrying types, at 1x and 2x for each point size up to 128.
+        // macOS: the PNG-carrying types, at 1x and 2x for each point size up to 256, and 512 at 1x.
         Map<String, Integer> icns = new LinkedHashMap<>();
         icns.put("icp4", 16);
         icns.put("ic11", 32);
@@ -44,6 +44,8 @@ public class Icons {
         icns.put("ic07", 128);
         icns.put("ic13", 256);
         icns.put("ic08", 256);
+        icns.put("ic14", 512);
+        icns.put("ic09", 512);
         ByteArrayOutputStream entries = new ByteArrayOutputStream();
         DataOutputStream data = new DataOutputStream(entries);
         for (Map.Entry<String, Integer> entry : icns.entrySet()) {

@@ -10,6 +10,7 @@
     python3 tools/art/cards/tiles.py route           only the ring they go round, one for each length of the lap
     python3 tools/art/cards/tiles.py skies           only what is behind the screens
     python3 tools/art/cards/tiles.py timer           only the hourglass
+    python3 tools/art/cards/tiles.py title           only the name of the game and its icon
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -92,6 +93,11 @@ SKY = (2560, 1440)
 # the same number of them.
 SANDS, GLASS = 25, (192, 288)
 
+# The name of the game, and the face it has in the Dock and in the taskbar: after that one is drawn,
+# tools/icons/Icons.java makes the icons of the packages from it.
+TITLE, ICON = (1600, 864), 512
+ICON_FILE = RESOURCES / "image/background/galaxyTruckerIcon.png"
+
 
 def variant(module):
     """Which of the shapes in tile.metal it is."""
@@ -111,7 +117,7 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players", "route", "skies", "timer"]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players", "route", "skies", "timer", "title"]
     if "tokens" in wanted:
         wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
@@ -202,6 +208,11 @@ def main():
         if "timer" in wanted:
             draw_timer()
             kept += [(work / f"sand-{i}.png", TIMER / f"{i}.png") for i in range(SANDS)]
+
+        if "title" in wanted:
+            draw(tool, "title", work / "title.png", *TITLE, variant=0, alpha=1, line=0.95, glow=0, hatch=0.5)
+            draw(tool, "truckers", work / "icon.png", ICON, ICON, variant=4, alpha=1, line=1.6, glow=0, hatch=0.55)
+            kept += [(work / "title.png", TOKENS / "title.png"), (work / "icon.png", ICON_FILE)]
 
         laps = LAPS if "route" in wanted else ()
         kept += [(work / f"route-{steps}.png", ROUTE / f"{steps}.png") for steps in laps]
