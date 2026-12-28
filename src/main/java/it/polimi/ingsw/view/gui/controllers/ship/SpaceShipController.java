@@ -13,10 +13,12 @@ import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.application.Platform;
@@ -77,6 +79,12 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
      * The secondary GridPane for additional UI elements.
      */
     @FXML GridPane reserveLostGrid;
+
+    /** How many tiles can be put aside, each in a box of the plan. */
+    private static final int BOXES = 2;
+
+    /** What is in each box, nothing where it is empty. */
+    private List<ComponentView> aside = Arrays.asList(new ComponentView[BOXES]);
 
     /** What the ship has switched on. */
     private ShipPower power;
@@ -186,13 +194,8 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                 scaleFactorBinding.multiply(ORIGINAL_GRID_HEIGHT)
         );
 
-        // Binding for the scale of the gap in the ship grid
-        // TODO: If you want to scale the gaps, uncomment the following lines
-        //       To do so, you must add the gaps in the FXML file
-        //shipGrid.hgapProperty().bind(scaleFactorBinding.multiply(10.0));
-        //shipGrid.vgapProperty().bind(scaleFactorBinding.multiply(10.0));
-        //reserveLostGrid.hgapProperty().bind(scaleFactorBinding.multiply(10.0));
-
+        // The two boxes are drawn on the plan, and so is the gap between them.
+        reserveLostGrid.hgapProperty().bind(scaleFactorBinding.multiply(reserveLostGrid.getHgap()));
 
         // Binding for the scale of the reserve grid
         reserveLostGrid.layoutXProperty().bind(
@@ -368,21 +371,17 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                     }
                 }
 
-                ArrayList<ComponentView> reservedDiscardedList = spaceShipModel.getDiscardReservedPile().getReserved();
-                int size = reservedDiscardedList.size();
-                if (size > 0 && reservedDiscardedList.get(size - 1) != null) {
-                    Node node = Nodes.of(reservedDiscardedList.get(size - 1)).getValue0();
+                aside = settle(aside, new ArrayList<>(spaceShipModel.getDiscardReservedPile().getReserved()));
+                reserveLostGrid.getChildren().clear();
+                for (int box = 0; box < BOXES; box++) {
+                    if (aside.get(box) == null) {
+                        continue;
+                    }
+                    Node node = Nodes.of(aside.get(box)).getValue0();
                     if (node.getParent() != null) {
                         ((Pane) node.getParent()).getChildren().remove(node);
                     }
-                    reserveLostGrid.add(node, 0, 0);
-                }
-                if (size > 1 && reservedDiscardedList.get(size - 2) != null) {
-                    Node node = Nodes.of(reservedDiscardedList.get(size - 2)).getValue0();
-                    if (node.getParent() != null) {
-                        ((Pane) node.getParent()).getChildren().remove(node);
-                    }
-                    reserveLostGrid.add(node, 1, 0);
+                    reserveLostGrid.add(node, box, 0);
                 }
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
@@ -390,6 +389,26 @@ public class SpaceShipController implements MiniModelObserver, Initializable {
                 Logger.getInstance().logError("SpaceShipController.react() failed: " + e, true);
             }
         });
+    }
+
+    /**
+     * Which tile goes in which box. Whatever is in one stays there, however many come and go in the
+     * other: they used to be laid out again from the first, and moved over under the player's hand.
+     *
+     * @param before what is in each box now, nothing where it is empty
+     * @param pile   the tiles put aside, or lost, the last one last: there is room for the last two
+     * @return what is in each box after
+     */
+    static List<ComponentView> settle(List<ComponentView> before, List<ComponentView> pile) {
+        List<ComponentView> last = pile.stream().filter(Objects::nonNull).skip(Math.max(0, pile.stream().filter(Objects::nonNull).count() - BOXES)).toList();
+        List<ComponentView> after = new ArrayList<>(before);
+        after.replaceAll(tile -> last.contains(tile) ? tile : null);
+        for (ComponentView tile : last) {
+            if (!after.contains(tile)) {
+                after.set(after.indexOf(null), tile);
+            }
+        }
+        return after;
     }
 
     /**
