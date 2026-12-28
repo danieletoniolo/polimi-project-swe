@@ -2,13 +2,18 @@ package it.polimi.ingsw.event;
 
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.game.serverToClient.status.Tac;
+import it.polimi.ingsw.event.internal.ConnectionLost;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.event.receiver.CastEventReceiver;
 import it.polimi.ingsw.event.receiver.EventReceiver;
 import it.polimi.ingsw.event.trasmitter.EventTransmitter;
+import it.polimi.ingsw.utils.GameError;
 
-import java.util.*;
+import java.time.Duration;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A generic requester class that handles event transmission and response processing.
@@ -22,11 +27,20 @@ public class Requester<S extends Event> {
      * two builds of the same type and fail deserialization at runtime. */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Longer than a connection takes to be given up for lost, so that a slow answer is still an
+     * answer. Past this nobody is going to reply.
+     */
+    private static final Duration PATIENCE = Duration.ofSeconds(15);
+
     /** Event receiver for handling Tac type responses */
     private final EventReceiver<Tac> receiverTac;
 
     /** Event receiver for handling Pota type responses */
     private final EventReceiver<Pota> receiverPota;
+
+    /** Event receiver for the end of the connection, after which no response can come */
+    private final EventReceiver<ConnectionLost> receiverLost;
 
     /** Event transmitter for broadcasting requests */
     private final EventTransmitter transmitter;
@@ -37,6 +51,9 @@ public class Requester<S extends Event> {
     /** Lock object for synchronizing response handling operations */
     private final Object responseLock;
 
+    /** How long to wait for a response */
+    private final Duration patience;
+
     /**
      * Constructs a new Requester instance.
      *
@@ -44,100 +61,81 @@ public class Requester<S extends Event> {
      * @param responseLock the lock object used for synchronizing response handling operations
      */
     public Requester(EventTransceiver transceiver, Object responseLock) {
+        this(transceiver, responseLock, PATIENCE);
+    }
+
+    Requester(EventTransceiver transceiver, Object responseLock, Duration patience) {
         this.transmitter = transceiver;
         this.receiverTac = new CastEventReceiver<>(transceiver, Tac.class);
         this.receiverPota = new CastEventReceiver<>(transceiver, Pota.class);
+        this.receiverLost = new CastEventReceiver<>(transceiver, ConnectionLost.class);
         this.responseLock = responseLock;
+        this.patience = patience;
     }
 
     /**
      * Sends a request event and waits for a response.
      * This method registers event listeners, broadcasts the request, and blocks until
      * a response is received. The listeners are automatically unregistered after receiving a response.
+     * <p>
+     * It always comes back. Whoever calls has nothing else to do meanwhile, so waiting for a
+     * response that is not coming would stop the whole client.
      *
      * @param request the event to be sent as a request
-     * @return the first status event response received
+     * @return the first status event response received, or a refusal with
+     *         {@link GameError#NO_ANSWER} if the connection ends or nothing comes in time
      */
     public StatusEvent request(S request) {
-        registerListeners(receiverTac, this::processTac);
-        registerListeners(receiverPota, this::processPota);
+        // Kept, because they are taken away by identity: this::respond is a new object every time.
+        EventListener<Tac> agreed = this::respond;
+        EventListener<Pota> refused = this::respond;
+        EventListener<ConnectionLost> lost = _ -> respond(noAnswer(request));
 
-        transmitter.broadcast(request);
+        receiverTac.registerListener(agreed);
+        receiverPota.registerListener(refused);
+        receiverLost.registerListener(lost);
+        try {
+            transmitter.broadcast(request);
+            return await(request);
+        } finally {
+            receiverTac.unregisterListener(agreed);
+            receiverPota.unregisterListener(refused);
+            receiverLost.unregisterListener(lost);
+        }
+    }
 
+    private StatusEvent await(S request) {
+        long deadline = System.nanoTime() + patience.toNanos();
         synchronized (responseLock) {
             while (pendingResponses.isEmpty()) {
+                long left = deadline - System.nanoTime();
+                if (left <= 0) {
+                    return noAnswer(request);
+                }
                 try {
-                    responseLock.wait();
+                    TimeUnit.NANOSECONDS.timedWait(responseLock, left);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
+                    return noAnswer(request);
                 }
             }
-
-            unregisterListeners(receiverTac, this::processTac);
-            unregisterListeners(receiverPota, this::processPota);
-
             return pendingResponses.poll();
         }
     }
 
-    /**
-     * Registers an event listener for a specific type of status event.
-     * This method synchronizes on the response lock to ensure thread-safe registration
-     * of event listeners.
-     *
-     * @param <T> the type of status event, must extend StatusEvent
-     * @param receiver the event receiver to register the listener with
-     * @param responseHandler the event listener to be registered
-     */
-    public <T extends StatusEvent> void registerListeners(EventReceiver<T> receiver, EventListener<T> responseHandler) {
-        synchronized (responseLock) {
-            receiver.registerListener(responseHandler);
-        }
+    private Pota noAnswer(S request) {
+        return new Pota("", request.getClass(), GameError.NO_ANSWER);
     }
 
     /**
-     * Unregisters an event listener for a specific type of status event.
-     * This method synchronizes on the response lock and notifies all waiting threads
-     * after unregistering the listener.
+     * Adds a response to the pending ones and notifies whoever is waiting for it.
      *
-     * @param <T> the type of status event, must extend StatusEvent
-     * @param receiver the event receiver to unregister the listener from
-     * @param responseHandler the event listener to be unregistered
+     * @param response the response to be processed
      */
-    public <T extends StatusEvent> void unregisterListeners(EventReceiver<T> receiver, EventListener<T> responseHandler) {
-        synchronized (responseLock) {
-            receiver.unregisterListener(responseHandler);
-            responseLock.notifyAll();
-        }
-    }
-
-    // We need to create two method, otherwise the compiler will not be able to infer the type of the response
-    /**
-     * Processes a Tac response event by adding it to the pending responses queue.
-     * This method is synchronized to ensure thread-safe access to the shared queue
-     * and notifies all waiting threads that a response has been received.
-     *
-     * @param response the Tac response event to be processed
-     */
-    private void processTac(Tac response) {
+    private void respond(StatusEvent response) {
         synchronized (responseLock) {
             pendingResponses.add(response);
             responseLock.notifyAll();
         }
     }
-
-    /**
-     * Processes a Pota response event by adding it to the pending responses queue.
-     * This method is synchronized to ensure thread-safe access to the shared queue
-     * and notifies all waiting threads that a response has been received.
-     *
-     * @param response the Pota response event to be processed
-     */
-    private void processPota(Pota response) {
-        synchronized (responseLock) {
-            pendingResponses.add(response);
-            responseLock.notifyAll();
-        }
-    }
-
 }

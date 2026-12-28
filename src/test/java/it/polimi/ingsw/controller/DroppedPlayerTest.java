@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.event.NetworkTransceiver;
+import it.polimi.ingsw.event.game.clientToServer.pickTile.PickTileFromBoard;
 import it.polimi.ingsw.event.game.serverToClient.StateChanged;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.internal.ConnectionLost;
@@ -17,6 +18,7 @@ import it.polimi.ingsw.event.lobby.serverToClient.NicknameSet;
 import it.polimi.ingsw.event.lobby.serverToClient.StartingGame;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.model.state.GameState;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.network.exceptions.DisconnectedConnection;
 import org.junit.jupiter.api.AfterEach;
@@ -164,6 +166,24 @@ class DroppedPlayerTest {
         founder.forget();
         founder.say(new CreateLobby(founder.id.toString(), 2, 1));
         founder.waitFor(LobbyCreated.class, created -> true);
+    }
+
+    @Test
+    void aMoveMadeWhileTheGameEndsIsAnswered() throws InterruptedException {
+        Client founder = enter("founder");
+        Client guest = enter("guest");
+        gather(founder, guest);
+        start(founder, guest);
+        guest.disconnect();
+        founder.waitFor(StateChanged.class, DroppedPlayerTest::isTheEnd);
+
+        // The player pressed before the news arrived. With no answer the client waits, and its
+        // buttons with it.
+        String me = founder.id.toString();
+        for (Event late : List.of(new PickTileFromBoard(me, -1), new PlayerReady(me, true))) {
+            founder.say(late);
+            founder.waitFor(Pota.class, no -> no.eventType() == late.getClass() && no.error() == GameError.NOT_IN_GAME);
+        }
     }
 
     @Test

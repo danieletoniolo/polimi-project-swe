@@ -20,6 +20,8 @@ public enum GameError {
     UNKNOWN_SENDER,
     /** The player is not in a game. */
     NOT_IN_GAME,
+    /** Said by the client to itself: the server has not answered, or can no longer. */
+    NO_ANSWER,
     /** The nickname was empty. */
     NICKNAME_EMPTY,
     /** Somebody is already using that nickname. */

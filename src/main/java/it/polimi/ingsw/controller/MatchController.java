@@ -181,6 +181,9 @@ public class MatchController {
         JoinLobby.responder(serverNetworkTransceiver, this::joinLobby);
         SetNickname.responder(serverNetworkTransceiver, this::setNickname);
         ConnectionLost.registerHandler(serverNetworkTransceiver, this::disconnectUser);
+        // A move can be on its way while the game ends, and get here when its player is already
+        // back among the lobbies. It is refused like any other: the client is waiting to hear.
+        registerGameRequests(serverNetworkTransceiver);
     }
 
     /**
@@ -193,6 +196,13 @@ public class MatchController {
      *                           receiving and responding to game-related events.
      */
     private void registerAllGameListeners(NetworkTransceiver networkTransceiver) {
+        registerGameRequests(networkTransceiver);
+        ConnectionLost.registerHandler(networkTransceiver, this::disconnectUser);
+        EndGame.registerHandler(networkTransceiver, this::endGame);
+    }
+
+    /** What a player can ask of a game. Whoever is not in one is told so. */
+    private void registerGameRequests(NetworkTransceiver networkTransceiver) {
         PickTileFromBoard.responder(networkTransceiver, this::pickTileFromBoard);
         PickTileFromReserve.responder(networkTransceiver, this::pickTileFromReserve);
         PickTileFromSpaceship.responder(networkTransceiver, this::pickTileFromSpaceship);
@@ -219,8 +229,6 @@ public class MatchController {
         EndTurn.responder(networkTransceiver, this::endTurn);
         GiveUp.responder(networkTransceiver, this::giveUp);
         CheatCode.responder(networkTransceiver, this::cheatCode);
-        ConnectionLost.registerHandler(networkTransceiver, this::disconnectUser);
-        EndGame.registerHandler(networkTransceiver, this::endGame);
     }
 
     /**
@@ -1302,6 +1310,9 @@ public class MatchController {
         User user = users.get(userID);
 
         GameController gc = gameControllers.get(lobby);
+        if (gc == null) {
+            return new Pota(userID.toString(), PlayerReady.class, GameError.NOT_IN_GAME);
+        }
         try {
             if (data.isReady()) {
                 lobby.addPlayerReady(userID);
