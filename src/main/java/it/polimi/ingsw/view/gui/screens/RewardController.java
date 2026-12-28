@@ -11,6 +11,8 @@ import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.event.game.serverToClient.status.Pota;
+import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
@@ -40,12 +42,22 @@ public class RewardController implements MiniModelObserver, Initializable {
     private static final double STEP = 62;
     private static final double LOWEST = 182;
 
+    /** What the purses hold at each phase of the count, and what is counted after it. */
+    private static final List<String> COUNTED = List.of("reward.counted.0", "reward.counted.1", "reward.counted.2",
+            "reward.counted.3", "reward.counted.4");
+    private static final List<String> NEXT = List.of("reward.next.0", "reward.next.1", "reward.next.2",
+            "reward.next.3", "reward.next.4");
+
     @FXML private StackPane parent;
     @FXML private Group resizeGroup;
     @FXML private HBox podium;
     @FXML private HBox lowerHBox;
+    @FXML private Label counted;
 
     private final MiniModel mm = MiniModel.getInstance();
+
+    /** What the ranking has been told to go on from: until the others have too, there is nothing to press. */
+    private int agreed = -1;
 
     /** Who was where the last time this was drawn, so that the podium rises only when it changes. */
     private List<PlayerDataView> before = List.of();
@@ -55,10 +67,28 @@ public class RewardController implements MiniModelObserver, Initializable {
         Backdrop.apply(parent, Backdrop.FLIGHT);
         Scaling.attach(parent, resizeGroup);
 
-        Button next = new Button(I18n.get("reward.nextRanking"));
+        showCount();
+    }
+
+    /** Says what the purses hold so far, and offers what is to be counted next. */
+    private void showCount() {
+        int phase = mm.getRewardPhase();
+        counted.setText(I18n.get(COUNTED.get(phase)));
+
+        Button next = new Button(I18n.get(agreed == phase ? "turn.others" : NEXT.get(phase)));
         next.getStyleClass().add("gt-button");
-        next.setOnAction(_ -> Requests.send(
-                () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()))));
+        next.setDisable(agreed == phase);
+        next.setOnAction(_ -> {
+            agreed = phase;
+            showCount();
+            Requests.send(() -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                    () -> { },
+                    status -> {
+                        agreed = -1;
+                        showCount();
+                        MessageController.showErrorMessage(((Pota) status).errorMessage());
+                    });
+        });
         ActionBar.fill(lowerHBox, List.of(next));
     }
 
@@ -70,6 +100,7 @@ public class RewardController implements MiniModelObserver, Initializable {
                 ranking.add(mm.getClientPlayer());
                 ranking.sort(Comparator.comparingInt(PlayerDataView::getCoins).reversed());
 
+                showCount();
                 podium.getChildren().clear();
                 boolean changed = !ranking.equals(before);
                 before = ranking;

@@ -13,6 +13,7 @@
       <Pane maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
          <VBox alignment="CENTER" layoutX="100.0" layoutY="24.0" prefWidth="1400.0">
             <Label styleClass="gt-title" text="%reward.ranking"/>
+            <Label fx:id="counted" styleClass="gt-label"/>
          </VBox>
          <HBox fx:id="podium" alignment="BOTTOM_CENTER" layoutX="100.0" layoutY="110.0" prefHeight="630.0" prefWidth="1400.0" spacing="34.0"/>
          <HBox fx:id="lowerHBox" alignment="CENTER" layoutX="38.0" layoutY="784.0" prefHeight="64.0" prefWidth="1524.0" spacing="16.0"/>

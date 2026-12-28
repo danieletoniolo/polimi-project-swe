@@ -757,6 +757,9 @@ public class TuiManager implements Manager {
             if (data.nicknames().size() == 1) {
                 message.append(I18n.get("ship.bestSingle", data.nicknames().getFirst()));
             }
+            else if (data.nicknames().isEmpty()) {
+                message.append(I18n.get("ship.bestNone"));
+            }
             else {
                 message.append(I18n.get("ship.bestMany")).append("\n");
                 for (int i = 0; i < data.nicknames().size(); i++) {
@@ -1018,10 +1021,11 @@ public class TuiManager implements Manager {
 
                 }
                 case FINISHED -> {
+                    String why = I18n.get(currentScreen.getType() == TuiScreens.Reward ? "game.over" : "game.interrupted");
                     TuiScreenView menu = new Menu();
                     currentScreen.setNextScreen(menu);
                     currentScreen = menu;
-                    currentScreen.setMessage(I18n.get("game.backToMenu"));
+                    currentScreen.setMessage(why);
 
                     MenuGoodsCards.destroyStatics();
                     ManagerExchangeGoodsCards.destroyStatics();

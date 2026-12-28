@@ -615,6 +615,9 @@ public class GuiEvents implements Manager {
         if (data.nicknames().size() == 1) {
             message.append(I18n.get("ship.bestSingle", data.nicknames().getFirst()));
         }
+        else if (data.nicknames().isEmpty()) {
+            message.append(I18n.get("ship.bestNone"));
+        }
         else {
             message.append(I18n.get("ship.bestMany")).append("\n");
             for (int i = 0; i < data.nicknames().size(); i++) {
@@ -813,9 +816,10 @@ public class GuiEvents implements Manager {
                 window.navigateTo(GuiScene.REWARD);
                 break;
             case FINISHED:
+                String why = I18n.get(window.currentScene() == GuiScene.REWARD ? "game.over" : "game.interrupted");
                 window.navigateTo(GuiScene.MENU);
                 countDownStarted = false;
-                Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.backToMenu")));
+                Platform.runLater(() -> MessageController.showInfoMessage(why));
                 break;
         }
     }
