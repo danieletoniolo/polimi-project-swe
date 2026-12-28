@@ -73,6 +73,15 @@ public final class ShipPower {
     private static final double HEART_HEIGHT = 0.055;
 
     private static final Color FIELD = Color.web("#86FF6E");
+
+    /**
+     * How far from the hull the wall of a shield stands, in tiles: past the numbers of the rows and the
+     * columns, which say where a hit lands, and short of the panels on either side of the ship.
+     */
+    private static final double WALL = 0.23;
+
+    /** How square the wall is. Any rounder this close to the hull, and it would cut across the corners. */
+    private static final double SQUARE = 11;
     private static final Color[] SPECK = {Ink.SHOT[2], Ink.SHOT[4]};
 
     /** One module that is on, or on its way out. */
@@ -372,12 +381,12 @@ public final class ShipPower {
         double power = module.level;
         double beat = flicker(module.seed);
         Point2D core = onTile(module, 0.5, 0.5).subtract(0, HEART_HEIGHT * cell);
-        glow(g, core, cell * (0.34 + 0.24 * power) * beat, 0.10 + 0.16 * power);
+        glow(g, core, cell * (0.30 + 0.16 * power) * beat, 0.10 + 0.16 * power);
 
         double full = Math.max(0, (power - 0.3) / 0.7);
         double from = -135 + 90 * Math.floorMod(module.part.getClockWise(), 4) - 12;
         double span = 180 + 24;
-        int steps = 72;
+        int steps = 120;
         for (int i = 0; i < steps; i++) {
             double along = (i + 0.5) / steps;
             // Weakest where it lets go of the ship at either end.
@@ -385,27 +394,27 @@ public final class ShipPower {
             double ripple = 0.76 + 0.24 * Math.sin(along * 26 - clock * 9) * Math.sin(along * 9 + clock * 4);
             double start = from + span * i / steps, end = from + span * (i + 1) / steps;
             // Thin air near the hull, thicker and thicker out to a bright skin.
-            band(g, FIELD, start, end, -0.46, -0.28, 0.10 * here * full);
-            band(g, FIELD, start, end, -0.28, -0.14, 0.24 * here * full * ripple);
-            band(g, FIELD, start, end, -0.14, -0.04, 0.46 * here * full * ripple);
-            band(g, FIELD, start, end, -0.04, 0.05, here * (0.30 * power + 0.60 * full * ripple));
-            band(g, Color.WHITE, start, end, -0.02, 0.03, 0.85 * here * full * ripple);
-            band(g, FIELD, start, end, 0.05, 0.16, 0.26 * here * full * ripple);
+            band(g, FIELD, start, end, -0.30, -0.19, 0.10 * here * full);
+            band(g, FIELD, start, end, -0.19, -0.10, 0.24 * here * full * ripple);
+            band(g, FIELD, start, end, -0.10, -0.03, 0.46 * here * full * ripple);
+            band(g, FIELD, start, end, -0.03, 0.03, here * (0.30 * power + 0.60 * full * ripple));
+            band(g, Color.WHITE, start, end, -0.013, 0.018, 0.85 * here * full * ripple);
+            band(g, FIELD, start, end, 0.03, 0.09, 0.26 * here * full * ripple);
             // Cells of the field, lighting up as the ripple runs over them.
-            if (i % 4 == 0 && full > 0) {
-                Point2D in = wall(start, -0.46), out = wall(start, 0);
+            if (i % 6 == 0 && full > 0) {
+                Point2D in = wall(start, -0.30), out = wall(start, 0);
                 g.setStroke(FIELD);
                 g.setLineWidth(cell * 0.02);
                 g.setGlobalAlpha(0.4 * here * full * ripple);
                 g.strokeLine(in.getX(), in.getY(), out.getX(), out.getY());
             }
-            if (i % 3 == 0 && full > 0) {
+            if (i % 5 == 0 && i + 5 <= steps && full > 0) {
                 // Sparks that never quite follow the wall.
-                double jump = Math.sin(clock * 31 + i * 5.3) * 0.07 - 0.1, next = Math.sin(clock * 31 + (i + 3) * 5.3) * 0.07 - 0.1;
+                double jump = Math.sin(clock * 31 + i * 5.3) * 0.05 - 0.07, next = Math.sin(clock * 31 + (i + 5) * 5.3) * 0.05 - 0.07;
                 g.setStroke(Color.WHITE);
                 g.setGlobalAlpha(0.7 * here * full * Math.abs(Math.sin(clock * 17 + i)));
                 g.setLineWidth(cell * 0.018);
-                Point2D c = wall(start, jump), d = wall(from + span * (i + 3) / steps, next);
+                Point2D c = wall(start, jump), d = wall(from + span * (i + 5) / steps, next);
                 g.strokeLine(c.getX(), c.getY(), d.getX(), d.getY());
             }
         }
@@ -432,12 +441,11 @@ public final class ShipPower {
         g.fillPolygon(new double[]{a.getX(), b.getX(), c.getX(), d.getX()}, new double[]{a.getY(), b.getY(), c.getY(), d.getY()}, 4);
     }
 
-    /** The wall in that direction, in degrees clockwise from the right: a box around the hull with its corners well rounded. */
+    /** The wall in that direction, in degrees clockwise from the right: a box around the hull with its corners rounded off. */
     private Point2D wall(double degrees, double further) {
         double angle = Math.toRadians(degrees), cos = Math.cos(angle), sin = Math.sin(angle);
-        double halfWide = shape.getWidth() / 2 + 0.42 + further, halfHigh = shape.getHeight() / 2 + 0.42 + further;
-        double round = 3.4;
-        double reach = Math.pow(Math.pow(Math.abs(cos), round) + Math.pow(Math.abs(sin), round), -1 / round);
+        double halfWide = shape.getWidth() / 2 + WALL + further, halfHigh = shape.getHeight() / 2 + WALL + further;
+        double reach = Math.pow(Math.pow(Math.abs(cos), SQUARE) + Math.pow(Math.abs(sin), SQUARE), -1 / SQUARE);
         return new Point2D((MARGIN + shape.getMinX() + shape.getWidth() / 2 + cos * reach * halfWide) * cell,
                 (MARGIN + shape.getMinY() + shape.getHeight() / 2 + sin * reach * halfHigh) * cell);
     }
