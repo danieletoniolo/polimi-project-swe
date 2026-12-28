@@ -75,7 +75,7 @@ jobs:
             echo "If tools/sounds/generate-sounds.py was changed on purpose, commit the new files."
             exit 1
           fi
-          echo "All ten effects reproduce."
+          echo "All the effects reproduce."
 
   image:
     name: The app image opens on ${{ matrix.os }}

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.view.gui.screens;
 
 import it.polimi.ingsw.view.gui.Nodes;
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
@@ -43,6 +45,7 @@ final class ShipSelection {
     private final List<ComponentView> order = new ArrayList<>();
     private final Map<ComponentView, Integer> picks = new IdentityHashMap<>();
     private Runnable onChange = () -> { };
+    private Sound sound = Sound.BUTTON;
     private boolean offered;
 
     /**
@@ -69,6 +72,12 @@ final class ShipSelection {
     /** What to do whenever something is picked or let off. */
     ShipSelection onChange(Runnable onChange) {
         this.onChange = onChange;
+        return this;
+    }
+
+    /** What picking one of them sounds like, if not like pressing a button. */
+    ShipSelection sounds(Sound sound) {
+        this.sound = sound;
         return this;
     }
 
@@ -136,6 +145,7 @@ final class ShipSelection {
         }
         ids.add(part.getID());
         mark.accept(part);
+        Sounds.play(sound);
         if (already + 1 >= capacity.applyAsInt(part)) {
             // Nothing left in it to pick: it stops answering clicks, so it no longer looks like it would.
             Node node = Nodes.of(part).getValue0();

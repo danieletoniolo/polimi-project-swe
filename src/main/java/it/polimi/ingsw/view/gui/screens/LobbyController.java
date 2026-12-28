@@ -6,6 +6,8 @@ import it.polimi.ingsw.event.lobby.clientToServer.PlayerReady;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.Players;
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
@@ -166,6 +168,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                 caption.setVisible(left > 0);
                 number.setText(left > 0 ? String.valueOf(left) : I18n.get("lobby.go"));
                 Animations.settle(number);
+                Sounds.play(left > 0 ? Sound.COUNTDOWN : Sound.HORN);
             }));
         }
         seconds.play();

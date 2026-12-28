@@ -7,6 +7,7 @@ import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
@@ -42,6 +43,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Supplier;
@@ -53,7 +55,8 @@ import java.util.function.Supplier;
  *
  * It opens the real screen, presses the real buttons and lets the game's own timers run. The clock
  * goes forward by a thirtieth of a second for every picture taken, however long taking it lasts, so
- * a film moves at the speed the game does. Needs ffmpeg. Nothing is heard.
+ * a film moves at the speed the game does. What the game would have played is written down with the picture
+ * it goes with, and put under the film afterwards: nothing is heard while it runs. Needs ffmpeg.
  */
 public class Film {
     private static final int RATE = 30;
@@ -68,6 +71,14 @@ public class Film {
     /** A screen, the part of it to look at, and what happens on it. */
     private record Clip(double seconds, Rectangle2D view, String screen, Runnable before, List<Cue> cues) {
     }
+
+    /** Something the game played, at a point of a film, in seconds. */
+    private record Heard(double at, String path, double volume, double balance) {
+    }
+
+    /** What the film being shot has sounded like so far, and the picture it has got to. */
+    private static final List<Heard> heard = new ArrayList<>();
+    private static int picture;
 
     private static StackPane pane;
     private static Object controller;
@@ -137,7 +148,10 @@ public class Film {
             Fixtures.play(Fixtures.swarm());
             MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(true);
             CardsGameController.resetActionState();
-        }, List.of(new Cue(0.6, () -> MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(false)))));
+        }, List.of(new Cue(0.6, () -> {
+            MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(false);
+            Sounds.play(Sound.CARD_REVEALED);
+        }))));
 
         // Once round and a bit, past everybody: the shuttle has to turn without a jump, and not hide the others.
         clips.put("rotta", new Clip(5.0, new Rectangle2D(1110, 100, 330, 260), "cardsGame", CardsGameController::resetActionState, List.of(
@@ -147,7 +161,10 @@ public class Film {
 
         // The last seconds, all of the sand gone through, and somebody turning it over.
         clips.put("clessidra", new Clip(8.0, new Rectangle2D(40, 130, 250, 150), "building", () -> time(2, 7), List.of(
-                new Cue(6.0, () -> time(3, 40)))));
+                new Cue(6.0, () -> {
+                    time(3, 40);
+                    Sounds.play(Sound.TIMER_FLIPPED);
+                }))));
         return clips;
     }
 
@@ -169,7 +186,7 @@ public class Film {
         System.setProperty("javafx.animation.pulse", String.valueOf(RATE));
         File out = new File(args[0]);
         out.mkdirs();
-        silence();
+        listen();
 
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
@@ -185,11 +202,42 @@ public class Film {
         System.exit(0);
     }
 
-    /** Only for as long as this runs: turning the sound off in the options would be remembered. */
-    private static void silence() throws ReflectiveOperationException {
-        Field enabled = Sounds.class.getDeclaredField("enabled");
-        enabled.setAccessible(true);
-        enabled.set(null, false);
+    /** Writes the sounds down instead of playing them, whether they are turned on or not. */
+    private static void listen() throws ReflectiveOperationException {
+        for (Map.Entry<String, Object> said : Map.<String, Object>of("enabled", true, "volume", 0.7).entrySet()) {
+            // Only for as long as this runs: said in the options, it would be remembered.
+            Field field = Sounds.class.getDeclaredField(said.getKey());
+            field.setAccessible(true);
+            field.set(null, said.getValue());
+        }
+        Sounds.through((path, volume, balance) -> {
+            if (picture > 0) {
+                heard.add(new Heard((double) picture / RATE, path, volume, balance));
+            }
+        });
+    }
+
+    /** Puts what was heard under the pictures. */
+    private static void dub(File silent, File file) throws Exception {
+        List<String> order = new ArrayList<>(List.of("ffmpeg", "-y", "-loglevel", "error", "-i", silent.getPath()));
+        StringBuilder mix = new StringBuilder("anullsrc=r=44100:cl=stereo[s0]");
+        for (int i = 0; i < heard.size(); i++) {
+            Heard sound = heard.get(i);
+            order.addAll(List.of("-i", "src/main/resources" + sound.path()));
+            mix.append(String.format(Locale.ROOT, ";[%d:a]volume=%.3f,pan=stereo|c0=%.3f*c0|c1=%.3f*c0,adelay=%d:all=1[s%d]", i + 1, sound.volume(),
+                    Math.min(1, 1 - sound.balance()), Math.min(1, 1 + sound.balance()), Math.round(sound.at() * 1000), i + 1));
+        }
+        mix.append(';');
+        for (int i = 0; i <= heard.size(); i++) {
+            mix.append("[s").append(i).append(']');
+        }
+        mix.append("amix=inputs=").append(heard.size() + 1).append(":normalize=0,alimiter=limit=0.95:level=0[all]");
+        order.addAll(List.of("-filter_complex", mix.toString(), "-map", "0:v", "-map", "[all]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                "-movflags", "+faststart", file.getPath()));
+        if (new ProcessBuilder(order).inheritIO().start().waitFor() != 0) {
+            throw new IllegalStateException("no sound for " + file);
+        }
+        silent.delete();
     }
 
     private static void next(File out, List<String> wanted, CountDownLatch done) {
@@ -203,6 +251,8 @@ public class Film {
             Nodes.clear();
             clip.before().run();
             Stage stage = open(clip.screen());
+            heard.clear();
+            picture = 0;
             shoot(clip, new File(out, name + ".mp4"), () -> {
                 stage.close();
                 System.out.println("  girato  " + name);
@@ -235,14 +285,15 @@ public class Film {
     }
 
     private static void shoot(Clip clip, File file, Runnable after) throws Exception {
+        File silent = new File(file.getPath().replace(".mp4", "-muto.mp4"));
         int wide = (int) clip.view().getWidth(), high = (int) clip.view().getHeight();
         Process camera = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra",
                 "-s", wide + "x" + high, "-r", String.valueOf(RATE), "-i", "-", "-c:v", "libx264", "-crf", "17", "-preset", "slow",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", file.getPath()).inheritIO().redirectInput(ProcessBuilder.Redirect.PIPE).start();
+                "-pix_fmt", "yuv420p", silent.getPath()).inheritIO().redirectInput(ProcessBuilder.Redirect.PIPE).start();
         OutputStream film = camera.getOutputStream();
         SnapshotParameters frame = new SnapshotParameters();
         frame.setViewport(clip.view());
-        WritableImage picture = new WritableImage(wide, high);
+        WritableImage image = new WritableImage(wide, high);
         byte[] pixels = new byte[wide * high * 4];
         List<Cue> cues = new ArrayList<>(clip.cues());
 
@@ -255,16 +306,18 @@ public class Film {
                     if (taken++ < 0) {
                         return;
                     }
+                    picture = taken;
                     while (!cues.isEmpty() && cues.getFirst().at() * RATE <= taken) {
                         cues.removeFirst().action().run();
                     }
-                    pane.snapshot(frame, picture);
-                    picture.getPixelReader().getPixels(0, 0, wide, high, PixelFormat.getByteBgraInstance(), pixels, 0, wide * 4);
+                    pane.snapshot(frame, image);
+                    image.getPixelReader().getPixels(0, 0, wide, high, PixelFormat.getByteBgraInstance(), pixels, 0, wide * 4);
                     film.write(pixels);
                     if (taken >= clip.seconds() * RATE) {
                         stop();
                         film.close();
                         camera.waitFor();
+                        dub(silent, file);
                         after.run();
                     }
                 } catch (Exception e) {

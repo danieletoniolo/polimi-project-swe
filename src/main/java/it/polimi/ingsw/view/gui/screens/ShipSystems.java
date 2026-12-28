@@ -128,7 +128,6 @@ final class ShipSystems {
         if (muzzles.isEmpty()) {
             return;
         }
-        Sounds.play(Sound.CANNON);
         salvo = new PauseTransition(Duration.seconds(muzzles.getLast().after() + Particles.FLIGHT));
         salvo.play();
         Particles.over(ship().getValue0()).ifPresent(layer -> {
@@ -136,7 +135,10 @@ final class ShipSystems {
                 Point2D from = layer.local(muzzle.at());
                 Point2D at = target.apply(layer, muzzle);
                 PauseTransition wait = new PauseTransition(Duration.seconds(muzzle.after()));
-                wait.setOnFinished(_ -> layer.trail(from, at));
+                wait.setOnFinished(_ -> {
+                    Sounds.play(Sound.CANNON, layer, muzzle.at());
+                    layer.trail(from, at);
+                });
                 wait.play();
             }
         });

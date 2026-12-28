@@ -1,6 +1,8 @@
 package it.polimi.ingsw.view.gui;
 
 import javafx.scene.layout.HBox;
+import javafx.event.ActionEvent;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.geometry.Pos;
@@ -14,6 +16,8 @@ import it.polimi.ingsw.event.lobby.serverToClient.*;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.gui.sound.Music;
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.utils.I18n;
@@ -168,6 +172,13 @@ public class GuiManager extends Application {
             Platform.exit();
             System.exit(0);
         });
+        // A button is heard being pressed, whatever it does and however it was: the mouse, or the keyboard.
+        scene.addEventFilter(ActionEvent.ACTION, event -> {
+            if (event.getTarget() instanceof ButtonBase) {
+                Sounds.play(Sound.BUTTON);
+            }
+        });
+        Sounds.prepare();
         stage.show();
         // Nothing is connected yet: the first screen is the one that asks where to play.
         navigateTo(GuiScene.CONNECT);

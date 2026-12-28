@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui.screens;
 
+import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.utils.I18n;
@@ -104,13 +105,13 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     final ShipSelection batteries = new ShipSelection(part -> part.getType() == ComponentTypeView.BATTERY, Color.GREEN,
             part -> ((BatteryView) part).getNumberOfBatteries(),
             part -> ((BatteryController) Nodes.of(part).getValue1()).setOpacity(),
-            part -> ((BatteryController) Nodes.of(part).getValue1()).removeOpacity()).onChange(this::showPower);
+            part -> ((BatteryController) Nodes.of(part).getValue1()).removeOpacity()).onChange(this::showPower).sounds(Sound.CHARGE);
 
     /** Crew to give up, picked once per crew member aboard each cabin. */
     final ShipSelection cabins = new ShipSelection(part -> part.getType() == ComponentTypeView.CABIN, Color.BLUE,
             part -> ((CabinView) part).getCrewNumber(),
             part -> ((CabinController) Nodes.of(part).getValue1()).setOpacity(),
-            part -> ((CabinController) Nodes.of(part).getValue1()).removeOpacity());
+            part -> ((CabinController) Nodes.of(part).getValue1()).removeOpacity()).sounds(Sound.HATCH);
 
     /** What is switched on aboard. */
     private final ShipSystems systems = new ShipSystems(this);

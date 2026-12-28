@@ -95,7 +95,7 @@ public final class FlightHits {
             shootDown(ship, course);
         } else {
             sky.bounces(type, side, hull, target.get(), at -> over(layer -> {
-                Sounds.play(Sound.BOUNCE);
+                Sounds.play(Sound.BOUNCE, layer, at);
                 layer.flash(layer.local(at), 34);
                 layer.rubble(layer.local(at), 0.7, 6);
             }));
@@ -109,8 +109,9 @@ public final class FlightHits {
         end.add(ship.incoming().shotDown(course.hit().getType(), side, ship.hull(), ship.lane(side, course.line()), CAUGHT, () -> breaksUp(end.getFirst().get())));
         PauseTransition wait = new PauseTransition(Duration.seconds(CAUGHT - Particles.FLIGHT));
         wait.setOnFinished(_ -> over(layer -> {
-            Point2D from = layer.local(ship.muzzle(course.gun()));
-            Sounds.play(Sound.CANNON);
+            Point2D muzzle = ship.muzzle(course.gun());
+            Point2D from = layer.local(muzzle);
+            Sounds.play(Sound.CANNON, layer, muzzle);
             layer.flash(from, 30);
             layer.trail(from, layer.local(end.getFirst().get()));
         }));
@@ -134,6 +135,7 @@ public final class FlightHits {
     static void stopped() {
         SpaceShipController ship = ship().getValue1();
         ship.incoming().stopped(ship.hull(), at -> over(layer -> {
+            Sounds.play(Sound.SHIELD_HIT, layer, at);
             layer.flash(layer.local(at), 60);
             layer.rubble(layer.local(at), 0.8, 5);
         }));
@@ -181,7 +183,10 @@ public final class FlightHits {
     /** The ship takes the blow where it is felt, and comes apart where it was hit. */
     private static void comesApart(List<Pair<Integer, Integer>> cells) {
         Pair<Node, SpaceShipController> ship = ship();
-        Sounds.play(Sound.HIT);
+        if (!cells.isEmpty()) {
+            Bounds first = ship.getValue1().cellBounds(cells.getFirst().getValue0(), cells.getFirst().getValue1());
+            Sounds.play(Sound.HIT, ship.getValue0(), new Point2D(first.getCenterX(), first.getCenterY()));
+        }
         over(layer -> {
             for (Pair<Integer, Integer> cell : cells) {
                 Bounds where = layer.local(ship.getValue1().cellBounds(cell.getValue0(), cell.getValue1()));
@@ -192,7 +197,7 @@ public final class FlightHits {
     }
 
     private static void breaksUp(Point2D scene) {
-        Sounds.play(Sound.HIT);
+        Sounds.play(Sound.ROCK_BROKEN, ship().getValue0(), scene);
         over(layer -> {
             Point2D at = layer.local(scene);
             layer.debris(at, 0.9);

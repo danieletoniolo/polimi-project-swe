@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view.gui.effects;
 
+import it.polimi.ingsw.view.gui.sound.Sound;
+import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
@@ -43,14 +45,14 @@ public final class Incoming {
 
     /** How far off the hull they start, and how long they take to get to where they wait, in seconds. */
     private static final double START = 2.8;
-    private static final double ARRIVAL = 0.8;
+    static final double ARRIVAL = 0.8;
 
     /** How fast something goes that has nothing to wait for, in tiles for each second. */
     private static final double SPEED = 5.5;
 
     /** Drawing back, and then the blow. */
-    private static final double RECOIL = 0.14;
-    private static final double BLOW = 0.20;
+    static final double RECOIL = 0.14;
+    static final double BLOW = 0.20;
 
     /** The film of a rock: how many pictures, how many each second, and where the rock is in them, as shares of one. */
     private static final int PICTURES = 8;
@@ -201,6 +203,7 @@ public final class Incoming {
         double stop = (shield ? edge(side, hull) - ShipPower.WALL : edge(side, target)) - 0.12 - body.nose();
         fly(body, on(side, line, edge(side, hull) - START), on(side, line, stop), ARRIVAL, t -> 1 - Math.pow(1 - t, 3), null);
         begin(body);
+        heard(coming(type), body);
     }
 
     /** Whether there is nothing in flight. */
@@ -275,7 +278,9 @@ public final class Incoming {
         Body body = new Body(type, side);
         double line = line(side, target), edge = edge(side, target);
         double from = edge(side, hull) - START, to = edge - body.radius();
-        fly(body, on(side, line, from), on(side, line, to), (to - from) / SPEED, t -> t, () -> {
+        double nearly = to - SPEED * (RECOIL + BLOW);
+        fly(body, on(side, line, from), on(side, line, nearly), (nearly - from) / SPEED, t -> t, () -> heard(Sound.LUNGE, body));
+        fly(body, on(side, line, nearly), on(side, line, to), RECOIL + BLOW, t -> t, () -> {
             hits.accept(scene(on(side, line, edge)));
             turnAway(body);
         });
@@ -292,6 +297,7 @@ public final class Incoming {
         double from = edge(side, hull) - START, to = -edge(opposite(side), hull) + START;
         fly(body, on(side, line, from), on(side, line, to), (to - from) / (SPEED * 1.3), t -> t, () -> flying.remove(body));
         begin(body);
+        heard(Sound.PASSING, body);
     }
 
     /**
@@ -310,6 +316,7 @@ public final class Incoming {
             ends.run();
         });
         begin(body);
+        heard(coming(type), body);
         return () -> scene(on(side, line, to));
     }
 
@@ -333,13 +340,27 @@ public final class Incoming {
     }
 
     /** From wherever it is now, back a little and then all the way. */
-    private static void blow(Body body, Point2D to, Runnable then) {
+    private void blow(Body body, Point2D to, Runnable then) {
         Point2D back = body.at.subtract(heading(body.side).multiply(0.28));
         Point2D from = body.at;
         body.way.clear();
         body.left = 0;
         fly(body, from, back, RECOIL, t -> 1 - (1 - t) * (1 - t), null);
         fly(body, back, to, BLOW, t -> t * t, then);
+        heard(Sound.LUNGE, body);
+    }
+
+    private static Sound coming(HitTypeView type) {
+        return switch (type) {
+            case LARGEMETEOR -> Sound.METEOR_LARGE;
+            case SMALLMETEOR -> Sound.METEOR_SMALL;
+            case LIGHTFIRE, HEAVYFIRE -> Sound.SHOT_COMING;
+        };
+    }
+
+    /** From the side it is on now: what comes from the left is heard on the left. */
+    private void heard(Sound sound, Body body) {
+        Sounds.play(sound, canvas, scene(body.at));
     }
 
     private static void turnAway(Body body) {

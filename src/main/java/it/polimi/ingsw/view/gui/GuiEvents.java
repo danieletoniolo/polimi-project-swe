@@ -33,6 +33,7 @@ import it.polimi.ingsw.utils.I18n;
 import javafx.application.Platform;
 import javafx.scene.layout.StackPane;
 import java.util.Objects;
+import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import it.polimi.ingsw.view.gui.utils.Animations;
@@ -129,6 +130,7 @@ public class GuiEvents implements Manager {
             window.navigateTo(GuiScene.LOBBY);
         }
         else {
+            Sounds.play(Sound.HATCH);
             Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("lobby.joined", data.nickname())));
             window.react();
         }
@@ -147,6 +149,7 @@ public class GuiEvents implements Manager {
             window.navigateTo(GuiScene.MENU);
         }
         else {
+            Sounds.play(Sound.HATCH);
             Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("lobby.left", data.nickname())));
             window.react();
         }
@@ -199,6 +202,7 @@ public class GuiEvents implements Manager {
     @Override
     public void notifyPickedLeftDeck(PickedLeftDeck data) {
         window.react();
+        own(data.nickname(), Sound.CARDS_TAKEN);
         if (data.usage() == 0) {
             Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.deckPicked", data.nickname(), data.deckIndex() + 1)));
         } else if (data.usage() == 1) {
@@ -214,6 +218,8 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyDiceRolled(DiceRolled data) {
+        // Whoever threw them, what they say is about everybody.
+        Sounds.play(Sound.DICE);
         rollDice = I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2());
         Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.diceRolled", data.nickname(), data.diceValue1(), data.diceValue2(), data.diceValue1() + data.diceValue2())));
         window.react();
@@ -299,6 +305,7 @@ public class GuiEvents implements Manager {
     @Override
     public void notifyUpdateGoodsExchange(UpdateGoodsExchange data) {
         if (!data.exchangeData().isEmpty()) {
+            own(data.nickname(), Sound.CRATES);
             Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.goodsChanged", data.nickname())));
         }
         window.react();
@@ -533,6 +540,7 @@ public class GuiEvents implements Manager {
             CardsGameController.waitingActionState();
         } else {
             // The turn was announced in a corner message and nowhere else.
+            Sounds.play(Sound.YOUR_TURN);
             Platform.runLater(() -> Animations.highlight(Nodes.of(mm.getClientPlayer().getShip()).getValue0()));
             CardView card = mm.getShuffledDeckView().getDeck().peek();
             FlightPrompt prompt = FlightPrompt.turnStart(card.getCardViewType(), card.getLevel(), mm.getCombatZonePhase());
@@ -569,6 +577,7 @@ public class GuiEvents implements Manager {
     @Override
     public void notifyUpdateCoins(UpdateCoins data) {
         window.react();
+        own(data.nickname(), Sound.COINS);
         Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.coinsUpdated", data.nickname())));
     }
 
@@ -720,6 +729,7 @@ public class GuiEvents implements Manager {
     @Override
     public void notifyUpdateCrewMembers(UpdateCrewMembers data) {
         window.react();
+        own(data.nickname(), Sound.HATCH);
         Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.crewChanged", data.nickname())));
     }
 
@@ -822,8 +832,9 @@ public class GuiEvents implements Manager {
         if (card == null) {
             return;
         }
-        Sounds.play(Sound.HIT);
         Node target = Nodes.of(card).getValue0();
+        Bounds where = target.localToScene(target.getBoundsInLocal());
+        Sounds.play(Sound.HIT, target, new Point2D(where.getCenterX(), where.getCenterY()));
         Particles.over(target).ifPresent(layer -> {
             Point2D at = layer.centreOf(target);
             layer.debris(at, 1.6);

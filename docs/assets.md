@@ -135,25 +135,38 @@ changes in the other.
 python3 tools/sounds/generate-sounds.py src/main/resources/sound
 ```
 
-Ten WAVs, synthesised from oscillators and noise. No recordings were downloaded, for the same
-reason the cards are generated: what ships can be rebuilt from what is here, and there is no
-third-party licence to trace. Pure Python with a fixed seed, so they are byte-identical on any
-machine — continuous integration regenerates them and fails if one moved.
+Thirty effects, synthesised. No recordings were downloaded, for the same reason the cards are
+generated: what ships can be rebuilt from what is here, and there is no third-party licence to trace.
+Pure Python, each effect with a seed of its own, so they are byte-identical on any machine and one can
+change without touching the others — continuous integration regenerates them and fails if one moved.
+A name after the folder makes only that one.
 
-| | What it is | Length |
-|---|---|---|
-| `tile-placed` | a low wooden knock, 190→120 Hz, with a little noise for body | 110 ms |
-| `tile-picked` | a blip upwards, 430→700 Hz, square | 70 ms |
-| `tile-rotated` | a dry tick | 35 ms |
-| `timer-flipped` | sand starting to run: noise swelling and falling over a low sine | 420 ms |
-| `timer-urgent` | 880 Hz square, one a second for the last ten | 65 ms |
-| `card-revealed` | a short rustle over a sine rising 520→880 Hz | 170 ms |
-| `hit` | a thud: dark noise over a sine falling 140→60 Hz | 260 ms |
-| `cannon` | a sawtooth diving 760→180 Hz | 200 ms |
-| `refused` | two square notes down, 320 then 220 Hz | 245 ms |
-| `reward` | four notes up: C, E, G, C | 690 ms |
+They sound like what is drawn. Three things make them up:
 
-They are levelled by **RMS**, not by peak, and that matters. Matching peaks made a refused click
-louder than the hull taking a hit, because a square wave sits near its peak throughout while a
-noise-and-sine mix only touches it once. The levels run deliberately from the tick, the quietest
-thing in the game, to the hit, the loudest.
+- **Something struck** rings at a few pitches that have nothing to do with each other, and how fast
+  those die says what it is made of: hull plate rings on, wood and stone hardly do.
+- **Air and fire** are noise through a filter that moves. The rumble and the hiss of a fire are two
+  different noises: out of a single one they cancel out where they meet, and that is heard sweeping.
+- **The room** is the same for all of them, larger for what happens outside the ship.
+
+| | |
+|---|---|
+| Building | `tile-picked` `tile-placed` `tile-rotated` `timer-flipped` `timer-urgent` `cards-taken` `hatch` |
+| Flight | `card-revealed` `your-turn` `dice` `crates` `coins` `charge` `engines` `cannon` `shield` |
+| What flies at a ship | `meteor-large` `meteor-small` `shot-coming` `passing` `lunge` `hit` `rock-broken` `bounce` `shield-hit` |
+| Around the game | `button` `countdown` `horn` `refused` `reward` |
+
+**They keep the time of the animations.** A meteor is loudest eight tenths of a second in, when it gets to
+where it waits; a tile knocks when it has come down, not when it is let go; the engines run for as long
+as their fire does. The script says which animation each time comes from, and `IncomingSoundTest` fails if
+the two part ways. What happens on one side of the window is heard on that side, a volley is one
+sound for each barrel, and the sounds heard most often are made three or four times and take turns.
+
+**They are levelled by the loudest fifth of a second**, not by peak and not over their whole length. A
+knock and a roar with the same peak are nowhere near as loud as each other, and a long tail would
+make the same knock count as a quiet one. What is under 160 Hz is left out of the count, because a
+laptop leaves it out too. The levels run deliberately from a button, the quietest thing in the game,
+to losing a piece of the ship, the loudest.
+
+`tools/preview/Film.java` films the animations with what the game plays under them, which is how to
+hear whether the two go together.
