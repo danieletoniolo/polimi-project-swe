@@ -87,7 +87,7 @@ public class ComponentController implements MiniModelObserver, Initializable {
     /**
      * Reacts to changes in the component model by updating the visual representation.
      * This method is called when the ComponentView model notifies its observers of changes.
-     * Updates the component image based on whether it's covered or not, and applies rotation.
+     * Updates the component image based on whether it's covered or not, and on how it is turned.
      *
      * @implNote This method uses Platform.runLater() to ensure UI updates happen on the JavaFX Application Thread
      */
@@ -104,10 +104,9 @@ public class ComponentController implements MiniModelObserver, Initializable {
                 if (componentView.isCovered()) {
                     path = "/image/components/covered.png";
                 } else {
-                    path = "/image/components/" + componentView.getID() + ".png";
+                    // There is a picture for each way it can be turned, so the light never turns with it.
+                    path = "/image/components/" + componentView.getID() + "-" + Load.quarters(componentView) + ".png";
                 }
-                // Check the rotation of the component
-                componentImage.setRotate(componentView.getClockWise() * 90);
 
                 // Set the image to the ImageView
                 boolean arriving = picture.shown() == null;

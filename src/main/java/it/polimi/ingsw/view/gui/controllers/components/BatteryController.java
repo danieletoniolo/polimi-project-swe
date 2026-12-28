@@ -9,9 +9,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.ResourceBundle;
 
 
@@ -25,7 +22,7 @@ import java.util.ResourceBundle;
  * The controller supports:
  * - Dynamic display of battery icons based on energy level
  * - Visual feedback through opacity changes for energy consumption
- * - Automatic rotation based on component orientation
+ * - Cells drawn the way the component is turned
  * - Observer pattern integration for model updates
  */
 public class BatteryController extends ComponentController implements Initializable {
@@ -33,10 +30,6 @@ public class BatteryController extends ComponentController implements Initializa
      * What covers the tile and holds the battery icons representing the energy level.
      */
     @FXML private Pane batteryPane;
-
-    private static final String CHARGED = "/image/misc/energy.png";
-
-    private static final String SPENT = "/image/misc/energySpent.png";
 
     /**
      * Initializes the battery controller component.
@@ -78,8 +71,7 @@ public class BatteryController extends ComponentController implements Initializa
     /**
      * Reacts to changes in the battery model by updating the visual representation.
      * This method is called when the observed BatteryView model notifies of changes.
-     * It updates the battery pane with the correct number of battery icons and applies
-     * the appropriate rotation based on the component's orientation.
+     * It updates the battery pane with the charges that are left, each in its cell.
      */
     @Override
     public void react() {
@@ -89,15 +81,7 @@ public class BatteryController extends ComponentController implements Initializa
             try {
                 BatteryView battery = (BatteryView) super.componentView;
 
-                // Every cell is drawn, charged ones first: a spent one is still in its place.
-                List<String> cells = new ArrayList<>(Collections.nCopies(battery.getNumberOfBatteries(), CHARGED));
-                while (cells.size() < battery.getMaximumBatteries()) {
-                    cells.add(SPENT);
-                }
-                // Laid out as printed and then turned with the tile, since a cell has a direction.
-                int most = battery.getMaximumBatteries();
-                Sockets.fill(batteryPane, componentImage, cells, Sockets.cells(most), 0.52, 0);
-                batteryPane.setRotate(battery.getClockWise() * 90);
+                Load.fill(batteryPane, componentImage, Load.charges(battery));
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -114,7 +98,7 @@ public class BatteryController extends ComponentController implements Initializa
      * found with full opacity (1.0).
      */
     public void setOpacity() {
-        Platform.runLater(() -> Sockets.spendOne(batteryPane));
+        Platform.runLater(() -> Load.spendOne(batteryPane));
     }
 
     /**
@@ -123,6 +107,6 @@ public class BatteryController extends ComponentController implements Initializa
      * typically when energy is restored or the component is reset.
      */
     public void removeOpacity() {
-        Platform.runLater(() -> Sockets.unspend(batteryPane));
+        Platform.runLater(() -> Load.unspend(batteryPane));
     }
 }

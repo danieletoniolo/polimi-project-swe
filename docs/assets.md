@@ -44,14 +44,19 @@ there rather than drawing them again. On the same machine they come out byte for
 ## The modules, and what is loaded on them
 
 ```bash
-python3 tools/art/cards/tiles.py                 # everything, about half a minute
+python3 tools/art/cards/tiles.py                 # everything, about a minute
 python3 tools/art/cards/tiles.py 96 119 covered  # only these modules
-python3 tools/art/cards/tiles.py human energy    # only these tokens
+python3 tools/art/cards/tiles.py load human      # only what goes in the modules, and this token
 ```
 
-Writes `src/main/resources/image/components/{0..155}.png` and `covered.png` at 360×360, and the
-crates, the crew and the charges in `image/misc` at 192×192. They come out of the same drawing
-tools as the cards, so what is said above about them holds here too.
+Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
+goes in them in `components/load`, and the crates and the crew on their own in `image/misc` at
+192×192. They come out of the same drawing tools as the cards, so what is said above about them holds
+here too.
+
+**Each module is drawn four times**, once for every way it can be turned. They are seen from a little
+below, so they have a near side, and the light comes from the upper left: turning the picture would
+turn both, and a ship would be lit from four directions at once.
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a
@@ -60,17 +65,22 @@ cannon, has a pipe to the east that was not in the picture.
 | | |
 |---|---|
 | `scenes/tile.metal` | the nineteen shapes a module can have, and the lid of one still face down |
-| `scenes/icons.metal` | the crates, the crew and the charges, next to the icons of the cards |
+| `scenes/icons.metal` | the crates and the crew on their own, next to the icons of the cards |
 | `tiles.py` | which shape and which pipes each module has |
-| `Palette.java` | keeps each picture in 256 colours, transparency included, at a quarter of the size |
+| `Palette.java` | keeps each picture in 96 colours, transparency included, and takes the load off a module |
 
 Each kind of connector has a look of its own: one wide pipe, sometimes tapped by a thin line or with
 a bellows in it; two pipes held apart by a lattice; all three in brass sockets, which is what takes
 either of the others. A pipe runs off the edge of the picture and into the next one. How it bends on
 its way to the hull, and what it carries, changes with the number of the module.
 
-A module is drawn empty. Where its crates, crew and charges go is in `Sockets.java`, and where its
-barrels and nozzles end is in `ShipPower.java`: a shape that moves in `tile.metal` moves there too.
+**What a module carries is drawn inside it.** Each crate, trucker and charge is drawn in every place it
+can have, on an empty module with no pipes; what changed from the same module without it, shadow
+included, is kept as a layer the size of the tile. `Load.java` picks the layers and lays them on, so it
+knows no positions. The deck of a module that carries something must therefore look the same whatever
+its number is, and only the pipes may vary.
+
+Where barrels and nozzles end is in `ShipPower.java`: a shape that moves in `tile.metal` moves there too.
 
 ## The sound effects
 

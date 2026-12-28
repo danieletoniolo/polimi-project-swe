@@ -31,9 +31,9 @@ import java.util.Map;
  * long as the player is making up their mind, and when they do it is let go at full strength once
  * and dies down. Between one state and the next it swells or fades rather than jumping.
  * <p>
- * The fire is behind the tiles, since it comes from inside the nozzle; the rest is in front. Both
- * layers have a size only while there is something on them, because a canvas as large as the ship
- * costs as much memory empty as full.
+ * It is all drawn in front of the tiles, which are seen from their lower edge: the mouth of a nozzle
+ * shows, and the fire comes out of it towards the player. The canvas has a size only while there is
+ * something on it, because one as large as the ship costs as much memory empty as full.
  */
 public final class ShipPower {
     /** How long a module runs at full strength once it is let go, in seconds. */
@@ -48,15 +48,25 @@ public final class ShipPower {
     /** Room around the hull, in tiles, for flames and field. */
     private static final double MARGIN = 1.6;
 
-    /** Where the nozzles of an engine end, as shares of its tile. */
+    /** Where the nozzles of an engine end, as shares of its tile, and how wide and tall their mouths look. */
     private static final double[] SINGLE_NOZZLE = {0.50};
-    private static final double[] DOUBLE_NOZZLE = {0.31, 0.69};
-    private static final double MOUTH = 0.93;
+    private static final double[] DOUBLE_NOZZLE = {0.33, 0.67};
+    private static final double MOUTH = 0.873;
+    private static final double SINGLE_MOUTH = 0.25;
+    private static final double DOUBLE_MOUTH = 0.225;
+    private static final double LEAN = 0.5;
 
     /** Where the barrels of a cannon end. */
     private static final double[] SINGLE_BARREL = {0.50};
-    private static final double[] DOUBLE_BARREL = {0.3825, 0.6175};
-    private static final double TIP = 0.08;
+    private static final double[] DOUBLE_BARREL = {0.395, 0.605};
+    private static final double TIP = 0.1175;
+
+    /**
+     * How much higher than on the plan of the tile the tip of a barrel and the heart of a shield look,
+     * because they stand above it. The tile turns under the eye, so this is up whichever way it faces.
+     */
+    private static final double BARREL_HEIGHT = 0.0375;
+    private static final double HEART_HEIGHT = 0.055;
 
     private static final Color CHARGE = Color.web("#FF6BF0");
     private static final Color FIELD = Color.web("#86FF6E");
@@ -78,8 +88,7 @@ public final class ShipPower {
     }
 
     private final Map<ComponentView, Running> running = new IdentityHashMap<>();
-    private final Canvas under = layer();
-    private final Canvas over = layer();
+    private final Canvas canvas = new Canvas(0, 0);
     private final Group hull;
     private final AnimationTimer timer;
 
@@ -97,8 +106,9 @@ public final class ShipPower {
      */
     public ShipPower(Group hull, Node grid) {
         this.hull = hull;
-        hull.getChildren().add(hull.getChildren().indexOf(grid), under);
-        hull.getChildren().add(hull.getChildren().indexOf(grid) + 1, over);
+        canvas.setMouseTransparent(true);
+        canvas.setManaged(false);
+        hull.getChildren().add(hull.getChildren().indexOf(grid) + 1, canvas);
         timer = new AnimationTimer() {
             private long last;
 
@@ -124,13 +134,6 @@ public final class ShipPower {
         });
     }
 
-    private static Canvas layer() {
-        Canvas canvas = new Canvas(0, 0);
-        canvas.setMouseTransparent(true);
-        canvas.setManaged(false);
-        return canvas;
-    }
-
     /**
      * Follows the ship as the window resizes.
      *
@@ -150,13 +153,8 @@ public final class ShipPower {
     }
 
     private void fit() {
-        size(under, running.keySet().stream().anyMatch(EngineView.class::isInstance));
-        size(over, running.keySet().stream().anyMatch(part -> !(part instanceof EngineView)));
-    }
-
-    private void size(Canvas canvas, boolean used) {
-        canvas.setWidth(used ? wide : 0);
-        canvas.setHeight(used ? high : 0);
+        canvas.setWidth(running.isEmpty() ? 0 : wide);
+        canvas.setHeight(running.isEmpty() ? 0 : high);
         canvas.relocate(left - MARGIN * cell, top - MARGIN * cell);
     }
 
@@ -214,7 +212,7 @@ public final class ShipPower {
         for (Running module : running.values()) {
             if (module.part instanceof CannonView && module.wanted > PILOT) {
                 for (double at : barrels(module.part)) {
-                    muzzles.add(new Muzzle(over.localToScene(onTile(module, at, TIP)), over.localToScene(onTile(module, at, TIP - 9))));
+                    muzzles.add(new Muzzle(canvas.localToScene(barrel(module, at, TIP)), canvas.localToScene(barrel(module, at, TIP - 9))));
                 }
             }
         }
@@ -242,15 +240,15 @@ public final class ShipPower {
     }
 
     private void draw() {
-        GraphicsContext below = under.getGraphicsContext2D(), above = over.getGraphicsContext2D();
-        below.clearRect(0, 0, under.getWidth(), under.getHeight());
-        above.clearRect(0, 0, over.getWidth(), over.getHeight());
-        above.setGlobalBlendMode(BlendMode.ADD);
+        GraphicsContext g = canvas.getGraphicsContext2D();
+        g.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         for (Running module : running.values()) {
+            // Fire hides what is behind it; the rest is light, and adds to it.
+            g.setGlobalBlendMode(module.part instanceof EngineView ? BlendMode.SRC_OVER : BlendMode.ADD);
             switch (module.part) {
-                case EngineView _ -> flames(below, module);
-                case CannonView _ -> charge(above, module);
-                case ShieldView _ -> field(above, module);
+                case EngineView _ -> flames(g, module);
+                case CannonView _ -> charge(g, module);
+                case ShieldView _ -> field(g, module);
                 default -> {
                 }
             }
@@ -265,6 +263,11 @@ public final class ShipPower {
             down = was;
         }
         return new Point2D((MARGIN + module.x + across) * cell, (MARGIN + module.y + down) * cell);
+    }
+
+    /** A point along a barrel, which stands above the tile. */
+    private Point2D barrel(Running module, double across, double down) {
+        return onTile(module, across, down).subtract(0, BARREL_HEIGHT * cell);
     }
 
     private static double[] barrels(ComponentView cannon) {
@@ -287,7 +290,7 @@ public final class ShipPower {
             double x = mouth.getX(), y = mouth.getY();
             double beat = flicker(seed);
             double sway = Math.sin(clock * 5.1 + seed) * 0.02 * cell;
-            double width = (twin ? 0.24 : 0.30) * cell * (0.70 + 0.34 * push);
+            double width = (twin ? DOUBLE_MOUTH : SINGLE_MOUTH) * cell * (0.70 + 0.30 * push);
             double length = cell * (0.20 + 1.15 * push) * beat;
             double glow = cell * (0.34 + 0.42 * push);
 
@@ -295,6 +298,12 @@ public final class ShipPower {
             g.setFill(new RadialGradient(0, 0, x, y + length * 0.25, glow, false, CycleMethod.NO_CYCLE,
                     new Stop(0, Color.rgb(255, 150, 50, 0.46 * beat)), new Stop(1, Color.TRANSPARENT)));
             g.fillOval(x - glow, y + length * 0.25 - glow, glow * 2, glow * 2);
+
+            // The mouth, lit from inside, is where the fire starts.
+            double mouthWide = (twin ? DOUBLE_MOUTH : SINGLE_MOUTH) * cell, mouthTall = mouthWide * LEAN;
+            g.setFill(new RadialGradient(0, 0, 0.5, 0.5, 0.5, true, CycleMethod.NO_CYCLE,
+                    new Stop(0, Color.rgb(255, 250, 215)), new Stop(0.55, Color.rgb(255, 190, 70)), new Stop(1, Color.rgb(235, 90, 25, 0.9))));
+            g.fillOval(x - mouthWide / 2, y - mouthTall / 2, mouthWide, mouthTall);
 
             tongue(g, x, y, width, length, sway, Color.rgb(255, 176, 40, 0.85), Color.rgb(255, 60, 20, 0));
             tongue(g, x, y, width * 0.66, length * 0.70, sway * 0.7, Color.rgb(255, 238, 150, 0.95), Color.rgb(255, 150, 30, 0));
@@ -329,12 +338,12 @@ public final class ShipPower {
         for (double at : barrels(module.part)) {
             double seed = module.seed + at * 9;
             double beat = flicker(seed);
-            Point2D tip = onTile(module, at, TIP);
+            Point2D tip = barrel(module, at, TIP);
 
             // A pulse climbs the coil and feeds the ball at the end of it.
             for (int i = 0; i < 3; i++) {
                 double climb = (clock * 1.5 + i / 3.0) % 1;
-                spot(g, onTile(module, at, TIP + 0.38 * (1 - climb)), cell * 0.075, CHARGE, power * climb);
+                spot(g, barrel(module, at, TIP + 0.34 * (1 - climb)), cell * 0.075, CHARGE, power * climb);
             }
             // Specks drawn in from around, faster as it nears.
             for (int i = 0; i < 6; i++) {
@@ -371,7 +380,7 @@ public final class ShipPower {
     private void field(GraphicsContext g, Running module) {
         double power = module.level;
         double beat = flicker(module.seed);
-        Point2D core = onTile(module, 0.5, 0.5);
+        Point2D core = onTile(module, 0.5, 0.5).subtract(0, HEART_HEIGHT * cell);
         spot(g, core, cell * (0.42 + 0.30 * power) * beat, FIELD, 0.25 + 0.5 * power);
 
         double full = Math.max(0, (power - 0.3) / 0.7);

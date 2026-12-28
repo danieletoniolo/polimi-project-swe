@@ -9,7 +9,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.layout.Pane;
 
 import java.net.URL;
-import java.util.Collections;
 import java.util.ResourceBundle;
 
 /**
@@ -25,21 +24,6 @@ public class CabinController extends ComponentController implements Initializabl
      * What covers the tile and holds the crew members in the cabin.
      */
     @FXML private Pane cabinPane;
-
-    /**
-     * Static image resource for human crew members.
-     */
-    private static final String HUMAN = "/image/misc/human.png";
-
-    /**
-     * Static image resource for purple alien crew members.
-     */
-    private static final String PURPLEALIEN = "/image/misc/purpleAlien.png";
-
-    /**
-     * Static image resource for brown alien crew members.
-     */
-    private static final String BROWNALIEN = "/image/misc/brownAlien.png";
 
     /**
      * Initializes the cabin controller by setting up the cabin pane properties
@@ -87,14 +71,7 @@ public class CabinController extends ComponentController implements Initializabl
                 // Update the batteryPane based on the model's state
                 CabinView cabin = ((CabinView) super.componentView);
 
-                String crew = switch (cabin.getCrewType()) {
-                    case BROWALIEN -> BROWNALIEN;
-                    case PURPLEALIEN -> PURPLEALIEN;
-                    default -> HUMAN;
-                };
-                boolean alone = cabin.getCrewNumber() == 1;
-                Sockets.fill(cabinPane, componentImage, Collections.nCopies(cabin.getCrewNumber(), crew),
-                        alone ? Sockets.ONE : Sockets.CREW, alone ? 0.56 : 0.46, 0);
+                Load.fill(cabinPane, componentImage, Load.crew(cabin));
             } catch (Exception e) {
                 // These wrap a whole react(): swallowing them made every
                 // rendering failure invisible, including the ones worth fixing.
@@ -109,7 +86,7 @@ public class CabinController extends ComponentController implements Initializabl
      * of a specific crew member.
      */
     public void setOpacity() {
-        Platform.runLater(() -> Sockets.spendOne(cabinPane));
+        Platform.runLater(() -> Load.spendOne(cabinPane));
     }
 
     /**
@@ -118,6 +95,6 @@ public class CabinController extends ComponentController implements Initializabl
      * to their normal visual state.
      */
     public void removeOpacity() {
-        Platform.runLater(() -> Sockets.unspend(cabinPane));
+        Platform.runLater(() -> Load.unspend(cabinPane));
     }
 }
