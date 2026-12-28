@@ -5,7 +5,7 @@ import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
 import it.polimi.ingsw.event.lobby.clientToServer.PlayerReady;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
@@ -120,7 +120,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                 .filter(player -> player != null && name.equals(player.getUsername()))
                 .map(PlayerDataView::getMarkerView).findFirst().orElse(null);
         if (marker != null) {
-            Node ship = PlayerPlate.marker(marker, 150);
+            Node ship = Players.face(marker, 190);
             ship.getStyleClass().add(isReady ? "gt-lit" : "gt-unlit");
             seat.getChildren().add(ship);
         }

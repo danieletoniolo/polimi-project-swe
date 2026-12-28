@@ -1,9 +1,7 @@
 package it.polimi.ingsw.view.gui.controllers.misc;
 
-import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.gui.utils.Picture;
 import it.polimi.ingsw.view.miniModel.components.CabinView;
-import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -50,7 +48,7 @@ public final class PlayerPlate {
         HBox purse = new HBox(6, icon("/image/misc/coin.png", 28), coins);
         purse.setAlignment(Pos.CENTER_RIGHT);
 
-        return dress(new HBox(12, marker(player.getMarkerView(), 50), middle, purse), turn, onClick);
+        return dress(new HBox(12, Players.face(player.getMarkerView(), 66), middle, purse), turn, onClick);
     }
 
     /**
@@ -60,7 +58,7 @@ public final class PlayerPlate {
      * @param onClick what clicking it does
      */
     public static Region small(PlayerDataView player, Runnable onClick) {
-        return dress(new HBox(10, marker(player.getMarkerView(), 30), name(player)), false, onClick);
+        return dress(new HBox(10, Players.face(player.getMarkerView(), 38), name(player)), false, onClick);
     }
 
     private static Region dress(HBox plate, boolean turn, Runnable onClick) {
@@ -80,16 +78,6 @@ public final class PlayerPlate {
         return name;
     }
 
-    /**
-     * A colour's ship, to say who something belongs to.
-     *
-     * @param marker the colour
-     * @param size   how wide
-     */
-    public static ImageView marker(MarkerView marker, double size) {
-        return icon(image(marker), size);
-    }
-
     private static HBox reading(String picture, String value) {
         Label label = new Label(value);
         label.getStyleClass().add("gt-reading");
@@ -97,16 +85,6 @@ public final class PlayerPlate {
         HBox reading = new HBox(4, icon(picture, 22), label);
         reading.setAlignment(Pos.CENTER_LEFT);
         return reading;
-    }
-
-    /** The picture a player's ship goes by. */
-    public static Image image(MarkerView marker) {
-        return Assets.image(switch (marker) {
-            case RED -> "/image/misc/redMarker.png";
-            case YELLOW -> "/image/misc/yellowMarker.png";
-            case GREEN -> "/image/misc/greenMarker.png";
-            case BLUE -> "/image/misc/blueMarker.png";
-        });
     }
 
     public static ImageView icon(String picture, double size) {

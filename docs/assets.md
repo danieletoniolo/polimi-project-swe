@@ -49,6 +49,7 @@ python3 tools/art/cards/tiles.py 96 119 covered  # only these modules
 python3 tools/art/cards/tiles.py load human      # only what goes in the modules, and this token
 python3 tools/art/cards/tiles.py tokens          # only the icons, a few seconds
 python3 tools/art/cards/tiles.py flight          # only the meteors that fly at a ship
+python3 tools/art/cards/tiles.py players         # only the truckers and their shuttles
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
@@ -65,6 +66,11 @@ each of the two sizes and each side they can come from. They are the rocks of th
 fire moves. A flame in `pen.metal` takes a time for this: left out, it is the picture it always was,
 so the cards do not change. Where the rock is in the picture is written in `tiles.py` and in
 `Incoming.java`, and `FlightArtTest` checks that it is there.
+
+**Each colour is somebody**: in `image/players`, a trucker looking out of a porthole of that colour,
+and the shuttle they go round the route with. The porthole is there for the small sizes, where the
+colour is all that can be read. The shuttle is drawn for 24 ways it can be going, on a route as
+flattened as the one in `Track.java`, and the game turns the nearest one by the little that is left.
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a

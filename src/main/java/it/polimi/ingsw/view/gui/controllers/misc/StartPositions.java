@@ -49,7 +49,7 @@ public final class StartPositions {
             Optional<MarkerView> taken = at(place);
             if (taken.isPresent()) {
                 button.setText(null);
-                button.setGraphic(PlayerPlate.marker(taken.get(), 56));
+                button.setGraphic(Players.shuttle(taken.get(), 84));
                 button.setDisable(true);
             }
             button.setOnAction(_ -> {

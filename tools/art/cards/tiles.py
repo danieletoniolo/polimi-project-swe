@@ -6,6 +6,7 @@
     python3 tools/art/cards/tiles.py load human      only what goes in the modules, and this token
     python3 tools/art/cards/tiles.py tokens          only what is drawn by itself, all of it
     python3 tools/art/cards/tiles.py flight          only the meteors that fly at a ship
+    python3 tools/art/cards/tiles.py players         only the truckers, and the shuttles they go round the route with
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -27,6 +28,7 @@ MODULES = RESOURCES / "image/components"
 LOAD = MODULES / "load"
 TOKENS = RESOURCES / "image/misc"
 FLIGHT = RESOURCES / "image/flight"
+PLAYERS = RESOURCES / "image/players"
 
 # How large they are kept. Picture.java halves them for the screen, and both can be halved three times.
 MODULE, TOKEN = 360, 192
@@ -65,6 +67,11 @@ PICTURES = 8
 SIDES = {"north": (0, -1), "east": (-1, 0), "south": (0, 1), "west": (1, 0)}
 AHEAD, ROCK = 1.22, 1.12
 
+# Who plays: a face for each colour, and a shuttle drawn for each way it can be going on the route.
+# Players.java has the same sizes and the same number of ways.
+COLOURS = ("red", "yellow", "green", "blue")
+TRUCKER, SHUTTLE, WAYS = 384, 192, 24
+
 
 def variant(module):
     """Which of the shapes in tile.metal it is."""
@@ -84,7 +91,7 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight"]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players"]
     if "tokens" in wanted:
         wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
@@ -149,6 +156,16 @@ def main():
             (work / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
             draw(tool, "meteors", f"@{work}/{name}.txt", FLYING[name], FLYING[name], seed=METEORS[name][0], alpha=1, line=2.4, glow=0, hatch=0.55)
 
+        def draw_player(colour):
+            shape = COLOURS.index(colour)
+            draw(tool, "truckers", work / f"{colour}.png", TRUCKER, TRUCKER, variant=shape, alpha=1, line=2, glow=0, hatch=0.55)
+            (work / f"{colour}.txt").write_text("\n".join(f"{work}/{colour}-{i}.png items={360 * i / WAYS},0,0,0" for i in range(WAYS)), encoding="utf-8")
+            draw(tool, "shuttle", f"@{work}/{colour}.txt", SHUTTLE, SHUTTLE, variant=shape, alpha=1, line=3.2, glow=0, hatch=0.45)
+
+        players = COLOURS if "players" in wanted else ()
+        for colour in players:
+            kept += [(work / f"{name}.png", PLAYERS / f"{name}.png") for name in (colour, *(f"{colour}-{i}" for i in range(WAYS)))]
+
         flying = FLYING if "flight" in wanted else {}
         for name in flying:
             kept += [(work / f"{name}-{side}-{i}.png", FLIGHT / f"{name}-{side}-{i}.png") for side in SIDES for i in range(PICTURES)]
@@ -159,10 +176,11 @@ def main():
         with ThreadPoolExecutor(3) as pool:
             longest_first = sorted(jobs, key=lambda shape: -len(jobs[shape]))
             for drawn in [*[pool.submit(draw_shape, shape) for shape in longest_first], *[pool.submit(draw_token, name) for name in tokens],
-                          *[pool.submit(draw_flight, name) for name in flying]]:
+                          *[pool.submit(draw_flight, name) for name in flying], *[pool.submit(draw_player, colour) for colour in players]]:
                 drawn.result()
         LOAD.mkdir(exist_ok=True)
         FLIGHT.mkdir(exist_ok=True)
+        PLAYERS.mkdir(exist_ok=True)
         (work / "list.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in kept), encoding="utf-8")
         subprocess.run([java, "-Djava.awt.headless=true", HERE / "Palette.java", work / "list.tsv"], check=True)
 

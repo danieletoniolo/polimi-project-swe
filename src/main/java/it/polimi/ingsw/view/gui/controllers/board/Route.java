@@ -1,6 +1,6 @@
 package it.polimi.ingsw.view.gui.controllers.board;
 
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import javafx.animation.AnimationTimer;
@@ -8,7 +8,6 @@ import javafx.geometry.Point2D;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -16,6 +15,8 @@ import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.transform.Transform;
+import javafx.stage.Window;
 import org.javatuples.Pair;
 
 import java.util.ArrayList;
@@ -42,6 +43,9 @@ final class Route extends Canvas {
     /** How long a ship takes to set off, and then for each step, in seconds. */
     private static final double SET_OFF = 0.35;
     private static final double STEP = 0.11;
+
+    /** How long a shuttle is, next to a step. */
+    private static final double LENGTH = 1.7;
 
     /** A ship on its way from one step to another; both count on past the end of the lap. */
     private static final class Ride {
@@ -171,7 +175,10 @@ final class Route extends Canvas {
             // By the yard, two by two.
             double x = size * (0.6 + i % 2 * 0.95), y = size * (0.6 + i / 2 * 0.95);
             g.setGlobalAlpha(0.75);
-            g.drawImage(PlayerPlate.image(waiting.get(i)), x - size * 0.42, y - size * 0.42, size * 0.84, size * 0.84);
+            g.save();
+            g.translate(x, y);
+            Players.drawShuttle(g, waiting.get(i), track.heading(0), size * 1.05, pixels());
+            g.restore();
             g.setGlobalAlpha(1);
         }
     }
@@ -313,16 +320,26 @@ final class Route extends Canvas {
 
     private void ship(GraphicsContext g, Track track, MarkerView marker, double step, Color ring) {
         Point2D at = track.at(step);
-        double size = track.size() * track.depth(step) * 1.24;
-        Image picture = PlayerPlate.image(marker);
+        double size = track.size() * track.depth(step) * LENGTH;
+        g.save();
+        g.translate(at.getX(), at.getY());
+        // Its shadow and its ring lie on the road, which is seen from above and behind.
         g.setFill(Color.web("#05030F", 0.55));
-        g.fillOval(at.getX() - size * 0.52, at.getY() - size * 0.44, size * 1.04, size * 1.08);
+        g.fillOval(-size * 0.46, -size * 0.30, size * 0.92, size * 0.70);
         if (ring != null) {
-            double pulse = size * (0.60 + 0.03 * Math.sin(clock * 3));
+            double pulse = size * (0.52 + 0.025 * Math.sin(clock * 3));
             g.setStroke(ring);
-            g.setLineWidth(size * 0.10);
-            g.strokeOval(at.getX() - pulse, at.getY() - pulse, pulse * 2, pulse * 2);
+            g.setLineWidth(size * 0.055);
+            g.strokeOval(-pulse, -pulse * Track.FLAT, pulse * 2, pulse * 2 * Track.FLAT);
         }
-        g.drawImage(picture, at.getX() - size / 2, at.getY() - size / 2, size, size);
+        Players.drawShuttle(g, marker, track.heading(step), size, pixels());
+        g.restore();
+    }
+
+    /** How many pixels of the screen there are to a unit of this canvas. */
+    private double pixels() {
+        Window window = getScene() == null ? null : getScene().getWindow();
+        Transform placed = getLocalToSceneTransform();
+        return Math.hypot(placed.getMxy(), placed.getMyy()) * (window == null ? 1 : window.getOutputScaleY());
     }
 }

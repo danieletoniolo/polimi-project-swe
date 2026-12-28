@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.controllers.board;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.controllers.components.StorageController;
 import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
@@ -145,7 +146,7 @@ public record Briefing(String key, Node content, MarkerView whose, int ahead, bo
         HBox ships = row(12);
         new EnumMap<>(counts).forEach((marker, count) -> {
             Label value = number(PlayerPlate.number(count), count == fewest ? BAD : "");
-            ships.getChildren().add(stack(1, PlayerPlate.marker(marker, 32), value));
+            ships.getChildren().add(stack(1, Players.face(marker, 36), value));
         });
         return new Briefing("least-" + what, stack(4, row(8, icon(what, 30), ships), caption(price)), null, 0, false);
     }

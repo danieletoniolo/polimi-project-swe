@@ -8,6 +8,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.Options;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
 import it.polimi.ingsw.view.gui.sound.Sounds;
 import it.polimi.ingsw.view.miniModel.MiniModel;
+import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.MeteorSwarmView;
@@ -16,6 +17,7 @@ import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -135,7 +137,18 @@ public class Film {
             MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(true);
             CardsGameController.resetActionState();
         }, List.of(new Cue(0.6, () -> MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(false)))));
+
+        // Once round and a bit, past everybody: the shuttle has to turn without a jump, and not hide the others.
+        clips.put("rotta", new Clip(5.0, new Rectangle2D(1060, 70, 390, 280), "cardsGame", CardsGameController::resetActionState, List.of(
+                new Cue(0.6, () -> travel(MarkerView.RED, 14)),
+                new Cue(1.6, () -> travel(MarkerView.BLUE, 5)),
+                new Cue(3.4, () -> travel(MarkerView.RED, 9)))));
         return clips;
+    }
+
+    private static void travel(MarkerView who, int steps) {
+        BoardView board = MiniModel.getInstance().getBoardView();
+        board.movePlayer(who, Math.floorMod(board.getTravelled(who) + steps, board.getStepsForALap()));
     }
 
     public static void main(String[] args) throws Exception {

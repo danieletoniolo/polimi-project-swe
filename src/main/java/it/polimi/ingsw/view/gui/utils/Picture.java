@@ -23,8 +23,14 @@ public final class Picture {
     /** How tall those of the modules are. */
     public static final int MODULE = 360;
 
-    /** How tall those of everything small are: crates, crew, markers. */
+    /** How tall those of everything small are: crates, crew, signs. */
     public static final int TOKEN = 192;
+
+    /** How tall the faces of the players are. */
+    public static final int TRUCKER = 384;
+
+    /** How tall their shuttles are. */
+    public static final int SHUTTLE = 192;
 
     private final ImageView view;
     private final int full;

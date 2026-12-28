@@ -4,7 +4,7 @@ import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.view.gui.utils.Animations;
 import it.polimi.ingsw.view.gui.utils.Assets;
@@ -114,7 +114,7 @@ public class RewardController implements MiniModelObserver, Initializable {
 
         VBox column = new VBox(16);
         if (player.getMarkerView() != null) {
-            ImageView ship = PlayerPlate.marker(player.getMarkerView(), first ? 168 : 116);
+            ImageView ship = Players.face(player.getMarkerView(), first ? 190 : 140);
             ship.getStyleClass().add("gt-lit");
             column.getChildren().add(ship);
         }

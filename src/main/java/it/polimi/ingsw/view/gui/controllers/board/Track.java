@@ -14,6 +14,9 @@ final class Track {
     /** Where the first step is, in degrees clockwise from the right. */
     private static final double START = 213;
 
+    /** How much rounder it would be, seen from right above. */
+    static final double FLAT = 0.72;
+
     private static final int FINE = 720;
 
     /** Half the width of a step's own ground, as a share of the ring's width. */
@@ -39,7 +42,7 @@ final class Track {
         this.cx = width / 2;
         this.cy = height / 2;
         this.rx = most / 2 - margin;
-        this.ry = Math.min(height / 2 - margin, rx * 0.72);
+        this.ry = Math.min(height / 2 - margin, rx * FLAT);
         Point2D before = onRing(0);
         for (int i = 1; i <= FINE; i++) {
             Point2D now = onRing(i * 360.0 / FINE);

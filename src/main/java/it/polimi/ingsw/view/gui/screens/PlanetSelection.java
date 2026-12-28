@@ -5,7 +5,7 @@ import it.polimi.ingsw.event.game.clientToServer.planets.SelectPlanet;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.controllers.misc.CratePicker;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
-import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
+import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
@@ -89,7 +89,7 @@ final class PlanetSelection {
         if (taken == null) {
             row.setOnMouseClicked(_ -> land.run());
         } else {
-            row.getChildren().add(PlayerPlate.marker(taken, 36));
+            row.getChildren().add(Players.shuttle(taken, 44));
             row.setDisable(true);
         }
         return row;
