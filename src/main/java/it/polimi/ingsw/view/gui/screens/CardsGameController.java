@@ -20,6 +20,7 @@ import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.StorageView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.Die;
 import it.polimi.ingsw.view.gui.controllers.misc.OtherPlayerOverlay;
@@ -30,7 +31,6 @@ import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Animations;
-import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -43,13 +43,17 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.util.Duration;
 
 import org.javatuples.Pair;
 
 import java.net.URL;
+import java.util.function.Supplier;
+import java.util.function.Consumer;
+import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
@@ -61,6 +65,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * Current state of the user's action in the game.
      */
     static private ActionState actionState = ActionState.RESET;
+
+    /**
+     * Whether what ends the turn is on its way to the server. Until it answers there is nothing to
+     * press: a second click used to be a second request, and a hit taken twice.
+     */
+    static private boolean sent;
 
     /** Main parent container for the game screen. */
     @FXML StackPane parent;
@@ -175,7 +185,9 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                 onScreenButtons.clear();
 
                 CardView card = mm.getShuffledDeckView().getDeck().peek();
-                buttons.addFor(actionState, card);
+                if (!sent) {
+                    buttons.addFor(actionState, card);
+                }
 
                 if (changeCardGoods) {
                     goods.cardGoods().clear();
@@ -193,7 +205,7 @@ public class CardsGameController implements MiniModelObserver, Initializable {
                     changeCardGoods = false;
                 }
 
-                if (actionState != ActionState.WAITING && actionState != ActionState.FORCE_GIVE_UP && card.getCardViewType() != CardViewType.METEORSSWARM && card.getCardViewType() != CardViewType.EPIDEMIC) {
+                if (!sent && actionState != ActionState.WAITING && actionState != ActionState.FORCE_GIVE_UP && card.getCardViewType() != CardViewType.METEORSSWARM && card.getCardViewType() != CardViewType.EPIDEMIC) {
                     buttons.giveUpByChoice();
                 }
 
@@ -225,48 +237,83 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      */
     static public void ask(FlightPrompt prompt) {
         if (prompt.state() != null) {
-            actionState = prompt.state();
+            become(prompt.state());
         }
+    }
+
+    /** How much the last penalty asks for, of whatever the state says is to be given up. */
+    static private int owed;
+
+    /**
+     * How much of what is asked for next has to be given up.
+     *
+     * @param amount how many crew members, goods or batteries
+     */
+    static public void owes(int amount) {
+        owed = amount;
+    }
+
+    /**
+     * How much there is to give up: as much as is asked for, or all that is left of it.
+     *
+     * @return 0 if there is nothing to pay with, and the turn can only end
+     */
+    int due() {
+        SpaceShipView ship = mm.getClientPlayer().getShip();
+        int aboard = switch (actionState) {
+            case DISCARD_CABINS -> ship.getMapCabins().values().stream().mapToInt(CabinView::getCrewNumber).sum();
+            case DISCARD_BATTERIES -> ship.getMapBatteries().values().stream().mapToInt(BatteryView::getNumberOfBatteries).sum();
+            case DISCARD_GOODS -> (int) ship.getMapStorages().values().stream()
+                    .flatMap(storage -> Arrays.stream(storage.getGoods())).filter(Objects::nonNull).count();
+            default -> 0;
+        };
+        return Math.min(owed, aboard);
+    }
+
+    /** What is asked of the player from now on; whatever was on its way has had its answer. */
+    static private void become(ActionState state) {
+        actionState = state;
+        sent = false;
     }
 
     /**
      * Sets the action state to FORCE_GIVE_UP, indicating the player is giving up.
      */
-    static public void actionGiveUp() { actionState = ActionState.FORCE_GIVE_UP; }
+    static public void actionGiveUp() { become(ActionState.FORCE_GIVE_UP); }
 
     /**
      * Sets the action state to ROLL_DICE, indicating the player should roll the dice.
      */
     static public void actionRollDice() {
-        actionState = ActionState.ROLL_DICE;
+        become(ActionState.ROLL_DICE);
     }
 
     /**
      * Sets the action state to PROTECTION_NOT_POSSIBLE, indicating protection is not possible.
      */
     static public void actionCantProtect() {
-        actionState = ActionState.PROTECTION_NOT_POSSIBLE;
+        become(ActionState.PROTECTION_NOT_POSSIBLE);
     }
 
     /**
      * Sets the action state to PROTECTION_NOT_REQUIRED, indicating protection is not required.
      */
     static public void actionProtectionNotRequired() {
-        actionState = ActionState.PROTECTION_NOT_REQUIRED;
+        become(ActionState.PROTECTION_NOT_REQUIRED);
     }
 
     /**
      * Sets the action state to SELECT_ENGINES, indicating the player should select engines.
      */
     static public void actionEngine() {
-        actionState = ActionState.SELECT_ENGINES;
+        become(ActionState.SELECT_ENGINES);
     }
 
     /**
      * Sets the action state to SELECT_CANNONS, indicating the player should select cannons.
      */
     static public void actionCannon() {
-        actionState = ActionState.SELECT_CANNONS;
+        become(ActionState.SELECT_CANNONS);
     }
 
     /**
@@ -291,70 +338,70 @@ public class CardsGameController implements MiniModelObserver, Initializable {
      * Sets the action state to SELECT_SHIELD, indicating the player should select shield.
      */
     static public void actionShield() {
-        actionState = ActionState.SELECT_SHIELD;
+        become(ActionState.SELECT_SHIELD);
     }
 
     /**
      * Sets the action state to SELECT_PLANET, indicating the player should select a planet.
      */
     static public void actionPlanets() {
-        actionState = ActionState.SELECT_PLANET;
+        become(ActionState.SELECT_PLANET);
     }
 
     /**
      * Sets the action state to SELECT_GOODS, indicating the player should select goods.
      */
     static public void actionAddGoods() {
-        actionState = ActionState.SELECT_GOODS;
+        become(ActionState.SELECT_GOODS);
     }
 
     /**
      * Sets the action state to DISCARD_GOODS, indicating the player should discard goods.
      */
     static public void actionDiscardGoods() {
-        actionState = ActionState.DISCARD_GOODS;
+        become(ActionState.DISCARD_GOODS);
     }
 
     /**
      * Sets the action state to SELECT_ACCEPT, indicating the player should accept the current action.
      */
     static public void actionAccept() {
-        actionState = ActionState.SELECT_ACCEPT;
+        become(ActionState.SELECT_ACCEPT);
     }
 
     /**
      * Sets the action state to DISCARD_CABINS, indicating the player should discard cabins.
      */
     static public void actionCabins() {
-        actionState = ActionState.DISCARD_CABINS;
+        become(ActionState.DISCARD_CABINS);
     }
 
     /**
      * Sets the action state to DISCARD_BATTERIES, indicating the player should discard batteries.
      */
     static public void actionDiscardBatteries() {
-        actionState = ActionState.DISCARD_BATTERIES;
+        become(ActionState.DISCARD_BATTERIES);
     }
 
     /**
      * Sets the action state to SELECT_FRAGMENT, indicating the player should select a fragment.
      */
     static public void actionFragments() {
-        actionState = ActionState.SELECT_FRAGMENT;
+        become(ActionState.SELECT_FRAGMENT);
     }
 
     /**
      * Sets the action state to WAITING, indicating the player is waiting for the next action.
      */
     static public void waitingActionState() {
-        actionState = ActionState.WAITING;
+        become(ActionState.WAITING);
     }
 
     /**
      * Resets the action state to RESET, returning to the default state.
      */
     static public void resetActionState() {
-        actionState = ActionState.RESET;
+        become(ActionState.RESET);
     }
 
     /**
@@ -408,11 +455,16 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /** Says what the game is waiting for, for as long as it is waiting. */
     private void showOrders() {
         PlayerDataView playing = mm.getCurrentPlayer();
-        boolean mine = playing == null || playing == mm.getClientPlayer();
-        turnLabel.setText(mine ? I18n.get("turn.yours") : I18n.get("turn.waiting", playing.getUsername()));
+        // Under a rain of meteors everybody has something to answer, whoever is throwing the dice.
+        boolean others = playing == null || playing == mm.getClientPlayer();
+        turnLabel.setText(actionState != ActionState.WAITING ? I18n.get("turn.yours")
+                : others ? I18n.get("turn.others") : I18n.get("turn.waiting", playing.getUsername()));
 
         String order = actionState.order();
         orderLabel.setText(order == null ? "" : I18n.get(order));
+        if (actionState == ActionState.DISCARD_CABINS || actionState == ActionState.DISCARD_GOODS || actionState == ActionState.DISCARD_BATTERIES) {
+            orderLabel.setText(due() == 0 ? I18n.get("penalty.nothingLeft") : I18n.get("penalty.owed", I18n.get(order).replaceAll("\\.$", ""), due()));
+        }
         orderLabel.setManaged(order != null);
 
         dice.getChildren().clear();
@@ -426,16 +478,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     }
 
     /**
-     * Hides the given options pane with a fade-out animation.
+     * Puts away the given options pane.
      *
-     * @param pane The StackPane to hide.
+     * @param pane The StackPane to put away.
      */
     void hideOptions(StackPane pane) {
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(300), pane);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
-        fadeOut.setOnFinished(_ -> pane.setVisible(false));
-        fadeOut.play();
+        Dialogs.dismiss(parent, pane);
     }
 
     /** What is running on the ship, and what the route says of it, follow the card and the picks so far. */
@@ -488,12 +536,12 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     /**
      * Displays an error message in the GUI using the MessageController.
      * Extracts the error message from the given StatusEvent, casting it to Pota.
+     * What was picked stays picked: one battery short is one more to pick, not all of them again.
      *
      * @param status the StatusEvent containing the error information
      */
     void error(StatusEvent status) {
         MessageController.showErrorMessage(((Pota) status).errorMessage());
-        resetEffects();
     }
     
 
@@ -527,18 +575,54 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     }
 
     /**
-     * Ends the turn once the action before it was agreed, then runs {@code afterwards}.
+     * Does the last thing of a turn, then ends it and runs {@code afterwards}.
      * <p>
      * Most actions on this screen are followed by ending the turn and putting the screen back,
      * which was written out in full at every one of them, nested two ifs deep.
      *
+     * @param action     what to ask before the turn ends, or null to only end it
+     * @param agreed     what to do as soon as that is agreed
      * @param afterwards what to do once the turn has ended
-     * @return the action to hand to {@link Requests} as the success path
      */
-    Runnable thenEndTurn(Runnable afterwards) {
-        return () -> Requests.send(
+    void takeTurn(Supplier<StatusEvent> action, Runnable agreed, Runnable afterwards) {
+        sent = true;
+        react();
+        Consumer<StatusEvent> refused = status -> {
+            sent = false;
+            error(status);
+            react();
+        };
+        Runnable end = () -> Requests.send(
                 () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                afterwards,
-                this::error);
+                () -> {
+                    afterwards.run();
+                    if (sent) {
+                        turnTaken();
+                    }
+                },
+                status -> {
+                    // What came before was agreed, so what was picked for it has been spent.
+                    resetEffects();
+                    refused.accept(status);
+                });
+        if (action == null) {
+            end.run();
+        } else {
+            Requests.send(action, () -> {
+                agreed.run();
+                end.run();
+            }, refused);
+        }
+    }
+
+    /**
+     * The turn has ended and nobody has said what comes next: where everybody plays at once it is
+     * up to the others, and on any other card it is still up to this player.
+     */
+    private void turnTaken() {
+        CardView card = mm.getShuffledDeckView().getDeck().peek();
+        boolean together = card != null && (card.getCardViewType() == CardViewType.METEORSSWARM || card.getCardViewType() == CardViewType.EPIDEMIC);
+        become(together || actionState == ActionState.FORCE_GIVE_UP ? ActionState.WAITING : actionState);
+        react();
     }
 }

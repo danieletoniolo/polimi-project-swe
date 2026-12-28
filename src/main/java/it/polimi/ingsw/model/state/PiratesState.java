@@ -124,7 +124,7 @@ public class PiratesState extends State {
      */
     @Override
     public void setProtect(PlayerData player, List<Integer> batteryID) throws IllegalStateException, IllegalArgumentException {
-        if (internalState != PiratesInternalState.PENALTY && internalState != PiratesInternalState.CAN_PROTECT) {
+        if (internalState != PiratesInternalState.PENALTY) {
             throw new GameException(GameError.WRONG_STATE);
         }
         if (batteryID.size() != 1) {
@@ -135,6 +135,7 @@ public class PiratesState extends State {
         }
 
         List<Event> events = Handler.protectFromHit(player, protectionResult, batteryID.getFirst());
+        protectionResult = Handler.answered();
         if (events != null) {
             for (Event event : events) {
                 eventCallback.trigger(event);
@@ -264,6 +265,9 @@ public class PiratesState extends State {
                 }
                 break;
             case PENALTY:
+                if (Handler.unanswered(protectionResult)) {
+                    setProtect(player, List.of(-1));
+                }
                 if (fragments.size() > 1) {
                     break;
                 }
@@ -282,7 +286,7 @@ public class PiratesState extends State {
                     if (hitIndex >= card.getFires().size()) {
                         if (!playersGivenUp.isEmpty()) {
                             internalState = PiratesInternalState.GIVE_UP;
-                            ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(playersGivenUp.getFirst().getUsername(), "You are forced to give up, you have no human crew left");
+                            ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(playersGivenUp.getFirst().getUsername(), "forced.noHumans");
                             eventCallback.trigger(forcingGiveUpEvent);
 
                             for (PlayerData p : playersGivenUp) {
@@ -323,7 +327,7 @@ public class PiratesState extends State {
                 super.execute(player);
 
                 try {
-                    ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(getCurrentPlayer().getUsername(), "You are forced to give up, you have no human crew left");
+                    ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(getCurrentPlayer().getUsername(), "forced.noHumans");
                     eventCallback.trigger(forcingGiveUpEvent);
                 } catch (IllegalStateException e) {
                     // Ignore the exception, it means there are no more players left to give up

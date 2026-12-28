@@ -401,7 +401,8 @@ class CombatZoneStateTest {
         PlayerData player = state.players.getFirst();
         player.getSpaceShip().placeComponent(new Storage(1, null, true, 3), 6, 7);
         player.getSpaceShip().exchangeGood(List.of(new Good(GoodType.YELLOW), new Good(GoodType.GREEN)), null, 1);
-        assertThrows(NullPointerException.class, () -> state.execute(player));
+        assertEquals(GameError.NOT_ENOUGH_GOODS_DISCARD, assertThrows(GameException.class, () -> state.execute(player)).error(),
+                "the turn does not end while there is something to pay with");
 
         internalStateField.set(state, CombatZoneState.CombatZoneInternalState.GOODS_PENALTY);
         currentPenaltyLossField.set(state, 1);
@@ -425,7 +426,7 @@ class CombatZoneStateTest {
         internalStateField.set(state, CombatZoneState.CombatZoneInternalState.BATTERIES_PENALTY);
         PlayerData player = state.players.getFirst();
         player.getSpaceShip().placeComponent(new Battery(1, null, 3), 6, 7);
-        assertThrows(NullPointerException.class, () -> state.execute(player));
+        assertEquals(GameError.NOT_ENOUGH_BATTERIES_DISCARD, assertThrows(GameException.class, () -> state.execute(player)).error());
 
         internalStateField.set(state, CombatZoneState.CombatZoneInternalState.BATTERIES_PENALTY);
         PlayerData player2 = state.players.get(1);
@@ -481,7 +482,28 @@ class CombatZoneStateTest {
         internalStateField.set(stateL, CombatZoneState.CombatZoneInternalState.CANNONS);
         assertDoesNotThrow(() -> stateL.execute(p1));
         assertEquals(CombatZoneState.CombatZoneInternalState.CAN_PROTECT, internalStateField.get(stateL));
-        assertEquals(State.PlayerStatus.PLAYING, ((Map<PlayerColor, State.PlayerStatus>) playersStatusField.get(stateL)).get(p1.getColor()));
+        // Nobody has a cannon: between equals it is the one ahead on the route who pays.
+        assertEquals(stateL.players.getFirst(), minPlayerCannonsField.get(stateL));
+        assertEquals(State.PlayerStatus.PLAYING, ((Map<PlayerColor, State.PlayerStatus>) playersStatusField.get(stateL)).get(stateL.players.getFirst().getColor()));
+    }
+
+    @Test
+    void execute_Engines_whoeverLitThemIsNoLongerTheWeakest() throws IllegalAccessException, NoSuchFieldException {
+        Field statsField = CombatZoneState.class.getDeclaredField("enginesStats");
+        statsField.setAccessible(true);
+        Map<PlayerData, Float> stats = (Map<PlayerData, Float>) statsField.get(stateL);
+        for (PlayerData player : stateL.players) {
+            stats.put(player, 3f);
+        }
+        PlayerData lit = stateL.players.getFirst();
+        PlayerData least = stateL.players.get(1);
+        stats.put(lit, 5f);
+        stats.put(least, 2f);
+        minPlayerEnginesField.set(stateL, lit);
+        internalStateField.set(stateL, CombatZoneState.CombatZoneInternalState.ENGINES);
+
+        stateL.execute(stateL.players.getLast());
+        assertEquals(least, minPlayerEnginesField.get(stateL));
     }
 
     @Test

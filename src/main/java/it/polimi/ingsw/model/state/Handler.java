@@ -30,6 +30,66 @@ import it.polimi.ingsw.utils.Rng;
 public class Handler {
 
     /**
+     * What a ship could do and who was in it, taken before something happens to it: what is gone
+     * takes other things with it, an alien the strength it gave and a life support the alien that
+     * breathed there, and whoever is looking at the ship has to be told of those as well.
+     */
+    record Snapshot(int engines, int maxEngines, float cannons, float maxCannons, Map<Integer, Integer> crew) {
+        static Snapshot of(SpaceShip ship) {
+            Map<Integer, Integer> crew = new HashMap<>();
+            for (Cabin cabin : ship.getCabins()) {
+                crew.put(cabin.getID(), cabin.getCrewNumber());
+            }
+            return new Snapshot(ship.getDefaultEnginesStrength(), ship.getMaxEnginesStrength(),
+                    ship.getDefaultCannonsStrength(), ship.getMaxCannonsStrength(), crew);
+        }
+
+        /**
+         * @param player whose ship it was taken of
+         * @return the events that say what is different now, and nothing about what is not
+         */
+        List<Event> changes(PlayerData player) {
+            SpaceShip ship = player.getSpaceShip();
+            Snapshot now = of(ship);
+            List<Event> events = new ArrayList<>();
+            if (now.engines != engines || now.maxEngines != maxEngines) {
+                events.add(new SetEngineStrength(player.getUsername(), now.engines, now.maxEngines));
+            }
+            if (now.cannons != cannons || now.maxCannons != maxCannons) {
+                events.add(new SetCannonStrength(player.getUsername(), now.cannons, now.maxCannons));
+            }
+            List<Triplet<Integer, Integer, Integer>> cabins = new ArrayList<>();
+            for (Cabin cabin : ship.getCabins()) {
+                if (!Objects.equals(crew.get(cabin.getID()), cabin.getCrewNumber())) {
+                    cabins.add(new Triplet<>(cabin.getID(), cabin.getCrewNumber(), cabin.hasBrownAlien() ? 1 : cabin.hasPurpleAlien() ? 2 : 0));
+                }
+            }
+            if (!cabins.isEmpty()) {
+                events.add(new UpdateCrewMembers(player.getUsername(), cabins));
+            }
+            return events;
+        }
+    }
+
+    /**
+     * What is left to ward off once a player has said what they do about a hit: nothing. Asked again,
+     * the same hit went through to whatever stood behind what it had already destroyed.
+     *
+     * @return the protection of a ship that nothing is about to reach
+     */
+    static MutablePair<Component, Integer> answered() {
+        return new MutablePair<>(null, 1);
+    }
+
+    /**
+     * @param protectionResult what a hit is about to reach, and whether it can be warded off
+     * @return whether it is still up to the player: ending the turn does not make it go away
+     */
+    static boolean unanswered(MutablePair<Component, Integer> protectionResult) {
+        return protectionResult.getFirst() != null && protectionResult.getSecond() != 1;
+    }
+
+    /**
      * Handles the protection mechanism when a component is hit during combat.
      * This method manages the logic for either using energy from a battery to protect
      * a component or destroying the component if protection fails or is not available.
@@ -46,27 +106,22 @@ public class Handler {
         SpaceShip ship = player.getSpaceShip();
         Component component = protectionResult.getFirst();
         int protectionType = protectionResult.getSecond();
+        if (component == null || ship.getComponent(component.getRow(), component.getColumn()) != component) {
+            // Answered already: a hit lands once, however many times the player is told of it.
+            return null;
+        }
         ArrayList<Event> events = new ArrayList<>();
 
         if (protectionType == 0 || protectionType == -1) {
             if (batteryID != -1 && protectionType != -1) {
-                ship.useEnergy(batteryID);
+                if (!ship.useEnergy(batteryID)) {
+                    throw new GameException(GameError.NOT_ENOUGH_ENERGY);
+                }
                 events.add(new BatteriesLoss(player.getUsername(), new ArrayList<>(Arrays.asList(new Pair<>(batteryID, ship.getBattery(batteryID).getEnergyNumber())))));
             } else {
+                Snapshot before = Snapshot.of(ship);
                 ship.destroyComponent(component.getRow(), component.getColumn());
-
-                if (component.getComponentType() == ComponentType.SINGLE_ENGINE ||
-                    component.getComponentType() == ComponentType.DOUBLE_ENGINE ||
-                    component.getComponentType() == ComponentType.CABIN) {
-                    SetEngineStrength engineStrength = new SetEngineStrength(player.getUsername(), ship.getDefaultEnginesStrength(), ship.getMaxEnginesStrength());
-                    events.add(engineStrength);
-                }
-                if (component.getComponentType() == ComponentType.SINGLE_CANNON ||
-                    component.getComponentType() == ComponentType.DOUBLE_CANNON ||
-                    component.getComponentType() == ComponentType.CABIN) {
-                    SetCannonStrength cannonStrength = new SetCannonStrength(player.getUsername(), ship.getDefaultCannonsStrength(), ship.getMaxCannonsStrength());
-                    events.add(cannonStrength);
-                }
+                events.addAll(before.changes(player));
 
                 ArrayList<Pair<Integer, Integer>> destroyedComponents = new ArrayList<>();
                 destroyedComponents.add(new Pair<>(component.getRow(), component.getColumn()));
@@ -78,17 +133,19 @@ public class Handler {
     }
 
     /**
-     * Checks for disconnected component fragments in the player's spaceship and adds them to the provided fragments list.
-     * This method retrieves all disconnected components from the spaceship and combines them with any existing fragments,
-     * then creates a Fragments event to notify about the disconnected components.
+     * Checks for disconnected component fragments in the player's spaceship and puts them in the provided fragments list,
+     * in place of whatever it held, then creates a Fragments event to notify about the disconnected components.
      *
      * @param player The player whose spaceship is being checked for fragments
-     * @param fragments A list of existing fragment groups to which new disconnected components will be added.
+     * @param fragments The list to fill with the fragment groups.
      *                 Each inner list represents a group of connected components that have become disconnected.
-     * @return A Fragments event containing all the fragment groups (existing + newly found disconnected components)
+     * @return A Fragments event containing all the fragment groups
      */
     static Event checkForFragments(PlayerData player, List<List<Pair<Integer, Integer>>> fragments) {
         SpaceShip ship = player.getSpaceShip();
+        // Counted afresh: added to what was there, one ship looked at twice was two pieces, and
+        // choosing which to keep threw the other away, which was the whole of it.
+        fragments.clear();
         fragments.addAll(ship.getDisconnectedComponents());
         return new Fragments(player.getUsername(), fragments);
     }
@@ -103,40 +160,20 @@ public class Handler {
      *                 Each pair contains (row, column) coordinates of a component in the fragment.
      * @return A list of events generated by the fragment destruction, including:
      *         - ComponentDestroyed event for the destroyed components
-     *         - SetEngineStrength event if any engines or cabins were destroyed
-     *         - SetCannonStrength event if any cannons or cabins were destroyed
+     *         - whatever else it changed: the strengths, and the aliens left without life support
      */
     static List<Event> destroyFragment(PlayerData player, List<Pair<Integer, Integer>> fragments) {
         SpaceShip ship = player.getSpaceShip();
         List<Event> events = new ArrayList<>();
-        boolean isEngine = false, isCannon = false;
+        Snapshot before = Snapshot.of(ship);
 
         for (Pair<Integer, Integer> fragment : fragments) {
-            Component component = ship.getComponent(fragment.getValue0(), fragment.getValue1());
-            if (component.getComponentType() == ComponentType.SINGLE_ENGINE ||
-                component.getComponentType() == ComponentType.DOUBLE_ENGINE ||
-                component.getComponentType() == ComponentType.CABIN) {
-                isEngine = true;
-            } else if (component.getComponentType() == ComponentType.SINGLE_CANNON ||
-                    component.getComponentType() == ComponentType.DOUBLE_CANNON ||
-                    component.getComponentType() == ComponentType.CABIN) {
-                isCannon = true;
-            }
-
             ship.destroyComponent(fragment.getValue0(), fragment.getValue1());
         }
 
         ComponentDestroyed componentDestroyed = new ComponentDestroyed(player.getUsername(), fragments);
         events.add(componentDestroyed);
-
-        if (isEngine) {
-            SetEngineStrength engineStrength = new SetEngineStrength(player.getUsername(), ship.getDefaultEnginesStrength(), ship.getMaxEnginesStrength());
-            events.add(engineStrength);
-        }
-        if (isCannon) {
-            SetCannonStrength cannonStrength = new SetCannonStrength(player.getUsername(), ship.getDefaultCannonsStrength(), ship.getMaxCannonsStrength());
-            events.add(cannonStrength);
-        }
+        events.addAll(before.changes(player));
 
         return events;
     }
@@ -185,7 +222,7 @@ public class Handler {
         }
         for (int batteryID : batteriesMap.keySet()) {
             if (ship.getBattery(batteryID).getEnergyNumber() < batteriesMap.get(batteryID)) {
-                throw new GameException(GameError.NOT_ENOUGH_ENERGY, batteryID);
+                throw new GameException(GameError.NOT_ENOUGH_ENERGY);
             }
         }
         Event event = null;
@@ -236,17 +273,18 @@ public class Handler {
         // Check that the selected goods to discard are the most valuable
         PriorityQueue<Good> goodsToDiscardQueue = new PriorityQueue<>(Comparator.comparingInt(Good::getValue).reversed());
         for (int storageID : goodsMap.keySet()) {
+            Storage storage = player.getSpaceShip().getStorage(storageID);
+            if (storage.getGoods().size() < goodsMap.get(storageID)) {
+                throw new GameException(GameError.NOT_ENOUGH_GOODS);
+            }
             for (int i = 0; i < goodsMap.get(storageID); i++) {
-                Good good = player.getSpaceShip().getStorage(storageID).peekGood(i);
-                if (good == null) {
-                    throw new GameException(GameError.NOT_ENOUGH_GOODS, storageID);
-                }
-                goodsToDiscardQueue.add(good);
+                goodsToDiscardQueue.add(storage.peekGood(i));
             }
         }
         PriorityQueue<Good> mostValuableGoods = new PriorityQueue<>(player.getSpaceShip().getGoods());
 
-        if (goodsToDiscardQueue.size() < requiredGoodLoss && mostValuableGoods.size() < requiredGoodLoss && player.getSpaceShip().getGoods().size() >= requiredGoodLoss) {
+        // As many as are asked for, or all there are.
+        if (goodsToDiscardQueue.size() < Math.min(requiredGoodLoss, mostValuableGoods.size())) {
             throw new GameException(GameError.NOT_ENOUGH_GOODS_DISCARD);
         }
         if (goodsToDiscardQueue.size() > requiredGoodLoss) {
@@ -280,6 +318,42 @@ public class Handler {
     }
 
     /**
+     * Refuses to go on for a player who still has something to pay a penalty with. Ending the turn
+     * instead of paying used to be enough to get away with it.
+     *
+     * @param player who has to pay
+     * @param type what is asked of them
+     * @param owed how much of it is still to be paid
+     * @throws GameException if there is some left to pay with
+     */
+    static void mustHavePaid(PlayerData player, PenaltyType type, int owed) {
+        if (owed <= 0) {
+            return;
+        }
+        SpaceShip ship = player.getSpaceShip();
+        switch (type) {
+            case CREW_PENALTY -> {
+                if (ship.getCrewNumber() > 0) {
+                    throw new GameException(GameError.NOT_ENOUGH_CREW_LOST);
+                }
+            }
+            case GOODS_PENALTY -> {
+                if (!ship.getGoods().isEmpty()) {
+                    throw new GameException(GameError.NOT_ENOUGH_GOODS_DISCARD);
+                }
+            }
+            case BATTERIES_PENALTY -> {
+                if (ship.getEnergyNumber() > 0) {
+                    throw new GameException(GameError.NOT_ENOUGH_BATTERIES_DISCARD);
+                }
+            }
+            case HIT_PENALTY -> {
+                // A hit is not paid for: it lands.
+            }
+        }
+    }
+
+    /**
      * Handles the loss of energy from batteries in the player's spaceship.
      * This method validates that the specified batteries have sufficient energy,
      * removes the required amount of energy from them, and returns an event indicating the battery usage.
@@ -303,11 +377,11 @@ public class Handler {
         SpaceShip ship = player.getSpaceShip();
         for (int batteryID : batteriesMap.keySet()) {
             if (ship.getBattery(batteryID).getEnergyNumber() < batteriesMap.get(batteryID)) {
-                throw new GameException(GameError.NOT_ENOUGH_ENERGY, batteryID);
+                throw new GameException(GameError.NOT_ENOUGH_ENERGY);
             }
         }
 
-        if (batteriesID.size() < requiredBatteryLoss && player.getSpaceShip().getEnergyNumber() >= requiredBatteryLoss) {
+        if (batteriesID.size() < Math.min(requiredBatteryLoss, ship.getEnergyNumber())) {
             throw new GameException(GameError.NOT_ENOUGH_BATTERIES_DISCARD);
         }
         // Check if the number of batteries to remove is equal to the number of batteries required to lose
@@ -358,7 +432,7 @@ public class Handler {
         SpaceShip ship = player.getSpaceShip();
         for (int cabinID : cabinCrewMap.keySet()) {
             if (ship.getCabin(cabinID).getCrewNumber() < cabinCrewMap.get(cabinID)) {
-                throw new GameException(GameError.NOT_ENOUGH_CREW, cabinID);
+                throw new GameException(GameError.NOT_ENOUGH_CREW);
             }
         }
         // Check if the number of crew members to remove is equal to the number of crew members required to lose
@@ -390,7 +464,8 @@ public class Handler {
             // If the player has lost a brown alien, we need to update the engine strength
             SetEngineStrength engineStrength = new SetEngineStrength(player.getUsername(), ship.getDefaultEnginesStrength(), ship.getMaxEnginesStrength());
             events.add(engineStrength);
-        } else if (isPurpleAlien) {
+        }
+        if (isPurpleAlien) {
             // If the player has lost a purple alien, we need to update the cannon strength
             SetCannonStrength cannonStrength = new SetCannonStrength(player.getUsername(), ship.getDefaultCannonsStrength(), ship.getMaxCannonsStrength());
             events.add(cannonStrength);
@@ -444,12 +519,12 @@ public class Handler {
             // Check that the goods to leave are in the storage
             for (Good good : triplet.getValue1()) {
                 if (!storage.hasGood(good)) {
-                    throw new GameException(GameError.GOOD_NOT_IN_STORAGE, triplet.getValue2());
+                    throw new GameException(GameError.GOOD_NOT_IN_STORAGE);
                 }
             }
             // Check that we can store the goods in the storage
             if (storage.getGoodsCapacity() + triplet.getValue1().size() < triplet.getValue0().size()) {
-                throw new GameException(GameError.STORAGE_FULL, triplet.getValue2());
+                throw new GameException(GameError.STORAGE_FULL);
             }
         }
         // If we reach this point, the exchange data is valid so we can execute the exchange
@@ -497,22 +572,22 @@ public class Handler {
         // Check that the goods to leave are in the storage 1
         for (Good good : goods1to2) {
             if (!storage1.hasGood(good)) {
-                throw new GameException(GameError.GOOD_NOT_IN_STORAGE, storageID1);
+                throw new GameException(GameError.GOOD_NOT_IN_STORAGE);
             }
         }
         // Check that the goods to leave are in the storage 2
         for (Good good : goods2to1) {
             if (!storage2.hasGood(good)) {
-                throw new GameException(GameError.GOOD_NOT_IN_STORAGE, storageID2);
+                throw new GameException(GameError.GOOD_NOT_IN_STORAGE);
             }
         }
         // Check that we can store the goods in the storage 1
         if (storage1.getGoodsCapacity() + goods1to2.size() < goods2to1.size()) {
-            throw new GameException(GameError.STORAGE_FULL, storageID1);
+            throw new GameException(GameError.STORAGE_FULL);
         }
         // Check that we can store the goods in the storage 2
         if (storage2.getGoodsCapacity() + goods2to1.size() < goods1to2.size()) {
-            throw new GameException(GameError.STORAGE_FULL, storageID2);
+            throw new GameException(GameError.STORAGE_FULL);
         }
         // Swap the goods
         ship.exchangeGood(goods2to1, goods1to2, storageID1);
@@ -588,7 +663,7 @@ public class Handler {
         for (int i = 0; i < SpaceShip.getRows(); i++) {
             for (int j = 0; j < SpaceShip.getCols(); j++) {
                 if (ship.getComponent(i, j) != null && (i != 6 || j != 6)) {
-                    ship.destroyComponent(i, j);
+                    ship.takeOffComponent(i, j);
                     events.add(new PlacedTileToSpaceship(username, i, j));
                 }
             }

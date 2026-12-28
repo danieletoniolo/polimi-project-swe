@@ -163,8 +163,49 @@ class MeteorSwarmStateTest {
         state.rollDice(p);
         PlayerData player = state.board.getInGamePlayers().get(3);
         state.playersStatus.put(player.getColor(), State.PlayerStatus.WAITING);
+        // Until whoever threw the dice has passed them on, nobody knows where the meteor lands.
+        assertThrows(IllegalStateException.class, () -> state.execute(player));
+        state.execute(p);
         assertDoesNotThrow(() -> state.execute(player));
         assertTrue((boolean) rolledField.get(state));
+    }
+
+    @Test
+    void setProtect_askedTwiceIsOneHit() throws IllegalAccessException {
+        PlayerData player = state.board.getInGamePlayers().getFirst();
+        ConnectorType[] c = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        player.getSpaceShip().placeComponent(new Connectors(1, c), 6, 7);
+        state.rollDice(player);
+        state.execute(player);
+
+        state.setProtect(player, List.of(-1));
+        int lost = player.getSpaceShip().getLostComponents().size();
+        state.setProtect(player, List.of(-1));
+        assertEquals(lost, player.getSpaceShip().getLostComponents().size());
+        assertTrue(((Map<PlayerData, List<List<Pair<Integer, Integer>>>>) fragmentsField.get(state)).get(player).size() <= 1);
+    }
+
+    @Test
+    void givingUp_whoHasNobodyLeftCanLeave() {
+        List<PlayerData> everybody = new ArrayList<>(state.players);
+        PlayerData leader = everybody.getFirst();
+        PlayerData alone = everybody.get(1);
+        assertThrows(IllegalStateException.class, () -> state.givingUp(alone.getUUID()));
+
+        // Nobody has any crew, so after the last meteor all of them have to go.
+        for (int meteor = 0; meteor < 4; meteor++) {
+            state.rollDice(leader);
+            state.execute(leader);
+            for (PlayerData player : everybody) {
+                state.setProtect(player, List.of(-1));
+                state.setFragmentChoice(player, 0);
+                state.execute(player);
+            }
+        }
+        assertEquals(alone, state.givingUp(alone.getUUID()));
+        state.giveUp(alone);
+        assertDoesNotThrow(() -> state.execute(alone));
+        assertTrue(alone.hasGivenUp());
     }
 
     @Test

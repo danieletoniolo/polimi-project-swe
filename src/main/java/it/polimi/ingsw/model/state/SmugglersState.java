@@ -148,7 +148,7 @@ public class SmugglersState extends State {
                     throw new GameException(GameError.NO_PENALTY);
                 }
                 Event event = Handler.loseBatteries(player, penaltyLoss, currentPenaltyLoss);
-                currentPenaltyLoss = card.getGoodsLoss();
+                currentPenaltyLoss -= penaltyLoss.size();
                 eventCallback.trigger(event);
             }
             case 2 -> throw new GameException(GameError.NO_CREW_TO_LOSE);
@@ -209,15 +209,18 @@ public class SmugglersState extends State {
                 }
                 break;
             case GOODS_PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.GOODS_PENALTY, currentPenaltyLoss);
                 if (currentPenaltyLoss > 0) {
                     internalState = SmugglerInternalState.BATTERIES_PENALTY;
 
-                    ForcingPenalty forcingBatteriesPenalty = new ForcingPenalty(player.getUsername(), PenaltyType.BATTERIES_PENALTY.getValue());
+                    ForcingPenalty forcingBatteriesPenalty = new ForcingPenalty(player.getUsername(), PenaltyType.BATTERIES_PENALTY.getValue(), currentPenaltyLoss);
                     eventCallback.trigger(forcingBatteriesPenalty);
                     break;
                 }
-                currentPenaltyLoss = card.getGoodsLoss();
             case BATTERIES_PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.BATTERIES_PENALTY, currentPenaltyLoss);
+                // Settled: the next one to lose owes all of it.
+                currentPenaltyLoss = card.getGoodsLoss();
                 super.execute(player);
                 internalState = SmugglerInternalState.ENEMY_DEFEAT;
                 sendCurrentPlayer = true;

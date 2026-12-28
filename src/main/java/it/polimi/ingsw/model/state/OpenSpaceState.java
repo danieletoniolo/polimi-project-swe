@@ -93,7 +93,7 @@ public class OpenSpaceState extends State {
     @Override
     public void execute(PlayerData player) throws IllegalStateException {
         if (stats.get(player) == 0 && !this.hasPlayerForceGiveUp) {
-            ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(player.getUsername(), "You have no engines, you have to give up");
+            ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(player.getUsername(), "forced.noEngines");
             eventCallback.trigger(forcingGiveUpEvent, player.getUUID());
             this.hasPlayerForceGiveUp = true;
         } else {

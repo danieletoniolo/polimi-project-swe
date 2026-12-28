@@ -152,13 +152,12 @@ class GoodsSelection {
             // offered again with the next penalty.
             List<Integer> lost = new ArrayList<>(penaltyGoods);
             penaltyGoods.clear();
-            Requests.send(
+            screen.takeTurn(
                     () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(screen.mm.getUserID(), 0, lost)),
-                    screen.thenEndTurn(() -> {
+                    () -> { }, () -> {
                         screen.resetHandlers();
                         screen.resetEffects();
-                    }),
-                    screen::error);
+                    });
         });
 
         screen.onScreenButtons.add(choose);

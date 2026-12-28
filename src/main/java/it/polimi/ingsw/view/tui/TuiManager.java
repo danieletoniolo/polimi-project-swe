@@ -379,7 +379,7 @@ public class TuiManager implements Manager {
                 TuiScreenView forceGiveUp = new ForceGiveUp();
                 currentScreen.setNextScreen(forceGiveUp);
                 currentScreen = forceGiveUp;
-                currentScreen.setMessage(data.message());
+                currentScreen.setMessage(I18n.get(data.message()));
             }
             else {
                 TuiScreenView notTurn = new NotClientTurnCards();
@@ -404,19 +404,19 @@ public class TuiManager implements Manager {
                         TuiScreenView crew = new LooseCrewCards();
                         currentScreen.setNextScreen(crew);
                         currentScreen = crew;
-                        currentScreen.setMessage(I18n.get("penalty.crew"));
+                        currentScreen.setMessage(I18n.get("penalty.owed", I18n.get("penalty.crew"), data.owed()));
                         break;
                     case 1:
                         TuiScreenView goods = new LooseGoodsCards();
                         currentScreen.setNextScreen(goods);
                         currentScreen = goods;
-                        currentScreen.setMessage(I18n.get("penalty.goods"));
+                        currentScreen.setMessage(I18n.get("penalty.owed", I18n.get("penalty.goods"), data.owed()));
                         break;
                     case 2:
                         TuiScreenView batteries = new LooseBatteryCards();
                         currentScreen.setNextScreen(batteries);
                         currentScreen = batteries;
-                        currentScreen.setMessage(I18n.get("penalty.batteries"));
+                        currentScreen.setMessage(I18n.get("penalty.owed", I18n.get("penalty.batteries"), data.owed()));
                         break;
                     case 3:
                         TuiScreenView rollDice = new RollDiceCards();

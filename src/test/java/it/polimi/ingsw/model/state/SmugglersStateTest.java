@@ -364,6 +364,8 @@ class SmugglersStateTest {
         player.getSpaceShip().placeComponent(new Battery(3, connectors, 3), 7, 6);
         player.getSpaceShip().placeComponent(new Battery(4, connectors, 3), 7, 7);
         state.entry();
+        assertThrows(GameException.class, () -> state.execute(player), "ending the turn is not a way to pay");
+        state.setPenaltyLoss(player, 1, List.of(3, 3, 3, 4, 4, 4).subList(0, ((Smugglers) cardField.get(state)).getGoodsLoss()));
         state.execute(player);
 
         assertEquals(State.PlayerStatus.SKIPPED, state.playersStatus.get(player.getColor()));

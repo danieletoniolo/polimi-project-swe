@@ -35,6 +35,9 @@ public class SlaversState extends State {
     private final Map<PlayerData, Float> cannonsStrength;
     /** Flag indicating if a player has been forced to give up */
     private boolean hasPlayerForceGiveUp;
+
+    /** Whether whoever is playing has already sent away the crew the card asks for */
+    private boolean crewPaid;
     /** Result of the slavers encounter: true if defeated, false if not, null if tied */
     private Boolean slaversDefeat = false;
 
@@ -102,7 +105,11 @@ public class SlaversState extends State {
             case 0 -> throw new GameException(GameError.NO_GOODS_TO_REMOVE);
             case 1 -> throw new GameException(GameError.NO_BATTERIES_TO_REMOVE);
             case 2 -> {
+                if (crewPaid) {
+                    throw new GameException(GameError.NO_PENALTY);
+                }
                 List<Event> events = Handler.loseCrew(player, cabinsID, card.getCrewLost());
+                crewPaid = true;
                 for (Event event : events) {
                     eventCallback.trigger(event);
                 }
@@ -169,8 +176,10 @@ public class SlaversState extends State {
                 }
                 break;
             case PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.CREW_PENALTY, crewPaid ? 0 : card.getCrewLost());
+                crewPaid = false;
                 if (spaceShip.getHumanCrewNumber() == 0) {
-                    ForcingGiveUp lostEvent = new ForcingGiveUp(player.getUsername(), "You are forced to give up, you have no human crew left");
+                    ForcingGiveUp lostEvent = new ForcingGiveUp(player.getUsername(), "forced.noHumans");
                     eventCallback.trigger(lostEvent, player.getUUID());
                     internalState = SlaversInternalState.GIVE_UP;
                     this.hasPlayerForceGiveUp = true;

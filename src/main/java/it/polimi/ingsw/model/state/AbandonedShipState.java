@@ -32,6 +32,9 @@ public class AbandonedShipState extends State {
     /** Indicates whether the player has to give up their turn after playing the card */
     private boolean playerHasToGiveUp;
 
+    /** Whether whoever is playing has already sent away the crew the card asks for */
+    private boolean crewPaid;
+
     /**
      * Constructor for AbandonedShipState
      * @param board The board associated with the game
@@ -74,7 +77,11 @@ public class AbandonedShipState extends State {
             case 0 -> throw new GameException(GameError.NO_GOODS_TO_REMOVE);
             case 1 -> throw new GameException(GameError.NO_BATTERIES_TO_REMOVE);
             case 2 -> {
+                if (crewPaid) {
+                    throw new GameException(GameError.NO_PENALTY);
+                }
                 List<Event> events = Handler.loseCrew(player, cabinsID, card.getCrewRequired());
+                crewPaid = true;
                 for (Event event : events) {
                     eventCallback.trigger(event);
                 }
@@ -118,13 +125,14 @@ public class AbandonedShipState extends State {
             playerHasToGiveUp = false;
             played = true;
         } else if (playersStatus.get(player.getColor()).equals(PlayerStatus.PLAYING)) {
+            Handler.mustHavePaid(player, PenaltyType.CREW_PENALTY, crewPaid ? 0 : card.getCrewRequired());
             player.addCoins(card.getCredit());
 
             UpdateCoins coinsEvent = new UpdateCoins(player.getUsername(), player.getCoins());
             eventCallback.trigger(coinsEvent);
 
             if (player.getSpaceShip().getHumanCrewNumber() == 0) {
-                ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(player.getUsername(), "You are forced to give up, you have no human crew left");
+                ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(player.getUsername(), "forced.noHumans");
                 eventCallback.trigger(forcingGiveUpEvent);
                 playerHasToGiveUp = true;
             } else {

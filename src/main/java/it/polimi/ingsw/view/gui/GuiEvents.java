@@ -29,6 +29,8 @@ import it.polimi.ingsw.view.miniModel.GamePhases;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.CardViewType;
+import it.polimi.ingsw.view.miniModel.cards.SlaversView;
+import it.polimi.ingsw.view.miniModel.cards.SmugglersView;
 import it.polimi.ingsw.utils.I18n;
 import javafx.application.Platform;
 import javafx.scene.layout.StackPane;
@@ -246,7 +248,7 @@ public class GuiEvents implements Manager {
     public void notifyForcingGiveUp(ForcingGiveUp data) {
         String message;
         if (mm.getNickname().equals(data.nickname())) {
-            message = data.message();
+            message = I18n.get(data.message());
             CardsGameController.actionGiveUp();
         } else {
             message = I18n.get("game.forcedGiveUp", data.nickname());
@@ -264,17 +266,17 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyForcingPenalty(ForcingPenalty data) {
-        window.react();
-
         String message;
         if (mm.getNickname().equals(data.nickname())) {
             FlightPrompt prompt = FlightPrompt.penalty(data.penaltyType());
+            CardsGameController.owes(data.owed());
             CardsGameController.ask(prompt);
             message = prompt.silent() ? "" : I18n.get(prompt.detail());
         } else {
-            CardsGameController.resetActionState();
+            CardsGameController.waitingActionState();
             message = I18n.get("penalty.waiting", data.nickname());
         }
+        window.react();
         if (message.isEmpty()) {
             return;
         }
@@ -452,12 +454,15 @@ public class GuiEvents implements Manager {
             message = I18n.get("combat.defeated", data.nickname());
         } else {
             if (mm.getNickname().equals(data.nickname())) {
-                CardViewType cardViewType = mm.getShuffledDeckView().getDeck().peek().getCardViewType();
+                CardView card = mm.getShuffledDeckView().getDeck().peek();
+                CardViewType cardViewType = card.getCardViewType();
                 if (Objects.requireNonNull(cardViewType) == CardViewType.SLAVERS) {
                     message = "";
+                    CardsGameController.owes(((SlaversView) card).getCrewLoss());
                     CardsGameController.actionCabins();
                 } else if (cardViewType == CardViewType.SMUGGLERS) {
                     message = "";
+                    CardsGameController.owes(((SmugglersView) card).getGoodsLoss());
                     CardsGameController.actionDiscardGoods();
                 } else if (cardViewType == CardViewType.PIRATES) {
                     message = I18n.get("combat.lostPirates");

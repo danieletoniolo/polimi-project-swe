@@ -119,7 +119,7 @@ public enum GameError {
     FILL_CABINS_FIRST,
     /** An alien cannot live in the main cabin. */
     ALIEN_IN_MAIN_CABIN,
-    /** Cabin {0} has fewer crew than that. */
+    /** That cabin has fewer crew than that. */
     NOT_ENOUGH_CREW,
     /** Too many crew members were chosen to lose. */
     TOO_MANY_CREW_LOST,
@@ -127,15 +127,15 @@ public enum GameError {
     NOT_ENOUGH_CREW_LOST,
     /** There is no crew to lose at this point. */
     NO_CREW_TO_LOSE,
-    /** {0} has too few crew aboard to fly. */
+    /** {0} has too few crew aboard for what the card asks. */
     PLAYER_NOT_ENOUGH_CREW,
 
     // ---- Goods and batteries
-    /** Storage {0} does not hold that much. */
+    /** That storage does not hold that much. */
     NOT_ENOUGH_GOODS,
     /** There is no storage with id {0}. */
     INVALID_STORAGE,
-    /** Battery {0} does not hold that much. */
+    /** That battery does not hold that much. */
     NOT_ENOUGH_ENERGY,
     /** Too many goods were chosen to discard. */
     TOO_MANY_GOODS_DISCARD,
@@ -155,9 +155,9 @@ public enum GameError {
     GOOD_NOT_AVAILABLE,
     /** That good needs a storage built to hold it. */
     GOOD_NEEDS_SPECIAL_STORAGE,
-    /** Storage {0} does not hold that good. */
+    /** That storage does not hold that good. */
     GOOD_NOT_IN_STORAGE,
-    /** Storage {0} has no room left. */
+    /** That storage has no room left. */
     STORAGE_FULL,
     /** There is a penalty waiting to be paid. */
     PENALTY_PENDING,

@@ -126,8 +126,11 @@ public class MeteorSwarmState extends State {
      */
     @Override
     public void setProtect(PlayerData player, List<Integer> batteryID) throws IllegalStateException, IllegalArgumentException {
-        if (!diceRolled) {
+        if (!diceRolled || protectionResult.get(player) == null) {
             throw new GameException(GameError.DICE_NOT_ROLLED);
+        }
+        if (playersStatus.get(player.getColor()) != PlayerStatus.WAITING && playersStatus.get(player.getColor()) != PlayerStatus.PLAYING) {
+            throw new GameException(GameError.ALREADY_PLAYED);
         }
         if (batteryID.size() != 1) {
             throw new GameException(GameError.BATTERY_SINGLE_VALUE);
@@ -144,6 +147,7 @@ public class MeteorSwarmState extends State {
             result = new MutablePair<>(reached, 0);
         }
         List<Event> events = Handler.protectFromHit(player, result, batteryID.getFirst());
+        protectionResult.put(player, Handler.answered());
         if (events != null) {
             for (Event event : events ) {
                 eventCallback.trigger(event);
@@ -169,6 +173,14 @@ public class MeteorSwarmState extends State {
         diceRolled = true;
     }
 
+    /** Everybody plays at once here, so whoever has been told to give up is who can. */
+    @Override
+    public PlayerData givingUp(UUID uuid) {
+        return players.stream()
+                .filter(player -> player.getUUID().equals(uuid) && internalStates.get(player) == MeteorSwarmInternalState.GIVE_UP)
+                .findFirst().orElseThrow(() -> new GameException(GameError.WRONG_STATE));
+    }
+
     /**
      * Entry point of the MeteorSwarmState that initializes the state by setting the first player
      * as the current player and triggering the CurrentPlayer event to notify clients.
@@ -188,7 +200,8 @@ public class MeteorSwarmState extends State {
      */
     @Override
     public void execute(PlayerData player) throws IndexOutOfBoundsException, IllegalStateException {
-        if (!diceRolled) {
+        // Whoever is giving up is not waiting for any more dice.
+        if (!diceRolled && internalStates.get(player) != MeteorSwarmInternalState.GIVE_UP) {
             throw new GameException(GameError.DICE_NOT_ROLLED);
         }
 
@@ -206,6 +219,13 @@ public class MeteorSwarmState extends State {
                 internalStates.put(player, MeteorSwarmInternalState.PENALTY);
                 break;
             case PENALTY:
+                // Thrown, but nobody has been told yet where it lands: it is still to come.
+                if (protectionResult.get(player) == null) {
+                    throw new GameException(GameError.DICE_NOT_ROLLED);
+                }
+                if (!hasPlayed(player) && Handler.unanswered(protectionResult.get(player))) {
+                    setProtect(player, List.of(-1));
+                }
                 if (fragments.get(player).size() > 1) {
                     break;
                 }
@@ -225,13 +245,14 @@ public class MeteorSwarmState extends State {
 
                 if (allPlayersPlayed) {
                     meteorsIndex++;
+                    protectionResult.clear();
                     diceRolled = false;
                     if (meteorsIndex >= card.getMeteors().size()) {
                         if (!playersGivenUp.isEmpty()) {
                             for (PlayerData p : playersGivenUp) {
                                 internalStates.put(p, MeteorSwarmInternalState.GIVE_UP);
 
-                                ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(p.getUsername(), "You are forced to give up, you have no human crew left");
+                                ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(p.getUsername(), "forced.noHumans");
                                 eventCallback.trigger(forcingGiveUpEvent, p.getUUID());
 
                                 playersStatus.replace(p.getColor(), PlayerStatus.WAITING);

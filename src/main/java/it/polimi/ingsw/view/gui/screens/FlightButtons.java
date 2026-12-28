@@ -5,7 +5,6 @@ import it.polimi.ingsw.event.game.clientToServer.dice.RollDice;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseCannons;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseEngines;
 import it.polimi.ingsw.event.game.clientToServer.energyUse.UseShield;
-import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.GiveUp;
 import it.polimi.ingsw.event.game.clientToServer.player.Play;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ChooseFragment;
@@ -16,6 +15,7 @@ import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.miniModel.MiniModel;
+import it.polimi.ingsw.view.miniModel.cards.AbandonedShipView;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.cards.CardViewType;
 import it.polimi.ingsw.view.miniModel.cards.PlanetsView;
@@ -59,6 +59,9 @@ final class FlightButtons {
     private final CardsGameController screen;
     private final MiniModel mm = MiniModel.getInstance();
 
+    /** Whether the player has already said that this card is their last. */
+    private boolean left;
+
     FlightButtons(CardsGameController screen) {
         this.screen = screen;
     }
@@ -96,7 +99,12 @@ final class FlightButtons {
                 shield();
             }
             case SELECT_FRAGMENT -> fragments();
+            // With nothing to pay with, all that is left is to end the turn; otherwise paying ends it.
             case DISCARD_GOODS -> {
+                if (screen.due() == 0) {
+                    endTurn();
+                    return;
+                }
                 screen.goods.activePenaltyGoods();
                 // On a slavers card the battery buttons come too, as they always have; nothing
                 // written down says why only that card.
@@ -106,8 +114,11 @@ final class FlightButtons {
                 }
             }
             case DISCARD_BATTERIES -> {
-                batteries(Batteries.TO_LOSE);
-                endTurn();
+                if (screen.due() == 0) {
+                    endTurn();
+                } else {
+                    batteries(Batteries.TO_LOSE);
+                }
             }
             case DISCARD_CABINS -> cabins();
             case ROLL_DICE -> rollDice();
@@ -121,7 +132,10 @@ final class FlightButtons {
 
     /** The "give up" that is always on offer, as long as there is a choice in the matter. */
     void giveUpByChoice() {
-        giveUp(false);
+        // It is said once: the rest of the card is still to be played, and then the flight is over.
+        if (!left) {
+            giveUp(false);
+        }
     }
 
     private void add(Button... buttons) {
@@ -184,10 +198,9 @@ final class FlightButtons {
             case TO_POWER -> add(commit("cards.active", this::power));
             case TO_LOSE -> add(commit("cards.sendBatteries", () -> {
                 List<Integer> batteries = new ArrayList<>(screen.batteries.ids());
-                Requests.send(
+                screen.takeTurn(
                         () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 1, batteries)),
-                        this::putTheShipBack,
-                        screen::error);
+                        () -> { }, this::putTheShipBack);
             }));
             case FOR_SHIELD -> {
             }
@@ -222,16 +235,8 @@ final class FlightButtons {
                 action = () -> UseEngines.requester(Client.transceiver, new Object()).request(new UseEngines(mm.getUserID(), engines, batteries));
                 break;
         }
-        Runnable endTurn = screen.thenEndTurn(this::putTheShipBack);
         // No branch matched: the turn still ends, as it always did.
-        if (action == null) {
-            endTurn.run();
-        } else {
-            Requests.send(action, () -> {
-                screen.usePower();
-                endTurn.run();
-            }, screen::error);
-        }
+        screen.takeTurn(action, screen::usePower, this::putTheShipBack);
     }
 
     private void cabins() {
@@ -240,10 +245,9 @@ final class FlightButtons {
         add(undo("cards.cancelCrew", screen.cabins::cancel),
                 commit("cards.sendCrew", () -> {
                     List<Integer> cabins = new ArrayList<>(screen.cabins.ids());
-                    Requests.send(
+                    screen.takeTurn(
                             () -> SetPenaltyLoss.requester(Client.transceiver, new Object()).request(new SetPenaltyLoss(mm.getUserID(), 2, cabins)),
-                            screen.thenEndTurn(this::putTheShipBack),
-                            screen::error);
+                            () -> { }, this::putTheShipBack);
                 }));
     }
 
@@ -251,36 +255,28 @@ final class FlightButtons {
         add(commit("cards.activeShield", () -> {
             // No battery picked is still an answer: -1 tells the server the shield stays down.
             List<Integer> batteries = new ArrayList<>(screen.batteries.ids().isEmpty() ? List.of(-1) : screen.batteries.ids());
-            Requests.send(
+            screen.takeTurn(
                     () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), batteries)),
-                    () -> {
-                        screen.usePower();
-                        screen.thenEndTurn(this::putTheShipBack).run();
-                    },
-                    screen::error);
+                    screen::usePower, this::putTheShipBack);
         }));
     }
 
     private void rollDice() {
-        add(commit("cards.rollDice", () -> Requests.send(
+        add(commit("cards.rollDice", () -> screen.takeTurn(
                 () -> RollDice.requester(Client.transceiver, new Object()).request(new RollDice(mm.getUserID())),
-                screen.thenEndTurn(this::putTheShipBack),
-                screen::error)));
+                () -> { }, this::putTheShipBack)));
     }
 
     /** Nothing can stop the next hit: declining to protect ends the turn, ready for it. */
     private void cantProtect() {
-        add(button("cards.endTurn", () -> Requests.send(
+        add(button("cards.endTurn", () -> screen.takeTurn(
                 () -> UseShield.requester(Client.transceiver, new Object()).request(new UseShield(mm.getUserID(), new ArrayList<>(List.of(-1)))),
-                screen.thenEndTurn(this::putTheShipBack),
-                screen::error)));
+                () -> { }, this::putTheShipBack)));
     }
 
     private void endTurn() {
-        add(button("cards.endTurn", () -> Requests.send(
-                () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                () -> screen.displayMessageInfo(I18n.get("cards.turnEnded")),
-                screen::error)));
+        add(button("cards.endTurn", () -> screen.takeTurn(null, () -> { },
+                () -> screen.displayMessageInfo(I18n.get("cards.turnEnded")))));
     }
 
     private void selectPlanet() {
@@ -305,6 +301,7 @@ final class FlightButtons {
                             yield "cards.nowSelectPlanet";
                         }
                         case ABANDONEDSHIP -> {
+                            CardsGameController.owes(((AbandonedShipView) card).getCrewLoss());
                             CardsGameController.actionCabins();
                             yield "cards.nowSelectCrew";
                         }
@@ -331,13 +328,12 @@ final class FlightButtons {
                     Node node = Nodes.of(mm.getClientPlayer().getShip().getComponent(cell.getValue0(), cell.getValue1())).getValue0();
                     node.setEffect(Highlight.glow(FRAGMENTS.get(i % FRAGMENTS.size())));
                     int fragment = i;
-                    node.setOnMouseClicked(_ -> Requests.send(
-                            () -> ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), fragment)),
-                            screen.thenEndTurn(() -> {
-                                putTheShipBack();
-                                clearFragments();
-                            }),
-                            screen::error));
+                    node.setOnMouseClicked(_ -> {
+                        clearFragments();
+                        screen.takeTurn(
+                                () -> ChooseFragment.requester(Client.transceiver, new Object()).request(new ChooseFragment(mm.getUserID(), fragment)),
+                                () -> { }, this::putTheShipBack);
+                    });
                 }
                 i++;
             }
@@ -359,10 +355,18 @@ final class FlightButtons {
     }
 
     private void giveUp(boolean forced) {
-        add(button("cards.giveUp", "gt-button-danger", () -> Requests.send(
-                () -> GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID())),
-                // Giving up under duress also ends the turn; giving up by choice does not.
-                forced ? screen.thenEndTurn(this::putTheShipBack) : this::putTheShipBack,
-                screen::error)));
+        Supplier<StatusEvent> leave = () -> GiveUp.requester(Client.transceiver, new Object()).request(new GiveUp(mm.getUserID()));
+        // Giving up under duress also ends the turn; giving up by choice does not.
+        add(button("cards.giveUp", "gt-button-danger", () -> {
+            if (forced) {
+                screen.takeTurn(leave, () -> { }, this::putTheShipBack);
+            } else {
+                Requests.send(leave, () -> {
+                    left = true;
+                    putTheShipBack();
+                    screen.react();
+                }, screen::error);
+            }
+        }));
     }
 }

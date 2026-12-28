@@ -119,7 +119,7 @@ class PiratesStateTest {
         ((List<List<Pair<Integer, Integer>>>) fragmentsField.get(state)).add(List.of(Pair.with(1, 1), Pair.with(2, 2)));
         PlayerData player = state.board.getInGamePlayers().getFirst();
 
-        assertThrows(NullPointerException.class, () -> state.setFragmentChoice(player, 2));
+        assertThrows(IllegalArgumentException.class, () -> state.setFragmentChoice(player, 2));
     }
 
     @Test

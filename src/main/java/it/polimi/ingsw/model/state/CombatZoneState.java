@@ -125,6 +125,22 @@ public class CombatZoneState extends State {
     }
 
     /**
+     * Who has the least, once everybody has said what they put in: looked at when the phase is over,
+     * or whoever started last would pay however many engines they had lit since.
+     *
+     * @return the weakest player; between equals, the one further ahead on the route
+     */
+    private PlayerData weakest(Map<PlayerData, Float> stats) {
+        PlayerData weakest = players.getFirst();
+        for (PlayerData player : players) {
+            if (stats.getOrDefault(player, 0f) < stats.getOrDefault(weakest, 0f)) {
+                weakest = player;
+            }
+        }
+        return weakest;
+    }
+
+    /**
      * Sends a combat zone phase event to notify clients of the current combat phase.
      *
      * @param phase The current phase number of the combat zone (0, 1, or 2)
@@ -172,6 +188,7 @@ public class CombatZoneState extends State {
         }
 
         List<Event> events = Handler.protectFromHit(player, protectionResult, batteryID.getFirst());
+        protectionResult = Handler.answered();
         if (events != null) {
             for (Event event : events) {
                 eventCallback.trigger(event);
@@ -214,7 +231,7 @@ public class CombatZoneState extends State {
                 }
                 Event event = Handler.loseBatteries(player, penaltyLoss, currentPenaltyLoss);
                 eventCallback.trigger(event);
-                currentPenaltyLoss = card.getLost();
+                currentPenaltyLoss -= penaltyLoss.size();
             }
             case 2 -> {
                 if (internalState != CombatZoneInternalState.CREW_PENALTY) {
@@ -342,16 +359,17 @@ public class CombatZoneState extends State {
             case ENGINES:
                 super.execute(player);
                 if (players.indexOf(player) == players.size() - 1) {
+                    minPlayerEngines = weakest(enginesStats);
                     playersStatus.replace(minPlayerEngines.getColor(), PlayerStatus.PLAYING);
                     if (card.getCardLevel() == 2) {
                         internalState = CombatZoneInternalState.GOODS_PENALTY;
 
-                        ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.GOODS_PENALTY.getValue());
+                        ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.GOODS_PENALTY.getValue(), currentPenaltyLoss);
                         eventCallback.trigger(forcingPenalty);
                     } else {
                         internalState = CombatZoneInternalState.CREW_PENALTY;
 
-                        ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.CREW_PENALTY.getValue());
+                        ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.CREW_PENALTY.getValue(), currentPenaltyLoss);
                         eventCallback.trigger(forcingPenalty);
                     }
                 } else {
@@ -361,6 +379,7 @@ public class CombatZoneState extends State {
             case CANNONS:
                 super.execute(player);
                 if (players.indexOf(player) == players.size() - 1) {
+                    minPlayerCannons = weakest(cannonsStats);
                     if (card.getCardLevel() == 2) {
                         executeSubStateFlightDays(minPlayerCannons);
                         for (PlayerData p : players) {
@@ -398,10 +417,11 @@ public class CombatZoneState extends State {
                 internalState = CombatZoneInternalState.HIT_PENALTY;
                 break;
             case GOODS_PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.GOODS_PENALTY, currentPenaltyLoss);
                 if (currentPenaltyLoss > 0) {
                     internalState = CombatZoneInternalState.BATTERIES_PENALTY;
 
-                    ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.BATTERIES_PENALTY.getValue());
+                    ForcingPenalty forcingPenalty = new ForcingPenalty(minPlayerEngines.getUsername(), PenaltyType.BATTERIES_PENALTY.getValue(), currentPenaltyLoss);
                     eventCallback.trigger(forcingPenalty);
                 } else {
                     internalState = CombatZoneInternalState.CREW;
@@ -415,6 +435,7 @@ public class CombatZoneState extends State {
                 }
                 break;
             case BATTERIES_PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.BATTERIES_PENALTY, currentPenaltyLoss);
                 internalState = CombatZoneInternalState.CREW;
 
                 sendCombatZonePhase(2);
@@ -425,8 +446,9 @@ public class CombatZoneState extends State {
                 playersStatus.replace(minPlayerCrew.getColor(), PlayerStatus.PLAYING);
                 break;
             case CREW_PENALTY:
+                Handler.mustHavePaid(player, PenaltyType.CREW_PENALTY, currentPenaltyLoss);
                 if (spaceShip.getHumanCrewNumber() == 0) {
-                    ForcingGiveUp lostEvent = new ForcingGiveUp(player.getUsername(), "You are forced to give up, you have no human crew left");
+                    ForcingGiveUp lostEvent = new ForcingGiveUp(player.getUsername(), "forced.noHumans");
                     eventCallback.trigger(lostEvent, player.getUUID());
                     internalState = CombatZoneInternalState.GIVE_UP;
                     this.hasPlayerForceGiveUpForCrewPenalty = true;
@@ -442,6 +464,9 @@ public class CombatZoneState extends State {
                 }
                 break;
             case HIT_PENALTY:
+                if (Handler.unanswered(protectionResult)) {
+                    setProtect(player, List.of(-1));
+                }
                 if (fragments.size() > 1) {
                     break;
                 }
@@ -457,7 +482,7 @@ public class CombatZoneState extends State {
                 if (hitIndex >= card.getFires().size()) {
                     if (!playersGivenUp.isEmpty()) {
                         internalState = CombatZoneInternalState.GIVE_UP;
-                        ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(playersGivenUp.getFirst().getUsername(), "You are forced to give up, you have no human crew left");
+                        ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(playersGivenUp.getFirst().getUsername(), "forced.noHumans");
                         eventCallback.trigger(forcingGiveUpEvent);
 
                         for (PlayerData p : playersGivenUp) {
@@ -478,7 +503,7 @@ public class CombatZoneState extends State {
 
                 if (!hasPlayerForceGiveUpForCrewPenalty) {
                     try {
-                        ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(getCurrentPlayer().getUsername(), "You are forced to give up, you have no human crew left");
+                        ForcingGiveUp forcingGiveUpEvent = new ForcingGiveUp(getCurrentPlayer().getUsername(), "forced.noHumans");
                         eventCallback.trigger(forcingGiveUpEvent);
                     } catch (IllegalStateException e) {
                         // Ignore the exception, it means there are no more players left to give up
@@ -491,7 +516,7 @@ public class CombatZoneState extends State {
                     }
 
                     Handler.initializeEngineStrengths(player, enginesStats);
-                    Handler.initializeEngineStrengths(player, cannonsStats);
+                    Handler.initializeCannonStrengths(player, cannonsStats);
                     sendCombatZonePhase(2);
                     sendCurrentPlayer = true;
                 }
