@@ -4,40 +4,50 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+  workflow_dispatch:
+  # A release is this same run, with a version on it: see release.yml.
+  workflow_call:
+    inputs:
+      version:
+        description: What to call the packages. Without one, what the POM says.
+        type: string
+        default: ''
 
-# A new push supersedes an in-flight run on the same branch.
+permissions:
+  contents: read
+
+# A new push supersedes an in-flight run on the same branch. Never a release's.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
 
 jobs:
   test:
     name: Test on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The source uses unnamed variables — catch (RemoteException _) — which are final in 22, so
       # 21 cannot compile this however much one would prefer an older LTS.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
       # .mvn/maven.config pins the repository inside the project, so this one key covers
       # everything the build downloads and nothing leaks into ~/.m2.
-      - name: Cache Maven repository
-        uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .mvn/repo
-          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
-          restore-keys: ${{ runner.os }}-maven-
+          key: ${{ runner.os }}-${{ runner.arch }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-maven-
 
       # The same command a developer runs. galaxytrucker.sh falls back to the JDK and Maven on
       # PATH when tools/ has not been populated by setup.sh, so there is no second way to build
@@ -49,17 +59,18 @@ jobs:
 
       - name: Upload reports on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: surefire-${{ matrix.os }}
           path: target/surefire-reports/
 
   assets:
-    name: Generated assets reproduce
+    name: Generated sounds reproduce
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The sound effects are synthesised from a fixed seed, so they are byte-identical anywhere.
       # If this job fails, either the generator changed or somebody edited a .wav by hand.
@@ -77,69 +88,50 @@ jobs:
           fi
           echo "All the effects reproduce."
 
-  image:
-    name: The app image opens on ${{ matrix.os }}
+  # What a player downloads, on every run and not only on the day of a release: an installer that
+  # cannot be made, or a game that does not open once installed, is found out here.
+  package:
+    name: Package for ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # The game carries native libraries of the machine that built it, so there is one build for
+        # each. Linux on the older of the two: what is built there runs on the newer, not vice versa.
+        include:
+          - { os: windows-latest,  platform: windows-x64 }
+          - { os: macos-latest,    platform: macos-arm64 }
+          - { os: macos-26-intel,  platform: macos-x64 }
+          - { os: ubuntu-24.04,    platform: linux-x64 }
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
-      - name: Cache Maven repository
-        uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .mvn/repo
-          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
-          restore-keys: ${{ runner.os }}-maven-
+          key: ${{ runner.os }}-${{ runner.arch }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-maven-
 
-      - name: Build the app images
+      - name: Build it
         shell: bash
-        run: ./galaxytrucker.sh package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./galaxytrucker.sh dist "$VERSION"
 
-      # Until this job existed, nothing automatic ever ran the thing that gets released. The app
-      # image once hung on an invisible terminal prompt when it was double-clicked, and the only
-      # way anyone could have found out was by double-clicking it.
-      - name: Both launchers are there, and each image carries only its own jar
+      - name: Install it and open it
         shell: bash
-        run: |
-          case "${{ runner.os }}" in
-            macOS)   CLIENT="target/jpackage/Galaxy Trucker Client.app/Contents/MacOS"
-                     APP="target/jpackage/Galaxy Trucker Client.app/Contents/app" ;;
-            Windows) CLIENT="target/jpackage/Galaxy Trucker Client"
-                     APP="target/jpackage/Galaxy Trucker Client/app" ;;
-            *)       CLIENT="target/jpackage/Galaxy Trucker Client/bin"
-                     APP="target/jpackage/Galaxy Trucker Client/lib/app" ;;
-          esac
-          ls "$CLIENT"
-          test -x "$CLIENT/galaxytrucker-tui" || test -f "$CLIENT/galaxytrucker-tui.exe" \
-            || { echo "The terminal launcher is missing from $CLIENT"; exit 1; }
-          test ! -f "$APP/Server.jar" || { echo "The client image is carrying Server.jar"; exit 1; }
-          echo "Both launchers present, one jar each."
+        run: ./packaging/check.sh --window
 
-      # Not Windows: a windowed launcher there writes nowhere a shell can read, which is the whole
-      # reason the terminal interface has a launcher of its own.
-      - name: The terminal launcher reaches the terminal interface
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          case "${{ runner.os }}" in
-            macOS) TUI="target/jpackage/Galaxy Trucker Client.app/Contents/MacOS/galaxytrucker-tui" ;;
-            *)     TUI="target/jpackage/Galaxy Trucker Client/bin/galaxytrucker-tui" ;;
-          esac
-          out=$(timeout 30 "$TUI" --lang=en < /dev/null 2>&1 || true)
-          echo "$out" | tr -d '\000' | grep -q "Where do you want to play?" \
-            || { echo "It never reached the terminal interface:"; echo "$out" | head -20; exit 1; }
-          # jline loads a native library; without permission Java warns on every start, and a
-          # later Java will refuse outright.
-          if echo "$out" | grep -q "restricted method"; then
-            echo "The launcher has no native access:"; echo "$out" | grep -A3 "restricted method"; exit 1
-          fi
-          echo "The terminal interface came up."
+      - uses: actions/upload-artifact@v7
+        with:
+          name: game-${{ matrix.platform }}
+          path: target/dist/
+          if-no-files-found: error
+          retention-days: 14

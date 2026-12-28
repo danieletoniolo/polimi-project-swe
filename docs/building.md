@@ -26,7 +26,8 @@ the property. That is all one property now.
 ./galaxytrucker.sh test       # run the suite
 ./galaxytrucker.sh server     # start a server
 ./galaxytrucker.sh client     # start a client
-./galaxytrucker.sh package    # build a native app image for this machine
+./galaxytrucker.sh package    # build the native app images for this machine
+./galaxytrucker.sh dist       # build what a player downloads for this machine
 ./galaxytrucker.sh preview    # photograph every screen to a PNG, without opening a window
 ./galaxytrucker.sh clean      # remove target/
 ```
@@ -40,12 +41,12 @@ line launcher calls, and it is how the terminal interface is reachable now that 
 opens a window. It carries its own main class rather than an `arguments=` line, because jpackage
 treats that line as a default and drops it the moment the player passes an argument of their own.
 
-Note that `build` runs `mvn clean`, which takes `target/jpackage` with it. Run `package` again
-after a build if you want the app images back.
+Note that `build` runs `mvn clean`, which takes `target/jpackage` and `target/dist` with it. Run
+`package` or `dist` again after a build if you want them back.
 
 ## The tests
 
-There are 2347 of them, and they are **seeded**: `Rng` is the one source of randomness and an
+There are about 2500 of them, and they are **seeded**: `Rng` is the one source of randomness and an
 auto-registered JUnit extension reseeds it before every test, so a failure can be reproduced
 rather than chased. Override the seed with `-Dgalaxytrucker.seed=<n>` if you want a different
 deal of the cards.
@@ -108,11 +109,56 @@ Three things in this repository are built rather than authored, and each has its
 - `tools/sounds/generate-sounds.py` synthesises the sound effects. Pure Python, fixed seed,
   byte-identical anywhere — continuous integration regenerates them and fails if they moved.
 
+## The installers
+
+`dist` wraps the app image the way each system expects it, in `target/dist/`:
+
+| | |
+|---|---|
+| Windows | an `.msi` that installs for the player alone and asks for no password, and a `.zip` |
+| macOS | a `.dmg` with the app and a link to Applications |
+| Linux | a `.deb` that names the libraries the window and the sound need, a `.tar.gz`, and the server's jar |
+
+Each can only be made on its own system, and for its own processor: the game carries native libraries.
+The server uses none, so one jar does for everybody.
+
+The version is the POM's, without `-SNAPSHOT`, or the one given: `./galaxytrucker.sh dist 2.1.0`. An
+installer only takes numbers, so `2.1.0-rc1` is 2.1.0 to the system and keeps its name on the file.
+
+None of them is signed with a paid certificate, which is why Windows and macOS warn the first time.
+
+```bash
+./packaging/check.sh --window
+```
+
+tries what `dist` made: both launchers, the licence, one jar and not two, the terminal interface up to
+its first question, and a window that stays open for fifteen seconds and closes when asked.
+
 ## Continuous integration
 
-`.github/workflows/ci.yml` builds and tests on Ubuntu, macOS and Windows with the same
-`./galaxytrucker.sh test` you run, and checks that the generated assets still reproduce.
+`.github/workflows/ci.yml` runs on every push to `main`, on every pull request, and by hand from the
+Actions page. It does three things:
 
-`.github/workflows/release.yml` runs on a `v*` tag: it builds a jar and an app image on each
-platform and attaches them to a draft release. That is where the 34 MB jars live now — they used
-to be committed, five times over, which is most of why the pack was 131 MB for 57k lines of code.
+- the tests, on Ubuntu, macOS and Windows, with the same `./galaxytrucker.sh test` you run;
+- the generated sounds, which must come out identical to the committed ones;
+- the installers, for Windows, Linux and both kinds of Mac. Each is made with `dist`, really installed
+  on that machine, and opened with `packaging/check.sh`. They stay attached to the run for two weeks,
+  so a build can be tried on another computer without releasing anything.
+
+## Making a release
+
+```bash
+git tag v2.0.0
+```
+
+```bash
+git push origin v2.0.0
+```
+
+`.github/workflows/release.yml` runs all of the above with that version on it. Only if everything passes
+does it put the installers, the server's jar and their checksums in a **draft** release, with
+`packaging/release-notes.md` at the top. Nobody sees it until it is published by hand. A tag with a dash,
+like `v2.1.0-rc1`, is marked as a pre-release.
+
+Raise the version in `pom.xml` afterwards. Nothing depends on it, but a build made from `main` would
+otherwise call itself the version already released.
