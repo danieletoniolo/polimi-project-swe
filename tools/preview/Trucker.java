@@ -1,3 +1,4 @@
+import com.sun.javafx.tk.TKClipboard;
 import com.sun.javafx.cursor.CursorFrame;
 import com.sun.javafx.embed.AbstractEvents;
 import com.sun.javafx.embed.EmbeddedSceneInterface;
@@ -43,6 +44,8 @@ import javafx.scene.control.TextInputControl;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.DataFormat;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
@@ -50,6 +53,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -57,7 +61,9 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -90,10 +96,10 @@ import java.util.stream.Collectors;
  *   java -Duser.home=DIR -cp target/libs/Client.jar tools/preview/Trucker.java PORT [WIDTH HEIGHT]
  *   echo "press Pronto" | nc 127.0.0.1 PORT
  *
- * It neither reads nor writes the settings of whoever runs it, and it plays without a sound.
+ * It neither reads nor writes the settings and the clipboard of whoever runs it, and it plays without a sound.
  * Commands: see, press TEXT, cell COL ROW, reserve N, pile N, at X Y, key K, type TEXT, size W H,
  * shot FILE, check (is everything where it belongs), view (the game as this player sees it), truth (as the
- * server has it, from whoever hosts), quit.
+ * server has it, from whoever hosts), clip [TEXT] (what is on its clipboard, or something to put there), quit.
  */
 public class Trucker {
     private static final ConcurrentLinkedQueue<String> TROUBLE = new ConcurrentLinkedQueue<>();
@@ -149,6 +155,13 @@ public class Trucker {
         @Override
         public void start(Stage window) {
             Platform.setImplicitExit(false);
+            try {
+                Field clipboard = Clipboard.class.getDeclaredField("systemClipboard");
+                clipboard.setAccessible(true);
+                clipboard.set(null, ownClipboard());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
             window.setOpacity(0);
             super.start(window);
             scene = window.getScene();
@@ -259,6 +272,36 @@ public class Trucker {
         }
     }
 
+    /** One each, as on two computers, and not the one of the person at this one. */
+    private static Clipboard ownClipboard() throws ReflectiveOperationException {
+        Map<Object, Object> holds = new ConcurrentHashMap<>();
+        TKClipboard inside = (TKClipboard) Proxy.newProxyInstance(Trucker.class.getClassLoader(), new Class<?>[]{TKClipboard.class}, (_, method, args) ->
+                switch (method.getName()) {
+                    case "putContent" -> {
+                        holds.clear();
+                        for (Pair<?, ?> one : (Pair<?, ?>[]) args[0]) {
+                            holds.put(one.getKey(), one.getValue());
+                        }
+                        yield true;
+                    }
+                    case "getContent" -> holds.get(args[0]);
+                    case "hasContent" -> holds.containsKey(args[0]);
+                    case "getContentTypes" -> holds.keySet();
+                    case "hashCode" -> 0;
+                    default -> null;
+                });
+        Constructor<Clipboard> make = Clipboard.class.getDeclaredConstructor(TKClipboard.class);
+        make.setAccessible(true);
+        return make.newInstance(inside);
+    }
+
+    private static String clip(String text) {
+        if (!text.isEmpty()) {
+            Clipboard.getSystemClipboard().setContent(Map.of(DataFormat.PLAIN_TEXT, text));
+        }
+        return String.valueOf(Clipboard.getSystemClipboard().getString());
+    }
+
     private static String obey(String line) throws Exception {
         String[] words = line.split(" ", 2);
         String rest = words.length > 1 ? words[1] : "";
@@ -300,6 +343,7 @@ public class Trucker {
             }
             case "view" -> fx(Trucker::view);
             case "truth" -> truth();
+            case "clip" -> fx(() -> clip(rest));
             case "wait" -> {
                 Thread.sleep(Long.parseLong(rest));
                 yield "";
