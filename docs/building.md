@@ -82,6 +82,20 @@ It presses the real buttons and lets the game's own timers run, a thirtieth of a
 frame. A photograph of an effect is taken after a single drawing: it does not show what goes wrong
 from one frame to the next, and a shield that slowly turned white was only ever seen on film.
 
+What happens only in a game is looked for in one. `Trucker.java` is a player with no window, who does
+what it is told on a port and says what it sees. Two of them make a table:
+
+```bash
+java -Duser.home=target/ada -cp target/libs/Client.jar tools/preview/Trucker.java 47101 1440 860
+```
+
+```bash
+echo "check" | nc 127.0.0.1 47101
+```
+
+It clicks through the scene as a mouse does, so it cannot press what is covered, and `check` says what
+is cut, out of place or in the way. The commands are at the top of the file.
+
 ## The generated assets
 
 Three things in this repository are built rather than authored, and each has its script:
