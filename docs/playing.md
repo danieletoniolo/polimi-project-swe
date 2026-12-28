@@ -64,10 +64,10 @@ To learn what the machine looks like from outside, the game asks a public server
 
 ## A dedicated server
 
-For a game that should outlive the window that started it:
+For a game that should outlive the window that started it, on any computer with Java 25:
 
 ```bash
-java -jar GalaxyTrucker-Server-<platform>.jar
+java -jar Galaxy-Trucker-Server-<version>.jar
 ```
 
 It asks for the address to listen on — the address clients will use to reach it, so `127.0.0.1`

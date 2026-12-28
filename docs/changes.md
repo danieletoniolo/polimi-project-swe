@@ -14,14 +14,15 @@ and sending output to a directory `.gitignore` did not ignore. `setup.sh` fetche
 into `tools/`, and `galaxytrucker.sh` is the single entry point — the same commands continuous
 integration runs, so there is no second build to drift.
 
-The two 34 MB jars had been committed five times over. They go to releases now.
+The two 34 MB jars had been committed five times over. A release carries installers now, one for each
+kind of computer, made by the same command anybody can run and opened once before they are attached.
 
 ## The tests run
 
 Surefire was never declared, so Maven fell back to 2.12.4, which predates the JUnit Platform:
 `./mvnw test` reported `Tests run: 0` **and passed**. All 582 tests existed only inside the IDE.
 
-There are 2347 now, and they are seeded, so a failure can be reproduced instead of chased. The
+There are about 2500 now, and they are seeded, so a failure can be reproduced instead of chased. The
 `network/` and `event/` packages, which had no tests at all, have nine.
 
 ## The server got less fragile
