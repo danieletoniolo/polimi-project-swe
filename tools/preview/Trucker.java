@@ -291,6 +291,10 @@ public class Trucker {
             case "type" -> type(rest);
             case "shot" -> fx(() -> shot(rest));
             case "check" -> {
+                // Between one screen and the next the ship is on neither: it is given the time to arrive.
+                for (int i = 0; i < 10 && !fx(Trucker::shipOnShow); i++) {
+                    Thread.sleep(100);
+                }
                 List<String> wrong = fx(Trucker::check);
                 yield wrong.isEmpty() ? "" : wrong.stream().map(w -> "?? " + w).collect(Collectors.joining("\n"));
             }
@@ -492,11 +496,24 @@ public class Trucker {
 
     // --- is everything where it belongs ----------------------------------------------------------
 
+    /** Whether the player can see their own ship, on the screens that are about it. */
+    private static boolean shipOnShow() {
+        MiniModel mm = MiniModel.getInstance();
+        return switch (mm.getGamePhase()) {
+            case BUILDING, VALIDATION, CREW, CARDS -> mm.getClientPlayer() == null
+                    || Nodes.of(mm.getClientPlayer().getShip()).getValue0().getScene() == scene;
+            case null, default -> true;
+        };
+    }
+
     private static List<String> check() {
         List<String> wrong = new ArrayList<>();
         MiniModel mm = MiniModel.getInstance();
         if (mm.getClientPlayer() == null || mm.getBoardView() == null) {
             return wrong;
+        }
+        if (!shipOnShow()) {
+            wrong.add("the ship is not on the screen");
         }
         List<PlayerDataView> players = new ArrayList<>(mm.getOtherPlayers());
         players.add(mm.getClientPlayer());

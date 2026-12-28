@@ -14,6 +14,7 @@ import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.player.PlaceMarker;
 import it.polimi.ingsw.event.game.clientToServer.rotateTile.RotateTile;
 import it.polimi.ingsw.event.game.clientToServer.timer.FlipTimer;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.components.ComponentController;
 import it.polimi.ingsw.view.gui.controllers.misc.ViewablePileController;
 import it.polimi.ingsw.view.gui.controllers.ship.SpaceShipController;
@@ -36,7 +37,6 @@ import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.controllers.misc.PlayerPlate;
 import it.polimi.ingsw.view.gui.controllers.misc.StartPositions;
 import javafx.animation.FadeTransition;
-import javafx.application.Platform;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -407,7 +407,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
      */
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             // The game may have ended between being told and getting here: somebody has left.
             if (mm.getClientPlayer() == null || mm.getBoardView() == null) {
                 return;

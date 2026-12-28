@@ -5,6 +5,7 @@ import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
 import it.polimi.ingsw.event.lobby.clientToServer.PlayerReady;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
@@ -20,7 +21,6 @@ import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -84,7 +84,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
 
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             try {
                 LobbyView lobby = mm.getCurrentLobby();
                 if (lobby == null) {

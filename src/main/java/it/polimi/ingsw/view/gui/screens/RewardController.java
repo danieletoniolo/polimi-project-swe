@@ -4,6 +4,7 @@ import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.utils.ActionBar;
 import it.polimi.ingsw.view.gui.utils.Animations;
@@ -16,7 +17,6 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -94,7 +94,7 @@ public class RewardController implements MiniModelObserver, Initializable {
 
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             try {
                 List<PlayerDataView> ranking = new ArrayList<>(mm.getOtherPlayers());
                 ranking.add(mm.getClientPlayer());

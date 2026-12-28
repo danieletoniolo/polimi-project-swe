@@ -51,7 +51,7 @@ public class GuiManager extends Application {
     /** Root node of the current scene. */
     private static Parent root;
     /** Controller observing the MiniModel for GUI updates. */
-    private static MiniModelObserver controller;
+    private static volatile MiniModelObserver controller;
 
 
     private GuiScene currentScene;
@@ -189,6 +189,25 @@ public class GuiManager extends Application {
         if (controller != null) {
             controller.react();
         }
+    }
+
+    /**
+     * Has a screen drawn again, unless another one has taken its place by the time its turn comes.
+     * <p>
+     * A ship is one node, and the last screen to ask for it has it. The answer to whoever was the
+     * last to confirm came when the next screen was already open: the old one drew itself once more,
+     * nobody saw it, and the ship was gone from the new one.
+     *
+     * @param screen  the screen that wants to be drawn
+     * @param drawing how it is drawn
+     */
+    public static void redraw(MiniModelObserver screen, Runnable drawing) {
+        Platform.runLater(() -> {
+            // With no window at all, as in the tools that photograph a screen, it is always its turn.
+            if (controller == null || controller == screen) {
+                drawing.run();
+            }
+        });
     }
 
     /** The screen on show. */

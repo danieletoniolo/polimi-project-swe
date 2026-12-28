@@ -5,6 +5,7 @@ import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.game.clientToServer.spaceship.ManageCrewMember;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
@@ -22,7 +23,6 @@ import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -97,7 +97,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             try {
                 ready.setDisable(confirmed);
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {

@@ -9,6 +9,7 @@ import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
@@ -27,7 +28,6 @@ import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Group;
@@ -90,7 +90,7 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             try {
                 // Tiles set aside during the building are on this screen too, and clicking them
                 // must no longer pick them up.

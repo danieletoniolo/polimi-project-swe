@@ -5,6 +5,7 @@ import it.polimi.ingsw.event.lobby.clientToServer.CreateLobby;
 import it.polimi.ingsw.event.lobby.clientToServer.JoinLobby;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
@@ -14,7 +15,6 @@ import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -58,7 +58,7 @@ public class MenuController implements MiniModelObserver, Initializable {
 
     @Override
     public void react() {
-        Platform.runLater(() -> {
+        GuiManager.redraw(this, () -> {
             try {
                 lobbyBoxVBox.getChildren().clear();
                 for (LobbyView lobby : mm.getLobbiesView()) {
