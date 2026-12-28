@@ -1,5 +1,8 @@
 package it.polimi.ingsw.model.state;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
 import it.polimi.ingsw.event.type.Event;
@@ -121,6 +124,37 @@ class RewardStateTest {
             assertDoesNotThrow(() -> state.execute(p));
         }
         System.out.println(((Map<PlayerData, Integer>) scoresField.get(state)).get(player2));
+    }
+
+    @Test
+    @DisplayName("The first to arrive is paid the most, and whoever gave up is not paid for arriving")
+    void execute_paysTheOrderOfArrival() throws Exception {
+        for (List<Integer> steps : List.of(List.of(9, 7, 5, 3), List.of(3, 5, 7, 9), List.of(5, 9, 3, 7))) {
+            Board board = new Board(Level.SECOND);
+            board.clearInGamePlayers();
+            List<PlayerData> flying = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                PlayerColor color = PlayerColor.values()[i];
+                flying.add(new PlayerData("p" + i, "123e4567-e89b-12d3-a456-42661417400" + i, color, new SpaceShip(Level.SECOND, color)));
+                board.setPlayer(flying.get(i), i);
+            }
+            for (int i = 0; i < 4; i++) {
+                flying.get(i).setStep(steps.get(i));
+            }
+            PlayerData last = flying.get(steps.indexOf(3));
+            last.setGaveUp(true);
+            board.refreshInGamePlayers();
+
+            RewardState reward = new RewardState(board, ecb, th);
+            reward.entry();
+            flying.forEach(reward::execute);
+
+            Map<PlayerData, Integer> scores = (Map<PlayerData, Integer>) scoresField.get(reward);
+            assertEquals(8, scores.get(flying.get(steps.indexOf(9))));
+            assertEquals(6, scores.get(flying.get(steps.indexOf(7))));
+            assertEquals(4, scores.get(flying.get(steps.indexOf(5))));
+            assertEquals(0, scores.get(last));
+        }
     }
 
     @Test

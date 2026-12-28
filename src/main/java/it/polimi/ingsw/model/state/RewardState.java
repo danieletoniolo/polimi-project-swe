@@ -140,11 +140,12 @@ public class RewardState extends State {
                 case FINISH_ORDER:
                     // Calculate the new score based on the finish order and the level
                     int reward = 4 * level.getValue();
-                    for (Map.Entry<PlayerData, Integer> entry : scores.entrySet()) {
-                        if (!entry.getKey().hasGivenUp()) {
-                            scores.replace(entry.getKey(), entry.getValue() + reward);
+                    // The players are in the order they are on the route; the scores are in none.
+                    for (PlayerData p : players) {
+                        if (!p.hasGivenUp()) {
+                            scores.merge(p, reward, Integer::sum);
                             reward -= level.getValue();
-                            eventScores.add(new Pair<>(entry.getKey().getUsername(),scores.get(entry.getKey())));
+                            eventScores.add(new Pair<>(p.getUsername(), scores.get(p)));
                         }
                     }
 
