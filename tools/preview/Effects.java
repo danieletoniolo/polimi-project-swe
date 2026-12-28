@@ -81,15 +81,14 @@ final class Effects {
             }
             Particles layer = Particles.on(screen);
             Point2D card = layer.centreOf(Nodes.of(MiniModel.getInstance().getShuffledDeckView().getDeck().peek()).getValue0());
-            power.muzzles().forEach(muzzle -> layer.trail(layer.local(muzzle.at()), card));
-            power.release();
+            power.release().forEach(muzzle -> layer.trail(layer.local(muzzle.at()), card));
             step(power, after);
             layer.advance(Math.min(after, 0.2));
         };
     }
 
     /** What the game says while modules are picked would be written over the picture. */
-    private static void messagesElsewhere() {
+    static void messagesElsewhere() {
         try {
             Field window = GuiManager.class.getDeclaredField("scene");
             window.setAccessible(true);
@@ -105,13 +104,13 @@ final class Effects {
         }
     }
 
-    private static void press(StackPane screen, String key) {
+    static void press(StackPane screen, String key) {
         screen.lookupAll(".button").stream()
                 .filter(node -> node instanceof Button button && I18n.get(key).equals(button.getText()))
                 .findFirst().ifPresent(Effects::click);
     }
 
-    private static void pick(ComponentTypeView type, int most) {
+    static void pick(ComponentTypeView type, int most) {
         for (ComponentView[] row : MiniModel.getInstance().getClientPlayer().getShip().getSpaceShip()) {
             for (ComponentView part : row) {
                 if (part != null && part.getType() == type && most > 0 && Nodes.of(part).getValue0().getOnMouseClicked() != null) {

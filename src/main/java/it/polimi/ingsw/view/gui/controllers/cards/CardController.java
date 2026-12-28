@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.gui.effects.Particles;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
@@ -146,7 +147,7 @@ public class CardController implements MiniModelObserver, Initializable {
                 }
                 // react() runs on every model change, so only an actual change of face is a turn.
                 if (shown != null && !shown.equals(path)) {
-                    Animations.flip(cardImage, () -> picture.show(path));
+                    Animations.flip(framed(), () -> picture.show(path));
                     // Turned face up, not face down: that is the moment the table looks at.
                     if (!path.contains("covered")) {
                         Animations.highlight(cardImage);
@@ -163,5 +164,15 @@ public class CardController implements MiniModelObserver, Initializable {
                 Logger.getInstance().logError("CardController.react() failed: " + e, true);
             }
         });
+    }
+
+    /** The card with the gold it lies on, when it is the one on the table: turned over without it, the gold would show. */
+    private Node framed() {
+        for (Node node = parent; node != null; node = node.getParent()) {
+            if (node.getStyleClass().contains("gt-card")) {
+                return node;
+            }
+        }
+        return cardImage;
     }
 }

@@ -28,9 +28,9 @@ import java.util.Random;
 public final class Particles extends Canvas {
     private static final double GRAVITY = 520;
 
-    /** How long a shot takes to get there, and how long the light of it stays. */
-    private static final double FLIGHT = 0.32;
-    private static final double LANDING = 0.18;
+    /** How long a shot takes to get there, and how long the light of it stays, in seconds. */
+    public static final double FLIGHT = 0.42;
+    private static final double LANDING = 0.22;
 
     private final List<Particle> alive = new ArrayList<>();
     private final Random random = new Random();
@@ -125,7 +125,7 @@ public final class Particles extends Canvas {
      */
     public void debris(Point2D at, double scale) {
         // The blow itself, behind the pieces it throws.
-        Particle blast = spawn(Kind.BLAST, at, 0, 0.55);
+        Particle blast = spawn(Kind.BLAST, at, 0, 0.75);
         blast.size = 74 * scale;
         blast.scale = scale;
         for (int i = 0; i < 10; i++) {
@@ -247,9 +247,7 @@ public final class Particles extends Canvas {
         if (p.age < FLIGHT) {
             // The tail grows out of the gun, and is never longer than the way it has come.
             double come = Math.hypot(p.vx, p.vy) * p.age;
-            Ink.ball(g, p.x, p.y, p.size, p.size, Ink.SHOT, line);
-            Ink.flame(g, p.x, p.y, heading + 90, p.size, Math.min(come, p.size * 5), p.age, p.seed, Ink.SHOT, line);
-            Ink.ball(g, p.x, p.y, p.size * 0.8, p.size * 0.8, new Color[]{Ink.SHOT[2], Ink.SHOT[3], Ink.SHOT[4]}, 0);
+            Ink.flame(g, p.x, p.y, heading + 90, new Ink.Mouth(p.size, 1, 0), Math.min(come, p.size * 5), p.age, p.seed, Ink.SHOT, line);
         } else {
             double landed = (p.age - FLIGHT) / LANDING;
             Ink.star(g, p.x, p.y, p.size * 2.4 * Math.sqrt(1 - landed), 20 + p.seed * 36, Ink.FLASH, line);

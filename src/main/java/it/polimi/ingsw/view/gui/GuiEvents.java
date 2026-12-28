@@ -439,8 +439,8 @@ public class GuiEvents implements Manager {
             // The guns won it, and it saved the whole table, so the whole table hears them. Whoever
             // fired them has already heard them go off: what is left to hear is the hit.
             if (mm.getNickname().equals(data.nickname())) {
-                Sounds.play(Sound.HIT);
-                Platform.runLater(this::hitCard);
+                // The answer is here before the shots are.
+                Platform.runLater(() -> CardsGameController.whenShotsLand(this::hitCard));
             } else {
                 Sounds.play(Sound.CANNON);
             }
@@ -824,12 +824,19 @@ public class GuiEvents implements Manager {
      * @param nickname who the event is about
      * @param sound    what to play if that is us
      */
+    private void own(String nickname, Sound sound) {
+        if (mm.getNickname() != null && mm.getNickname().equals(nickname)) {
+            Sounds.play(sound);
+        }
+    }
+
     /** The enemy on the card takes what the cannons sent. */
     private void hitCard() {
         CardView card = mm.getShuffledDeckView().getDeck().peek();
         if (card == null) {
             return;
         }
+        Sounds.play(Sound.HIT);
         Node target = Nodes.of(card).getValue0();
         Particles.over(target).ifPresent(layer -> {
             Point2D at = layer.centreOf(target);
@@ -838,11 +845,5 @@ public class GuiEvents implements Manager {
             layer.debris(at.add(58, -28), 1);
             Animations.shake(target);
         });
-    }
-
-    private void own(String nickname, Sound sound) {
-        if (mm.getNickname() != null && mm.getNickname().equals(nickname)) {
-            Sounds.play(sound);
-        }
     }
 }

@@ -51,19 +51,30 @@ final class Ink {
     }
 
     /**
-     * A flame, licking.
+     * What a flame comes out of.
+     *
+     * @param width how wide it is
+     * @param tall  how tall it looks next to that: one for something round, less for a mouth seen from the side
+     * @param swell how much wider than that the fire gets once it is out
+     */
+    record Mouth(double width, double tall, double swell) {
+    }
+
+    /**
+     * A flame, licking. It fills the mouth it comes out of, and is as wide as that where it leaves it.
      *
      * @param x       the middle of where it starts
      * @param y       the middle of where it starts
      * @param degrees which way it burns: down, and clockwise from there
-     * @param width   how wide it is where it starts
+     * @param mouth   what it comes out of
      * @param length  how far its longest tongue reaches
      * @param time    in seconds: the fire runs along the flame as it passes
      * @param seed    makes it different from the next one
      * @param line    how thick the ink is
      */
-    static void flame(GraphicsContext g, double x, double y, double degrees, double width, double length,
+    static void flame(GraphicsContext g, double x, double y, double degrees, Mouth mouth, double length,
                       double time, double seed, Color[] colours, double line) {
+        double width = mouth.width();
         if (width <= 0 || length <= 0) {
             return;
         }
@@ -71,23 +82,26 @@ final class Ink {
         g.translate(x, y);
         g.rotate(degrees);
         pen(g, line * 2);
+        g.strokeOval(-width / 2, -width * mouth.tall() / 2, width, width * mouth.tall());
         for (double[] tongue : TONGUES) {
-            tongue(g, tongue, 0, width, length, time, seed);
+            tongue(g, tongue, 0, mouth, length, time, seed);
             g.stroke();
         }
         // One colour at a time over all the tongues, so that they are one fire and not three.
         for (int band = 0; band < colours.length; band++) {
+            double wide = width * ACROSS[band];
             g.setFill(colours[band]);
+            g.fillOval(-wide / 2, -wide * mouth.tall() / 2, wide, wide * mouth.tall());
             for (double[] tongue : TONGUES) {
-                tongue(g, tongue, band, width, length, time, seed);
+                tongue(g, tongue, band, mouth, length, time, seed);
                 g.fill();
             }
         }
         g.restore();
     }
 
-    private static void tongue(GraphicsContext g, double[] tongue, int band, double width, double length, double time, double seed) {
-        double own = seed + tongue[0] * 20;
+    private static void tongue(GraphicsContext g, double[] tongue, int band, Mouth mouth, double length, double time, double seed) {
+        double own = seed + tongue[0] * 20, width = mouth.width();
         double lick = 1 + 0.16 * wave(time * 9 + own);
         double reach = length * tongue[2] * lick * ALONG[band];
         double half = width / 2 * tongue[1] * ACROSS[band];
@@ -95,10 +109,13 @@ final class Ink {
         for (int i = 0; i <= JOINTS; i++) {
             double t = (double) i / JOINTS;
             double along = t * reach / width, loose = Math.min(1, t * reach / length * 2.2);
-            double thick = half * Math.pow(1 - t, 0.62) * (1 + 0.18 * Math.sin(Math.PI * Math.min(1, t * 2.4)));
+            // Out of the mouth it opens, and only then does it thin out to nothing.
+            double open = Math.min(1, along / 0.8);
+            double thick = half * Math.pow(1 - t, 0.62) * (1 + mouth.swell() * open * open * (3 - 2 * open));
             down[i] = t * reach;
             // Measured from the mouth and not from the tip, so that every colour bends at the same height.
-            middle[i] = width * (tongue[0] + 0.15 * loose * wave(along * 1.9 - time * 11 + own));
+            // In the mouth the tongues are one inside the other like the colours are, and part as they leave it.
+            middle[i] = width * (tongue[0] * (ACROSS[band] + (1 - ACROSS[band]) * loose) + 0.15 * loose * wave(along * 1.9 - time * 11 + own));
             left[i] = middle[i] - thick * (1 + 0.30 * loose * wave(along * 4.2 - time * 17 + own + 3));
             right[i] = middle[i] + thick * (1 + 0.30 * loose * wave(along * 4.2 - time * 17 + own + 8));
         }

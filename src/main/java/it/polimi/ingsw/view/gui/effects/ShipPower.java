@@ -16,6 +16,7 @@ import javafx.scene.effect.BlendMode;
 import javafx.scene.paint.Color;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,16 +42,23 @@ public final class ShipPower {
     /** A module that will do its part. */
     public static final double READY = 0.5;
 
+    /** Between one barrel firing and the next, and how long the light at the end of each lasts, in seconds. */
+    private static final double GAP = 0.07;
+    private static final double FLASH = 0.45;
+
     /** Room around the hull, in tiles, for flames and field. */
     private static final double MARGIN = 1.6;
 
-    /** Where the nozzles of an engine end, as shares of its tile, and how wide and tall their mouths look. */
+    /**
+     * Where the hole at the end of a nozzle is, as shares of its tile, and how wide and tall it looks.
+     * The fire stays within it: any wider, and it is something hanging in front of the engine.
+     */
     private static final double[] SINGLE_NOZZLE = {0.50};
     private static final double[] DOUBLE_NOZZLE = {0.33, 0.67};
-    private static final double MOUTH = 0.873;
-    private static final double SINGLE_MOUTH = 0.25;
-    private static final double DOUBLE_MOUTH = 0.225;
-    private static final double LEAN = 0.5;
+    private static final double MOUTH = 0.864;
+    private static final double SINGLE_MOUTH = 0.246;
+    private static final double DOUBLE_MOUTH = 0.218;
+    private static final double LEAN = 0.46;
 
     /** Where the barrels of a cannon end. */
     private static final double[] SINGLE_BARREL = {0.50};
@@ -76,6 +84,10 @@ public final class ShipPower {
         double wanted;
         /** Seconds left at full strength. */
         double left;
+        /** Let go, and not switched on again since. */
+        boolean released;
+        /** How long after being let go the first of its barrels fires. */
+        double first;
 
         Running(ComponentView part) {
             this.part = part;
@@ -176,20 +188,11 @@ public final class ShipPower {
         running.keySet().retainAll(places.keySet());
         for (Running module : running.values()) {
             module.wanted = wanted.getOrDefault(module.part, 0.0);
+            module.released &= module.wanted == 0;
         }
         fit();
         if (hull.getScene() != null && !running.isEmpty()) {
             timer.start();
-        }
-    }
-
-    /** Lets go of everything that is ready, at once. */
-    public void release() {
-        for (Running module : running.values()) {
-            if (module.wanted > PILOT) {
-                module.left = RELEASE;
-            }
-            module.wanted = 0;
         }
     }
 
@@ -198,19 +201,31 @@ public final class ShipPower {
      *
      * @param at     where it is
      * @param beyond a point a long way off in the direction it points
+     * @param after  how long after being let go it fires, in seconds
      */
-    public record Muzzle(Point2D at, Point2D beyond) {
+    public record Muzzle(Point2D at, Point2D beyond, double after) {
     }
 
-    /** The barrels of the cannons that are ready. */
-    public List<Muzzle> muzzles() {
+    /**
+     * Lets go of everything that is ready.
+     *
+     * @return the barrels that fire, one after the other from left to right
+     */
+    public List<Muzzle> release() {
         List<Muzzle> muzzles = new ArrayList<>();
-        for (Running module : running.values()) {
-            if (module.part instanceof CannonView && module.wanted > PILOT) {
-                for (double at : barrels(module.part)) {
-                    muzzles.add(new Muzzle(canvas.localToScene(barrel(module, at, TIP)), canvas.localToScene(barrel(module, at, TIP - 9))));
+        for (Running module : running.values().stream().sorted(Comparator.comparingDouble(module -> module.x)).toList()) {
+            if (module.wanted > PILOT) {
+                module.left = RELEASE;
+                module.released = true;
+                module.first = muzzles.size() * GAP;
+                if (module.part instanceof CannonView) {
+                    for (double at : barrels(module.part)) {
+                        muzzles.add(new Muzzle(canvas.localToScene(barrel(module, at, TIP)),
+                                canvas.localToScene(barrel(module, at, TIP - 9)), muzzles.size() * GAP));
+                    }
                 }
             }
+            module.wanted = 0;
         }
         return muzzles;
     }
@@ -237,6 +252,8 @@ public final class ShipPower {
 
     private void draw() {
         GraphicsContext g = canvas.getGraphicsContext2D();
+        // Wiping is drawing too: added to what is there, as the field is, it would wipe nothing.
+        g.setGlobalBlendMode(BlendMode.SRC_OVER);
         g.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         for (Running module : running.values()) {
             // Fire and shots hide what is behind them; a field is light, and adds to it.
@@ -285,13 +302,11 @@ public final class ShipPower {
             double seed = module.seed + at * 9;
             Point2D mouth = onTile(module, at, MOUTH);
             double x = mouth.getX(), y = mouth.getY();
-            double width = mouthWide * (0.78 + 0.34 * push);
             double length = cell * (0.16 + 1.20 * push) * (0.92 + 0.10 * flicker(seed));
 
             // It swells and shrinks, but it is never half there: ink does not fade.
-            double lit = Math.min(1, push * 8);
-            Ink.ball(g, x, y, mouthWide * lit, mouthWide * LEAN * lit, Ink.FIRE, 0);
-            Ink.flame(g, x, y, 0, width * lit, length * lit, clock, seed, Ink.FIRE, line());
+            double lit = Math.min(1, push * 8), width = mouthWide * 0.88 * lit;
+            Ink.flame(g, x, y, 0, new Ink.Mouth(width, LEAN, 0.12 + 0.40 * push), length * lit, clock, seed, Ink.FIRE, line());
 
             // Flat out, it throws sparks.
             double hard = Math.max(0, (push - 0.65) / 0.35);
@@ -312,10 +327,21 @@ public final class ShipPower {
 
     private void charge(GraphicsContext g, Running module) {
         double power = module.level;
+        double next = module.first;
         for (double at : barrels(module.part)) {
             double seed = module.seed + at * 9;
             double beat = flicker(seed);
             Point2D tip = barrel(module, at, TIP);
+
+            // What it was charged with leaves with the shot, and only the light of it is left.
+            double fired = module.released ? RELEASE - module.left - next : -1;
+            next += GAP;
+            if (fired >= 0) {
+                if (fired < FLASH) {
+                    Ink.star(g, tip.getX(), tip.getY(), cell * 0.38 * Math.sqrt(1 - fired / FLASH), 45 + seed * 20, Ink.FLASH, line());
+                }
+                continue;
+            }
 
             // A pulse climbs the coil and feeds the ball at the end of it.
             for (int i = 0; i < 3; i++) {
@@ -333,12 +359,6 @@ public final class ShipPower {
             }
             double ball = cell * (0.13 + 0.17 * power) * Math.min(1, power * 8) * beat;
             Ink.ball(g, tip.getX(), tip.getY(), ball, ball, Ink.SHOT, line());
-
-            // The moment it fires.
-            double flash = module.left > 0 ? Math.max(0, 1 - (RELEASE - module.left) / 0.45) : 0;
-            if (flash > 0) {
-                Ink.star(g, tip.getX(), tip.getY(), cell * 0.38 * Math.sqrt(flash), 45 + seed * 20, Ink.FLASH, line());
-            }
         }
     }
 

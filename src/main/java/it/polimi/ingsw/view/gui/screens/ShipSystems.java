@@ -16,6 +16,7 @@ import it.polimi.ingsw.view.miniModel.components.CannonView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import javafx.animation.Animation;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
@@ -41,6 +42,9 @@ final class ShipSystems {
     /** The tile the server named with the last hit: the one it lands on, or the cannon that can stop it. */
     private static Integer named;
 
+    /** Runs for as long as there are shots of ours in the air. */
+    private static PauseTransition salvo;
+
     private final CardsGameController screen;
     private final MiniModel mm = MiniModel.getInstance();
 
@@ -50,6 +54,15 @@ final class ShipSystems {
 
     static void hitNames(Integer tile) {
         named = tile;
+    }
+
+    /** Does that once the last shot in the air has landed, or straight away if there is none. */
+    static void whenShotsLand(Runnable then) {
+        if (salvo != null && salvo.getStatus() == Animation.Status.RUNNING) {
+            salvo.setOnFinished(_ -> then.run());
+        } else {
+            then.run();
+        }
     }
 
     /** Switches on what the moment calls for, and off the rest. */
@@ -80,9 +93,7 @@ final class ShipSystems {
     /** The server has said yes: everything that is running does what it is there for. */
     void release(ActionState state) {
         Node ship = ship().getValue0();
-        ShipPower power = update(state);
-        List<ShipPower.Muzzle> muzzles = power.muzzles();
-        power.release();
+        List<ShipPower.Muzzle> muzzles = update(state).release();
         switch (state) {
             case SELECT_ENGINES -> {
                 Sounds.play(Sound.ENGINES);
@@ -112,12 +123,13 @@ final class ShipSystems {
             return;
         }
         Sounds.play(Sound.CANNON);
+        salvo = new PauseTransition(Duration.seconds(muzzles.getLast().after() + Particles.FLIGHT));
+        salvo.play();
         Particles.over(ship().getValue0()).ifPresent(layer -> {
-            int shot = 0;
             for (ShipPower.Muzzle muzzle : muzzles) {
                 Point2D from = layer.local(muzzle.at());
                 Point2D at = target == null ? layer.local(muzzle.beyond()) : layer.centreOf(target);
-                PauseTransition wait = new PauseTransition(Duration.millis(70 * shot++));
+                PauseTransition wait = new PauseTransition(Duration.seconds(muzzle.after()));
                 wait.setOnFinished(_ -> layer.trail(from, at));
                 wait.play();
             }

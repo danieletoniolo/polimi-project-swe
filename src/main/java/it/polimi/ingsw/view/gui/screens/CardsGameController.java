@@ -277,6 +277,15 @@ public class CardsGameController implements MiniModelObserver, Initializable {
     }
 
     /**
+     * Holds something back until the shots this player has just fired have landed.
+     *
+     * @param then what to do
+     */
+    static public void whenShotsLand(Runnable then) {
+        ShipSystems.whenShotsLand(then);
+    }
+
+    /**
      * Sets the action state to SELECT_SHIELD, indicating the player should select shield.
      */
     static public void actionShield() {
