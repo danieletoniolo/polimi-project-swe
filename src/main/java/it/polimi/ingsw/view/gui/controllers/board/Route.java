@@ -1,18 +1,16 @@
 package it.polimi.ingsw.view.gui.controllers.board;
 
 import it.polimi.ingsw.view.gui.controllers.misc.Players;
+import it.polimi.ingsw.view.gui.utils.Assets;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.LinearGradient;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Transform;
@@ -150,14 +148,15 @@ final class Route extends Canvas {
     }
 
     private void draw(GraphicsContext g, Track track) {
-        ground(g, track);
+        Rectangle2D whole = track.picture();
+        g.drawImage(Assets.image("/image/route/" + track.steps() + ".png", Track.HEIGHT, whole.getHeight() * pixels()),
+                whole.getMinX(), whole.getMinY(), whole.getWidth(), whole.getHeight());
         int from = 0, to = 0;
         if (briefing != null && briefing.whose() != null && rides.containsKey(briefing.whose())) {
             from = (int) rides.get(briefing.whose()).to;
             to = from + board.landing(briefing.whose(), briefing.ahead());
         }
         steps(g, track, from, to);
-        line(g, track);
         for (Map.Entry<MarkerView, Ride> ride : rides.entrySet()) {
             tail(g, track, ride.getKey(), ride.getValue().at(clock));
         }
@@ -183,41 +182,6 @@ final class Route extends Canvas {
         }
     }
 
-    /** A dark glass dish with a lit rim, and the road around it. */
-    private static void ground(GraphicsContext g, Track track) {
-        double half = track.size() * 0.72;
-        double cx = track.centreX(), cy = track.centreY(), rx = track.radiusX(), ry = track.radiusY();
-        g.setFill(new RadialGradient(0, 0, 0.5, 0.45, 0.62, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#0B0A26", 0.90)), new Stop(0.72, Color.web("#15103F", 0.86)), new Stop(1, Color.web("#3A2A86", 0.78))));
-        oval(g, cx, cy, rx + half, ry + half, true);
-        g.setStroke(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE, new Stop(0, Color.web("#E4DCFF", 0.95)), new Stop(0.4, Color.web("#7C68D8", 0.8)), new Stop(1, Color.web("#A48CFF", 0.9))));
-        g.setLineWidth(1.8);
-        oval(g, cx, cy, rx + half, ry + half, false);
-
-        g.setFill(new RadialGradient(0, 0, 0.5, 0.5, 0.5, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#0A0920", 0.92)), new Stop(0.8, Color.web("#0C0A28", 0.88)), new Stop(1, Color.web("#1C1550", 0.80))));
-        oval(g, cx, cy, rx - half, ry - half, true);
-        g.setStroke(Color.web("#8E7BE6", 0.55));
-        g.setLineWidth(1.1);
-        oval(g, cx, cy, rx - half, ry - half, false);
-        g.setStroke(Color.web("#8E7BE6", 0.13));
-        for (double ring : new double[]{0.34, 0.67}) {
-            oval(g, cx, cy, (rx - half) * ring, (ry - half) * ring, false);
-        }
-        for (int i = 0; i < 12; i++) {
-            double a = Math.PI * i / 6, c = Math.cos(a), s = Math.sin(a);
-            g.strokeLine(cx + c * (rx - half) * 0.34, cy + s * (ry - half) * 0.34, cx + c * (rx - half), cy + s * (ry - half));
-        }
-    }
-
-    private static void oval(GraphicsContext g, double cx, double cy, double rx, double ry, boolean filled) {
-        if (filled) {
-            g.fillOval(cx - rx, cy - ry, rx * 2, ry * 2);
-        } else {
-            g.strokeOval(cx - rx, cy - ry, rx * 2, ry * 2);
-        }
-    }
-
     private void steps(GraphicsContext g, Track track, int from, int to) {
         int lap = track.steps();
         double runner = clock * 5 % (lap * 1.6);
@@ -227,12 +191,12 @@ final class Route extends Canvas {
             // A light goes round now and then, the way the ships do.
             double lit = Math.exp(-Math.pow(runner - step, 2) / 1.6);
             Color colour = LINE;
-            double fill = 0.12 + 0.30 * lit, edge = 0.50 + 0.45 * lit;
+            double fill = 0.55 * lit, edge = 0.80 * lit;
 
             int place = briefing != null && briefing.grid() ? board.startingPlace(step) : 0;
             if (place > 0) {
                 colour = GOLD;
-                fill = 0.30;
+                fill = 0.55;
                 edge = 1;
             } else if (to != from) {
                 // The steps about to be taken, lighting up one after the other in the way they will be.
@@ -240,25 +204,23 @@ final class Route extends Canvas {
                 if (away > 0 && away <= Math.abs(to - from)) {
                     colour = to > from ? AHEAD : BACK;
                     double chase = 0.5 + 0.5 * Math.sin(clock * 7 - away * 0.9);
-                    fill = 0.35 + 0.35 * chase;
+                    fill = 0.45 + 0.45 * chase;
                     edge = 1;
                 }
             }
 
-            g.save();
-            g.translate(at.getX(), at.getY());
-            g.rotate(track.heading(step));
-            double r = size * (place > 0 ? 0.52 : 0.42);
-            double[] xs = {-r * 0.95, r * 0.15, r, r * 0.15, -r * 0.95, -r * 0.35};
-            double[] ys = {-r * 0.92, -r * 0.92, 0, r * 0.92, r * 0.92, 0};
-            g.setGlobalAlpha(fill);
+            // The arrows are glass let into the road: what is drawn here is the light under it.
+            double[][] arrow = track.arrow(step);
             g.setFill(colour);
-            g.fillPolygon(xs, ys, 6);
-            g.setGlobalAlpha(edge);
+            g.setGlobalAlpha(fill);
+            g.fillPolygon(arrow[0], arrow[1], arrow[0].length);
             g.setStroke(colour);
-            g.setLineWidth(Math.max(1, size * 0.055));
-            g.strokePolygon(xs, ys, 6);
-            g.restore();
+            g.setGlobalAlpha(edge * 0.22);
+            g.setLineWidth(size * 0.22);
+            g.strokePolygon(arrow[0], arrow[1], arrow[0].length);
+            g.setGlobalAlpha(edge);
+            g.setLineWidth(Math.max(1, size * 0.05));
+            g.strokePolygon(arrow[0], arrow[1], arrow[0].length);
 
             if (place > 0) {
                 g.setFont(Font.font("Anton", size * 0.70));
@@ -272,23 +234,6 @@ final class Route extends Canvas {
             }
         }
         g.setGlobalAlpha(1);
-    }
-
-    /** Where a lap begins, chequered. */
-    private static void line(GraphicsContext g, Track track) {
-        double step = -0.5;
-        Point2D at = track.at(step);
-        double square = track.size() * 0.185;
-        g.save();
-        g.translate(at.getX(), at.getY());
-        g.rotate(track.heading(step));
-        for (int row = -4; row < 4; row++) {
-            for (int col = -1; col < 1; col++) {
-                g.setFill((row + col & 1) == 0 ? Color.web("#F2F0FF") : Color.web("#140C30"));
-                g.fillRect(col * square, row * square, square, square);
-            }
-        }
-        g.restore();
     }
 
     private static Color colour(MarkerView marker) {

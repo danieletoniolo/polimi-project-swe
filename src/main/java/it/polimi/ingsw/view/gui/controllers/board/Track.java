@@ -7,28 +7,45 @@ import javafx.geometry.Rectangle2D;
  * The lap, as places on a screen: a ring seen from above and a little behind, so what is on the
  * near side is larger than what is on the far one.
  * <p>
- * Steps are the same distance apart all the way round, which on an oval is not the same angle. The
- * first is at the upper left, as on the printed route, and they run clockwise.
+ * The ring itself is a picture, drawn by {@code route.metal}. The numbers here are the ones it was
+ * drawn with, and that is all it takes for what moves to be on the road. Distances across the road
+ * and along it are shares of the ring's radius. The first step is at the upper left, as on the
+ * printed route, and they run clockwise.
  */
 final class Track {
+    /** The size of the pictures, as they are kept. */
+    static final int WIDTH = 1424;
+    static final int HEIGHT = 1052;
+
+    /** Half the picture's width, and how far below the middle of the ring its own middle is. */
+    private static final double VIEW = 1.205;
+    private static final double MIDDLE = 0.155;
+
+    /** How far the eye is, how flat the ring looks from there, and how much of what is far that hides. */
+    private static final double EYE = 6;
+    static final double FLAT = 0.68;
+    private static final double AWAY = Math.sqrt(1 - FLAT * FLAT);
+
     /** Where the first step is, in degrees clockwise from the right. */
     private static final double START = 213;
 
-    /** How much rounder it would be, seen from right above. */
-    static final double FLAT = 0.72;
+    /** Half the length of an arrow of the road. */
+    private static final double ARROW = 0.090;
 
-    private static final int FINE = 720;
+    /** An arrow: along the road and across it. */
+    private static final double[][] SHAPE = {{-0.90, -0.92}, {0.05, -0.92}, {0.95, 0}, {0.05, 0.92}, {-0.90, 0.92}, {0, 0}};
 
-    /** Half the width of a step's own ground, as a share of the ring's width. */
-    private final double margin;
+    /** How large what goes round is, and the room there is inside the ring. */
+    private static final double SIZE = 0.20;
+    private static final double INSIDE_WIDTH = 1.41;
+    private static final double INSIDE_HEIGHT = 0.76;
+    private static final double INSIDE_MIDDLE = 0.085;
 
     private final int steps;
     private final double cx;
     private final double cy;
-    private final double rx;
-    private final double ry;
-    /** How far along the ring each of the fine angles is, from nothing to one. */
-    private final double[] along = new double[FINE + 1];
+    private final double radius;
+    private final Rectangle2D picture;
 
     /**
      * @param steps  how many there are in a lap
@@ -37,47 +54,33 @@ final class Track {
      */
     Track(int steps, double width, double height) {
         this.steps = steps;
-        double most = Math.min(width, height * 1.62);
-        this.margin = most * 0.060;
+        double wide = Math.min(width, height * WIDTH / HEIGHT), tall = wide * HEIGHT / WIDTH;
+        this.radius = wide / (2 * VIEW);
         this.cx = width / 2;
-        this.cy = height / 2;
-        this.rx = most / 2 - margin;
-        this.ry = Math.min(height / 2 - margin, rx * FLAT);
-        Point2D before = onRing(0);
-        for (int i = 1; i <= FINE; i++) {
-            Point2D now = onRing(i * 360.0 / FINE);
-            along[i] = along[i - 1] + now.distance(before);
-            before = now;
-        }
-        for (int i = 1; i <= FINE; i++) {
-            along[i] /= along[FINE];
-        }
+        this.cy = height / 2 - MIDDLE * radius;
+        this.picture = new Rectangle2D((width - wide) / 2, (height - tall) / 2, wide, tall);
     }
 
-    private Point2D onRing(double degrees) {
-        double angle = Math.toRadians(START + degrees);
-        return new Point2D(cx + rx * Math.cos(angle), cy + ry * Math.sin(angle));
+    /** A place on the road: how many steps on from the first, and how far out from the middle of it. */
+    Point2D at(double step, double across) {
+        double angle = angle(step), out = 1 + across;
+        double near = near(angle, out);
+        return new Point2D(cx + radius * out * Math.cos(angle) * near, cy + radius * out * Math.sin(angle) * FLAT * near);
     }
 
-    /** The angle of a step past the first, in degrees; between two steps, one in between. */
+    /** How much larger something is there than in the middle of the ring. */
+    private static double near(double angle, double out) {
+        return EYE / (EYE - out * Math.sin(angle) * AWAY);
+    }
+
+    /** Clockwise from the right, in radians. */
     private double angle(double step) {
-        double share = ((step % steps) + steps) % steps / steps;
-        int low = 0, high = FINE;
-        while (high - low > 1) {
-            int middle = (low + high) / 2;
-            if (along[middle] <= share) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        double within = (share - along[low]) / Math.max(1e-9, along[high] - along[low]);
-        return (low + within) * 360.0 / FINE;
+        return Math.toRadians(START + 360 * step / steps);
     }
 
     /** The middle of a step. */
     Point2D at(double step) {
-        return onRing(angle(step));
+        return at(step, 0);
     }
 
     /** Which way is ahead at that step, in degrees clockwise from the right. */
@@ -88,37 +91,37 @@ final class Track {
 
     /** How large something at that step is, next to one half way round. */
     double depth(double step) {
-        return 1 + 0.20 * (at(step).getY() - cy) / ry;
+        return near(angle(step), 1);
     }
 
     /** How large a step is half way round. */
     double size() {
-        return margin * 1.36;
+        return radius * SIZE;
+    }
+
+    /** The corners of the arrow of a step, one after the other: x and y. */
+    double[][] arrow(int step) {
+        double[][] corners = new double[2][SHAPE.length];
+        for (int i = 0; i < SHAPE.length; i++) {
+            Point2D corner = at(step + SHAPE[i][0] * ARROW * steps / (2 * Math.PI), SHAPE[i][1] * ARROW);
+            corners[0][i] = corner.getX();
+            corners[1][i] = corner.getY();
+        }
+        return corners;
     }
 
     int steps() {
         return steps;
     }
 
-    double centreX() {
-        return cx;
-    }
-
-    double centreY() {
-        return cy;
-    }
-
-    double radiusX() {
-        return rx;
-    }
-
-    double radiusY() {
-        return ry;
+    /** Where the picture of the ring goes. */
+    Rectangle2D picture() {
+        return picture;
     }
 
     /** The room left inside the ring. */
     Rectangle2D inside() {
-        double w = (rx - margin) * 1.56, h = (ry - margin) * 1.40;
-        return new Rectangle2D(cx - w / 2, cy - h / 2, w, h);
+        double w = radius * INSIDE_WIDTH, h = radius * INSIDE_HEIGHT;
+        return new Rectangle2D(cx - w / 2, cy + INSIDE_MIDDLE * radius - h / 2, w, h);
     }
 }

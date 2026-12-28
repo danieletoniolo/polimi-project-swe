@@ -99,7 +99,7 @@ public record Briefing(String key, Node content, MarkerView whose, int ahead, bo
      */
     public static Briefing duel(float mine, int theirs) {
         Odds odds = mine > theirs ? Odds.WINNING : mine == theirs ? Odds.TIED : Odds.LOSING;
-        HBox sides = row(12, icon("firepower", 42), figure(PlayerPlate.number(mine), odds.style), caption(I18n.get("route.against")), figure(String.valueOf(theirs), ""));
+        HBox sides = row(12, icon("firepower", 42), figure(PlayerPlate.number(mine), odds.style), label(I18n.get("route.against"), "gt-route-caption"), figure(String.valueOf(theirs), ""));
         return new Briefing("duel", stack(2, sides, caption(I18n.get(odds.caption), odds.style)), null, 0, false);
     }
 
@@ -197,7 +197,11 @@ public record Briefing(String key, Node content, MarkerView whose, int ahead, bo
     private static Label caption(String text, String... styles) {
         Label caption = label(text, "gt-route-caption", styles);
         caption.setWrapText(true);
-        caption.setMaxWidth(WIDTH);
+        // It goes below what it is about, where the ring is already closing in.
+        caption.setMinWidth(0);
+        caption.setMaxWidth(WIDTH * 0.82);
+        // Whole, even when the numbers above leave it a little less than its two lines.
+        caption.setMinHeight(Region.USE_PREF_SIZE);
         caption.setAlignment(Pos.CENTER);
         return caption;
     }
