@@ -71,6 +71,17 @@ was not drawing at all because `String.format` had written its SVG path with Ita
 Screens that need a model to draw themselves come out mostly empty; that is a limit of the tool,
 not a fault in the screen.
 
+What moves is filmed instead, one MP4 for each effect of the flight. It needs ffmpeg:
+
+```bash
+java -cp target/libs/Client.jar tools/preview/Film.java target/film          # all of them
+java -cp target/libs/Client.jar tools/preview/Film.java target/film cannoni  # only this one
+```
+
+It presses the real buttons and lets the game's own timers run, a thirtieth of a second for every
+frame. A photograph of an effect is taken after a single drawing: it does not show what goes wrong
+from one frame to the next, and a shield that slowly turned white was only ever seen on film.
+
 ## The generated assets
 
 Three things in this repository are built rather than authored, and each has its script:
