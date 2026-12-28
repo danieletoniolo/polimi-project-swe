@@ -9,6 +9,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
 import java.util.concurrent.Executors;
@@ -58,10 +60,14 @@ public final class HostDialog {
         // Editable because only the host knows whether the others are on this network, on a
         // tunnel, or somewhere that needs a public address.
         address.setEditable(true);
-        address.setPrefWidth(300);
+        address.setMaxWidth(Double.MAX_VALUE);
         address.getStyleClass().add("gt-combo");
 
-        HBox addressRow = new HBox(12, label(I18n.get("host.address")), address);
+        Label what = label(I18n.get("host.address"));
+        // The words first, in either language, and the address in what is left.
+        what.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(address, Priority.ALWAYS);
+        HBox addressRow = new HBox(12, what, address);
         addressRow.setAlignment(Pos.CENTER_LEFT);
 
         Label status = new Label();
