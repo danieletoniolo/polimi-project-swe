@@ -156,6 +156,19 @@ class PiratesStateTest {
     }
 
     @Test
+    void execute_goesOnWhenNobodyWasBeaten() {
+        List<State> next = new ArrayList<>();
+        // Ships without a cannon against pirates without one: neither side wins.
+        Pirates harmless = new Pirates(2, 1, List.of(new Hit(HitType.HEAVYFIRE, Direction.NORTH)), 2, 0, 3);
+        PiratesState pirates = new PiratesState(state.board, ecb, harmless, next::add);
+        pirates.entry();
+        for (PlayerData player : new ArrayList<>(pirates.players)) {
+            pirates.execute(player);
+        }
+        assertEquals(1, next.size(), "the next card is drawn");
+    }
+
+    @Test
     void setProtect_whenDiceNotRolled() {
         PlayerData player = state.board.getInGamePlayers().getFirst();
         assertThrows(IllegalStateException.class, () -> state.setProtect(player, List.of(1)));

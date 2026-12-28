@@ -224,7 +224,8 @@ public class PiratesState extends State {
                 EnemyDefeat enemyDefeat = new EnemyDefeat(player.getUsername(), piratesDefeat);
                 eventCallback.trigger(enemyDefeat);
 
-                if (players.indexOf(player) == players.size() - 1 && (piratesDefeat == null || !piratesDefeat)) {
+                // With nobody beaten there is nobody to shoot at: waiting for one stopped the game.
+                if (players.indexOf(player) == players.size() - 1 && (piratesDefeat == null || !piratesDefeat) && !playersDefeated.isEmpty()) {
                     for (PlayerData p : playersDefeated) {
                         playersStatus.replace(p.getColor(), PlayerStatus.WAITING);
                     }
