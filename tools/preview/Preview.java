@@ -186,7 +186,7 @@ public class Preview {
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
             try {
-                for (String face : List.of("Anton-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
+                for (String face : List.of("Lamiera-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
                     Font.loadFont(Preview.class.getResourceAsStream("/font/" + face + ".ttf"), 12);
                 }
                 Fixtures.populate();

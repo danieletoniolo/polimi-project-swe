@@ -153,7 +153,7 @@
 
 /* A square one with a number on it. */
 .gt-button-large {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-font-size: 44px;
     -fx-padding: 0;
 }
@@ -172,12 +172,12 @@
 
 /* ---- Text ---------------------------------------------------------------------------------- */
 
-/* Anton: the face the card titles are drawn in, cast in the logo's own gradient. */
+/* Lamiera: the letters of the game's name, narrower, in the same colours. tools/art/Typeface.java cuts them. */
 
 .gt-title,
 .gt-title-small,
 .gt-countdown {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-text-fill: linear-gradient(from 0% 0% to 0% 100%, #FFF3A6 0%, #FFD23A 38%, #F79A08 72%, #D46A06 100%);
 }
 
@@ -232,7 +232,7 @@
 
 /* A number that is the point of its row: how many players, how many coins. */
 .gt-count {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-font-size: 24px;
     -fx-text-fill: -gt-gold;
 }
@@ -268,7 +268,7 @@
 
 /* The seconds before a launch, filling the screen. */
 .gt-launch {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-font-size: 300px;
     -fx-text-fill: linear-gradient(from 0% 0% to 0% 100%, #FFF3A6 0%, #FFD23A 38%, #F79A08 72%, #D46A06 100%);
     -fx-effect: dropshadow(gaussian, rgba(255, 120, 0, 0.55), 60, 0.2, 0, 0);
@@ -413,14 +413,14 @@
 
 /* The one number the decision turns on. */
 .gt-route-figure {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-font-size: 46px;
     -fx-text-fill: -gt-text;
     -fx-effect: dropshadow(gaussian, rgba(4, 2, 16, 0.95), 6, 0.6, 0, 2);
 }
 
 .gt-route-number {
-    -fx-font-family: "Anton";
+    -fx-font-family: "Lamiera";
     -fx-font-size: 24px;
     -fx-text-fill: -gt-text;
 }

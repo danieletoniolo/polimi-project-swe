@@ -137,9 +137,9 @@ public class GuiManager extends Application {
     @Override
     public void start(Stage stage) {
         scene = new Scene(root);
-        // Anton is the face the card titles are drawn in. Barlow is everything else: the system's own
+        // Lamiera is for titles and numbers: the letters of the logo. Barlow is everything else: the system's own
         // font is a different one on every machine, and on a Mac JavaFX sets it far too tight.
-        for (String face : List.of("Anton-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
+        for (String face : List.of("Lamiera-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
             Font.loadFont(Objects.requireNonNull(getClass().getResourceAsStream("/font/" + face + ".ttf")), 12);
         }
 

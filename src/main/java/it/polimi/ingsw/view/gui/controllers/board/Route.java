@@ -223,7 +223,7 @@ final class Route extends Canvas {
             g.strokePolygon(arrow[0], arrow[1], arrow[0].length);
 
             if (place > 0) {
-                g.setFont(Font.font("Anton", size * 0.70));
+                g.setFont(Font.font("Lamiera", size * 0.70));
                 g.setTextAlign(TextAlignment.CENTER);
                 g.setTextBaseline(VPos.CENTER);
                 g.setStroke(Color.web("#1A0E3A"));

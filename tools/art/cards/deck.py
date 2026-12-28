@@ -177,7 +177,7 @@ def main():
         with ThreadPoolExecutor() as pool:
             list(pool.map(lambda i: subprocess.run(
                 [java, "-Djava.awt.headless=true", HERE / "Card.java", work / f"{i}.tsv", work / "icons",
-                 RESOURCES / "font/Anton-Regular.ttf"], check=True), range(len(shares))))
+                 RESOURCES / "font/Lamiera-Regular.ttf"], check=True), range(len(shares))))
         print(f"{len(lines)} images in {OUT}")
 
 

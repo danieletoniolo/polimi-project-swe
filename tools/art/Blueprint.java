@@ -9,7 +9,7 @@ import java.io.File;
  * sky and not a photograph of cardboard. Squares of 124, with room
  * around them for the numbers. The two layouts in fxml/ship have the same measures.
  *
- *   java tools/art/Blueprint.java src/main/resources/image/cardboard src/main/resources/font/Anton-Regular.ttf
+ *   java tools/art/Blueprint.java src/main/resources/image/cardboard src/main/resources/font/Lamiera-Regular.ttf
  */
 public class Blueprint {
     private static final int W = 948, H = 692, CELL = 124, LEFT = 40, TOP = 36;

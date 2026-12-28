@@ -49,7 +49,7 @@ public class Card {
 
     private static final BufferedImage[] ICONS = new BufferedImage[14];
     private static final Rectangle[] DRAWN = new Rectangle[ICONS.length];
-    private static Font anton;
+    private static Font face;
 
     private final Map<String, String> values = new HashMap<>();
     private final Color hue, light, dark;
@@ -61,9 +61,9 @@ public class Card {
         this.dark = new Color(dark);
     }
 
-    /** {@code java Card.java cards.tsv iconDirectory Anton-Regular.ttf} */
+    /** {@code java Card.java cards.tsv iconDirectory Lamiera-Regular.ttf} */
     public static void main(String[] args) throws Exception {
-        anton = Font.createFont(Font.TRUETYPE_FONT, new File(args[2]));
+        face = Font.createFont(Font.TRUETYPE_FONT, new File(args[2]));
         for (int i = 0; i < ICONS.length; i++) {
             File icon = new File(args[1], i + ".png");
             ICONS[i] = icon.exists() ? ImageIO.read(icon) : null;
@@ -435,7 +435,7 @@ public class Card {
     }
 
     private double write(String text, double x, double cy, float size, Color colour) {
-        Font f = anton.deriveFont(size);
+        Font f = face.deriveFont(size);
         Rectangle2D digit = f.createGlyphVector(g.getFontRenderContext(), "0").getOutline().getBounds2D();
         Shape s = AffineTransform.getTranslateInstance(x, cy - digit.getCenterY())
                 .createTransformedShape(f.createGlyphVector(g.getFontRenderContext(), text).getOutline());
@@ -567,7 +567,7 @@ public class Card {
                 rivet(rx, ry, 5);
             }
         }
-        Font f = anton.deriveFont(58f);
+        Font f = face.deriveFont(58f);
         FontMetrics m = g.getFontMetrics(f);
         while (m.stringWidth(text) > w - 130) {
             f = f.deriveFont(f.getSize2D() - 1);

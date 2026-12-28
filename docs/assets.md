@@ -87,6 +87,11 @@ the menus and for building, open space for the flight. They are dark where the p
 **The hourglass** is drawn 25 times, from full to run out, in `image/timer`. `Hourglass.java` fades one
 picture into the next while the seconds go by, and turns it over when a player does.
 
+**The typeface** of the titles and of the numbers is Lamiera, the letters of that name made narrower.
+`java tools/art/Typeface.java src/main/resources/font` cuts it, and `generate.sh` does too. It has capitals,
+digits, the accents of Italian and of its neighbours, and signs; a small letter is the same as its
+capital. After changing it, draw the cards again: their titles are written in it.
+
 **The name of the game** is `scenes/title.metal`: letters cut from sheet metal and bolted to pipes, none of
 them from a font. `variant=1` leaves out the plate under it. **The icon** is the red trucker of
 `scenes/truckers.metal` in a frame of the same metal. After drawing it, make the ones of the packages again:

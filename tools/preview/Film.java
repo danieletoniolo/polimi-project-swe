@@ -173,7 +173,7 @@ public class Film {
 
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
-            for (String face : List.of("Anton-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
+            for (String face : List.of("Lamiera-Regular", "BarlowSemiCondensed-Medium", "BarlowSemiCondensed-Bold")) {
                 Font.loadFont(Film.class.getResourceAsStream("/font/" + face + ".ttf"), 12);
             }
             Fixtures.populate();
