@@ -231,6 +231,10 @@ class RandomGamesTest {
                 return "loads goods";
             }
             case 15 -> {
+                if (random.nextInt(6) == 0) {
+                    state.manageCrewMember(player, 2, 0, -1);
+                    return "fills the empty cabins";
+                }
                 for (Cabin cabin : some(parts(ship, Cabin.class), 1)) {
                     int who = random.nextInt(5) == 0 ? random.nextInt(3) : 0;
                     state.manageCrewMember(player, random.nextInt(6) == 0 ? 1 : 0, who, cabin.getID());

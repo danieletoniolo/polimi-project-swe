@@ -12,9 +12,9 @@ import java.util.function.Function;
 /**
  * This class represents the manage crew member event.
  * @param userID   is the user ID. Only the user know his ID, so the event is not faked.
- * @param mode     is the mode of the event. 0 = add, 1 = remove
+ * @param mode     is the mode of the event. 0 = add, 1 = remove, 2 = humans in every empty cabin
  * @param crewType is the type of the crew member. 0 = crew, 1 = brown alien, 2 = purple alien
- * @param cabinID  ID of the cabin where the crew member is added or removed
+ * @param cabinID  ID of the cabin where the crew member is added or removed; not looked at when mode is 2
  * @author Vittorio Sironi
  */
 public record ManageCrewMember(

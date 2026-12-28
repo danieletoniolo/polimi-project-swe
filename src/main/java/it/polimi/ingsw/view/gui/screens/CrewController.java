@@ -52,9 +52,10 @@ import java.util.ResourceBundle;
 public class CrewController implements MiniModelObserver, Initializable {
     private static final double DIALOG_WIDTH = 720;
 
-    /** What the server calls the two things that can be done to a cabin. */
+    /** What the server calls the things that can be done to a cabin, and to all the empty ones. */
     private static final int ADD = 0;
     private static final int REMOVE = 1;
+    private static final int FILL = 2;
 
     /** Who can live in a cabin. The model knows a fourth kind, which only its drawings use. */
     private static final List<CrewView> KINDS = List.of(CrewView.HUMAN, CrewView.BROWALIEN, CrewView.PURPLEALIEN);
@@ -70,6 +71,7 @@ public class CrewController implements MiniModelObserver, Initializable {
 
     private final MiniModel mm = MiniModel.getInstance();
 
+    private final Button fill = new Button(I18n.get("crew.fillEmpty"));
     private final Button ready = new Button(I18n.get("crew.confirmShip"));
 
     /**
@@ -88,6 +90,10 @@ public class CrewController implements MiniModelObserver, Initializable {
                     () -> OtherPlayerOverlay.show(parent, hud, player, overlay -> Dialogs.dismiss(parent, overlay))));
         }
 
+        // Humans go nearly everywhere: whoever wants an alien places that one, and this does the rest.
+        fill.getStyleClass().add("gt-button");
+        fill.setOnAction(_ -> manage(FILL, CrewView.HUMAN, -1));
+
         ready.getStyleClass().add("gt-button-confirm");
         SpaceShipView mine = mm.getClientPlayer().getShip();
         ready.setOnMouseClicked(_ -> Requests.send(
@@ -97,7 +103,7 @@ public class CrewController implements MiniModelObserver, Initializable {
                     MessageController.showInfoMessage(I18n.get("crew.waitingOthers"));
                     react();
                 }));
-        ActionBar.fill(lowerHBox, List.of(ready));
+        ActionBar.fill(lowerHBox, List.of(fill, ready));
     }
 
     @Override
@@ -106,6 +112,8 @@ public class CrewController implements MiniModelObserver, Initializable {
             try {
                 boolean done = confirmed == mm.getClientPlayer().getShip();
                 ready.setDisable(done);
+                fill.setDisable(done || mm.getClientPlayer().getShip().getMapCabins().values().stream()
+                        .noneMatch(cabin -> cabin.getCrewNumber() == 0));
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
                         if (component == null) {
@@ -180,11 +188,15 @@ public class CrewController implements MiniModelObserver, Initializable {
             choice.getStyleClass().add(empty ? "gt-button" : "gt-button-danger");
             choice.setOnAction(_ -> {
                 Dialogs.dismiss(parent, overlay);
-                Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object())
-                        .request(new ManageCrewMember(mm.getUserID(), empty ? ADD : REMOVE, type.getValue(), cabin.getID())));
+                manage(empty ? ADD : REMOVE, type, cabin.getID());
             });
             choices.getChildren().add(choice);
         }
+    }
+
+    private void manage(int mode, CrewView type, int cabin) {
+        Requests.send(() -> ManageCrewMember.requester(Client.transceiver, new Object())
+                .request(new ManageCrewMember(mm.getUserID(), mode, type.getValue(), cabin)));
     }
 
     private static String name(CrewView type) {

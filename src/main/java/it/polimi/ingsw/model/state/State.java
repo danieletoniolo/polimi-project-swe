@@ -376,9 +376,9 @@ public abstract class State implements Serializable {
      * Adds or removes a crew member from the player's ship.
      *
      * @param player   PlayerData of the player who is managing the crew member.
-     * @param mode     Mode of the operation: 0 = add, 1 = remove.
+     * @param mode     Mode of the operation: 0 = add, 1 = remove, 2 = humans in every empty cabin.
      * @param crewType Type of crew member to manage: 0 = crew, 1 = brown alien, 2 = purple alien.
-     * @param cabinID  ID of the cabin where the crew member will be managed.
+     * @param cabinID  ID of the cabin where the crew member will be managed; not looked at when mode is 2.
      * @throws IllegalStateException if the state does not allow managing a crew member.
      */
     public void manageCrewMember(PlayerData player, int mode, int crewType, int cabinID) throws IllegalStateException {

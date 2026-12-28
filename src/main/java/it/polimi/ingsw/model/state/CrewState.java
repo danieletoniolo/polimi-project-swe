@@ -18,7 +18,6 @@ import it.polimi.ingsw.model.state.exception.SynchronousStateException;
 import org.javatuples.Triplet;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * This class represents the state of the game when the player is managing their crew members.
@@ -74,6 +73,18 @@ public class CrewState extends State {
                 updateCrewMembers = new UpdateCrewMembers(player.getUsername(), crewMembers);
                 eventCallback.trigger(updateCrewMembers);
             }
+            case 2 -> { // Humans in every cabin nobody lives in, and whoever is aboard stays where they are
+                for (Cabin cabin : spaceShip.getCabins()) {
+                    if (cabin.getCrewNumber() == 0) {
+                        spaceShip.addCrewMember(cabin.getID(), false, false);
+                        crewMembers.add(new Triplet<>(cabin.getID(), cabin.getCrewNumber(), 0));
+                    }
+                }
+                // Asked for twice, the second time there is nothing left to do and nothing to say.
+                if (!crewMembers.isEmpty()) {
+                    eventCallback.trigger(new UpdateCrewMembers(player.getUsername(), crewMembers));
+                }
+            }
         }
 
         if (crewType == 1) {
@@ -105,11 +116,7 @@ public class CrewState extends State {
     public void entry() {
         if (board.getBoardLevel() == Level.LEARNING) {
             for (PlayerData player : players) {
-                SpaceShip ship = player.getSpaceShip();
-                List<Cabin> cabins = ship.getCabins();
-                for (Cabin cabin : cabins) {
-                    manageCrewMember(player, 0, 0, cabin.getID());
-                }
+                manageCrewMember(player, 2, 0, -1);
             }
         }
     }

@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.state;
 
 import it.polimi.ingsw.controller.EventCallback;
 import it.polimi.ingsw.controller.StateTransitionHandler;
+import it.polimi.ingsw.event.game.serverToClient.spaceship.UpdateCrewMembers;
 import it.polimi.ingsw.event.type.Event;
 import it.polimi.ingsw.model.game.board.*;
 import it.polimi.ingsw.model.player.*;
@@ -11,9 +12,16 @@ import it.polimi.ingsw.model.spaceship.LifeSupportBrown;
 import it.polimi.ingsw.model.spaceship.SpaceShip;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.model.state.exception.SynchronousStateException;
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
+import org.javatuples.Triplet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -87,6 +95,104 @@ class CrewStateTest {
         assertEquals(2, player.getSpaceShip().getCrewNumber());
         assertDoesNotThrow(() -> state.manageCrewMember(player, 0, 1, 2));
         assertEquals(3, player.getSpaceShip().getCrewNumber());
+    }
+
+    /** A ship with an alien aboard, two empty cabins beside the main one, and a state that keeps what it says. */
+    private CrewState withEmptyCabins(List<Event> said) {
+        ConnectorType[] c = {ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE, ConnectorType.TRIPLE};
+        SpaceShip ship = p0.getSpaceShip();
+        ship.placeComponent(new LifeSupportBrown(1, c), 6, 7);
+        ship.placeComponent(new Cabin(2, c), 6, 8);
+        ship.placeComponent(new Cabin(3, c), 7, 7);
+        ship.placeComponent(new Cabin(4, c), 7, 8);
+        ship.getCabins().forEach(Cabin::isValid);
+        return new CrewState(board, new EventCallback() {
+            @Override
+            public void trigger(Event event) {
+                said.add(event);
+            }
+
+            @Override
+            public void trigger(Event event, UUID targetUser) {
+                said.add(event);
+            }
+
+            @Override
+            public void triggerEndGame() {
+            }
+        }, th);
+    }
+
+    @Test
+    void manageCrewMember_fillsTheEmptyCabinsAndLeavesTheOthersAlone() {
+        List<Event> said = new ArrayList<>();
+        CrewState crew = withEmptyCabins(said);
+        SpaceShip ship = p0.getSpaceShip();
+        crew.manageCrewMember(p0, 0, 1, 2);
+        crew.manageCrewMember(p0, 0, 0, 3);
+        said.clear();
+
+        crew.manageCrewMember(p0, 2, 0, -1);
+
+        assertTrue(ship.getCabin(2).hasBrownAlien());
+        assertEquals(1, ship.getCabin(2).getCrewNumber());
+        for (int cabin : new int[]{3, 4, 152}) {
+            assertEquals(2, ship.getCabin(cabin).getCrewNumber());
+        }
+        assertEquals(7, ship.getCrewNumber());
+        assertTrue(ship.hasBrownAlien());
+        // Everybody is told once, and only of the cabins that were empty.
+        assertEquals(1, said.size());
+        UpdateCrewMembers told = assertInstanceOf(UpdateCrewMembers.class, said.getFirst());
+        assertEquals("p0", told.nickname());
+        assertEquals(Set.of(new Triplet<>(4, 2, 0), new Triplet<>(152, 2, 0)), new HashSet<>(told.cabins()));
+        assertEquals(2, told.cabins().size());
+        assertDoesNotThrow(() -> crew.execute(p0));
+    }
+
+    @Test
+    void manageCrewMember_fillingAgainDoesNothing() {
+        List<Event> said = new ArrayList<>();
+        CrewState crew = withEmptyCabins(said);
+        crew.manageCrewMember(p0, 2, 0, -1);
+        assertEquals(8, p0.getSpaceShip().getCrewNumber());
+        said.clear();
+
+        assertDoesNotThrow(() -> crew.manageCrewMember(p0, 2, 0, -1));
+
+        assertEquals(8, p0.getSpaceShip().getCrewNumber());
+        assertTrue(said.isEmpty());
+    }
+
+    @Test
+    void manageCrewMember_afterFillingAnAlienCanStillTakeAPlace() {
+        CrewState crew = withEmptyCabins(new ArrayList<>());
+        crew.manageCrewMember(p0, 2, 0, -1);
+
+        crew.manageCrewMember(p0, 1, 0, 2);
+        crew.manageCrewMember(p0, 0, 1, 2);
+
+        assertTrue(p0.getSpaceShip().hasBrownAlien());
+        assertEquals(7, p0.getSpaceShip().getCrewNumber());
+    }
+
+    @Test
+    void manageCrewMember_fillsOnlyTheShipOfWhoAsks() {
+        CrewState crew = withEmptyCabins(new ArrayList<>());
+        crew.manageCrewMember(p0, 2, 0, -1);
+
+        for (PlayerData other : board.getInGamePlayers()) {
+            assertEquals(other == p0 ? 8 : 0, other.getSpaceShip().getCrewNumber());
+        }
+    }
+
+    @Test
+    void manageCrewMember_nothingIsFilledOnceTheShipIsConfirmed() {
+        CrewState crew = withEmptyCabins(new ArrayList<>());
+        crew.manageCrewMember(p0, 2, 0, -1);
+        crew.execute(p0);
+
+        assertEquals(GameError.ALREADY_PLAYED, assertThrows(GameException.class, () -> crew.manageCrewMember(p0, 2, 0, -1)).error());
     }
 
     @Test

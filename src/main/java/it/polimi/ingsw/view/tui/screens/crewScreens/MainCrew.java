@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.tui.screens.crewScreens;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.Client;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
+import it.polimi.ingsw.event.game.clientToServer.spaceship.ManageCrewMember;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.view.miniModel.MiniModel;
@@ -17,6 +18,9 @@ import java.util.ArrayList;
  * It extends ModifyCrew and provides options to add or remove crew members based on the current board level.
  */
 public class MainCrew extends ModifyCrew {
+    /** The one among the options that needs no cabin to be chosen, and what the server calls it. */
+    private static final int FILL_OPTION = 4;
+    private static final int FILL = 2;
 
     /**
      * Constructs the MainCrew screen with options depending on the current board level.
@@ -29,6 +33,7 @@ public class MainCrew extends ModifyCrew {
                 add(I18n.get("tui.addBrownAlien"));
                 add(I18n.get("tui.addPurpleAlien"));
                 add(I18n.get("tui.removeCrew"));
+                add(I18n.get("crew.fillEmpty"));
             }
             add(I18n.get("tui.done"));
         }});
@@ -64,6 +69,15 @@ public class MainCrew extends ModifyCrew {
                 return new WaitingCrew();
             }
             return nextScreen;
+        }
+
+        if (selected == FILL_OPTION) {
+            StatusEvent status = ManageCrewMember.requester(Client.transceiver, new Object())
+                    .request(new ManageCrewMember(MiniModel.getInstance().getUserID(), FILL, 0, -1));
+            if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
+                setMessage(((Pota) status).errorMessage());
+            }
+            return this;
         }
 
         return new AddCrew(selected);
