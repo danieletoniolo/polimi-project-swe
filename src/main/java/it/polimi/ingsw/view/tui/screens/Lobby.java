@@ -106,7 +106,7 @@ public class Lobby implements TuiScreenView {
         rows.add("");
         rows.add(Text.DIM + currentLobbyView.getLevel().displayName() + "  ·  "
                 + currentLobbyView.getNumberOfPlayers() + "/" + currentLobbyView.getMaxPlayer() + Text.RESET);
-        return new Block(rows).boxed(Text.BOLD + currentLobbyView.getLobbyName() + Text.RESET);
+        return new Block(rows).boxed(Text.BOLD + currentLobbyView.title() + Text.RESET);
     }
 
     @Override

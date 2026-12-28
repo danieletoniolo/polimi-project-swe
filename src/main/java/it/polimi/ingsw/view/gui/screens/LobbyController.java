@@ -90,7 +90,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
                 if (lobby == null) {
                     return;
                 }
-                lobbyNameLabel.setText(lobby.getLobbyName());
+                lobbyNameLabel.setText(lobby.title());
                 about.setText(I18n.get("lobby.about", lobby.getLevel().displayName(), lobby.getNumberOfPlayers(), lobby.getMaxPlayer()));
 
                 ready.setText(I18n.get(amReady() ? "lobby.notReady" : "lobby.ready"));

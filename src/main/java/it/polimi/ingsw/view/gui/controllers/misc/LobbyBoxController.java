@@ -109,7 +109,7 @@ public class LobbyBoxController implements MiniModelObserver, Initializable {
         Platform.runLater(() -> {
             try {
                 if (lobbyView != null) {
-                    lobbyName.setText(lobbyView.getLobbyName());
+                    lobbyName.setText(lobbyView.title());
                     lobbyLevel.setText(lobbyView.getLevel().displayName());
                     numberOfPlayer.setText(lobbyView.getNumberOfPlayers() + "/" + lobbyView.getMaxPlayer());
                 }

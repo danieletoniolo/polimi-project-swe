@@ -1,11 +1,12 @@
 package it.polimi.ingsw.view.miniModel.lobby;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.miniModel.MiniModelObservable;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,9 @@ import java.util.Map;
  * Implements MiniModelObservable to support observer pattern.
  */
 public class LobbyView implements MiniModelObservable {
+    /** How the server ends the name of a game, after whoever opened it. */
+    private static final String OWNED = "'s lobby";
+
     /** Map of player names to their ready status. */
     private final Map<String, Boolean> players;
     /** Name of the lobby. */
@@ -36,7 +40,8 @@ public class LobbyView implements MiniModelObservable {
      * @param level            the level associated with the lobby
      */
     public LobbyView(String lobbyName, int numberOfPlayers, int maxPlayer, LevelView level) {
-        players = new HashMap<>();
+        // In the order they came in, for everybody.
+        players = new LinkedHashMap<>();
         this.lobbyName = lobbyName;
         this.maxPlayer = maxPlayer;
         this.numberOfPlayers = numberOfPlayers;
@@ -146,6 +151,14 @@ public class LobbyView implements MiniModelObservable {
      */
     public String getLobbyName() {
         return lobbyName;
+    }
+
+    /**
+     * What to call the game on the screen. The server names it after who opened it, once and for
+     * everybody, and so in one language: the name is what it is known by, not what is read.
+     */
+    public String title() {
+        return lobbyName.endsWith(OWNED) ? I18n.get("lobby.of", lobbyName.substring(0, lobbyName.length() - OWNED.length())) : lobbyName;
     }
 
     /**
