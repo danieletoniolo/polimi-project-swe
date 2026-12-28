@@ -49,8 +49,8 @@ public class BuildingState extends State {
     private int numberOfTimerFlips;
     /** Flag indicating whether the final timer has finished */
     private volatile boolean lastTimerFinished;
-    /** Duration of each timer phase in milliseconds */
-    private static final long timerDuration = 90000;
+    /** Duration of each timer phase in milliseconds. Not a constant: the tests would have to sit through it. */
+    private long timerDuration = 90000;
     /** Map storing the component currently held by each player */
     private final Map<PlayerColor, Component> playersHandQueue;
     /** List of players who have placed their marker on the board */
@@ -187,6 +187,14 @@ public class BuildingState extends State {
      */
     @Override
     public void useDeck(PlayerData player, int usage,int deckIndex) throws IllegalStateException {
+        // One that is being held can always be put back. It was refused once the last hourglass had
+        // run out, and whoever was looking at the cards then could neither close them nor leave.
+        if (usage == 1) {
+            board.leaveDeck(deckIndex, player);
+            eventCallback.trigger(new PickedLeftDeck(player.getUsername(), usage, deckIndex));
+            return;
+        }
+
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
             throw new GameException(GameError.FINISHED_BUILDING);
@@ -201,16 +209,9 @@ public class BuildingState extends State {
             throw new GameException(GameError.TIMER_FINISHED);
         }
 
-        PickedLeftDeck pickLeaveDeckEvent = new PickedLeftDeck(player.getUsername(), usage, deckIndex);
-        switch (usage) {
-            case 0 -> {
-                board.getDeck(deckIndex, player);
-                eventCallback.trigger(pickLeaveDeckEvent);
-            }
-            case 1 -> {
-                board.leaveDeck(deckIndex, player);
-                eventCallback.trigger(pickLeaveDeckEvent);
-            }
+        if (usage == 0) {
+            board.getDeck(deckIndex, player);
+            eventCallback.trigger(new PickedLeftDeck(player.getUsername(), usage, deckIndex));
         }
         player.getSpaceShip().cleanLastPlacedComponent();
     }
@@ -325,7 +326,7 @@ public class BuildingState extends State {
 
                 // Get the last placed component
                 component = spaceShip.getLastPlacedComponent();
-                spaceShip.destroyComponent(component.getRow(), component.getColumn());
+                spaceShip.takeOffComponent(component.getRow(), component.getColumn());
                 PickedTileFromSpaceship pickTileEvent = new PickedTileFromSpaceship(player.getUsername(), component.getClockwiseRotation());
                 eventCallback.trigger(pickTileEvent);
 

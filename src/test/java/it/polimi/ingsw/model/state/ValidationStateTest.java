@@ -106,7 +106,7 @@ class ValidationStateTest {
         PlayerData player = state.board.getInGamePlayers().getFirst();
         ((Map<PlayerData, List<List<Pair<Integer, Integer>>>>) fragmentedComponentsField.get(state)).put(player, null);
 
-        assertThrows(NullPointerException.class, () -> state.setFragmentChoice(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.setFragmentChoice(player, 0));
     }
 
     @Test
@@ -152,7 +152,8 @@ class ValidationStateTest {
         ArrayList<Pair<Integer, Integer>> components = new ArrayList<>();
         components.add(new Pair<>(10, 10));
 
-        assertThrows(NullPointerException.class, () -> state.setComponentToDestroy(player, components));
+        assertDoesNotThrow(() -> state.setComponentToDestroy(player, components));
+        assertTrue(player.getSpaceShip().getLostComponents().isEmpty());
     }
 
     @Test

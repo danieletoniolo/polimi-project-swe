@@ -42,8 +42,6 @@ import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import org.javatuples.Triplet;
 
-import java.time.Duration;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -411,10 +409,8 @@ public class EventHandlerClient {
         startingGameReceiver = new CastEventReceiver<>(this.transceiver, StartingGame.class);
         startingGameListener = data -> {
             new Thread(() -> {
-                LocalTime serverTime = LocalTime.parse(data.startingTime());
-                LocalTime clientTime = LocalTime.now();
                 MiniModel.getInstance().setCountDown(new CountDown());
-                int time = (data.timerDuration() / 1000) - Math.max(0, (int)Duration.between(serverTime, clientTime).toSeconds());
+                int time = data.timerDuration() / 1000;
                 while (time >= 0) {
                     try {
                         MiniModel.getInstance().getCountDown().setSecondsRemaining(time);
@@ -1156,16 +1152,17 @@ public class EventHandlerClient {
         timerFlippedReceiver = new CastEventReceiver<>(this.transceiver, TimerFlipped.class);
         timerFlippedListener = data -> {
             TimerView timer = MiniModel.getInstance().getTimerView();
+            // Running first: the last turn, and not running, is what time being up looks like.
+            timer.setRunning(true);
             timer.setNumberOfFlips(data.numberOfFlips());
             timer.setTotalFlips(data.maxNumberOfFlips());
             new Thread(() -> {
                 boolean firstSecond = true;
-                LocalTime serverTime = LocalTime.parse(data.startingTime());
-                LocalTime clientTime = LocalTime.now();
-                int time = (int) ((data.timerDuration() / 1000) - Math.max(0, Duration.between(serverTime, clientTime).toSeconds()));
+                // From when it is heard of, not from the time the server says it was: two clocks
+                // disagree, by whole hours between two countries, and the news takes no time to come.
+                int time = (int) (data.timerDuration() / 1000);
                 timer.setSecondsRemaining(time);
                 timer.setFlippedTimer(getPlayerDataView(data.nickname()));
-                timer.setRunning(true);
                 while (time >= 0) {
                     try {
                         // The decrement used to sit inside this check, so outside the building

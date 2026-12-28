@@ -24,6 +24,7 @@ import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
+import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
 import javafx.application.Platform;
@@ -73,6 +74,9 @@ public class ValidationController implements MiniModelObserver, Initializable {
     private boolean placedMarker = true;
     private boolean found;
 
+    /** Said to be ready, with nothing left to put right: there is only to wait. */
+    private boolean confirmed;
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         Backdrop.apply(parent, Backdrop.DOCK);
@@ -100,7 +104,14 @@ public class ValidationController implements MiniModelObserver, Initializable {
                     askForTiles(bar);
                 }
 
+                boolean broken = fragments != null && fragments.size() > 1;
+                confirmed &= !broken && placedMarker && tiles().stream().noneMatch(ComponentView::getIsWrong);
+                if (confirmed) {
+                    hint.setText(I18n.get("crew.waitingOthers"));
+                }
                 Button confirm = new Button(I18n.get("validation.confirmChanges"));
+                // One piece has to be chosen before there is anything to confirm.
+                confirm.setDisable(broken || confirmed);
                 confirm.getStyleClass().add("gt-button-confirm");
                 confirm.setOnMouseClicked(_ -> confirm());
                 bar.add(confirm);
@@ -162,10 +173,15 @@ public class ValidationController implements MiniModelObserver, Initializable {
 
         Button marker = new Button(I18n.get("validation.placeMarker"));
         marker.getStyleClass().add("gt-button");
+        marker.setDisable(placedMarker || wrong > 0);
         marker.setOnMouseClicked(_ -> StartPositions.ask(parent, this::placeMarkerAtPosition));
 
         for (ComponentView tile : tiles()) {
             rest(tile);
+            // There is nothing to take off where there is nothing, nor from a ship that holds.
+            if (wrong == 0 || tile.getType() == ComponentTypeView.GENERIC) {
+                continue;
+            }
             Node node = Nodes.of(tile).getValue0();
             if (tile.getIsWrong()) {
                 node.setEffect(Highlight.glow(Color.RED));
@@ -183,7 +199,10 @@ public class ValidationController implements MiniModelObserver, Initializable {
         }
 
         bar.add(destroy);
-        bar.add(marker);
+        // On the other flights the shuttle is launched while building, and not again.
+        if (mm.getBoardView().getLevel() == LevelView.LEARNING) {
+            bar.add(marker);
+        }
     }
 
     private void confirm() {
@@ -192,7 +211,11 @@ public class ValidationController implements MiniModelObserver, Initializable {
         } else {
             Requests.send(
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
-                    () -> MessageController.showInfoMessage(I18n.get("validation.confirmed")),
+                    () -> {
+                        confirmed = true;
+                        MessageController.showInfoMessage(I18n.get("validation.confirmed"));
+                        react();
+                    },
                     this::error);
         }
     }
@@ -200,7 +223,10 @@ public class ValidationController implements MiniModelObserver, Initializable {
     private void placeMarkerAtPosition(int position) {
         Requests.send(
                 () -> PlaceMarker.requester(Client.transceiver, new Object()).request(new PlaceMarker(mm.getUserID(), position)),
-                () -> placedMarker = true,
+                () -> {
+                    placedMarker = true;
+                    react();
+                },
                 this::error);
     }
 

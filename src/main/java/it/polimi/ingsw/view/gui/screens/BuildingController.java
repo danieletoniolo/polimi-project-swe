@@ -54,6 +54,9 @@ import javafx.util.Duration;
 import javafx.scene.layout.Pane;
 import org.javatuples.Pair;
 
+import it.polimi.ingsw.view.miniModel.timer.TimerView;
+import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
+import it.polimi.ingsw.view.miniModel.GamePhases;
 import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.ArrayList;
@@ -100,6 +103,15 @@ public class BuildingController implements MiniModelObserver, Initializable {
      */
     private final MiniModel mm = MiniModel.getInstance();
 
+    private final Button flipTimerButton = new Button(I18n.get("building.flipTimer"));
+    private final Button placeMarkerButton = new Button(I18n.get("building.placeMarker"));
+
+    /** Puts away the cards being looked at, when there are any. */
+    private Runnable closeDeck = () -> { };
+
+    /** Whether the player has been asked where to start from, time being up. */
+    private boolean asked;
+
     /**
      * Tracks if the 'P' key has been pressed for cheat code activation.
      */
@@ -133,7 +145,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
             players.getChildren().add(PlayerPlate.small(player, () -> showOtherPlayer(player)));
         }
 
-        Button placeMarkerButton = new Button(I18n.get("building.placeMarker"));
         placeMarkerButton.getStyleClass().add("gt-button-confirm");
         placeMarkerButton.setOnMouseClicked(_ -> StartPositions.ask(parent, this::placeMarkerAtPosition));
         List<Button> bar = new ArrayList<>(List.of(placeMarkerButton));
@@ -141,7 +152,6 @@ public class BuildingController implements MiniModelObserver, Initializable {
         // The first flight has no hourglass, and no cards to look at beforehand.
         if (mm.getBoardView().getTimerView() != null) {
             timer.getChildren().add(Nodes.of(mm.getBoardView().getTimerView()).getValue0());
-            Button flipTimerButton = new Button(I18n.get("building.flipTimer"));
             flipTimerButton.getStyleClass().add("gt-button");
             flipTimerButton.setOnMouseClicked(_ -> Requests.send(
                     () -> FlipTimer.requester(Client.transceiver, new Object()).request(new FlipTimer(mm.getUserID()))));
@@ -237,13 +247,14 @@ public class BuildingController implements MiniModelObserver, Initializable {
         Button close = new Button(I18n.get("common.close"));
         close.getStyleClass().add("gt-button");
         StackPane overlay = Dialogs.show(parent, Dialogs.panel(900, title, cards, close), false);
-        close.setOnAction(_ -> Requests.send(
-                () -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position)),
-                () -> {
-                    Dialogs.dismiss(parent, overlay);
-                    // The cards were taken out of the deck to be shown, so it has to take them back.
-                    Nodes.of(deck).getValue1().react();
-                }));
+        closeDeck = () -> {
+            closeDeck = () -> { };
+            Dialogs.dismiss(parent, overlay);
+            // The cards were taken out of the deck to be shown, so it has to take them back.
+            Nodes.of(deck).getValue1().react();
+            Requests.send(() -> PickLeaveDeck.requester(Client.transceiver, new Object()).request(new PickLeaveDeck(mm.getUserID(), 1, position)));
+        };
+        close.setOnAction(_ -> closeDeck.run());
     }
 
     /**
@@ -258,7 +269,8 @@ public class BuildingController implements MiniModelObserver, Initializable {
         Requests.send(
                 () -> PlaceMarker.requester(Client.transceiver, new Object())
                         .request(new PlaceMarker(MiniModel.getInstance().getUserID(), position)),
-                () -> Requests.send(() -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID()))));
+                () -> Requests.send(() -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
+                        () -> MessageController.showInfoMessage(I18n.get("building.waitingOthers"))));
     }
 
     /**
@@ -368,6 +380,26 @@ public class BuildingController implements MiniModelObserver, Initializable {
         }
     }
 
+    /** A button that could only be refused is off, and when time is up there is one thing left to do. */
+    private void showWhatIsLeftToDo() {
+        TimerView hourglass = mm.getBoardView().getTimerView();
+        boolean lastTurn = hourglass != null && hourglass.getTotalFlips() > 0 && hourglass.getNumberOfFlips() == hourglass.getTotalFlips();
+        boolean timeUp = lastTurn && !hourglass.isRunning();
+        boolean launched = mm.getBoardView().getPlayerPositions().stream().anyMatch(place -> place.getValue0() == mm.getClientPlayer().getMarkerView());
+        boolean holding = mm.getClientPlayer().getHand().getType() != ComponentTypeView.GENERIC;
+
+        rotateButton.setDisable(!holding || launched || timeUp);
+        pickNewTile.setDisable(holding || launched || timeUp);
+        flipTimerButton.setDisable(lastTurn || hourglass != null && hourglass.isRunning());
+        placeMarkerButton.setDisable(launched);
+        if (timeUp && !launched && !asked && mm.getGamePhase() == GamePhases.BUILDING) {
+            asked = true;
+            closeDeck.run();
+            MessageController.showInfoMessage(I18n.get("building.timeUp"));
+            StartPositions.ask(parent, this::placeMarkerAtPosition);
+        }
+    }
+
     /**
      * Reacts to changes in the MiniModel.
      * Updates the GUI components to reflect the current state of the model.
@@ -376,6 +408,10 @@ public class BuildingController implements MiniModelObserver, Initializable {
     @Override
     public void react() {
         Platform.runLater(() -> {
+            // The game may have ended between being told and getting here: somebody has left.
+            if (mm.getClientPlayer() == null || mm.getBoardView() == null) {
+                return;
+            }
 
             setupSpaceShipInteraction();
 
@@ -389,9 +425,7 @@ public class BuildingController implements MiniModelObserver, Initializable {
                 board.getChildren().setAll(Nodes.of(mm.getBoardView()).getValue0());
                 showDecks();
 
-                boolean holding = mm.getClientPlayer().getHand().getType() != ComponentTypeView.GENERIC;
-                rotateButton.setDisable(!holding);
-                pickNewTile.setDisable(holding);
+                showWhatIsLeftToDo();
             } catch (Exception e) {
                 Logger.getInstance().logError("BuildingController.react() failed: " + e, true);
             }

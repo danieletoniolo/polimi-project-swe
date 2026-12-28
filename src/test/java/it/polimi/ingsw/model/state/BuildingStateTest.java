@@ -55,7 +55,7 @@ class BuildingStateTest {
     }
 
     @BeforeEach
-    void setUp() throws JsonProcessingException {
+    void setUp() throws JsonProcessingException, IllegalAccessException {
         timerDurationField.setAccessible(true);
         timerRunningField.setAccessible(true);
         playersHandQueueField.setAccessible(true);
@@ -79,6 +79,8 @@ class BuildingStateTest {
         board.setPlayer(p3, 3);
 
         state = new BuildingState(board, ecb, th);
+        // A moment instead of a minute and a half: what is tested is what happens after it.
+        timerDurationField.set(state, 150L);
     }
 
     @Test
@@ -139,6 +141,17 @@ class BuildingStateTest {
 
         assertDoesNotThrow(() -> state.useDeck(player, 0, 1));
         assertDoesNotThrow(() -> state.useDeck(player, 1, 1));
+    }
+
+    @Test
+    void useDeck_canBePutBackWhenBuildingIsOver() {
+        PlayerData player = state.board.getInGamePlayers().getFirst();
+        player.getSpaceShip().placeComponent(new Cabin(1, new ConnectorType[]{ConnectorType.SINGLE, ConnectorType.SINGLE, ConnectorType.SINGLE, ConnectorType.SINGLE}), 6, 7);
+        state.useDeck(player, 0, 1);
+        state.playersStatus.put(player.getColor(), State.PlayerStatus.PLAYED);
+
+        assertDoesNotThrow(() -> state.useDeck(player, 1, 1));
+        assertTrue(state.board.getDecks()[1].isPickable());
     }
 
     @Test

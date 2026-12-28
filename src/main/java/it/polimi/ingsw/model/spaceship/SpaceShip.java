@@ -947,13 +947,15 @@ public class SpaceShip {
                 break;
             case STORAGE:
                 Storage storage = (Storage) destroyedComponent;
+                // Before it is emptied: afterwards it is worth nothing, and what had gone out into
+                // space went on being paid for at the end.
+                goodsValue -= storage.getGoodsValue();
                 Good good = storage.peekGood();
                 while (good != null) {
                     goods.remove(good);
                     storage.removeGood(good);
                     good = storage.peekGood();
                 }
-                goodsValue -= storage.getGoodsValue();
                 storages.remove(storage.getID());
                 break;
             case BATTERY:
@@ -966,6 +968,18 @@ public class SpaceShip {
         }
         numberOfComponents--;
         lostComponents.add(destroyedComponent);
+    }
+
+    /**
+     * Take a component off the ship while it is still being built: it goes back in the hand, and
+     * nothing is lost. What is destroyed costs a credit at the end of the flight; this does not.
+     * @param row row of the component to take off
+     * @param column column of the component to take off
+     */
+    public void takeOffComponent(int row, int column) {
+        Component component = components[row][column];
+        destroyComponent(row, column);
+        lostComponents.remove(component);
     }
 
     /**

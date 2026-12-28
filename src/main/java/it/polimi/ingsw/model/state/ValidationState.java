@@ -38,8 +38,6 @@ public class ValidationState extends State {
     private final Map<PlayerData, ArrayList<Pair<Integer, Integer>>> invalidComponents;
     /** Map storing fragmented component groups for each player */
     private final Map<PlayerData, List<List<Pair<Integer, Integer>>>> fragmentedComponents;
-    /** Map tracking which players need to place a marker on the board */
-    private final Map<PlayerData, Boolean> playersNeedToPlaceMarker;
     /** List of players who currently have a marker on the board */
     private final ArrayList<PlayerData> playersWithMarkerOnBoard;
 
@@ -55,12 +53,7 @@ public class ValidationState extends State {
         super(board, callback, transitionHandler);
         this.invalidComponents = new HashMap<>();
         this.fragmentedComponents = new HashMap<>();
-        this.playersNeedToPlaceMarker = new HashMap<>();
         this.playersWithMarkerOnBoard = new ArrayList<>(players);
-
-        for (PlayerData player : players) {
-            this.playersNeedToPlaceMarker.put(player, false);
-        }
     }
 
     /**
@@ -100,6 +93,8 @@ public class ValidationState extends State {
         board.setPlayer(player, position);
 
         if (position != -1) {
+            // It is on the route from now on, and confirming the ship does not ask for it again.
+            playersWithMarkerOnBoard.add(player);
             MoveMarker moveMarkerEvent = new MoveMarker(player.getUsername(), player.getModuleStep(board.getStepsForALap()));
             eventCallback.trigger(moveMarkerEvent);
         } else {
@@ -118,8 +113,8 @@ public class ValidationState extends State {
      */
     @Override
     public void setFragmentChoice(PlayerData player, int fragmentChoice) throws IllegalStateException {
-        if (fragmentedComponents.get(player).size() <= 1) {
-            throw new IllegalStateException("The player " + player.getUsername() + " has no fragments to destroy");
+        if (fragmentedComponents.get(player) == null || fragmentedComponents.get(player).size() <= 1) {
+            throw new GameException(GameError.NO_FRAGMENTS);
         }
 
         // Check if the fragment choice is valid
@@ -136,6 +131,7 @@ public class ValidationState extends State {
             }
         }
         fragmentedComponents.put(player, null);
+        eventCallback.trigger(new Fragments(player.getUsername(), new ArrayList<>()));
     }
 
 
@@ -151,11 +147,14 @@ public class ValidationState extends State {
      */
     @Override
     public void setComponentToDestroy(PlayerData player, List<Pair<Integer, Integer>> componentsToDestroy) throws IllegalStateException, IllegalArgumentException {
+        // A square with nothing in it has nothing to lose, and used to end in an error.
+        componentsToDestroy = componentsToDestroy.stream()
+                .filter(place -> player.getSpaceShip().getComponent(place.getValue0(), place.getValue1()) != null).toList();
         if (componentsToDestroy.isEmpty()) {
             return;
         }
         if (invalidComponents.get(player).isEmpty()) {
-            throw new IllegalStateException("The player " + player.getUsername() + " has no components to destroy");
+            throw new GameException(GameError.NOTHING_TO_DESTROY);
         }
 
         SpaceShip ship = player.getSpaceShip();
@@ -177,6 +176,10 @@ public class ValidationState extends State {
 
         Event event = new ComponentDestroyed(player.getUsername(), componentsToDestroy);
         eventCallback.trigger(event);
+
+        // What was wrong may be right now, and the other way round: whoever is looking has to know.
+        invalidComponents.put(player, ship.getInvalidComponents());
+        eventCallback.trigger(new InvalidComponents(player.getUsername(), invalidComponents.get(player)));
 
         if (isEngine) {
             SetEngineStrength engineStrength = new SetEngineStrength(player.getUsername(), ship.getDefaultEnginesStrength(), ship.getMaxEnginesStrength());
@@ -228,36 +231,30 @@ public class ValidationState extends State {
     public void execute(PlayerData player) {
         SpaceShip ship = player.getSpaceShip();
 
-        if (playersNeedToPlaceMarker.get(player) && board.getBoardLevel() == Level.LEARNING) {
-            super.execute(player);
-            playersNeedToPlaceMarker.put(player, false);
-            playersWithMarkerOnBoard.add(player);
-        } else {
-            // Recalculate the invalid components of the player
-            invalidComponents.put(player, ship.getInvalidComponents());
-            ArrayList<Pair<Integer, Integer>> playerInvalidComponents = invalidComponents.get(player);
+        // Recalculate the invalid components of the player
+        invalidComponents.put(player, ship.getInvalidComponents());
+        ArrayList<Pair<Integer, Integer>> playerInvalidComponents = invalidComponents.get(player);
 
-            InvalidComponents invalidComponentsEvent = new InvalidComponents(player.getUsername(), playerInvalidComponents);
-            eventCallback.trigger(invalidComponentsEvent);
+        InvalidComponents invalidComponentsEvent = new InvalidComponents(player.getUsername(), playerInvalidComponents);
+        eventCallback.trigger(invalidComponentsEvent);
 
-            if (playerInvalidComponents.isEmpty()) {
-                // Check if the ship is now fragmented
-                List<List<Pair<Integer, Integer>>> fragments = new ArrayList<>();
-                Event event = Handler.checkForFragments(player, fragments);
-                fragmentedComponents.put(player, fragments);
-                if (fragmentedComponents.get(player).size() <= 1) {
-                    if (board.getBoardLevel() == Level.LEARNING && !playersWithMarkerOnBoard.contains(player)) {
-                        playersNeedToPlaceMarker.put(player, true);
-
-                        ForcingPlaceMarker forcingPlaceMarkerEvent = new ForcingPlaceMarker(player.getUsername());
-                        eventCallback.trigger(forcingPlaceMarkerEvent);
-                    } else {
-                        super.execute(player);
-                    }
+        if (playerInvalidComponents.isEmpty()) {
+            // Check if the ship is now fragmented
+            List<List<Pair<Integer, Integer>>> fragments = new ArrayList<>();
+            Event event = Handler.checkForFragments(player, fragments);
+            fragmentedComponents.put(player, fragments);
+            if (fragmentedComponents.get(player).size() <= 1) {
+                if (board.getBoardLevel() == Level.LEARNING && !playersWithMarkerOnBoard.contains(player)) {
+                    // Asked for as many times as it takes: whoever went on without a place on the
+                    // route was left out of the flight.
+                    ForcingPlaceMarker forcingPlaceMarkerEvent = new ForcingPlaceMarker(player.getUsername());
+                    eventCallback.trigger(forcingPlaceMarkerEvent);
+                } else {
+                    super.execute(player);
                 }
-
-                eventCallback.trigger(event);
             }
+
+            eventCallback.trigger(event);
         }
 
         super.nextState(GameState.CREW);
