@@ -108,11 +108,12 @@ public final class Options {
 
         // While hosting, the address other players need is worth having to hand mid-game.
         Optional<HBox> hostingRow = GameServer.running().map(server -> {
-            HBox row = new HBox(12, name(I18n.get("host.button")));
-            row.setAlignment(Pos.CENTER_LEFT);
+            // On a row of its own: next to a name there was room for half of the address.
             Label where = new Label(I18n.get("host.hostingAt", server.advertisedAddress()));
-            where.getStyleClass().add("gt-label-dim");
-            row.getChildren().add(where);
+            where.getStyleClass().add("gt-label");
+            where.setWrapText(true);
+            HBox row = new HBox(where);
+            row.setAlignment(Pos.CENTER_LEFT);
             return row;
         });
 
