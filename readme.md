@@ -1,6 +1,6 @@
 # Galaxy Trucker
 
-A Java implementation of the board game **[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)** by Cranio Creations: a client and a server, a graphical interface and a terminal one, played over TCP or RMI.
+A Java implementation of the board game **[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)** by Vlaada Chvátil: a client and a server, a graphical interface and a terminal one, played over TCP or RMI.
 
 It was the final project for Software Engineering at Politecnico di Milano, 2024-2025. **Final grade: 30/30.**
 
@@ -18,6 +18,10 @@ It was the final project for Software Engineering at Politecnico di Milano, 2024
 ## What it does
 
 The whole game: building the ship against the hourglass, checking it, hiring the crew, flying the route card by card, and the final reckoning. Two of the optional requirements are in as well — a **trial flight** with its own shorter rules and board, and **several games at once** on one server, so players can join an open game or start a new one.
+
+<p align="center">
+  <img src="docs/screenshots/flight.png" width="720" alt="In flight: the card, the ship, the route and the players">
+</p>
 
 It speaks **English and Italian**, both interfaces, the card art and the server's errors. It picks the language from the machine and lets you change it while you play.
 
@@ -122,4 +126,6 @@ The code is under the GPL-3.0 — see [LICENSE](LICENSE).
 
 ## Copyright
 
-Galaxy Trucker is a board game by **Cranio Creations**. All rights to the game remain with Cranio Creations; this is a university project. The adventure cards, the ship modules and the icons are drawn for this project by the scripts in `tools/art/cards`. The logo, the picture behind the title screens and the application's icon are still those of the original game, and are its owners'.
+Galaxy Trucker is a board game by **Vlaada Chvátil**, published by **Czech Games Edition** and in Italy by **Cranio Creations**. All rights to the game and to its name remain with them. This is a university project, free and unofficial: it is neither affiliated with them nor endorsed by them. *Wreck on Delivery* is only what we call this version.
+
+Every picture in the game is drawn for this project by the scripts in `tools/art`: none comes from the original.
