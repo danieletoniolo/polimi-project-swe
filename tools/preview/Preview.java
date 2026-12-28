@@ -4,6 +4,8 @@ import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import javafx.scene.control.Button;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
+import it.polimi.ingsw.view.miniModel.components.CabinView;
+import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
 import it.polimi.ingsw.view.miniModel.cards.CardView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
 import it.polimi.ingsw.view.miniModel.good.GoodView;
@@ -134,6 +136,19 @@ public class Preview {
                 Effects.power(null, null, 1, -1)));
         targets.add(new Target("shieldFull", () -> flight(Fixtures.swarm(), CardsGameController::actionShield), true, null,
                 Effects.power(null, null, 1, 0.6)));
+        // One gone from the first cabin, one picked to go from the second, an alien in each of the next two.
+        targets.add(new Target("crewLoss", () -> {
+            List<CabinView> cabins = List.copyOf(mm.getClientPlayer().getShip().getMapCabins().values());
+            cabins.get(0).setCrewNumber(1);
+            for (int i = 2; i < 4; i++) {
+                cabins.get(i).setCrewType(i == 2 ? CrewView.PURPLEALIEN : CrewView.BROWALIEN);
+                cabins.get(i).setCrewNumber(1);
+            }
+            return flight(Fixtures.slavers(), CardsGameController::actionCabins);
+        }, true, pane -> Platform.runLater(() -> {
+            List<CabinView> cabins = List.copyOf(mm.getClientPlayer().getShip().getMapCabins().values());
+            Nodes.of(cabins.get(1)).getValue0().getOnMouseClicked().handle(null);
+        })));
         targets.add(new Target("cardReveal", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::reveal));
 
         return targets;

@@ -93,9 +93,12 @@ public final class Load {
         }
     }
 
-    /** Fades the first of them still at full strength: it has been picked to be spent. */
+    /**
+     * Fades the last of them still at full strength: it has been picked to be spent. The last, because
+     * places are filled from the first, so it is the one that will not be there afterwards.
+     */
     static void spendOne(Pane pane) {
-        for (Node node : pane.getChildren()) {
+        for (Node node : pane.getChildren().reversed()) {
             if (node.getOpacity() == 1.0) {
                 node.setOpacity(0.3);
                 return;
