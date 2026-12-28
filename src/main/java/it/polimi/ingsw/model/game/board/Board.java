@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.game.board;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.model.cards.CardsManager;
 import it.polimi.ingsw.model.player.PlayerData;
@@ -124,8 +126,11 @@ public class Board implements Serializable {
         if (index < 0 || index >= this.decks.length) {
             throw new IndexOutOfBoundsException("Index is out of bounds");
         }
-        if (!this.decks[index].isPickable() || player.getSpaceShip().getNumberOfComponents() <= 1) {
-            throw new IllegalStateException("Deck is not pickable or player has not enough components");
+        if (!this.decks[index].isPickable()) {
+            throw new GameException(GameError.DECK_TAKEN);
+        }
+        if (player.getSpaceShip().getNumberOfComponents() <= 1) {
+            throw new GameException(GameError.DECK_TOO_EARLY);
         }
 
         this.decks[index].setPickable(false);
@@ -179,12 +184,12 @@ public class Board implements Serializable {
      * Pops a tile from the board (if index is -1, it pops a random tile from the hidden tiles list).
      * @param tileID the index of the tile to pop from the viewable tiles list (if index is -1, it pops a random tile from the hidden tiles list)
      * @return the tile popped from the board
-     * @throws IndexOutOfBoundsException if the tileID is out of bounds or if there are no more hidden tiles
+     * @throws GameException if somebody else has taken that tile, or if there are no more hidden tiles
      */
-    public Component popTile(int tileID) throws IndexOutOfBoundsException {
+    public Component popTile(int tileID) throws GameException {
         if (tileID == -1) {
             if (hiddenTiles.isEmpty()) {
-                throw new IndexOutOfBoundsException("There are no more hidden tiles");
+                throw new GameException(GameError.NO_TILES_LEFT);
             }
             Random random = Rng.get();
             tileID = random.nextInt(hiddenTiles.size());
@@ -197,7 +202,7 @@ public class Board implements Serializable {
                 return tile;
             }
         }
-        throw new IndexOutOfBoundsException("Tile with ID " + tileID + " not found in viewable tiles");
+        throw new GameException(GameError.TILE_TAKEN);
     }
 
     /**
@@ -235,8 +240,9 @@ public class Board implements Serializable {
                 position >= 4) {
             throw new IndexOutOfBoundsException("The position is not acceptable");
         }
-        if (position != -1 && inGamePlayers.get(position) != null) {
-            throw new IllegalStateException("There is already a player in this position");
+        // Once everybody is on the route there are only as many places as players.
+        if (position != -1 && position < inGamePlayers.size() && inGamePlayers.get(position) != null) {
+            throw new GameException(GameError.POSITION_TAKEN);
         }
         if (level == Level.LEARNING) {
             int firstFreePosition = 0;
@@ -247,7 +253,7 @@ public class Board implements Serializable {
             }
 
             if (position > firstFreePosition) {
-                throw new IllegalStateException("You have to choose the first free position");
+                throw new GameException(GameError.POSITION_NOT_FIRST);
             }
         }
 

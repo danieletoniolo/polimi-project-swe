@@ -143,6 +143,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.execute(player);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -271,6 +273,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.manageCrewMember(player, mode, crewType, cabinID);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -451,6 +455,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.rollDice(player);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -477,6 +483,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.setFragmentChoice(player, fragmentChoice);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -504,6 +512,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.setComponentToDestroy(player, componentsToDestroy);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -530,6 +540,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.setProtect(player, batteryID);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }
@@ -556,6 +568,8 @@ public class GameController implements StateTransitionHandler {
 
         try {
             state.cheatCode(player, shipIndex);
+        } catch (GameException refused) {
+            throw refused;
         } catch (Exception exception) {
             throw new IllegalStateException(exception.getMessage());
         }

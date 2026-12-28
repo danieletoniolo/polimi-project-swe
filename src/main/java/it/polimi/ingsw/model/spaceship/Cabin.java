@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.spaceship;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import java.util.ArrayList;
 
 /**
@@ -101,7 +103,7 @@ public class Cabin extends Component {
      */
     public void addCrewMember() throws IllegalStateException {
         if (brownAlien || purpleAlien || crewNumber > 0) {
-            throw new IllegalStateException("Cannot add crew member to the cabin");
+            throw new GameException(GameError.CABIN_FULL);
         }
         crewNumber = 2;
     }
@@ -111,8 +113,11 @@ public class Cabin extends Component {
      * @throws IllegalStateException if there is no purple life support or there is a brown alien in the cabin
      */
     public void addPurpleAlien() throws IllegalStateException {
-        if (!purpleLifeSupport || brownAlien || crewNumber > 0) {
-            throw new IllegalStateException("Cannot add purple alien to the cabin");
+        if (brownAlien || crewNumber > 0) {
+            throw new GameException(GameError.CABIN_FULL);
+        }
+        if (!purpleLifeSupport) {
+            throw new GameException(GameError.ALIEN_NEEDS_SUPPORT);
         }
         purpleAlien = true;
         crewNumber = 1;
@@ -123,8 +128,11 @@ public class Cabin extends Component {
      * @throws IllegalStateException if there is no brown life support or there is a purple alien in the cabin
      */
     public void addBrownAlien() throws IllegalStateException {
-        if (!brownLifeSupport || purpleAlien || crewNumber > 0) {
-            throw new IllegalStateException("Cannot add brown alien to the cabin");
+        if (purpleAlien || crewNumber > 0) {
+            throw new GameException(GameError.CABIN_FULL);
+        }
+        if (!brownLifeSupport) {
+            throw new GameException(GameError.ALIEN_NEEDS_SUPPORT);
         }
         brownAlien = true;
         crewNumber = 1;
@@ -142,7 +150,7 @@ public class Cabin extends Component {
             }
             crewNumber -= num;
         } else {
-            throw new IllegalStateException("There isn't enough crew member in the cabin");
+            throw new GameException(GameError.CABIN_EMPTY);
         }
     }
 

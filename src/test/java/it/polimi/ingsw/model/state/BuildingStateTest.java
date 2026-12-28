@@ -356,7 +356,7 @@ class BuildingStateTest {
         Component component = new Connectors(1, connectors);
         state.board.putTile(component);
 
-        assertThrows(IndexOutOfBoundsException.class, () -> state.pickTile(player, 0, 999));
+        assertThrows(GameException.class, () -> state.pickTile(player, 0, 999));
     }
 
     @RepeatedTest(100)

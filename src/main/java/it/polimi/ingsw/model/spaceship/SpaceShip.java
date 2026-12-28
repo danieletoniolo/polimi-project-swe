@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.spaceship;
 
+import it.polimi.ingsw.utils.GameException;
+import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.model.cards.hits.Direction;
 import it.polimi.ingsw.model.cards.hits.Hit;
 import it.polimi.ingsw.model.game.board.Level;
@@ -474,13 +476,13 @@ public class SpaceShip {
 
         if (brownAlien) {
             if (hasBrownAlien()) {
-                throw new IllegalStateException("The ship already has a brown alien");
+                throw new GameException(GameError.BROWN_ALIEN_ABOARD);
             }
             cabin.addBrownAlien();
             this.brownAlien = true;
         } else if (purpleAlien) {
             if (hasPurpleAlien()) {
-                throw new IllegalStateException("The ship already has a purple alien");
+                throw new GameException(GameError.PURPLE_ALIEN_ABOARD);
             }
             cabin.addPurpleAlien();
             this.purpleAlien = true;
@@ -704,7 +706,7 @@ public class SpaceShip {
                 reservedComponents.add(1, c);
             }
         } else {
-            throw new IllegalStateException("There are already two components reserved");
+            throw new GameException(GameError.RESERVE_FULL);
         }
     }
 
@@ -739,10 +741,10 @@ public class SpaceShip {
      */
     public void placeComponent(Component c, int row, int column) throws IllegalStateException {
         if (!validSpots[row][column]) {
-            throw new IllegalStateException("The component cannot be placed in the given row and column");
+            throw new GameException(GameError.INVALID_POSITION);
         }
         if (components[row][column] != null) {
-            throw new IllegalStateException("The component is already placed in the given row and column");
+            throw new GameException(GameError.PLACE_TAKEN);
         }
         components[row][column] = c;
         components[row][column].ship = this;
@@ -788,7 +790,7 @@ public class SpaceShip {
         } else {
             components[row][column].ship = null;
             components[row][column] = null;
-            throw new IllegalStateException("The component at the given row and column are not connected");
+            throw new GameException(GameError.TILE_NOT_CONNECTED);
         }
     }
 
@@ -867,7 +869,7 @@ public class SpaceShip {
      */
     public Component getLastPlacedComponent() {
         if (lastPlacedComponent == null) {
-            throw new IllegalStateException("The last placed component is fixed");
+            throw new GameException(GameError.TILE_WELDED);
         }
         return lastPlacedComponent;
     }

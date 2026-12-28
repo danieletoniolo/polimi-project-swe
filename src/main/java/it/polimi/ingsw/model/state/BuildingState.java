@@ -189,12 +189,12 @@ public class BuildingState extends State {
     public void useDeck(PlayerData player, int usage,int deckIndex) throws IllegalStateException {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
+            throw new GameException(GameError.FINISHED_BUILDING);
         }
 
         // Check if the player has placed at least one tile
         if (player.getSpaceShip().getNumberOfComponents() < 1) {
-            throw new GameException(GameError.OTHER_NO_TILE_PLACED);
+            throw new GameException(GameError.NO_TILE_PLACED);
         }
 
         if (lastTimerFinished) {
@@ -244,12 +244,12 @@ public class BuildingState extends State {
     public void pickTile(PlayerData player, int fromWhere, int tileID) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
+            throw new GameException(GameError.FINISHED_BUILDING);
         }
 
         // Check if the player has a tile in his hand
         if (playersHandQueue.get(player.getColor()) != null) {
-            throw new GameException(GameError.OTHER_ALREADY_HAS_TILE);
+            throw new GameException(GameError.ALREADY_HAS_TILE);
         }
 
         if (lastTimerFinished) {
@@ -358,7 +358,7 @@ public class BuildingState extends State {
     public void placeTile(PlayerData player, int toWhere, int row, int col) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
+            throw new GameException(GameError.FINISHED_BUILDING);
         }
 
         if (toWhere == 2 && (row < 0 || row >= SpaceShip.getRows() || col < 0 || col >= SpaceShip.getCols())) {
@@ -372,7 +372,7 @@ public class BuildingState extends State {
         // Has the player a tile in his hand?
         Component component = playersHandQueue.get(player.getColor());
         if (component == null) {
-            throw new GameException(GameError.OTHER_NO_TILE_IN_HAND);
+            throw new GameException(GameError.NO_TILE_IN_HAND);
         }
 
         SpaceShip spaceShip = player.getSpaceShip();
@@ -424,7 +424,7 @@ public class BuildingState extends State {
     public void rotateTile(PlayerData player) {
         // Check if the player has finished building
         if (playersStatus.get(player.getColor()) == PlayerStatus.PLAYED) {
-            throw new GameException(GameError.OTHERS_FINISHED_BUILDING);
+            throw new GameException(GameError.FINISHED_BUILDING);
         }
 
         if (lastTimerFinished) {
@@ -434,7 +434,7 @@ public class BuildingState extends State {
         // Has the player a tile in his hand?
         Component component = playersHandQueue.get(player.getColor());
         if (component == null) {
-            throw new GameException(GameError.OTHER_NO_TILE_IN_HAND);
+            throw new GameException(GameError.NO_TILE_IN_HAND);
         }
 
         // Rotate the tile in the board

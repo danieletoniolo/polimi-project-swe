@@ -76,6 +76,9 @@ public final class MessageController {
     }
 
     private static void show(String message, boolean error) {
+        // Said again, it takes the place of when it was said before: four of the same are no clearer than one.
+        STACK.getChildren().removeIf(toast -> message.equals(toast.getUserData()));
+
         Scene scene = GuiManager.getScene();
         if (scene != followed) {
             followed = scene;
@@ -84,6 +87,7 @@ public final class MessageController {
         settleOn(scene.getRoot());
 
         HBox toast = toast(message, error);
+        toast.setUserData(message);
         STACK.getChildren().add(toast);
         if (STACK.getChildren().size() > MOST) {
             STACK.getChildren().removeFirst();

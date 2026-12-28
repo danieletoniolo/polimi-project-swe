@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.game.board;
 
+import it.polimi.ingsw.utils.GameError;
+import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.model.player.*;
 import it.polimi.ingsw.model.spaceship.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -325,6 +327,10 @@ class BoardTest {
         Component tile1 = board.popTile(-1);
         assertNotNull(tile1);
         assertFalse(((ArrayList<Component>) hiddenTilesField.get(board1)).contains(tile1));
+
+        assertEquals(GameError.TILE_TAKEN, assertThrows(GameException.class, () -> board.popTile(tile.getID())).error());
+        ((ArrayList<Component>) hiddenTilesField.get(board)).clear();
+        assertEquals(GameError.NO_TILES_LEFT, assertThrows(GameException.class, () -> board.popTile(-1)).error());
 
     }
 

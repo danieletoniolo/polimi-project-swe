@@ -50,18 +50,34 @@ public enum GameError {
     ALL_PLAYED,
 
     // ---- Building
-    /** The other players have finished building. */
-    OTHERS_FINISHED_BUILDING,
-    /** The other player is holding nothing. */
-    OTHER_NO_TILE_IN_HAND,
-    /** The other player is already holding a tile. */
-    OTHER_ALREADY_HAS_TILE,
-    /** The other player has placed nothing. */
-    OTHER_NO_TILE_PLACED,
+    /** Whoever has finished building has finished. */
+    FINISHED_BUILDING,
+    /** There is nothing in their hand to put down or to turn. */
+    NO_TILE_IN_HAND,
+    /** One tile at a time. */
+    ALREADY_HAS_TILE,
+    /** There is nothing on their ship yet. */
+    NO_TILE_PLACED,
     /** That square cannot take a tile. */
     INVALID_POSITION,
     /** No tile with that id where it was looked for. */
     TILE_NOT_FOUND,
+    /** Somebody else was quicker to that tile. */
+    TILE_TAKEN,
+    /** There are no tiles left face down. */
+    NO_TILES_LEFT,
+    /** Another tile is in that square. */
+    PLACE_TAKEN,
+    /** A tile has to be next to one that is on the ship. */
+    TILE_NOT_CONNECTED,
+    /** A tile cannot be taken off once another one has been picked up. */
+    TILE_WELDED,
+    /** Only two tiles can be put aside. */
+    RESERVE_FULL,
+    /** The decks can be looked at from the first tile on. */
+    DECK_TOO_EARLY,
+    /** Somebody else is looking at that deck. */
+    DECK_TAKEN,
     /** A reserved tile cannot go back to the pile. */
     RESERVED_TO_PILE,
     /** The ship is not finished. */
@@ -76,6 +92,10 @@ public enum GameError {
     FLIP_RUNNING,
 
     // ---- The marker
+    /** Somebody else starts from there. */
+    POSITION_TAKEN,
+    /** In a learning game the places are taken from the first one on. */
+    POSITION_NOT_FIRST,
     /** A marker cannot be placed on a ship that is broken or wrong. */
     MARKER_INVALID_SHIP,
     /** The marker is on the route already. */
@@ -86,6 +106,15 @@ public enum GameError {
     MARKER_TOO_EARLY,
 
     // ---- The crew
+    /** Somebody lives in that cabin already. */
+    CABIN_FULL,
+    CABIN_EMPTY,
+    /** That alien cannot breathe in that cabin. */
+    ALIEN_NEEDS_SUPPORT,
+    /** One brown alien to a ship. */
+    BROWN_ALIEN_ABOARD,
+    /** One purple alien to a ship. */
+    PURPLE_ALIEN_ABOARD,
     /** Every cabin has to be filled before going on. */
     FILL_CABINS_FIRST,
     /** An alien cannot live in the main cabin. */
@@ -152,6 +181,10 @@ public enum GameError {
     BATTERY_SINGLE_VALUE,
 
     // ---- Planets and wrecks
+    /** The goods of a station are for who has docked at it. */
+    STATION_NOT_ENTERED,
+    /** Everything on the ship is where it can stay. */
+    NOTHING_TO_DESTROY,
     /** No planet was chosen. */
     PLANET_NOT_SELECTED,
     /** {0} landed on that planet first. */
