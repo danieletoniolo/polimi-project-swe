@@ -10,6 +10,7 @@ import it.polimi.ingsw.utils.Logger;
 
 import java.io.*;
 import java.net.Socket;
+import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -60,6 +61,7 @@ public class TCPConnection implements Connection {
 
         try {
             socket = new Socket(address, port);
+            sendAtOnce(socket);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
             in.setObjectInputFilter(EVENT_FILTER);
@@ -93,6 +95,14 @@ public class TCPConnection implements Connection {
                     + "!*");
 
     /**
+     * An event is written in more than one piece, and by default the last ones wait for the other
+     * side to have acknowledged the first: every move took some 80 milliseconds, even on one machine.
+     */
+    private static void sendAtOnce(Socket socket) throws SocketException {
+        socket.setTcpNoDelay(true);
+    }
+
+    /**
      * Creates a TCPConnection object from an already created socket. This constructor is used server-side.
      * @param socket Socket object to be used for the connection
      * @throws SocketCreationException if an error occurs while setting the input and output streams for the socket
@@ -104,6 +114,7 @@ public class TCPConnection implements Connection {
         this.socket = socket;
 
         try {
+            sendAtOnce(socket);
             in = new ObjectInputStream(socket.getInputStream());
             in.setObjectInputFilter(EVENT_FILTER);
             out = new ObjectOutputStream(socket.getOutputStream());
