@@ -216,6 +216,12 @@
     -fx-text-fill: -gt-text-dim;
 }
 
+/* What to do now, under whose turn it is. */
+.gt-order-text {
+    -fx-font-size: 18px;
+    -fx-text-fill: -gt-text;
+}
+
 /* The name of a panel, small and spaced, so it labels without competing. */
 .gt-caption {
     -fx-font-family: "Barlow Semi Condensed";
@@ -240,7 +246,24 @@
 }
 
 .gt-countdown {
-    -fx-font-size: 88;
+    -fx-font-size: 54px;
+}
+
+/* How many times the hourglass has been turned, and how many it still can be. */
+.gt-light,
+.gt-light-on {
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-background-radius: 7;
+    -fx-background-insets: 0, 2.5;
+    -fx-background-color: #06060F, #2B2F55;
+}
+
+.gt-light-on {
+    -fx-background-color: #06060F, linear-gradient(to bottom, #FFF3A6, #F79A08);
+    -fx-effect: dropshadow(gaussian, rgba(255, 178, 30, 0.75), 7, 0.2, 0, 0);
 }
 
 /* The seconds before a launch, filling the screen. */
@@ -405,7 +428,7 @@
 .gt-route-caption {
     -fx-font-family: "Barlow Semi Condensed";
     -fx-font-weight: bold;
-    -fx-font-size: 17px;
+    -fx-font-size: 19px;
     -fx-text-fill: #C9D0F2;
     -fx-text-alignment: center;
 }

@@ -1,3 +1,4 @@
+import it.polimi.ingsw.view.miniModel.timer.TimerView;
 import it.polimi.ingsw.event.game.serverToClient.spaceship.CanProtect;
 import it.polimi.ingsw.event.game.serverToClient.spaceship.ComponentDestroyed;
 import it.polimi.ingsw.utils.I18n;
@@ -73,7 +74,7 @@ public class Film {
 
     private static Map<String, Clip> clips() {
         Map<String, Clip> clips = new LinkedHashMap<>();
-        Rectangle2D ship = new Rectangle2D(340, 90, 860, 700), flight = new Rectangle2D(20, 80, 1180, 700), sky = new Rectangle2D(300, 0, 800, 760);
+        Rectangle2D ship = new Rectangle2D(330, 90, 860, 700), flight = new Rectangle2D(20, 80, 1180, 700), sky = new Rectangle2D(340, 0, 800, 760);
 
         clips.put("motori", new Clip(4.4, new Rectangle2D(340, 330, 860, 560), "cardsGame", asking(Fixtures::space, CardsGameController::actionEngine), List.of(
                 new Cue(0.5, () -> choose("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, Integer.MAX_VALUE)),
@@ -132,18 +133,29 @@ public class Film {
                 }),
                 new Cue(4.0, () -> lose(new int[]{5, 8})))));
 
-        clips.put("carta", new Clip(2.4, new Rectangle2D(10, 70, 330, 470), "cardsGame", () -> {
+        clips.put("carta", new Clip(2.4, new Rectangle2D(10, 70, 350, 500), "cardsGame", () -> {
             Fixtures.play(Fixtures.swarm());
             MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(true);
             CardsGameController.resetActionState();
         }, List.of(new Cue(0.6, () -> MiniModel.getInstance().getShuffledDeckView().getDeck().peek().setCovered(false)))));
 
         // Once round and a bit, past everybody: the shuttle has to turn without a jump, and not hide the others.
-        clips.put("rotta", new Clip(5.0, new Rectangle2D(1060, 70, 390, 280), "cardsGame", CardsGameController::resetActionState, List.of(
+        clips.put("rotta", new Clip(5.0, new Rectangle2D(1110, 100, 330, 260), "cardsGame", CardsGameController::resetActionState, List.of(
                 new Cue(0.6, () -> travel(MarkerView.RED, 14)),
                 new Cue(1.6, () -> travel(MarkerView.BLUE, 5)),
                 new Cue(3.4, () -> travel(MarkerView.RED, 9)))));
+
+        // The last seconds, all of the sand gone through, and somebody turning it over.
+        clips.put("clessidra", new Clip(8.0, new Rectangle2D(40, 130, 250, 150), "building", () -> time(2, 7), List.of(
+                new Cue(6.0, () -> time(3, 40)))));
         return clips;
+    }
+
+    private static void time(int flips, int seconds) {
+        TimerView timer = MiniModel.getInstance().getTimerView();
+        timer.setNumberOfFlips(flips);
+        timer.setSecondsRemaining(seconds);
+        timer.setRunning(true);
     }
 
     private static void travel(MarkerView who, int steps) {

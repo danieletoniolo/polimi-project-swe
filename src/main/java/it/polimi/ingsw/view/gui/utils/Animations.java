@@ -52,6 +52,9 @@ public final class Animations {
     /** How long the eye takes to move away from something, or back. */
     private static final Duration LOOK = Duration.millis(420);
 
+    /** How long the hourglass takes to be turned upside down. */
+    public static final Duration TURN_OVER = Duration.millis(520);
+
     /** The whole of a leap ahead, from the push to being back in the middle of the screen. */
     public static final Duration SURGE = Duration.millis(1700);
 

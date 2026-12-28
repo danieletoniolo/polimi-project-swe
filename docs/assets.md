@@ -52,6 +52,7 @@ python3 tools/art/cards/tiles.py flight          # only the meteors that fly at 
 python3 tools/art/cards/tiles.py players         # only the truckers and their shuttles
 python3 tools/art/cards/tiles.py route           # only the ring they go round
 python3 tools/art/cards/tiles.py skies           # only what is behind the screens
+python3 tools/art/cards/tiles.py timer           # only the hourglass
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
@@ -81,6 +82,9 @@ arrow in the picture where the code would light it.
 
 **The skies** are in `image/space`: the four truckers on their way for the first screens, the yard for
 the menus and for building, open space for the flight. They are dark where the panels and the ship go.
+
+**The hourglass** is drawn 25 times, from full to run out, in `image/timer`. `Hourglass.java` fades one
+picture into the next while the seconds go by, and turns it over when a player does.
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a

@@ -32,6 +32,9 @@ public final class Picture {
     /** How tall their shuttles are. */
     public static final int SHUTTLE = 192;
 
+    /** How tall the hourglass is. */
+    public static final int GLASS = 288;
+
     private final ImageView view;
     private final int full;
     private String path;

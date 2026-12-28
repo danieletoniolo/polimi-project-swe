@@ -1,3 +1,8 @@
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
+import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.miniModel.board.LevelView;
+import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
@@ -150,6 +155,23 @@ public class Preview {
             Nodes.of(cabins.get(1)).getValue0().getOnMouseClicked().handle(null);
         })));
         targets.add(new Target("cardReveal", () -> load("/fxml/screens/cardsGame.fxml"), true, null, Effects::reveal));
+
+        // These leave the game changed behind them, so they come last: a table of two, and a first flight.
+        targets.add(new Target("flightOfTwo", () -> {
+            mm.getOtherPlayers().subList(1, mm.getOtherPlayers().size()).clear();
+            mm.setCurrentPlayer(mm.getOtherPlayers().getFirst());
+            return flight(Fixtures.slavers(), CardsGameController::resetActionState);
+        }, true));
+        targets.add(new Target("firstBuilding", () -> {
+            mm.setBoardView(new BoardView(LevelView.LEARNING, 4));
+            PlayerDataView beginner = new PlayerDataView("Daniele", MarkerView.RED, new SpaceShipView(LevelView.LEARNING));
+            beginner.setHand(mm.getClientPlayer().getHand());
+            for (int i = 0; i < 2; i++) {
+                beginner.getShip().getDiscardReservedPile().addDiscardReserved(Fixtures.YARD.draw());
+            }
+            mm.setClientPlayer(beginner);
+            return load("/fxml/screens/building.fxml");
+        }, true));
 
         return targets;
     }

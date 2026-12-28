@@ -31,7 +31,7 @@ import java.util.List;
  */
 final class Fixtures {
     /** Everything on the table comes out of one box, so no tile is in two places. */
-    private static final Shipyard YARD = new Shipyard();
+    static final Shipyard YARD = new Shipyard();
 
     private Fixtures() {
     }

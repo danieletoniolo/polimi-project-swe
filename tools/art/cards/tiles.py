@@ -9,6 +9,7 @@
     python3 tools/art/cards/tiles.py players         only the truckers, and the shuttles they go round the route with
     python3 tools/art/cards/tiles.py route           only the ring they go round, one for each length of the lap
     python3 tools/art/cards/tiles.py skies           only what is behind the screens
+    python3 tools/art/cards/tiles.py timer           only the hourglass
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -33,6 +34,7 @@ FLIGHT = RESOURCES / "image/flight"
 PLAYERS = RESOURCES / "image/players"
 ROUTE = RESOURCES / "image/route"
 SPACE = RESOURCES / "image/space"
+TIMER = RESOURCES / "image/timer"
 
 # How large they are kept. Picture.java halves them for the screen, and both can be halved three times.
 MODULE, TOKEN = 360, 192
@@ -86,6 +88,10 @@ SKIES = {"title": {"variant": 0, "seed": 11, "items": "0.475,0.335,0.055,200.2;-
          "dock": {"variant": 1, "seed": 12}, "flight": {"variant": 2, "seed": 13}}
 SKY = (2560, 1440)
 
+# The hourglass, once for each amount of sand gone through, from none to all of it. Hourglass.java has
+# the same number of them.
+SANDS, GLASS = 25, (192, 288)
+
 
 def variant(module):
     """Which of the shapes in tile.metal it is."""
@@ -105,7 +111,7 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players", "route", "skies"]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players", "route", "skies", "timer"]
     if "tokens" in wanted:
         wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
@@ -189,6 +195,14 @@ def main():
         for name in SKIES if "skies" in wanted else ():
             draw_sky(name)
 
+        def draw_timer():
+            (work / "timer.txt").write_text("\n".join(f"{work}/sand-{i}.png u0={i / (SANDS - 1)}" for i in range(SANDS)), encoding="utf-8")
+            draw(tool, "hourglass", f"@{work}/timer.txt", *GLASS, alpha=1, line=2.6, glow=0, hatch=0.45)
+
+        if "timer" in wanted:
+            draw_timer()
+            kept += [(work / f"sand-{i}.png", TIMER / f"{i}.png") for i in range(SANDS)]
+
         laps = LAPS if "route" in wanted else ()
         kept += [(work / f"route-{steps}.png", ROUTE / f"{steps}.png") for steps in laps]
 
@@ -213,6 +227,7 @@ def main():
         FLIGHT.mkdir(exist_ok=True)
         PLAYERS.mkdir(exist_ok=True)
         ROUTE.mkdir(exist_ok=True)
+        TIMER.mkdir(exist_ok=True)
         if not kept:
             return
         (work / "list.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in kept), encoding="utf-8")
