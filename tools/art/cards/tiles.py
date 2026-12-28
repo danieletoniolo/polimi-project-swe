@@ -7,6 +7,8 @@
     python3 tools/art/cards/tiles.py tokens          only what is drawn by itself, all of it
     python3 tools/art/cards/tiles.py flight          only the meteors that fly at a ship
     python3 tools/art/cards/tiles.py players         only the truckers, and the shuttles they go round the route with
+    python3 tools/art/cards/tiles.py route           only the ring they go round, one for each length of the lap
+    python3 tools/art/cards/tiles.py skies           only what is behind the screens
 
 What a module is, and the pipes on each of its sides, are read from Tiles.json: a pipe that is in
 the picture is one the rules know about. Needs a Mac, for the same reason as deck.py.
@@ -29,6 +31,8 @@ LOAD = MODULES / "load"
 TOKENS = RESOURCES / "image/misc"
 FLIGHT = RESOURCES / "image/flight"
 PLAYERS = RESOURCES / "image/players"
+ROUTE = RESOURCES / "image/route"
+SPACE = RESOURCES / "image/space"
 
 # How large they are kept. Picture.java halves them for the screen, and both can be halved three times.
 MODULE, TOKEN = 360, 192
@@ -72,6 +76,16 @@ AHEAD, ROCK = 1.22, 1.12
 COLOURS = ("red", "yellow", "green", "blue")
 TRUCKER, SHUTTLE, WAYS = 384, 192, 24
 
+# The route, by how many steps there are in a lap. Track.java has the same size.
+LAPS = (18, 24)
+RING = (1424, 1052)
+
+# What is behind the screens. In the first there are the four of them on their way: where each is, how
+# large, and which way it goes, in degrees clockwise from the right, with its colour after the point.
+SKIES = {"title": {"variant": 0, "seed": 11, "items": "0.475,0.335,0.055,200.2;-0.52,0.375,0.085,168.1;-0.74,-0.06,0.135,78.3;0.62,-0.345,0.215,18.0"},
+         "dock": {"variant": 1, "seed": 12}, "flight": {"variant": 2, "seed": 13}}
+SKY = (2560, 1440)
+
 
 def variant(module):
     """Which of the shapes in tile.metal it is."""
@@ -91,7 +105,7 @@ def variant(module):
 
 def main():
     modules = {str(module["ID"]): module for module in json.loads((RESOURCES / "json/Tiles.json").read_text())}
-    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players"]
+    wanted = sys.argv[1:] or [*modules, "covered", "load", "tokens", "flight", "players", "route", "skies"]
     if "tokens" in wanted:
         wanted = [name for name in wanted if name != "tokens"] + TOKENS_DRAWN
     java = Path(os.environ["JAVA_HOME"], "bin/java") if "JAVA_HOME" in os.environ else "java"
@@ -162,6 +176,22 @@ def main():
             (work / f"{colour}.txt").write_text("\n".join(f"{work}/{colour}-{i}.png items={360 * i / WAYS},0,0,0" for i in range(WAYS)), encoding="utf-8")
             draw(tool, "shuttle", f"@{work}/{colour}.txt", SHUTTLE, SHUTTLE, variant=shape, alpha=1, line=3.2, glow=0, hatch=0.45)
 
+        def draw_route(steps):
+            draw(tool, "route", work / f"route-{steps}.png", *RING, variant=steps, alpha=1, line=0.95, glow=0, hatch=0.40)
+
+        def draw_sky(name):
+            draw(tool, "sky", work / f"sky-{name}.png", *SKY, **SKIES[name], line=0.55, glow=0.16, hatch=0.6)
+            # Painted all over, it is smaller as a photograph than in a few colours.
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "88", work / f"sky-{name}.png", "--out", SPACE / f"{name}.jpg"],
+                           check=True, stdout=subprocess.DEVNULL)
+
+        # One at a time: at this size each takes the graphics card's memory for itself.
+        for name in SKIES if "skies" in wanted else ():
+            draw_sky(name)
+
+        laps = LAPS if "route" in wanted else ()
+        kept += [(work / f"route-{steps}.png", ROUTE / f"{steps}.png") for steps in laps]
+
         players = COLOURS if "players" in wanted else ()
         for colour in players:
             kept += [(work / f"{name}.png", PLAYERS / f"{name}.png") for name in (colour, *(f"{colour}-{i}" for i in range(WAYS)))]
@@ -176,11 +206,15 @@ def main():
         with ThreadPoolExecutor(3) as pool:
             longest_first = sorted(jobs, key=lambda shape: -len(jobs[shape]))
             for drawn in [*[pool.submit(draw_shape, shape) for shape in longest_first], *[pool.submit(draw_token, name) for name in tokens],
-                          *[pool.submit(draw_flight, name) for name in flying], *[pool.submit(draw_player, colour) for colour in players]]:
+                          *[pool.submit(draw_flight, name) for name in flying], *[pool.submit(draw_player, colour) for colour in players],
+                          *[pool.submit(draw_route, steps) for steps in laps]]:
                 drawn.result()
         LOAD.mkdir(exist_ok=True)
         FLIGHT.mkdir(exist_ok=True)
         PLAYERS.mkdir(exist_ok=True)
+        ROUTE.mkdir(exist_ok=True)
+        if not kept:
+            return
         (work / "list.tsv").write_text("".join("\t".join(map(str, line)) + "\n" for line in kept), encoding="utf-8")
         subprocess.run([java, "-Djava.awt.headless=true", HERE / "Palette.java", work / "list.tsv"], check=True)
 

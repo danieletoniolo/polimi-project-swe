@@ -17,8 +17,8 @@ import java.net.URL;
  * is all it takes for the eye to read a depth into them.
  */
 public final class Backdrop {
-    /** The box's own illustration, for the first thing anybody sees. */
-    public static final String TITLE = "/image/background/background1.png";
+    /** The four of them on their way, for the first thing anybody sees. */
+    public static final String TITLE = "/image/space/title.jpg";
 
     /** The yard: where games are found and ships are built. */
     public static final String DOCK = "/image/space/dock.jpg";
@@ -28,10 +28,6 @@ public final class Backdrop {
 
     /** How much bigger than the window the picture is, which is how far it may lean. */
     private static final double SPARE = 0.035;
-
-    private static final String VEIL =
-            "-fx-background-color: radial-gradient(center 50% 45%, radius 80%, "
-                    + "rgba(7, 9, 32, 0.35) 0%, rgba(7, 9, 32, 0.85) 100%);";
 
     private Backdrop() {
     }
@@ -54,14 +50,7 @@ public final class Backdrop {
                 + "-fx-background-position: center center;");
         root.getChildren().add(0, sky);
 
-        int above = 1;
-        if (TITLE.equals(image)) {
-            // The illustration is as bright as the logo that goes on top of it.
-            Region veil = filling(root, 0);
-            veil.setStyle(VEIL);
-            root.getChildren().add(above++, veil);
-        }
-        lean(root, sky, above, FLIGHT.equals(image) ? Starfield.Heading.UP : Starfield.Heading.ADRIFT);
+        lean(root, sky, FLIGHT.equals(image) ? Starfield.Heading.UP : Starfield.Heading.ADRIFT);
     }
 
     /** A layer as large as the window whatever its size, and out of the way of the layout. */
@@ -78,7 +67,7 @@ public final class Backdrop {
     }
 
     /** Leans the layers away from the pointer, catching up with it rather than following it. */
-    private static void lean(StackPane root, Region sky, int above, Starfield.Heading heading) {
+    private static void lean(StackPane root, Region sky, Starfield.Heading heading) {
         double[] wanted = {0, 0};
         double[] now = {0, 0};
         root.addEventFilter(MouseEvent.MOUSE_MOVED, event -> {
@@ -103,7 +92,7 @@ public final class Backdrop {
                 timer.stop();
             } else {
                 // Only now: until this screen is the one on show, the stars belong to the last one.
-                stars[0] = Starfield.behind(root, above, heading);
+                stars[0] = Starfield.behind(root, 1, heading);
                 timer.start();
             }
         });

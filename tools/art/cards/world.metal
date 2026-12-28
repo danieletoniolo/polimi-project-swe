@@ -2,8 +2,8 @@
 // kind 0 lava, 1 gold, 2 jungle, 3 ice sea
 inline float land(float3 q,float s){ float3 o=float3(s*13.7f,s*5.1f,s*9.9f); float3 w=float3(fbm(q*1.7f+o,3),fbm(q*1.7f+o+5.2f,3),fbm(q*1.7f+o+9.1f,3)); return fbm(q*1.55f+o+w*1.2f,6); }
 inline float puffs(float3 q,float s){ float3 o=float3(s*3.1f+11); float3 e=float3(q.x,q.y*2.3f,q.z); float b=fbm(e*1.5f+o,3); float a=0.26f,p=0; float3 v=e*2.6f+o; for(int k=0;k<4;k++){ p+=a*(0.60f-cells(v).x); v*=1.9f; a*=0.55f; } return b+0.75f*p; }
-inline float4 world(float2 uv,float2 at,float R,int kind,float s,float3 sun,constant Params& P){ float2 d=(uv-at)/R; float r=length(d); float px=2.0f/720.0f/R; float3 air=kind==0?hex(0xFF6A28):kind==1?hex(0xFFC45C):kind==2?hex(0x8CF2B0):hex(0x7CCBFF); float lw=(3.1f*px)*(0.9f+0.35f*gn(float3(uv*5,s)));
-  if(r>1+lw){ float side=dot(d/r,normalize(sun.xy)); float h=(r-1)/0.13f; float on=ss(-0.35f,0.45f,side); if(h<1.0f*on&&on>0) { float b=h<0.42f*on?0.62f:0.26f; return float4(air,b*on); } return 0; }
+inline float4 world(float2 uv,float2 at,float R,int kind,float s,float3 sun,constant Params& P,float sky=0.13f){ float2 d=(uv-at)/R; float r=length(d); float px=2.0f/720.0f/R; float3 air=kind==0?hex(0xFF6A28):kind==1?hex(0xFFC45C):kind==2?hex(0x8CF2B0):hex(0x7CCBFF); float lw=(3.1f*px)*(0.9f+0.35f*gn(float3(uv*5,s)));
+  if(r>1+lw){ float side=dot(d/r,normalize(sun.xy)); float h=(r-1)/sky; float on=ss(-0.35f,0.45f,side); if(h<1.0f*on&&on>0) { float b=h<0.42f*on?0.62f:0.26f; return float4(air,b*on); } return 0; }
   if(r>1-lw*0.35f) return float4(INK,1);
   float3 n=float3(d,sqrt(max(1-r*r,0.0f))); float3 q=n; q.xz=rot(s*2.3f)*q.xz; q.xy=rot(0.35f)*q.xy; float wav=0.07f*brush(n*2.2f+s); float ndl=dot(n,sun)+wav; float t1=ss(0.02f,0.035f,ndl),t2=ss(0.58f,0.595f,ndl); float px3=px*1.5f; float3 o; float3 emi=0; float line=0; float flat_=1;
   #define LINE(v,w) ss((w)*1.35f,(w)*0.75f,abs(v))

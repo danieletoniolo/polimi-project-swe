@@ -50,6 +50,8 @@ python3 tools/art/cards/tiles.py load human      # only what goes in the modules
 python3 tools/art/cards/tiles.py tokens          # only the icons, a few seconds
 python3 tools/art/cards/tiles.py flight          # only the meteors that fly at a ship
 python3 tools/art/cards/tiles.py players         # only the truckers and their shuttles
+python3 tools/art/cards/tiles.py route           # only the ring they go round
+python3 tools/art/cards/tiles.py skies           # only what is behind the screens
 ```
 
 Writes `src/main/resources/image/components/{0..155}-{0..3}.png` and `covered.png` at 360×360, what
@@ -71,6 +73,14 @@ so the cards do not change. Where the rock is in the picture is written in `tile
 and the shuttle they go round the route with. The porthole is there for the small sizes, where the
 colour is all that can be read. The shuttle is drawn for 24 ways it can be going, on a route as
 flattened as the one in `Track.java`, and the game turns the nearest one by the little that is left.
+
+**The route is an object, and the code only lights it.** `image/route` has the ring for a lap of 18 steps
+and for one of 24. Its arrows are dark glass: `Route.java` draws the light in them, the shuttles and
+their trails. `Track.java` has the numbers the ring was drawn with, and `TrackTest` looks for every
+arrow in the picture where the code would light it.
+
+**The skies** are in `image/space`: the four truckers on their way for the first screens, the yard for
+the menus and for building, open space for the flight. They are dark where the panels and the ship go.
 
 **The pipes are read from `Tiles.json`.** `TileArtTest` looks at the four edges of every picture and
 wants the connectors the rules give that side. The scans used before got one wrong: module 119, a

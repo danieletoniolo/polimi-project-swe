@@ -18,7 +18,7 @@ av.dropFirst(5).forEach(set)
 let dev = MTLCreateSystemDefaultDevice()!, q = dev.makeCommandQueue()!, dir = URL(fileURLWithPath: av[1]).deletingLastPathComponent().deletingLastPathComponent()
 func read(_ n: String) -> String { try! String(contentsOf: dir.appendingPathComponent(n), encoding: .utf8) }
 let lib: MTLLibrary; let opt = MTLCompileOptions(); opt.mathMode = .fast; opt.preprocessorMacros = ["VARIANT": NSNumber(value: P.variant)] // so the shape itself can change from one card to another
-do { lib = try dev.makeLibrary(source: read("common.metal") + "\n#line 1 \"pen\"\n" + read("pen.metal") + "\n#line 1 \"scene\"\n" + String(contentsOfFile: av[1], encoding: .utf8).replacingOccurrences(of: "#include_worlds", with: read("world.metal")).replacingOccurrences(of: "#include_hull", with: read("hull.metal")) + "\n#line 1 \"draw\"\n" + read("draw.metal"), options: opt) }
+do { lib = try dev.makeLibrary(source: read("common.metal") + "\n#line 1 \"pen\"\n" + read("pen.metal") + "\n#line 1 \"scene\"\n" + String(contentsOfFile: av[1], encoding: .utf8).replacingOccurrences(of: "#include_worlds", with: read("world.metal")).replacingOccurrences(of: "#include_hull", with: read("hull.metal")).replacingOccurrences(of: "#include_truck", with: read("truck.metal")) + "\n#line 1 \"draw\"\n" + read("draw.metal"), options: opt) }
 catch { print("\(error)".split(separator: "\n").filter { $0.contains("error") }.prefix(12).joined(separator: "\n")); exit(1) }
 var pipes: [String: MTLComputePipelineState] = [:]
 func pipe(_ n: String) -> MTLComputePipelineState { if pipes[n] == nil { pipes[n] = try! dev.makeComputePipelineState(function: lib.makeFunction(name: n)!) }; return pipes[n]! }
