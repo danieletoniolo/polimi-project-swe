@@ -510,7 +510,11 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyRemoveMarker(RemoveMarker data) {
-        Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.markerRemoved", data.nickname())));
+        window.react();
+        // During the flight it is what comes of having left it, and that has been said already.
+        if (mm.getGamePhase() != GamePhases.CARDS) {
+            Platform.runLater(() -> MessageController.showInfoMessage(I18n.get("game.markerRemoved", data.nickname())));
+        }
     }
 
     /**

@@ -308,12 +308,7 @@ public class GameController implements StateTransitionHandler {
      * @throws IllegalStateException if the player is not the current player
      */
     public void giveUp(UUID uuid) {
-        PlayerData player = state.getCurrentPlayer();
-        if (player.getUUID().equals(uuid)) {
-            state.giveUp(player);
-        } else {
-            throw new GameException(GameError.NOT_CURRENT_PLAYER);
-        }
+        state.giveUp(state.givingUp(uuid));
     }
 
     /**
@@ -326,7 +321,7 @@ public class GameController implements StateTransitionHandler {
      * @throws IllegalArgumentException if the planet ID is invalid
      */
     public void selectPlanet(UUID uuid, int planetID) {
-        PlayerData player = state.getCurrentPlayer();
+        PlayerData player = playing();
         if (player.getUUID().equals(uuid)) {
             try {
                 state.selectPlanet(player, planetID);
@@ -349,7 +344,7 @@ public class GameController implements StateTransitionHandler {
      * @param exchangeData List of Triplet containing (in order) the goods to get, the goods to leave and the ID of the storage
      */
     public void exchangeGoods(UUID uuid, List<Triplet<List<Good>, List<Good>, Integer>> exchangeData) {
-        PlayerData player = state.getCurrentPlayer();
+        PlayerData player = playing();
         if (player.getUUID().equals(uuid)) {
             try {
                 state.setGoodsToExchange(player, exchangeData);
@@ -375,7 +370,7 @@ public class GameController implements StateTransitionHandler {
      * @param goods2to1 List of goods to exchange from storage 2 to storage 1
      */
     public void swapGoods(UUID uuid, int storageID1, int storageID2, List<Good> goods1to2, List<Good> goods2to1) {
-        PlayerData player = state.getCurrentPlayer();
+        PlayerData player = playing();
         if (player.getUUID().equals(uuid)) {
             try {
                 state.swapGoods(player, storageID1, storageID2, goods1to2, goods2to1);
@@ -400,7 +395,7 @@ public class GameController implements StateTransitionHandler {
      * @param batteriesID List of Integers representing the batteryID from which we take the energy to use the cannon
      */
     public void useExtraStrength(UUID uuid, int type, List<Integer> IDs, List<Integer> batteriesID) {
-        PlayerData player = state.getCurrentPlayer();
+        PlayerData player = playing();
         if (player.getUUID().equals(uuid)) {
             try {
                 state.useExtraStrength(player, type, IDs, batteriesID);
@@ -427,7 +422,7 @@ public class GameController implements StateTransitionHandler {
      * @throws IllegalStateException if the player is not the current player
      */
     public void setPenaltyLoss(UUID userID, int type, List<Integer> penaltyLoss) {
-        PlayerData player = state.getCurrentPlayer();
+        PlayerData player = playing();
         if (player.getUUID().equals(userID)) {
             state.setPenaltyLoss(player, type, penaltyLoss);
         } else {
@@ -574,5 +569,14 @@ public class GameController implements StateTransitionHandler {
             throw new IllegalStateException(exception.getMessage());
         }
 
+    }
+
+    /** The player whose turn it is; where everybody plays at once, what only one can do is refused. */
+    private PlayerData playing() {
+        try {
+            return state.getCurrentPlayer();
+        } catch (SynchronousStateException e) {
+            throw new GameException(GameError.WRONG_STATE);
+        }
     }
 }

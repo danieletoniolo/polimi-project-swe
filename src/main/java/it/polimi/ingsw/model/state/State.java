@@ -1,5 +1,8 @@
 package it.polimi.ingsw.model.state;
 
+import it.polimi.ingsw.event.game.serverToClient.player.RemoveMarker;
+import it.polimi.ingsw.model.state.exception.SynchronousStateException;
+import java.util.UUID;
 import it.polimi.ingsw.utils.GameException;
 import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.controller.StateTransitionHandler;
@@ -171,7 +174,21 @@ public abstract class State implements Serializable {
         if (player == null) {
             throw new NullPointerException("player is null");
         }
+        // Said again after having finished, it opened a turn that nobody was waiting for any more,
+        // and everybody else waited for it to close.
+        if (hasPlayed(player)) {
+            throw new GameException(GameError.ALREADY_PLAYED);
+        }
         playersStatus.replace(player.getColor(), PlayerStatus.PLAYING);
+    }
+
+    /**
+     * @param player who to look at
+     * @return whether they have already done their part in this state
+     */
+    protected boolean hasPlayed(PlayerData player) {
+        PlayerStatus status = playersStatus.get(player.getColor());
+        return status == PlayerStatus.PLAYED || status == PlayerStatus.SKIPPED;
     }
 
     /**
@@ -186,6 +203,27 @@ public abstract class State implements Serializable {
 
         PlayerGaveUp playerGaveUpEvent = new PlayerGaveUp(player.getUsername());
         eventCallback.trigger(playerGaveUpEvent);
+    }
+
+    /**
+     * Who is giving up, if they may: the player whose turn it is. Where everybody plays at once
+     * there is no such player, and nobody may, unless the state says otherwise.
+     *
+     * @param uuid who is asking
+     * @return the player who is giving up
+     * @throws GameException if they may not
+     */
+    public PlayerData givingUp(UUID uuid) {
+        PlayerData playing;
+        try {
+            playing = getCurrentPlayer();
+        } catch (SynchronousStateException e) {
+            throw new GameException(GameError.WRONG_STATE);
+        }
+        if (!playing.getUUID().equals(uuid)) {
+            throw new GameException(GameError.NOT_CURRENT_PLAYER);
+        }
+        return playing;
     }
 
     /**
@@ -224,7 +262,19 @@ public abstract class State implements Serializable {
         if (!played) {
             allPlayersPlayed();
         }
+        List<PlayerData> flying = new ArrayList<>(board.getInGamePlayers());
         board.refreshInGamePlayers();
+        flying.removeAll(board.getInGamePlayers());
+        for (PlayerData out : flying) {
+            if (out == null) {
+                continue;
+            }
+            // Whoever gave up has said so; whoever was lapped finds out now, with everybody else.
+            if (!out.hasGivenUp()) {
+                eventCallback.trigger(new PlayerGaveUp(out.getUsername()));
+            }
+            eventCallback.trigger(new RemoveMarker(out.getUsername()));
+        }
     }
 
     /* LobbyState methods */
