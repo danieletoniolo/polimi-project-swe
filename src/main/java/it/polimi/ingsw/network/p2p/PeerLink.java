@@ -35,6 +35,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * One end of a connection between two players' machines, from the code to the first event.
@@ -176,6 +177,14 @@ public final class PeerLink {
         return code;
     }
 
+    /**
+     * Whether the other machine has answered already, before the code has even been sent. On the same
+     * network it does, and then the library looks no further: the code has no address for outside.
+     */
+    public boolean found() {
+        return ways(stats()).findAny().isPresent();
+    }
+
     /** Which invitation this is, for telling whose answer has come. */
     int number() {
         return invite;
@@ -217,7 +226,8 @@ public final class PeerLink {
         open.complete(connection);
     }
 
-    void close() {
+    /** Gives up on it, whether or not anybody has come. Whoever is waiting is told. */
+    public void close() {
         synchronized (this) {
             if (closed) {
                 return;
@@ -256,17 +266,9 @@ public final class PeerLink {
 
     /** Which way the two machines found each other, if they still have. */
     Optional<Path> path() {
-        synchronized (this) {
-            if (closed) {
-                return Optional.empty();
-            }
-        }
-        RTCStatsReport report = this.<RTCStatsReport>ask(result -> peer.getStats(result::complete));
-        Map<String, RTCStats> stats = report.getStats();
-        return stats.values().stream()
-                .filter(one -> one.getType() == RTCStatsType.CANDIDATE_PAIR)
-                .map(RTCStats::getAttributes)
-                .filter(pair -> Boolean.TRUE.equals(pair.get("nominated")) && "succeeded".equals(pair.get("state")))
+        Map<String, RTCStats> stats = stats();
+        return ways(stats)
+                .filter(pair -> Boolean.TRUE.equals(pair.get("nominated")))
                 .findFirst()
                 .map(pair -> {
                     double answers = number(pair, "responsesReceived");
@@ -274,6 +276,24 @@ public final class PeerLink {
                     return new Path(Path.route(address(stats, pair, "localCandidateId"), address(stats, pair, "remoteCandidateId")),
                             Duration.ofNanos((long) (seconds * 1e9)));
                 });
+    }
+
+    /** What the library knows of the connection. Nothing once it is closed. */
+    private Map<String, RTCStats> stats() {
+        synchronized (this) {
+            if (closed) {
+                return Map.of();
+            }
+        }
+        return this.<RTCStatsReport>ask(result -> peer.getStats(result::complete)).getStats();
+    }
+
+    /** The ways between the two machines on which a call has been answered. */
+    private static Stream<Map<String, Object>> ways(Map<String, RTCStats> stats) {
+        return stats.values().stream()
+                .filter(one -> one.getType() == RTCStatsType.CANDIDATE_PAIR)
+                .map(RTCStats::getAttributes)
+                .filter(pair -> "succeeded".equals(pair.get("state")));
     }
 
     private static double number(Map<String, Object> attributes, String name) {

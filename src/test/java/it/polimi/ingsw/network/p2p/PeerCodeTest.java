@@ -13,6 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -126,6 +127,22 @@ class PeerCodeTest {
         assertEquals(Path.Route.IPV4, Path.route(InetAddress.ofLiteral("192.168.1.2"), null));
         assertEquals(Path.Route.IPV6, Path.route(InetAddress.ofLiteral("2001:db8:1::2"), null));
         assertEquals(Duration.ofMinutes(30), PeerCode.LASTS);
+    }
+
+    @Test
+    @DisplayName("A code with only addresses of the house in it is no use to a friend in another one")
+    void aCodeSaysWhetherItLeadsOutside() {
+        for (String home : List.of("192.168.1.2", "10.0.0.7", "fd00::1", "100.64.0.9")) {
+            assertFalse(Invitations.reachesInternet(from(new Place(InetAddress.ofLiteral(home), 5000, false))), home);
+        }
+        assertTrue(Invitations.reachesInternet(from(new Place(InetAddress.ofLiteral("203.0.113.9"), 5000, true))));
+        assertTrue(Invitations.reachesInternet(from(new Place(InetAddress.ofLiteral("2001:db8:1::2"), 5000, false))));
+    }
+
+    /** An invitation made just now from there. */
+    private static String from(Place place) {
+        PeerCode any = code(Kind.INVITE);
+        return new PeerCode(Kind.INVITE, 1, Instant.now(), any.user(), any.password(), any.fingerprint(), List.of(place)).encode();
     }
 
     private static Path.Route route(String here, String there) {

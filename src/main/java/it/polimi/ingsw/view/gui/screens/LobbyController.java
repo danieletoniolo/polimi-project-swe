@@ -1,10 +1,12 @@
 package it.polimi.ingsw.view.gui.screens;
 
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
 import it.polimi.ingsw.event.lobby.clientToServer.PlayerReady;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.gui.controllers.misc.InviteDialog;
 import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.Players;
 import it.polimi.ingsw.view.gui.sound.Sound;
@@ -137,14 +139,30 @@ public class LobbyController implements MiniModelObserver, Initializable {
     private Region emptySeat() {
         Label waiting = new Label(I18n.get("lobby.emptySeat"));
         waiting.getStyleClass().add("gt-label-dim");
-        return dress(new VBox(waiting), "gt-seat-empty");
+        VBox seat = new VBox(24, waiting);
+        // Only from the machine the game is on: it is the one a friend has to reach.
+        if (ClientBoot.hostedAt().isPresent()) {
+            Button invite = new Button(I18n.get("online.inviteButton"));
+            invite.getStyleClass().add("gt-button");
+            invite.setOnAction(_ -> InviteDialog.show(parent));
+            seat.getChildren().add(invite);
+        }
+        // The place is faint, not what can be pressed in it.
+        Region place = new Region();
+        place.getStyleClass().add("gt-seat-empty");
+        seat.setAlignment(Pos.CENTER);
+        return sized(new StackPane(place, seat));
     }
 
     private static Region dress(VBox seat, String style) {
         seat.setAlignment(Pos.CENTER);
+        seat.getStyleClass().add(style);
+        return sized(seat);
+    }
+
+    private static Region sized(Region seat) {
         seat.setMinSize(300, 390);
         seat.setMaxSize(300, 390);
-        seat.getStyleClass().add(style);
         return seat;
     }
 

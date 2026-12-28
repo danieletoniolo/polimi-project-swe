@@ -6,6 +6,9 @@ import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.LeaveLobby;
 import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.client.ClientBoot;
+import it.polimi.ingsw.view.tui.Frame;
+import it.polimi.ingsw.view.tui.screens.lobbyScreens.Invite;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 import it.polimi.ingsw.view.tui.input.Parser;
@@ -21,6 +24,11 @@ import java.util.Map;
  * Allows the user to set their ready status, leave the lobby, or close the program.
  */
 public class Lobby implements TuiScreenView {
+    /** Where inviting a friend is among the options. */
+    private static final int INVITE = 2;
+
+    private final boolean hosting = ClientBoot.hostedAt().isPresent();
+
     /**
      * List of available options in the lobby screen.
      */
@@ -48,6 +56,10 @@ public class Lobby implements TuiScreenView {
     public Lobby() {
         options.add(I18n.get("tui.ready"));
         options.add(I18n.get("tui.notReady"));
+        // Only from the machine the game is on: it is the one a friend has to reach.
+        if (hosting) {
+            options.add(I18n.get("online.inviteButton"));
+        }
         options.add(I18n.get("tui.leave"));
         options.add(I18n.get("tui.closeProgram"));
     }
@@ -60,6 +72,10 @@ public class Lobby implements TuiScreenView {
     @Override
     public void readCommand(Parser parser) {
         selected = parser.getCommand(options);
+        // Where it is not offered, what comes after it is one place up.
+        if (!hosting && selected >= INVITE) {
+            selected++;
+        }
     }
 
     /**
@@ -80,7 +96,13 @@ public class Lobby implements TuiScreenView {
                 }
 
                 return nextScreen != null ? nextScreen : this;
-            case 2:
+            case INVITE:
+                setMessage(I18n.get("online.making"));
+                Frame.requestRedraw();
+                TuiScreenView invite = new Invite(this);
+                setMessage(null);
+                return invite;
+            case 3:
                 // Request to leave the lobby
                 status = LeaveLobby.requester(Client.transceiver, new Object()).request(new LeaveLobby(MiniModel.getInstance().getUserID(), MiniModel.getInstance().getCurrentLobby().getLobbyName()));
                 if (status.get().equals(MiniModel.getInstance().getErrorCode())) {
@@ -88,7 +110,7 @@ public class Lobby implements TuiScreenView {
                     return this;
                 }
                 return new Menu();
-            case 3:
+            case 4:
                 return ClosingProgram.leaving(this);
         }
 

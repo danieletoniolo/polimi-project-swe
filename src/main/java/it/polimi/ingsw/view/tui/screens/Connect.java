@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.tui.frame.Block;
 import it.polimi.ingsw.view.tui.input.Parser;
 
@@ -15,10 +16,16 @@ import it.polimi.ingsw.view.tui.input.Parser;
 public class Connect implements TuiScreenView {
     private String question = "";
     private String message;
+    private String code;
 
     /** Sets what is being asked over the options. */
     public void ask(String question) {
         this.question = question;
+    }
+
+    /** Shows a code to send back to whoever is hosting, or the name of the game again with {@code null}. */
+    public void show(String code) {
+        this.code = code;
     }
 
     @Override
@@ -32,7 +39,7 @@ public class Connect implements TuiScreenView {
 
     @Override
     public Block body(int width, int height) {
-        return Panels.banner(width);
+        return code == null ? Panels.banner(width) : Panels.code(I18n.get("online.sendReply"), code, width);
     }
 
     @Override

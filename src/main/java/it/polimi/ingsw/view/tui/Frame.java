@@ -74,6 +74,7 @@ public final class Frame {
             terminal.puts(Capability.enter_ca_mode);
             terminal.puts(Capability.keypad_xmit);
             terminal.puts(Capability.cursor_invisible);
+            bracketPastes(true);
             terminal.flush();
             display = new Display(terminal, true);
         }
@@ -165,6 +166,7 @@ public final class Frame {
             if (terminal == null) {
                 return;
             }
+            bracketPastes(false);
             terminal.puts(Capability.cursor_visible);
             terminal.puts(Capability.keypad_local);
             terminal.puts(Capability.exit_ca_mode);
@@ -172,6 +174,13 @@ public final class Frame {
             terminal.flush();
             terminal = null;
             display = null;
+        }
+    }
+
+    /** Has the terminal say where a paste begins and ends, so a line break in one is not an Enter. */
+    private static void bracketPastes(boolean on) {
+        if (!Terminal.TYPE_DUMB.equals(terminal.getType())) {
+            terminal.writer().write(on ? "\033[?2004h" : "\033[?2004l");
         }
     }
 
@@ -298,7 +307,11 @@ public final class Frame {
         return switch (ask) {
             case Parser.Choice choice -> choices(choice, width);
             case Parser.Field field -> {
-                String typed = field.prompt() + " " + field.text() + "\033[7m \033[27m";
+                // Too long for the line, like a pasted code, it shows its end: that is where the cursor is.
+                int room = Math.max(1, width - Text.width(field.prompt()) - 2);
+                String text = Text.width(field.text()) <= room ? field.text()
+                        : "…" + field.text().substring(Math.max(0, field.text().length() - room + 1));
+                String typed = field.prompt() + " " + text + "\033[7m \033[27m";
                 yield field.error() == null ? Block.of(Text.fit(typed, width))
                         : Block.of(Text.fit(typed, width), ERROR + Text.fit(field.error(), width) + Text.RESET);
             }

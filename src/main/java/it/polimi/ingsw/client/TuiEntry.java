@@ -6,9 +6,11 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.LocalAddress;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.EventHandlerClient;
+import it.polimi.ingsw.view.tui.Clipboard;
 import it.polimi.ingsw.view.tui.Frame;
 import it.polimi.ingsw.view.tui.TuiManager;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.input.ScreenChanged;
 import it.polimi.ingsw.view.tui.screens.Connect;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
@@ -16,6 +18,7 @@ import org.jline.terminal.TerminalBuilder;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Opening the game in a terminal.
@@ -66,11 +69,18 @@ public final class TuiEntry {
             if (canHost) {
                 options.add(I18n.get("host.button"));
             }
+            options.add(I18n.get("online.button"));
             options.add(I18n.get("tui.closeProgram"));
             int choice = parser.getCommand(options);
             if (choice == options.size() - 1) {
                 Frame.close();
                 System.exit(0);
+            }
+            if (choice == options.size() - 2) {
+                if (joinFriend(screen, parser)) {
+                    break;
+                }
+                continue;
             }
             boolean hosting = canHost && choice == 2;
             ClientBoot.Transport transport = choice == 1 ? ClientBoot.Transport.RMI : ClientBoot.Transport.TCP;
@@ -110,5 +120,66 @@ public final class TuiEntry {
         }
 
         ui.startTui();
+    }
+
+    /**
+     * Comes in with an invitation from somebody on another network.
+     *
+     * @return whether the player is in. If not, the screen says why
+     */
+    private static boolean joinFriend(Connect screen, Parser parser) {
+        screen.ask("");
+        screen.setMessage(I18n.get("online.pasteInvite"));
+        String invitation = parser.readText(I18n.get("tui.invitation") + ":", "", _ -> true, "");
+        screen.setMessage(I18n.get("online.making"));
+        Frame.draw(screen);
+
+        Online.Answer answer;
+        try {
+            answer = Online.answer(invitation);
+        } catch (Online.Refusal e) {
+            screen.setMessage(e.getMessage());
+            return false;
+        }
+
+        // Whichever comes first: the host, who ends the question from outside, or a player who
+        // has had enough.
+        AtomicReference<String> outcome = new AtomicReference<>();
+        Thread.ofVirtual().name("tui-enter").start(() -> {
+            try {
+                answer.enter();
+                outcome.set("");
+            } catch (Online.Refusal e) {
+                outcome.set(e.getMessage());
+            }
+            parser.changeScreen();
+        });
+
+        screen.show(answer.code());
+        boolean copied = Clipboard.copy(answer.code());
+        screen.setMessage(I18n.get(!answer.isEnough() ? "online.homeOnly"
+                : copied ? "tui.codeCopied" : "tui.codeNotCopied"));
+        screen.ask(I18n.get("online.waiting"));
+        boolean leaving = false;
+        while (true) {
+            try {
+                int choice = parser.getCommand(leaving ? List.of()
+                        : List.of(I18n.get("tui.copyAgain"), I18n.get("common.cancel")));
+                if (!leaving && choice == 1) {
+                    // Not back yet: the wait ends by changing the screen, and that is not to be
+                    // taken for the next question's.
+                    leaving = true;
+                    screen.ask("");
+                    answer.giveUp();
+                } else if (!leaving) {
+                    screen.setMessage(I18n.get(Clipboard.copy(answer.code()) ? "tui.codeCopied" : "tui.codeNotCopied"));
+                }
+            } catch (ScreenChanged _) {
+                boolean in = !leaving && outcome.get().isEmpty();
+                screen.show(null);
+                screen.setMessage(in || leaving ? null : outcome.get());
+                return in;
+            }
+        }
     }
 }

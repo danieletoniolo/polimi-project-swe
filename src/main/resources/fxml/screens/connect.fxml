@@ -23,6 +23,14 @@
         <VBox fx:id="panel" alignment="CENTER" maxWidth="620.0" spacing="20.0" styleClass="gt-dialog">
             <Label styleClass="gt-heading" text="%connect.heading" />
 
+            <!-- A friend first: a server with an address is the rarer case. -->
+            <HBox fx:id="friends" alignment="CENTER" spacing="16.0">
+                <Button fx:id="hostButton" prefWidth="250.0" styleClass="gt-button" text="%host.button" />
+                <Button fx:id="invitedButton" prefWidth="250.0" styleClass="gt-button" text="%online.button" />
+            </HBox>
+
+            <Label styleClass="gt-label-dim" text="%connect.orServer" />
+
             <TextField fx:id="addressField" promptText="%connect.addressPrompt" styleClass="gt-field" />
 
             <HBox fx:id="transportRow" alignment="CENTER" spacing="10.0">
@@ -37,7 +45,6 @@
 
             <HBox fx:id="actions" alignment="CENTER" spacing="12.0">
                 <Button fx:id="joinButton" defaultButton="true" prefWidth="160.0" styleClass="gt-button-confirm" text="%connect.join" />
-                <Button fx:id="hostButton" prefWidth="200.0" styleClass="gt-button" text="%host.button" />
             </HBox>
 
             <Label fx:id="status" styleClass="gt-label-dim" wrapText="true" />

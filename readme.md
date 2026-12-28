@@ -1,6 +1,6 @@
 # Galaxy Trucker
 
-A Java implementation of the board game **[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)** by Vlaada Chvátil: a client and a server, a graphical interface and a terminal one, played over TCP or RMI.
+A Java implementation of the board game **[Galaxy Trucker](https://www.craniocreations.it/prodotto/galaxy-trucker)** by Vlaada Chvátil: a client and a server, a graphical interface and a terminal one, played over TCP or RMI, or straight between two homes.
 
 It was the final project for Software Engineering at Politecnico di Milano, 2024-2025. **Final grade: 30/30.**
 
@@ -41,7 +41,9 @@ Download it for your platform from the [releases](../../releases). The app image
 Java runtime; the `.jar` beside it needs a Java 25 one.
 
 Open it, and it opens. One player picks **Host a game** — the game tells them the address to read
-out — and the others pick **Join** and type it. Nobody has to run a server in a second terminal.
+out — and the others type it and pick **Join**. Nobody has to run a server in a second terminal. A
+friend on another network comes in with an [invitation](docs/playing.md#friends-on-another-network)
+instead: a code each way, in any chat.
 
 <p align="center">
   <img src="docs/screenshots/connect.png" width="680" alt="The first screen: join a game or host one">
@@ -101,7 +103,7 @@ The test suite is **2347 tests**, seeded so a failure can be reproduced:
 | `src/main/java/.../model` | the rules, as a state machine |
 | `src/main/java/.../controller` | lobbies, matches and turns |
 | `src/main/java/.../event` | the vocabulary the client and the server share |
-| `src/main/java/.../network` | the two transports, socket and RMI |
+| `src/main/java/.../network` | the transports: socket, RMI, and straight between two players (`p2p`) |
 | `src/main/java/.../view/miniModel` | what both interfaces read |
 | `src/main/java/.../view/tui` | the terminal interface |
 | `src/main/java/.../view/gui` | the JavaFX interface |

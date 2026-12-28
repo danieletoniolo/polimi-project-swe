@@ -78,6 +78,14 @@ Tiles and cards were re-decoded from disk on every model update.
 None of the animation would have been worth anything until the window stopped freezing, which is
 why that came first.
 
+## Friends can play from home
+
+Hosting only ever reached the same network. Now two machines behind two home routers connect
+directly, with no server of ours in the middle: a code each way, sent by hand through any chat,
+says where each one is, and WebRTC does the calling. It was tried on five kinds of router built out
+of network namespaces before it was tried on a real one, which is how the ones that cannot work are
+known by name.
+
 ## It speaks two languages
 
 There was no mechanism at all — no `.properties`, no `Locale`, no `getBundle`. Every sentence was

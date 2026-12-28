@@ -44,7 +44,7 @@ record PeerCode(Kind kind, int invite, Instant made, String user, String passwor
         INVITE("GTi"),
         REPLY("GTr");
 
-        private final String mark;
+        final String mark;
 
         Kind(String mark) {
             this.mark = mark;
@@ -198,6 +198,12 @@ record PeerCode(Kind kind, int invite, Instant made, String user, String passwor
                     + (place.behindRouter() ? " typ srflx raddr 0.0.0.0 rport 9" : " typ host"));
         }
         return lines;
+    }
+
+    /** Whether any of the places can be found from another network. */
+    boolean reachesInternet() {
+        InetAddress here = InetAddress.getLoopbackAddress();
+        return places.stream().anyMatch(place -> place.behindRouter() || Path.route(here, place.address()) != Path.Route.LOCAL);
     }
 
     /** WebRTC's own description again. */

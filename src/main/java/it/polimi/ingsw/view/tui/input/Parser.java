@@ -52,7 +52,7 @@ public class Parser {
     /** How many tiles the grid under a {@link Cursor} has per row, as last drawn. */
     private static volatile int cursorColumns = 1;
 
-    enum Kind {UP, DOWN, LEFT, RIGHT, ENTER, BACK, ERASE, TYPED, OTHER, CHANGED}
+    enum Kind {UP, DOWN, LEFT, RIGHT, ENTER, BACK, ERASE, TYPED, PASTE, PASTED, OTHER, CHANGED}
 
     record Key(Kind kind, String text) {
     }
@@ -83,9 +83,12 @@ public class Parser {
         map.bind(Kind.ENTER, "\r", "\n");
         map.bind(Kind.ERASE, "\177", "\b");
         map.bind(Kind.BACK, "\033");
+        map.bind(Kind.PASTE, "\033[200~");
+        map.bind(Kind.PASTED, "\033[201~");
 
         BindingReader reader = new BindingReader(terminal.reader());
         Thread thread = new Thread(() -> {
+            boolean pasting = false;
             while (true) {
                 Kind kind = reader.readBinding(map);
                 if (kind == null) {
@@ -93,7 +96,15 @@ public class Parser {
                     // ever answer, so there is nothing to wait for.
                     System.exit(0);
                 }
-                keys.add(new Key(kind, reader.getLastBinding()));
+                if (kind == Kind.PASTE || kind == Kind.PASTED) {
+                    pasting = kind == Kind.PASTE;
+                } else if (pasting && kind == Kind.ENTER) {
+                    // A code copied off a terminal comes in as many lines as it took there. The
+                    // first break would have sent the first line alone.
+                    keys.add(new Key(Kind.TYPED, " "));
+                } else {
+                    keys.add(new Key(kind, reader.getLastBinding()));
+                }
             }
         }, "tui-keys");
         thread.setDaemon(true);

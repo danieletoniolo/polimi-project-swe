@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -125,6 +126,18 @@ class P2PConnectionTest {
         assertEquals(Reason.WRONG_KIND, assertThrows(BadCodeException.class,
                 () -> PeerLink.join(guest.code())).reason());
         open.add(guest.await(PATIENCE));
+    }
+
+    @Test
+    @DisplayName("On the same network a guest has found the host before sending anything back")
+    void theHostIsFoundBeforeItKnows() throws Exception {
+        PeerLink guest = PeerLink.join(invitations.next());
+        for (int i = 0; i < 100 && !guest.found(); i++) {
+            Thread.sleep(50);
+        }
+        assertTrue(guest.found());
+        guest.close();
+        assertFalse(guest.found());
     }
 
     @Test

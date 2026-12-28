@@ -516,6 +516,20 @@
     -fx-padding: 11 16 11 16;
 }
 
+/* A code to be copied, not typed: small, and every letter of it there. */
+.gt-code {
+    -fx-background-color: #04061A;
+    -fx-background-radius: 6;
+    -fx-text-fill: -gt-text-dim;
+    -fx-font-size: 15px;
+    -fx-padding: 9 12 9 12;
+}
+
+.gt-warning {
+    -fx-font-size: 17px;
+    -fx-text-fill: -gt-amber;
+}
+
 .gt-field:focused,
 .gt-combo:focused,
 .gt-combo:hover {

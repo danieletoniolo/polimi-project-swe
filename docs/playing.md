@@ -5,8 +5,9 @@
 Open the app and it opens — a window, no questions in a terminal, nothing to set up first. The
 first screen asks the only thing it has to: where you want to play.
 
-**Join a game** wants an address and a transport. **Host a game** holds one open on this machine
-and tells you the address to read out to everybody else.
+**Host a game** holds one open on this machine. **I have an invitation** is for whoever was sent a
+code by a friend who is hosting. Under them, an address and a transport join a server, or a game
+on your own network.
 
 ## Hosting
 
@@ -28,6 +29,30 @@ Two things are worth knowing:
   running on the same machine.
 
 While hosting, the settings panel shows the address, so you can read it out again mid-flight.
+
+## Friends on another network
+
+Nothing to set up on the router and no server in between: the two machines find each other, once
+each knows where to look. That takes a code each way, through any chat you both have.
+
+1. Whoever hosts creates the game and presses **Invite a friend** on an empty seat, copies the code
+   and sends it.
+2. The friend presses **I have an invitation** on the first screen, pastes it, and gets a code to
+   send back — and stays on that screen.
+3. Whoever hosts pastes that one and presses **Let them in**. The friend picks a name and finds the
+   game in the list.
+
+A code is good for one friend and for half an hour. More friends take an invitation each, and
+somebody else on the host's own network can still come in with the address.
+
+**It does not work from everywhere.** Two ordinary home routers let it through, and so does IPv6
+wherever both have it. Some networks give a machine a different way out for every place it calls,
+or let nothing in at all — offices, schools, most phones — and with one of those at one end it may
+fail. The host is told after half a minute; the friend is not, because from there it looks like
+somebody who has not pasted the code yet. Another network at either end is the way round it.
+
+To learn what the machine looks like from outside, the game asks a public server
+(`stun.l.google.com`), which sees an address and nothing of the game.
 
 ## A dedicated server
 
@@ -80,8 +105,8 @@ that is already running will not see it.
 Removing it again is in the same place.
 
 It draws with box-drawing characters and ANSI colour, so it wants a terminal that can show them —
-on Windows that means Windows Terminal rather than the old console. Everything is a numbered
-menu: type the number, press enter. Coordinates are typed as `row col`, for example `10 5`.
+on Windows that means Windows Terminal rather than the old console. Arrows move between the choices
+and over the ship, and Enter confirms.
 
 ## The language
 

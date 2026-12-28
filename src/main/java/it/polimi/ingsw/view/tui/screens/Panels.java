@@ -147,6 +147,19 @@ public final class Panels {
         return Block.column(1, title, Block.of(I18n.get("tui.welcomeGame")));
     }
 
+    /**
+     * A code to send to somebody, under what to do with it. Its lines have nothing around them, so
+     * that selecting them with the mouse takes the code and nothing else.
+     */
+    public static Block code(String instruction, String code, int width) {
+        List<String> lines = new ArrayList<>(Text.wrap(instruction, width));
+        lines.add("");
+        for (int from = 0; from < code.length(); from += width) {
+            lines.add(Text.BOLD + code.substring(from, Math.min(code.length(), from + width)) + Text.RESET);
+        }
+        return new Block(lines);
+    }
+
     public static Block board(BoardView board) {
         return Block.drawn(board.getRowsToDraw(), board::drawLineTui);
     }

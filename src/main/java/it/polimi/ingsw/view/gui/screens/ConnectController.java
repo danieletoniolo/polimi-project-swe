@@ -5,6 +5,7 @@ import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.CliCommandDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
+import it.polimi.ingsw.view.gui.controllers.misc.JoinDialog;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
@@ -58,7 +59,9 @@ public class ConnectController implements MiniModelObserver, Initializable {
     @FXML private ToggleButton rmiButton;
     @FXML private HBox actions;
     @FXML private Button joinButton;
+    @FXML private HBox friends;
     @FXML private Button hostButton;
+    @FXML private Button invitedButton;
     @FXML private Label status;
 
     @Override
@@ -92,6 +95,9 @@ public class ConnectController implements MiniModelObserver, Initializable {
             dial(advertised, chosenTransport());
         }));
 
+        // From a friend on another network, whose machine has no address this one could dial.
+        invitedButton.setOnAction(_ -> JoinDialog.show(parent, GuiManager::showLogin));
+
         // Asked once, on the first launch of an installed game, and never again.
         Platform.runLater(() -> CliCommandDialog.showIfDue(parent));
     }
@@ -122,6 +128,7 @@ public class ConnectController implements MiniModelObserver, Initializable {
     }
 
     private void busy(boolean dialling) {
+        friends.setDisable(dialling);
         addressField.setDisable(dialling);
         transportRow.setDisable(dialling);
         actions.setDisable(dialling);

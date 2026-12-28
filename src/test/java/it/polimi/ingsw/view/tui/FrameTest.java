@@ -132,4 +132,13 @@ class FrameTest {
         assertTrue(frame.stream().noneMatch(line -> line.contains("ignored while typing")),
                 "the question over the options is not shown over a line being typed");
     }
+
+    @Test
+    @DisplayName("A line too long for the terminal shows its end, where the cursor is")
+    void longField() {
+        Parser.Ask field = new Parser.Field("Codice:", "GTr" + "x".repeat(150) + "FINE", null);
+        List<String> frame = Frame.compose(new Stub(10, 2, ""), field, 80, 24);
+        assertExactly(frame, 80, 24);
+        assertTrue(frame.stream().map(Text::strip).anyMatch(line -> line.contains("Codice: …x") && line.contains("xFINE")));
+    }
 }

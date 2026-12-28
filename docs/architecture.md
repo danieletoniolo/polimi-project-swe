@@ -62,6 +62,11 @@ another player simply by writing their id. The reader now carries the connection
 the event, through the queue and the dispatch, in a `ThreadLocal` the controller reads with
 `NetworkTransceiver.currentSource()`.
 
+**A connection is whatever carries events.** A socket, RMI, and since the invitations a WebRTC data
+channel (`network/p2p`): the server is handed the connection and never learns which one it is. The
+player who hosts is still the server; a guest opens one connection, to them. `client/Online` is
+what both interfaces call, and only `PeerLink` and `P2PConnection` know there is a library.
+
 **One bad event no longer stops a game.** The dispatch loop called `listener.handle(event)` with
 no try/catch, so the first unhandled exception killed the only consumer of the queue: that lobby
 — or, on the server's own transceiver, the whole server — went quiet with nothing logged.

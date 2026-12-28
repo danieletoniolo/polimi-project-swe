@@ -90,6 +90,13 @@ class ParserTest {
     }
 
     @Test
+    @DisplayName("A line break inside a paste is part of it, not the end of the answer")
+    void pasted() throws Exception {
+        assertEquals("GTiabc def", answer(() -> parser.readText("codice", "", _ -> true, ""),
+                "\033[200~GTiabc\rdef\033[201~\r"));
+    }
+
+    @Test
     @DisplayName("A cursor moves over a grid as wide as the frame drew it, and going back gives up")
     void cursor() throws Exception {
         Parser.cursorColumns(4);
