@@ -17,6 +17,7 @@ import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.player.PlayerDataView;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -56,8 +57,13 @@ public class RewardController implements MiniModelObserver, Initializable {
 
     private final MiniModel mm = MiniModel.getInstance();
 
-    /** What the ranking has been told to go on from: until the others have too, there is nothing to press. */
-    private int agreed = -1;
+    /**
+     * What the ranking has been told to go on from, and in which game: until the others have too,
+     * there is nothing to press. It outlives the screen, which is made again when the language changes.
+     */
+    private record Agreed(SpaceShipView game, int phase) { }
+
+    private static Agreed agreed;
 
     /** Who was where the last time this was drawn, so that the podium rises only when it changes. */
     private List<PlayerDataView> before = List.of();
@@ -73,18 +79,20 @@ public class RewardController implements MiniModelObserver, Initializable {
     /** Says what the purses hold so far, and offers what is to be counted next. */
     private void showCount() {
         int phase = mm.getRewardPhase();
+        Agreed going = new Agreed(mm.getClientPlayer().getShip(), phase);
+        boolean waiting = going.equals(agreed);
         counted.setText(I18n.get(COUNTED.get(phase)));
 
-        Button next = new Button(I18n.get(agreed == phase ? "turn.others" : NEXT.get(phase)));
+        Button next = new Button(I18n.get(waiting ? "turn.others" : NEXT.get(phase)));
         next.getStyleClass().add("gt-button");
-        next.setDisable(agreed == phase);
+        next.setDisable(waiting);
         next.setOnAction(_ -> {
-            agreed = phase;
+            agreed = going;
             showCount();
             Requests.send(() -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
                     () -> { },
                     status -> {
-                        agreed = -1;
+                        agreed = null;
                         showCount();
                         MessageController.showErrorMessage(((Pota) status).errorMessage());
                     });

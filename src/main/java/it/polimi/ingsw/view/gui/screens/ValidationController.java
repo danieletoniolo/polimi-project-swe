@@ -22,6 +22,7 @@ import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.board.LevelView;
@@ -74,8 +75,11 @@ public class ValidationController implements MiniModelObserver, Initializable {
     private boolean placedMarker = true;
     private boolean found;
 
-    /** Said to be ready, with nothing left to put right: there is only to wait. */
-    private boolean confirmed;
+    /**
+     * The ship said to be ready, with nothing left to put right: there is only to wait. It outlives
+     * the screen, which is made again when the language changes.
+     */
+    private static SpaceShipView confirmed;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -105,13 +109,17 @@ public class ValidationController implements MiniModelObserver, Initializable {
                 }
 
                 boolean broken = fragments != null && fragments.size() > 1;
-                confirmed &= !broken && placedMarker && tiles().stream().noneMatch(ComponentView::getIsWrong);
-                if (confirmed) {
+                boolean done = confirmed == mm.getClientPlayer().getShip()
+                        && !broken && placedMarker && tiles().stream().noneMatch(ComponentView::getIsWrong);
+                if (!done) {
+                    confirmed = null;
+                }
+                if (done) {
                     hint.setText(I18n.get("crew.waitingOthers"));
                 }
                 Button confirm = new Button(I18n.get("validation.confirmChanges"));
                 // One piece has to be chosen before there is anything to confirm.
-                confirm.setDisable(broken || confirmed);
+                confirm.setDisable(broken || done);
                 confirm.getStyleClass().add("gt-button-confirm");
                 confirm.setOnMouseClicked(_ -> confirm());
                 bar.add(confirm);
@@ -209,10 +217,11 @@ public class ValidationController implements MiniModelObserver, Initializable {
         if (!placedMarker && !found) {
             MessageController.showErrorMessage(I18n.get("validation.needMarker"));
         } else {
+            SpaceShipView mine = mm.getClientPlayer().getShip();
             Requests.send(
                     () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
                     () -> {
-                        confirmed = true;
+                        confirmed = mine;
                         MessageController.showInfoMessage(I18n.get("validation.confirmed"));
                         react();
                     },

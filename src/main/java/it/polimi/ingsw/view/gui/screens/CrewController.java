@@ -17,6 +17,7 @@ import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Highlight;
 import it.polimi.ingsw.view.gui.utils.Requests;
 import it.polimi.ingsw.view.gui.utils.Scaling;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.miniModel.components.CabinView;
@@ -71,8 +72,11 @@ public class CrewController implements MiniModelObserver, Initializable {
 
     private final Button ready = new Button(I18n.get("crew.confirmShip"));
 
-    /** Everybody is in their place, and said so: there is only to wait. */
-    private boolean confirmed;
+    /**
+     * The ship whose crew is in its place, and said so: there is only to wait. It outlives the screen,
+     * which is made again when the language changes, and the next game has another ship.
+     */
+    private static SpaceShipView confirmed;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -85,10 +89,11 @@ public class CrewController implements MiniModelObserver, Initializable {
         }
 
         ready.getStyleClass().add("gt-button-confirm");
+        SpaceShipView mine = mm.getClientPlayer().getShip();
         ready.setOnMouseClicked(_ -> Requests.send(
                 () -> EndTurn.requester(Client.transceiver, new Object()).request(new EndTurn(mm.getUserID())),
                 () -> {
-                    confirmed = true;
+                    confirmed = mine;
                     MessageController.showInfoMessage(I18n.get("crew.waitingOthers"));
                     react();
                 }));
@@ -99,14 +104,15 @@ public class CrewController implements MiniModelObserver, Initializable {
     public void react() {
         GuiManager.redraw(this, () -> {
             try {
-                ready.setDisable(confirmed);
+                boolean done = confirmed == mm.getClientPlayer().getShip();
+                ready.setDisable(done);
                 for (ComponentView[] row : mm.getClientPlayer().getShip().getSpaceShip()) {
                     for (ComponentView component : row) {
                         if (component == null) {
                             continue;
                         }
                         Node node = Nodes.of(component).getValue0();
-                        if (component instanceof CabinView cabin && !confirmed) {
+                        if (component instanceof CabinView cabin && !done) {
                             // An empty one is still waiting for somebody; a full one can wait.
                             node.setEffect(Highlight.glow(cabin.getCrewNumber() == 0 ? Color.web("#FECD0A") : Color.web("#5B8CFF")));
                             node.setOnMouseClicked(_ -> choose(cabin));
