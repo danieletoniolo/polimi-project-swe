@@ -361,12 +361,15 @@ public final class PeerLink {
         return this.<RTCStatsReport>ask(result -> peer.getStats(result::complete)).getStats();
     }
 
-    /** The ways between the two machines on which a call has been answered. */
+    /**
+     * The ways between the two machines on which a call has been answered. Not the ones that have
+     * "succeeded": the library goes on calling on each, and until the next answer that one no longer has.
+     */
     private static Stream<Map<String, Object>> ways(Map<String, RTCStats> stats) {
         return stats.values().stream()
                 .filter(one -> one.getType() == RTCStatsType.CANDIDATE_PAIR)
                 .map(RTCStats::getAttributes)
-                .filter(pair -> "succeeded".equals(pair.get("state")));
+                .filter(pair -> number(pair, "responsesReceived") > 0 && !"failed".equals(pair.get("state")));
     }
 
     private static double number(Map<String, Object> attributes, String name) {

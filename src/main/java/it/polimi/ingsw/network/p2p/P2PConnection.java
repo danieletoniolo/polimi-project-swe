@@ -229,6 +229,7 @@ public final class P2PConnection implements Connection {
 
     /** Which way the two machines found each other, if they still have. */
     public Optional<Path> path() {
-        return link.path();
+        // The library takes a moment to let go of it, and whoever was waiting has been told already.
+        return isConnected() ? link.path() : Optional.empty();
     }
 }
