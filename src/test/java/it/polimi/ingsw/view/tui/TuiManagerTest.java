@@ -9,13 +9,11 @@ import it.polimi.ingsw.view.tui.screens.ConnectionLost;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 import it.polimi.ingsw.view.tui.screens.TuiScreens;
 import org.jline.terminal.Terminal;
-import org.jline.terminal.TerminalBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
@@ -91,7 +89,7 @@ class TuiManagerTest {
     void keyboard() throws IOException {
         PipedInputStream in = new PipedInputStream();
         keys = new PipedOutputStream(in);
-        Terminal terminal = TerminalBuilder.builder().system(false).streams(in, new ByteArrayOutputStream()).build();
+        Terminal terminal = PipedTerminal.reading(in);
         parser = new Parser(terminal);
     }
 

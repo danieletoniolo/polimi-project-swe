@@ -12,29 +12,27 @@ import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.utils.GameError;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.miniModel.MiniModel;
+import it.polimi.ingsw.view.tui.PipedTerminal;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.Lobby;
 import it.polimi.ingsw.view.tui.screens.LogIn;
 import it.polimi.ingsw.view.tui.screens.Menu;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
-import org.jline.terminal.TerminalBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
-import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.LinkedBlockingQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -98,22 +96,22 @@ class InvitedTest {
         assertTrue(ClientBoot.awaitUserId(Duration.ofSeconds(5)));
         PipedInputStream in = new PipedInputStream();
         PipedOutputStream keys = new PipedOutputStream(in);
-        Parser parser = new Parser(TerminalBuilder.builder().system(false).streams(in, new ByteArrayOutputStream()).build());
-        // What is typed before the question is asked is thrown away.
-        Thread.ofVirtual().start(() -> {
-            while (!(Parser.asking() instanceof Parser.Field)) {
-                Thread.yield();
-            }
-            try {
-                keys.write("Ada\r".getBytes());
-                keys.flush();
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
+        Parser parser = new Parser(PipedTerminal.reading(in));
         LogIn screen = new LogIn();
-        screen.readCommand(parser);
-        return screen.setNewScreen();
+        FutureTask<TuiScreenView> after = new FutureTask<>(() -> {
+            screen.readCommand(parser);
+            return screen.setNewScreen();
+        });
+        Thread.ofVirtual().start(after);
+        // What is typed before the question is asked is thrown away.
+        while (!(Parser.asking() instanceof Parser.Field)) {
+            Thread.sleep(5);
+        }
+        // From this thread, which goes on: a pipe is broken as soon as whoever wrote to it has ended, and
+        // what had not been read yet is lost with it.
+        keys.write("Ada\r".getBytes());
+        keys.flush();
+        return after.get();
     }
 
     @Test

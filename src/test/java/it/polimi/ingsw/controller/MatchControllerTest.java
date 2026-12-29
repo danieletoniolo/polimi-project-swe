@@ -3,6 +3,8 @@ package it.polimi.ingsw.controller;
 import it.polimi.ingsw.event.NetworkTransceiver;
 import it.polimi.ingsw.model.game.board.Level;
 import it.polimi.ingsw.model.game.lobby.LobbyInfo;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
@@ -11,6 +13,23 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 class MatchControllerTest {
+    private Field instance;
+    private Object before;
+
+    /** There is one for the whole program, and it is whatever the last test to run made of it. */
+    @BeforeEach
+    void ofOurOwn() throws ReflectiveOperationException {
+        instance = MatchController.class.getDeclaredField("instance");
+        instance.setAccessible(true);
+        before = instance.get(null);
+        instance.set(null, null);
+        MatchController.setUp(new NetworkTransceiver());
+    }
+
+    @AfterEach
+    void putBack() throws ReflectiveOperationException {
+        instance.set(null, before);
+    }
 
     @Test
     void setUp_withValidNetworkTransceiver() throws NoSuchFieldException, IllegalAccessException {
@@ -45,14 +64,14 @@ class MatchControllerTest {
     @Test
     void getNetworkTransceiverwhenLobbyInfoIsNull() {
         MatchController matchController = MatchController.getInstance();
-        assertThrows(NullPointerException.class, () -> matchController.getNetworkTransceiver(null));
+        assertThrows(IllegalStateException.class, () -> matchController.getNetworkTransceiver(null));
     }
 
     @Test
     void getNetworkTransceiver_whenLobbyInfoNotFound() {
         MatchController matchController = MatchController.getInstance();
         LobbyInfo nonExistentLobby = new LobbyInfo("NonExistent", 4, Level.SECOND);
-        assertThrows(NullPointerException.class, () -> matchController.getNetworkTransceiver(nonExistentLobby));
+        assertThrows(IllegalStateException.class, () -> matchController.getNetworkTransceiver(nonExistentLobby));
     }
 
     @Test

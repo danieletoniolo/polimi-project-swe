@@ -35,25 +35,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The source uses unnamed variables — catch (RemoteException _) — which are final in 22, so
-      # 21 cannot compile this however much one would prefer an older LTS.
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-
-      # .mvn/maven.config pins the repository inside the project, so this one key covers
-      # everything the build downloads and nothing leaks into ~/.m2.
+      # All that setup.sh puts there, and all that the build downloads: nothing is outside the
+      # project. Never one made for another version, which setup.sh would take for good.
       - uses: actions/cache@v6
         with:
-          path: .mvn/repo
-          key: ${{ runner.os }}-${{ runner.arch }}-maven-${{ hashFiles('pom.xml') }}
-          restore-keys: ${{ runner.os }}-${{ runner.arch }}-maven-
+          path: |
+            tools/jdk
+            tools/maven
+            .mvn/repo
+          key: ${{ runner.os }}-${{ runner.arch }}-setup-${{ hashFiles('setup.sh', 'pom.xml') }}
 
-      # The same command a developer runs. galaxytrucker.sh falls back to the JDK and Maven on
-      # PATH when tools/ has not been populated by setup.sh, so there is no second way to build
-      # that can drift from this one. Nothing here needs a display: the suite covers the model,
-      # the controller, the network and the dictionaries, and none of it starts JavaFX.
+      # The same two commands as in the readme, so what is tried here is what a fresh clone gets. The
+      # machines come with a Java and a Maven of their own, and theirs changed under us: a newer
+      # Maven stopped compiling this on some of them and not on others.
+      - name: Set up
+        shell: bash
+        run: ./setup.sh
+
+      # Nothing here needs a display: the suite covers the model, the controller, the network and
+      # the dictionaries, and none of it starts JavaFX.
       - name: Test
         shell: bash
         run: ./galaxytrucker.sh test
@@ -109,16 +109,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-
       - uses: actions/cache@v6
         with:
-          path: .mvn/repo
-          key: ${{ runner.os }}-${{ runner.arch }}-maven-${{ hashFiles('pom.xml') }}
-          restore-keys: ${{ runner.os }}-${{ runner.arch }}-maven-
+          path: |
+            tools/jdk
+            tools/maven
+            .mvn/repo
+          key: ${{ runner.os }}-${{ runner.arch }}-setup-${{ hashFiles('setup.sh', 'pom.xml') }}
+
+      - name: Set up
+        shell: bash
+        run: ./setup.sh
 
       - name: Build it
         shell: bash

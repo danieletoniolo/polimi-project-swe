@@ -1,0 +1,14 @@
+#!/bin/sh
+# After the package is unpacked. In place of the one jpackage writes, which gives up when the menu does.
+set -e
+package_type=deb
+
+if [ "$1" = configure ]; then
+    # A machine without a desktop has no menu to be put in, and the game still plays in its terminal.
+    # jpackage puts its commands where this word is.
+    set +e
+DESKTOP_COMMANDS_INSTALL
+    set -e
+fi
+
+exit 0

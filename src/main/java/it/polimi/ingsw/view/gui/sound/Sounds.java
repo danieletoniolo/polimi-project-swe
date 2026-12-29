@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.media.AudioClip;
 
 import java.net.URL;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +50,9 @@ public final class Sounds {
     private static volatile double volume = PREFS.getDouble(VOLUME_KEY, 0.7);
     private static volatile Speaker speaker = Sounds::aloud;
 
+    /** Set once it turns out that there is nothing here to play them on. */
+    private static volatile boolean unavailable;
+
     private Sounds() {
     }
 
@@ -57,12 +61,37 @@ public final class Sounds {
      * system wakes up: so that one is played here, with nobody to hear it.
      */
     public static void prepare() {
+        doWithout();
         Thread.ofVirtual().name("sounds").start(() -> {
             for (Sound sound : Sound.values()) {
                 sound.paths().forEach(Sounds::clip);
             }
             aloud(Sound.BUTTON.paths().getFirst(), 0, 0);
         });
+    }
+
+    /**
+     * On a machine with nothing to play a clip on, JavaFX finds out in a thread of its own, long after
+     * whoever asked has gone: the only place left to hear of it is where every thread ends up. What is
+     * not about sound goes on as it did.
+     */
+    static void doWithout() {
+        Thread.UncaughtExceptionHandler others = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
+            if (Arrays.stream(e.getStackTrace()).anyMatch(at -> at.getClassName().startsWith("com.sun.media.jfxmedia"))) {
+                unavailable = true;
+                Logger.getInstance().logWarning("Effects cannot play here: " + e, false);
+            } else if (others != null) {
+                others.uncaughtException(thread, e);
+            } else {
+                System.err.print("Exception in thread \"" + thread.getName() + "\" ");
+                e.printStackTrace();
+            }
+        });
+    }
+
+    static boolean isUnavailable() {
+        return unavailable;
     }
 
     /**
@@ -111,7 +140,7 @@ public final class Sounds {
     }
 
     private static void aloud(String path, double volume, double balance) {
-        AudioClip clip = clip(path);
+        AudioClip clip = unavailable ? null : clip(path);
         if (clip != null) {
             clip.play(volume, balance, 1, 0, 0);
         }

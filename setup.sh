@@ -43,6 +43,11 @@ esac
 
 echo "Platform: ${JDK_OS}/${JDK_ARCH}"
 
+# Asked by many at once, a server can say "too many requests": it is worth asking again.
+download() {
+    curl -fL --progress-bar --retry 5 --retry-max-time 300 -o "$1" "$2"
+}
+
 JAVA_HOME="${JDK_DIR}${JDK_HOME_SUFFIX}"
 MVN="${MAVEN_DIR}/bin/mvn"
 
@@ -56,14 +61,16 @@ else
     mkdir -p "${JDK_DIR}"
     URL="https://api.adoptium.net/v3/binary/latest/${JDK_FEATURE}/ga/${JDK_OS}/${JDK_ARCH}/jdk/hotspot/normal/eclipse"
     if [ "${JDK_OS}" = "windows" ]; then
-        # For Windows it comes as a zip, which the tar in Git Bash cannot open.
-        curl -fL --progress-bar -o "${TOOLS_DIR}/jdk.zip" "${URL}"
+        # For Windows it comes as a zip. The tar in Git Bash cannot open one and there may be no
+        # unzip, but the tar that Windows itself comes with can.
+        download "${TOOLS_DIR}/jdk.zip" "${URL}"
         rm -rf "${TOOLS_DIR}/jdk.unpacked"
-        unzip -q "${TOOLS_DIR}/jdk.zip" -d "${TOOLS_DIR}/jdk.unpacked"
+        mkdir -p "${TOOLS_DIR}/jdk.unpacked"
+        (cd "${TOOLS_DIR}" && "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" -xf jdk.zip -C jdk.unpacked)
         mv "${TOOLS_DIR}/jdk.unpacked"/*/* "${JDK_DIR}/"
         rm -rf "${TOOLS_DIR}/jdk.zip" "${TOOLS_DIR}/jdk.unpacked"
     else
-        curl -fL --progress-bar -o "${TOOLS_DIR}/jdk.tar.gz" "${URL}"
+        download "${TOOLS_DIR}/jdk.tar.gz" "${URL}"
         tar -xzf "${TOOLS_DIR}/jdk.tar.gz" -C "${JDK_DIR}" --strip-components=1
         rm -f "${TOOLS_DIR}/jdk.tar.gz"
     fi
@@ -80,7 +87,7 @@ else
     mkdir -p "${MAVEN_DIR}"
     # Maven Central rather than archive.apache.org: it is the better-mirrored of the two, and
     # it is where the Maven wrapper this replaces was already pointing.
-    curl -fL --progress-bar -o "${TOOLS_DIR}/maven.tar.gz" \
+    download "${TOOLS_DIR}/maven.tar.gz" \
         "https://repo1.maven.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz"
     tar -xzf "${TOOLS_DIR}/maven.tar.gz" -C "${MAVEN_DIR}" --strip-components=1
     rm -f "${TOOLS_DIR}/maven.tar.gz"

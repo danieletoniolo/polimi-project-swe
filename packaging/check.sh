@@ -49,7 +49,7 @@ case "$(uname -s)" in
             [ -n "${APP}" ] || fail "nothing was installed in ${LOCALAPPDATA}"
             APP="$(dirname "${APP}")"
         else
-            unzip -q target/dist/*.zip -d "${WORK}"
+            "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" -xf target/dist/*.zip -C "${WORK}"
             APP="${WORK}/Galaxy Trucker"
         fi
         BIN="${APP}"
@@ -78,16 +78,19 @@ done
 [ -f "${JARS}/LICENSE" ] || fail "the licence is not in it"
 echo "Both launchers are there, with one jar and the licence."
 
-# With nobody at the keyboard it asks its first question and leaves.
+# With nobody at the keyboard it asks its first question and leaves. The words are the game's own:
+# written here as well, they stayed behind when it changed them.
+QUESTION="$(sed -n 's/^connect\.heading = //p' src/main/resources/i18n/messages.properties | tr -d '\r')"
+[ -n "${QUESTION}" ] || fail "the first question is not in the dictionary"
 "${BIN}/galaxytrucker-tui${EXE}" --lang=en < /dev/null > "${WORK}/terminal.txt" 2>&1 &
 TERMINAL=$!
 for _ in $(seq 60); do
-    grep -aq "Where do you want to play?" "${WORK}/terminal.txt" && break
+    grep -aqF "${QUESTION}" "${WORK}/terminal.txt" && break
     kill -0 "${TERMINAL}" 2>/dev/null || break
     sleep 0.5
 done
 close "${TERMINAL}"
-grep -aq "Where do you want to play?" "${WORK}/terminal.txt" \
+grep -aqF "${QUESTION}" "${WORK}/terminal.txt" \
     || { head -30 "${WORK}/terminal.txt"; fail "the terminal interface did not come up"; }
 # jline loads a native library; without permission Java warns on every start, and a later Java will
 # refuse outright.
@@ -101,10 +104,22 @@ SCREEN=()
 ${SCREEN[@]+"${SCREEN[@]}"} "${BIN}/Galaxy Trucker${EXE}" --lang=en > "${WORK}/window.txt" 2>&1 &
 WINDOW=$!
 sleep 15
-kill -0 "${WINDOW}" 2>/dev/null || { head -40 "${WORK}/window.txt"; fail "the window closed by itself"; }
+# What it had to say while it was open: closed from outside, it can still be drawing when the screen
+# goes, and complains.
+cp "${WORK}/window.txt" "${WORK}/open.txt"
+kill -0 "${WINDOW}" 2>/dev/null || { head -40 "${WORK}/open.txt"; fail "the window closed by itself"; }
 close "${WINDOW}"
-# What the game only warns about it can do without: a server has nothing to play the music on.
-grep -a "WARNING\]" "${WORK}/window.txt" || true
-! grep -av "WARNING\]" "${WORK}/window.txt" | grep -aqE "Exception|Error" \
-    || { head -40 "${WORK}/window.txt"; fail "the window opened with an error"; }
+# What the game only warns about it can do without, and so it is for the system's libraries: a server
+# has nothing to play the music on, and nobody to read the screen aloud to.
+WARNINGS='WARNING\]|-WARNING \*\*'
+grep -aE "${WARNINGS}" "${WORK}/open.txt" || true
+grep -avE "${WARNINGS}" "${WORK}/open.txt" > "${WORK}/faults.txt" || true
+! grep -aqE "Exception|Error" "${WORK}/faults.txt" || { head -40 "${WORK}/open.txt"; fail "the window opened with an error"; }
 echo "The window opens and stays open."
+
+# The scripts that run when it comes and when it goes are ours: see packaging/linux.
+if [ "$(uname -s)" = Linux ] && [ -n "${CI:-}" ]; then
+    sudo apt-get remove -y -qq galaxy-trucker || fail "it does not go away"
+    [ ! -e "${APP}" ] || fail "it left something in ${APP}"
+    echo "It goes away as it came."
+fi

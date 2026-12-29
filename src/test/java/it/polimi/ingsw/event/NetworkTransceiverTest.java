@@ -108,24 +108,26 @@ class NetworkTransceiverTest {
 
     @Test
     void shutdownEndsTheThreadsTheTransceiverStarted() throws InterruptedException {
-        int before = Thread.activeCount();
-
-        List<NetworkTransceiver> transceivers = new java.util.ArrayList<>();
-        for (int i = 0; i < 5; i++) {
-            transceivers.add(new NetworkTransceiver());
-        }
-        // Two loops each: a lobby's worth of threads.
-        assertTrue(Thread.activeCount() >= before + 10,
-                "the transceivers did not start the threads this test is about");
+        // In a group of their own, and so are the threads they start: what other tests have left behind
+        // comes to an end when it likes, and was counted here with the rest.
+        ThreadGroup theirs = new ThreadGroup("transceivers");
+        List<NetworkTransceiver> transceivers = new CopyOnWriteArrayList<>();
+        Thread lobby = new Thread(theirs, () -> {
+            for (int i = 0; i < 5; i++) {
+                transceivers.add(new NetworkTransceiver());
+            }
+        });
+        lobby.start();
+        lobby.join();
+        assertEquals(10, theirs.activeCount(), "two loops each, or this test is about something else");
 
         transceivers.forEach(NetworkTransceiver::shutdown);
 
         // Every finished game used to leave its two behind for the life of the server.
-        for (int i = 0; i < 50 && Thread.activeCount() > before; i++) {
+        for (int i = 0; i < 50 && theirs.activeCount() > 0; i++) {
             Thread.sleep(100);
         }
-        assertTrue(Thread.activeCount() <= before,
-                "threads outlived the transceivers: " + Thread.activeCount() + " against " + before);
+        assertEquals(0, theirs.activeCount(), "threads outlived the transceivers");
     }
 
     /** Hands over one event, then blocks so the reader thread parks instead of spinning. */

@@ -1,12 +1,11 @@
 package it.polimi.ingsw.view.tui.input;
 
+import it.polimi.ingsw.view.tui.PipedTerminal;
 import org.jline.terminal.Terminal;
-import org.jline.terminal.TerminalBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
@@ -40,11 +39,7 @@ class ParserTest {
     void terminal() throws IOException {
         PipedInputStream in = new PipedInputStream(4096);
         keyboard = new PipedOutputStream(in);
-        Terminal terminal = TerminalBuilder.builder()
-                .system(false)
-                .streams(in, new ByteArrayOutputStream())
-                .type("xterm-256color")
-                .build();
+        Terminal terminal = PipedTerminal.reading(in);
         // As the frame leaves it: in line mode the terminal would take Backspace for itself.
         terminal.enterRawMode();
         parser = new Parser(terminal);

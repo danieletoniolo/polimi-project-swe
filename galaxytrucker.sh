@@ -194,6 +194,7 @@ case "${COMMAND}" in
                 # look: what those need has to be said. Two names each, from before and after 2024.
                 jpackage --type deb "${INSTALLER[@]}" --linux-package-name galaxy-trucker --linux-shortcut \
                     --linux-menu-group "Game" --linux-app-category games \
+                    --resource-dir "${SCRIPT_DIR}/packaging/linux" \
                     --linux-package-deps "libgtk-3-0t64 | libgtk-3-0, libasound2t64 | libasound2, libgl1, libxtst6"
                 mv "${MADE}"/*.deb "${FILE}.deb"
                 # One is enough for every system: a server draws nothing and calls nobody's native code.
