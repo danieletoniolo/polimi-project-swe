@@ -1,6 +1,8 @@
 package it.polimi.ingsw.client;
 
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.event.lobby.clientToServer.JoinLobby;
+import it.polimi.ingsw.event.type.StatusEvent;
 import it.polimi.ingsw.network.p2p.BadCodeException;
 import it.polimi.ingsw.network.p2p.Invitations;
 import it.polimi.ingsw.network.p2p.P2PConnection;
@@ -9,8 +11,11 @@ import it.polimi.ingsw.network.exceptions.ConnectionException;
 import it.polimi.ingsw.server.GameServer;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.utils.Logger;
+import it.polimi.ingsw.view.miniModel.MiniModel;
+import it.polimi.ingsw.view.miniModel.lobby.LobbyView;
 
 import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -73,7 +78,8 @@ public final class Online {
     }
 
     /**
-     * Lets in the friend who sent this answer, once the two machines have found each other.
+     * Lets in the friend who sent this answer, once the two machines have found each other. They go
+     * straight to the game this player is waiting in.
      *
      * @throws Refusal if the code is no use, or if they cannot reach each other: then the invitation
      *                 is {@link Refusal#spent}
@@ -81,7 +87,8 @@ public final class Online {
     public static void admit(String reply) throws Refusal {
         try {
             P2PConnection friend = INVITATIONS.accept(reply, LOOKING);
-            GameServer.running().orElseThrow().admit(friend);
+            LobbyView here = MiniModel.getInstance().getCurrentLobby();
+            GameServer.running().orElseThrow().admit(friend, here == null ? null : here.getLobbyName());
         } catch (BadCodeException e) {
             throw new Refusal(why(e.reason(), Invitations.REPLY_MARK));
         } catch (ConnectionException e) {
@@ -153,6 +160,23 @@ public final class Online {
         public void giveUp() {
             link.close();
         }
+    }
+
+    /**
+     * Goes and sits in the game the invitation was for. Once, and once the player has a name.
+     *
+     * @return what the server said, or nothing if this player was not invited to any game
+     */
+    public static Optional<StatusEvent> takeSeat() {
+        MiniModel model = MiniModel.getInstance();
+        String lobby = model.getInvitedTo();
+        if (lobby == null) {
+            return Optional.empty();
+        }
+        StatusEvent answer = JoinLobby.requester(Client.transceiver, new Object())
+                .request(new JoinLobby(model.getUserID(), lobby));
+        model.setInvitedTo(null);
+        return Optional.of(answer);
     }
 
     /** Whether that text is an invitation, or most of one: worth putting where it goes. */

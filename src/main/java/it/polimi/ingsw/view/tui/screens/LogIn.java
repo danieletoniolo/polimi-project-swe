@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.client.Online;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.SetNickname;
@@ -42,7 +43,7 @@ public class LogIn implements TuiScreenView {
     /**
      * Handles the transition to a new screen after attempting to set the nickname.
      * If there is an error, displays the error message and stays on the login screen.
-     * Otherwise, transitions to the Menu screen.
+     * Otherwise it is on to the game the player was invited to, or to the list if there is none.
      *
      * @return the next TuiScreenView to display
      */
@@ -55,7 +56,16 @@ public class LogIn implements TuiScreenView {
             return this;
         }
         message = null;
-        return new Menu();
+        StatusEvent seat = Online.takeSeat().orElse(null);
+        if (seat == null) {
+            return new Menu();
+        }
+        if (seat instanceof Pota refused) {
+            Menu menu = new Menu();
+            menu.setMessage(refused.errorMessage());
+            return menu;
+        }
+        return new Lobby();
     }
 
     @Override

@@ -46,6 +46,8 @@ public class MiniModel {
     private String nickname;
     /** User ID of the client player */
     private String userID;
+    /** The game an invitation was for, while this player is on the way to it */
+    private String invitedTo;
     /** Current reward phase */
     private int rewardPhase;
 
@@ -97,6 +99,16 @@ public class MiniModel {
         combatZonePhase = 0;
         nickname = null;
         userID = null;
+        invitedTo = null;
+    }
+
+    /** The game this player was invited to, until they have sat down or been turned away. */
+    public String getInvitedTo() {
+        return invitedTo;
+    }
+
+    public void setInvitedTo(String lobby) {
+        invitedTo = lobby;
     }
 
     /**

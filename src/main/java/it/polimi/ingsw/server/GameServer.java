@@ -2,6 +2,7 @@ package it.polimi.ingsw.server;
 
 import it.polimi.ingsw.controller.MatchController;
 import it.polimi.ingsw.event.NetworkTransceiver;
+import it.polimi.ingsw.event.lobby.serverToClient.Invited;
 import it.polimi.ingsw.event.lobby.serverToClient.UserIDSet;
 import it.polimi.ingsw.network.Connection;
 import it.polimi.ingsw.network.ConnectionAcceptor;
@@ -12,8 +13,10 @@ import it.polimi.ingsw.utils.Logger;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.rmi.RemoteException;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -37,6 +40,9 @@ public final class GameServer {
 
     private final String advertisedAddress;
     private ConnectionAcceptor acceptor;
+
+    /** Which game each friend at the door was invited to. */
+    private final Map<Connection, String> invitedTo = new ConcurrentHashMap<>();
 
     private GameServer(String advertisedAddress) {
         this.advertisedAddress = advertisedAddress;
@@ -89,7 +95,7 @@ public final class GameServer {
             NetworkTransceiver transceiver = new NetworkTransceiver();
             MatchController.setUp(transceiver);
 
-            accept(server.acceptor, transceiver);
+            server.accept(transceiver);
             Logger.getInstance().logInfo("Server started at address: " + advertisedAddress
                     + " (TCP port: " + tcpPort + "; RMI port: " + rmiPort + ")", false);
             return server;
@@ -114,11 +120,15 @@ public final class GameServer {
     }
 
     /**
-     * Seats a player who did not come in through a port, but with a code.
+     * Lets in a player who did not come through a port, but with a code.
      *
      * @param connection the connection to them, ready to be used
+     * @param lobby      the game they were invited to, or {@code null} if there is none any more
      */
-    public void admit(Connection connection) {
+    public void admit(Connection connection, String lobby) {
+        if (lobby != null) {
+            invitedTo.put(connection, lobby);
+        }
         acceptor.admit(connection);
     }
 
@@ -129,12 +139,17 @@ public final class GameServer {
      * able to return without the program ending. In a client it makes no difference, because
      * closing the window exits outright.
      */
-    private static void accept(ConnectionAcceptor acceptor, NetworkTransceiver transceiver) {
+    private void accept(NetworkTransceiver transceiver) {
         Thread thread = new Thread(() -> {
             while (true) {
                 Connection connection = acceptor.accept();
                 UUID uuid = UUID.randomUUID();
                 transceiver.connect(uuid, connection);
+                String lobby = invitedTo.remove(connection);
+                if (lobby != null) {
+                    // First: the id is what the client waits for before it goes on.
+                    transceiver.send(uuid, new Invited(lobby));
+                }
                 transceiver.send(uuid, new UserIDSet(uuid.toString()));
                 Logger.getInstance().logInfo("Connection established with user: " + uuid, false);
             }

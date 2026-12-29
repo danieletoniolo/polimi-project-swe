@@ -132,6 +132,11 @@ public class GuiManager extends Application {
         }
     }
 
+    /** The games there are to choose from. */
+    public static void showGames() {
+        instance.navigateTo(GuiScene.MENU);
+    }
+
     /** Leaves the server, if there is one still, and asks again where to play. */
     public static void backToStart() {
         // It waits for whatever is being drawn about the old game, so not on the thread that draws.

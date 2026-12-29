@@ -72,12 +72,13 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyNicknameSet(NicknameSet data) {
-        window.navigateTo(GuiScene.MENU);
+        // Whoever was invited is on the way to their seat, and does not need the list.
+        if (mm.getInvitedTo() == null) {
+            window.navigateTo(GuiScene.MENU);
+        }
     }
 
-    /**
-     * Notifies that the connection has been lost and transitions to the menu scene.
-     */
+    /** Says that the connection is gone, over whatever was on screen. */
     @Override
     public void notifyConnectionLost() {
         Platform.runLater(() -> {

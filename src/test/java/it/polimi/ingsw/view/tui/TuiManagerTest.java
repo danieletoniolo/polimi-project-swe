@@ -13,6 +13,7 @@ import org.jline.terminal.TerminalBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -141,6 +142,7 @@ class TuiManagerTest {
     }
 
     @Test
+    @Timeout(20)
     @DisplayName("Losing the connection leads back to the first screen, not out of the program")
     void aLostConnectionLeadsBack() throws Exception {
         TuiManager ui = new TuiManager(parser, new Slow(TuiScreens.Game, null));
@@ -151,7 +153,9 @@ class TuiManagerTest {
         // The news interrupts what was being asked; after that, Enter takes the first answer.
         ui.step();
         Thread answering = Thread.ofPlatform().start(ui::step);
-        Thread.sleep(200);
+        while (!(Parser.asking() instanceof Parser.Choice)) {
+            Thread.sleep(5);
+        }
         keys.write('\r');
         keys.flush();
         answering.join(5000);

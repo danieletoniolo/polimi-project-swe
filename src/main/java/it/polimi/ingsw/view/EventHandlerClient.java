@@ -265,6 +265,12 @@ public class EventHandlerClient {
         userIDSetReceiver.registerListener(userIDSetListener);
 
         /*
+         * Which game this player was invited to, if they came with an invitation
+         */
+        new CastEventReceiver<>(this.transceiver, Invited.class)
+                .registerListener(data -> MiniModel.getInstance().setInvitedTo(data.lobbyID()));
+
+        /*
          * Set the nickname of the player
          */
         CastEventReceiver<NicknameSet> nicknameSetReceiver = new CastEventReceiver<>(this.transceiver, NicknameSet.class);

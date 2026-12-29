@@ -1,10 +1,11 @@
 package it.polimi.ingsw.view.gui.screens;
 
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.client.Online;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.SetNickname;
 import it.polimi.ingsw.event.type.StatusEvent;
-import it.polimi.ingsw.view.gui.controllers.misc.MessageController;
+import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 import it.polimi.ingsw.view.gui.utils.Requests;
@@ -65,10 +66,25 @@ public class LogInController implements MiniModelObserver, Initializable {
         usernameField.setOnAction(_ -> {
             String username = usernameField.getText().trim();
             if (!username.isEmpty()) {
-                Requests.send(() -> SetNickname.requester(Client.transceiver, new Object()).request(new SetNickname(MiniModel.getInstance().getUserID(), username)));
+                Requests.send(() -> enter(username));
             }
         });
 
+    }
+
+    /** Takes that name and, for whoever was invited, the seat that goes with it. */
+    private static StatusEvent enter(String username) {
+        StatusEvent named = SetNickname.requester(Client.transceiver, new Object())
+                .request(new SetNickname(MiniModel.getInstance().getUserID(), username));
+        if (named instanceof Pota) {
+            return named;
+        }
+        StatusEvent seated = Online.takeSeat().orElse(named);
+        if (seated instanceof Pota) {
+            // The seat went to somebody else, or the game did. There may be others.
+            GuiManager.showGames();
+        }
+        return seated;
     }
 
     /**
