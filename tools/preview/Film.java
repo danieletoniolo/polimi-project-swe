@@ -19,16 +19,20 @@ import it.polimi.ingsw.view.miniModel.cards.hit.HitDirectionView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitTypeView;
 import it.polimi.ingsw.view.miniModel.cards.hit.HitView;
 import it.polimi.ingsw.view.miniModel.components.ComponentTypeView;
+import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.player.MarkerView;
+import it.polimi.ingsw.view.miniModel.spaceship.SpaceShipView;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -41,6 +45,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -85,7 +90,7 @@ public class Film {
 
     private static Map<String, Clip> clips() {
         Map<String, Clip> clips = new LinkedHashMap<>();
-        Rectangle2D ship = new Rectangle2D(330, 90, 860, 700), flight = new Rectangle2D(20, 80, 1180, 700), sky = new Rectangle2D(340, 0, 800, 760);
+        Rectangle2D ship = new Rectangle2D(330, 90, 860, 700), flight = new Rectangle2D(24, 116, 1090, 610), sky = new Rectangle2D(340, 0, 800, 760);
 
         clips.put("motori", new Clip(4.4, new Rectangle2D(340, 330, 860, 560), "cardsGame", asking(Fixtures::space, CardsGameController::actionEngine), List.of(
                 new Cue(0.5, () -> choose("cards.selectEngines", ComponentTypeView.DOUBLE_ENGINE, Integer.MAX_VALUE)),
@@ -110,7 +115,7 @@ public class Film {
         clips.put("meteora", new Clip(4.2, sky, "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.NORTH, 6, CardsGameController::actionCantProtect), List.of(
                 new Cue(0.4, () -> comes(0, -1)),
                 new Cue(2.4, () -> lose(new int[]{4, 5})))));
-        clips.put("macigno", new Clip(4.6, new Rectangle2D(20, 40, 1080, 720), "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.WEST, 8, CardsGameController::actionCantProtect), List.of(
+        clips.put("macigno", new Clip(4.6, flight, "cardsGame", coming(HitTypeView.LARGEMETEOR, HitDirectionView.WEST, 8, CardsGameController::actionCantProtect), List.of(
                 new Cue(0.4, () -> comes(0, -1)),
                 new Cue(2.4, () -> lose(new int[]{7, 3})))));
         clips.put("rimbalzo", new Clip(2.6, sky, "cardsGame", coming(HitTypeView.SMALLMETEOR, HitDirectionView.NORTH, 8, CardsGameController::actionProtectionNotRequired), List.of(
@@ -159,6 +164,14 @@ public class Film {
                 new Cue(1.6, () -> travel(MarkerView.BLUE, 5)),
                 new Cue(3.4, () -> travel(MarkerView.RED, 9)))));
 
+        // A ship from the cabin outwards, with the last tile put on as the sand runs out.
+        List<Cue> work = new ArrayList<>();
+        work.add(new Cue(0, Film::onlyTheShip));
+        for (int i = 0; i < 27; i++) {
+            work.add(new Cue(0.4 + i * 0.3, Film::putNext));
+        }
+        clips.put("cantiere", new Clip(10, new Rectangle2D(195, 128, 1050, 590), "building", Film::takeApart, work));
+
         // The last seconds, all of the sand gone through, and somebody turning it over.
         clips.put("clessidra", new Clip(8.0, new Rectangle2D(40, 130, 250, 150), "building", () -> time(2, 7), List.of(
                 new Cue(6.0, () -> {
@@ -166,6 +179,56 @@ public class Film {
                     Sounds.play(Sound.TIMER_FLIPPED);
                 }))));
         return clips;
+    }
+
+    /** A tile that has been taken off the ship, and where it was. */
+    private record Taken(ComponentView tile, int row, int col) {
+    }
+
+    private static final List<Taken> bench = new ArrayList<>();
+
+    /** Leaves only the cabin everybody starts from, and puts the rest in the order it could be built in. */
+    private static void takeApart() {
+        SpaceShipView ship = MiniModel.getInstance().getClientPlayer().getShip();
+        ComponentView[][] hull = ship.getSpaceShip();
+        for (int r = 0; r < hull.length; r++) {
+            for (int c = 0; c < hull[r].length; c++) {
+                if (hull[r][c] != null && hull[r][c].getType() != ComponentTypeView.GENERIC && (r != 2 || c != 3)) {
+                    bench.add(new Taken(ship.removeComponent(r + SpaceShipView.ROW_OFFSET, c + SpaceShipView.COL_OFFSET), r, c));
+                }
+            }
+        }
+        List<Taken> order = new ArrayList<>();
+        while (!bench.isEmpty()) {
+            Taken next = bench.stream().filter(tile -> tile.row() == 2 && Math.abs(tile.col() - 3) == 1
+                    || order.stream().anyMatch(put -> Math.abs(put.row() - tile.row()) + Math.abs(put.col() - tile.col()) == 1))
+                    .min(Comparator.comparingInt(tile -> Math.abs(tile.row() - 2) + Math.abs(tile.col() - 3))).orElse(bench.getFirst());
+            bench.remove(next);
+            order.add(next);
+        }
+        bench.addAll(order);
+        time(3, 12);
+    }
+
+    /** The ship and its hourglass in the middle of the picture, without what is beside them. */
+    private static void onlyTheShip() {
+        Pane hud = (Pane) pane.lookup("#hud");
+        for (Node part : hud.getChildren()) {
+            if ("ship".equals(part.getId()) || "timer".equals(part.getId())) {
+                part.setTranslateX(800 - 476);
+            } else {
+                part.setVisible(false);
+            }
+        }
+    }
+
+    private static void putNext() {
+        if (!bench.isEmpty()) {
+            Taken next = bench.removeFirst();
+            MiniModel.getInstance().getClientPlayer().getShip().placeComponent(next.tile(), next.row() + SpaceShipView.ROW_OFFSET,
+                    next.col() + SpaceShipView.COL_OFFSET);
+            Sounds.play(Sound.TILE_PLACED);
+        }
     }
 
     private static void time(int flips, int seconds) {

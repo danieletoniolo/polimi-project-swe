@@ -41,6 +41,7 @@ import java.util.function.Supplier;
  * <pre>
  *   ./galaxytrucker.sh tui-preview [DIR] [screen]
  * </pre>
+ * {@code -Dlang=en} for the other language, and {@code -Dsize=30} for letters twice as large.
  */
 public class TuiPreview {
     /** A big terminal, an ordinary one, and a small one. */
@@ -50,7 +51,7 @@ public class TuiPreview {
     }
 
     public static void main(String[] args) throws Exception {
-        I18n.setLocale(Locale.ITALIAN);
+        I18n.setLocale(Locale.of(System.getProperty("lang", "it")));
         Fixtures.populate();
         CountDown countDown = new CountDown();
         countDown.setSecondsRemaining(5);

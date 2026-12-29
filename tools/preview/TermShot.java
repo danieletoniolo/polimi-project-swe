@@ -132,7 +132,7 @@ final class TermShot {
 
     /** Paints the grid, one monospaced cell per character, into a PNG at that path. */
     static void png(Cell[][] grid, Path out) throws IOException {
-        Font plain = new Font(Font.MONOSPACED, Font.PLAIN, 15);
+        Font plain = new Font(Font.MONOSPACED, Font.PLAIN, Integer.getInteger("size", 15));
         Font bold = plain.deriveFont(Font.BOLD);
         BufferedImage probe = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
         FontMetrics metrics = probe.createGraphics().getFontMetrics(plain);

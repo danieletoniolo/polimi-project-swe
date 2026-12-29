@@ -97,6 +97,13 @@ echo "check" | nc 127.0.0.1 47101
 It clicks through the scene as a mouse does, so it cannot press what is covered, and `check` says what
 is cut, out of place or in the way. The commands are at the top of the file.
 
+The pictures in the README come out of the same tools: two of them are films. When the game changes
+they can all be made again, in a minute, with ffmpeg, ImageMagick and libwebp installed:
+
+```bash
+tools/preview/readme.sh
+```
+
 ## The generated assets
 
 Three things in this repository are built rather than authored, and each has its script:
