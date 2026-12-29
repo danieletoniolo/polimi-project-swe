@@ -6,9 +6,7 @@ import com.sun.javafx.embed.EmbeddedStageInterface;
 import com.sun.javafx.embed.HostInterface;
 import com.sun.javafx.scene.SceneHelper;
 import com.sun.javafx.stage.EmbeddedWindow;
-import it.polimi.ingsw.Client;
 import it.polimi.ingsw.controller.MatchController;
-import it.polimi.ingsw.event.NetworkTransceiver;
 import it.polimi.ingsw.model.game.board.Board;
 import it.polimi.ingsw.model.player.PlayerData;
 import it.polimi.ingsw.model.spaceship.Battery;
@@ -139,7 +137,6 @@ public class Trucker {
         orders.setDaemon(true);
         orders.start();
         Logger.getInstance(false, true);
-        Client.transceiver = new NetworkTransceiver();
         Application.launch(Hidden.class);
     }
 

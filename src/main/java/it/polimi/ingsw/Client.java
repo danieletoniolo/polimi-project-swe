@@ -17,8 +17,8 @@ import it.polimi.ingsw.utils.I18n;
  * @author Daniele Toniolo
  */
 public class Client {
-    /** Shared network transceiver instance for client-server communication. */
-    public static NetworkTransceiver transceiver;
+    /** The way to the server being played on: another one every time the player starts over. */
+    public static volatile NetworkTransceiver transceiver;
 
     /**
      * @param args {@code --tui} for the terminal interface, {@code --lang=it} or {@code --lang=en}

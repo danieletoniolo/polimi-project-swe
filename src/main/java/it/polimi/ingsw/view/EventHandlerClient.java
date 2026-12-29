@@ -277,8 +277,7 @@ public class EventHandlerClient {
 
         // Internal events
         CastEventReceiver<ConnectionLost> connectionLostReceiver = new CastEventReceiver<>(this.transceiver, ConnectionLost.class);
-        // Each interface ends the program itself, after saying why: exiting here raced the
-        // terminal, which could be given back before it had shown the reason.
+        // Each interface says so in its own way, and offers to start over.
         EventListener<ConnectionLost> connectionLostListener = data -> manager.notifyConnectionLost();
         connectionLostReceiver.registerListener(connectionLostListener);
 
@@ -409,19 +408,24 @@ public class EventHandlerClient {
         startingGameReceiver = new CastEventReceiver<>(this.transceiver, StartingGame.class);
         startingGameListener = data -> {
             new Thread(() -> {
-                MiniModel.getInstance().setCountDown(new CountDown());
+                CountDown countDown = new CountDown();
+                MiniModel.getInstance().setCountDown(countDown);
                 int time = data.timerDuration() / 1000;
-                while (time >= 0) {
+                // Somebody else's, or nobody's: the game it was counting for is gone.
+                while (time >= 0 && MiniModel.getInstance().getCountDown() == countDown) {
                     try {
-                        MiniModel.getInstance().getCountDown().setSecondsRemaining(time);
+                        countDown.setSecondsRemaining(time);
                         manager.notifyCountDown();
                         Thread.sleep(1000);
                         time--;
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
+                        return;
                     }
                 }
-                MiniModel.getInstance().setCountDown(null);
+                if (MiniModel.getInstance().getCountDown() == countDown) {
+                    MiniModel.getInstance().setCountDown(null);
+                }
             }).start();
         };
 
@@ -1181,7 +1185,10 @@ public class EventHandlerClient {
                     }
                 }
                 timer.setRunning(false);
-                manager.notifyTimerFinished(data);
+                BoardView board = MiniModel.getInstance().getBoardView();
+                if (board != null && board.getTimerView() == timer) {
+                    manager.notifyTimerFinished(data);
+                }
             }).start();
         };
 
@@ -1220,18 +1227,7 @@ public class EventHandlerClient {
                 }
             }
             if (data.newState() == GamePhases.FINISHED.getValue()) {
-                MiniModel mm = MiniModel.getInstance();
-                mm.setClientPlayer(null);
-                mm.setBoardView(null);
-                mm.setCurrentPlayer(null);
-                mm.setClientPlayer(null);
-                mm.setCountDown(null);
-                mm.setDice(null);
-                mm.getOtherPlayers().clear();
-                for (ComponentView tile : mm.getViewablePile().getViewableComponents()) {
-                    mm.getViewablePile().removeComponent(tile);
-                }
-                mm.getShuffledDeckView().getDeck().clear();
+                MiniModel.getInstance().endGame();
             }
 
             MiniModel.getInstance().setGamePhase(data.newState());

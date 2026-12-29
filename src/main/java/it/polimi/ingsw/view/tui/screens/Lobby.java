@@ -27,7 +27,7 @@ public class Lobby implements TuiScreenView {
     /** Where inviting a friend is among the options. */
     private static final int INVITE = 2;
 
-    private final boolean hosting = ClientBoot.hostedAt().isPresent();
+    private final boolean hosting = ClientBoot.isAtHome();
 
     /**
      * List of available options in the lobby screen.

@@ -343,4 +343,17 @@ public class NetworkTransceiver implements EventTransceiver {
             connections.clear();
         }
     }
+
+    /**
+     * Stops this transceiver and closes what it was connected to, so that the other side knows at
+     * once. When it returns, nobody is handling an event of its any more, and nobody will.
+     */
+    public void hangUp() {
+        List<Connection> open;
+        synchronized (lockConnectionSend) {
+            open = connections.values().stream().map(Pair::getValue0).toList();
+        }
+        shutdown();
+        open.forEach(Connection::disconnect);
+    }
 }

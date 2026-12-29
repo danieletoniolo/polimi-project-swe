@@ -69,20 +69,10 @@ public class TuiManager implements Manager {
     private final Map<TuiScreenView, TuiScreenView> refreshOf = new IdentityHashMap<>();
 
     /**
-     * Constructs a TuiManager with the specified parser.
-     * @param parser the input parser for user commands
-     */
-    public TuiManager(Parser parser) {
-        this(parser, new LogIn());
-    }
-
-    /**
-     * Starting from a screen other than the login.
-     *
      * @param parser the input parser for user commands
      * @param first the screen to start from
      */
-    TuiManager(Parser parser, TuiScreenView first) {
+    public TuiManager(Parser parser, TuiScreenView first) {
         this.parser = parser;
         currentScreen = first;
         this.running = true;
@@ -116,7 +106,7 @@ public class TuiManager implements Manager {
                     if (currentScreen.getType().equals(TuiScreens.Ending)) {
                         running = false;
                         Frame.closeWith(currentScreen);
-                        System.exit(currentScreen instanceof ConnectionLost ? 1 : 0);
+                        System.exit(0);
                     }
                     try {
                         stateLock.wait();

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.network.tcp;
 
+import it.polimi.ingsw.network.exceptions.DisconnectedConnection;
 import it.polimi.ingsw.event.game.serverToClient.status.Tac;
 import it.polimi.ingsw.event.game.clientToServer.player.EndTurn;
 import it.polimi.ingsw.event.type.Event;
@@ -15,6 +16,8 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The read side runs an ObjectInputFilter, since readObject builds the whole graph before
@@ -58,5 +61,19 @@ class TCPConnectionTest {
 
         assertInstanceOf(Tac.class, received);
         assertEquals(user, ((Tac) received).userID());
+    }
+
+    @Test
+    void whoeverLeavesIsSeenToLeaveAtOnce() throws Exception {
+        try (ServerSocket server = new ServerSocket(0); ExecutorService pool = Executors.newSingleThreadExecutor()) {
+            Future<TCPConnection> accepted = pool.submit(() -> new TCPConnection(server.accept()));
+            TCPConnection player = new TCPConnection("127.0.0.1", server.getLocalPort());
+            TCPConnection seen = accepted.get(15, TimeUnit.SECONDS);
+            long before = System.nanoTime();
+            player.disconnect();
+            assertThrows(DisconnectedConnection.class, seen::receive);
+            // It took until the next beat, two seconds and a half: long enough to find one's own name taken.
+            assertTrue(System.nanoTime() - before < TimeUnit.SECONDS.toNanos(1));
+        }
     }
 }

@@ -141,7 +141,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
         waiting.getStyleClass().add("gt-label-dim");
         VBox seat = new VBox(24, waiting);
         // Only from the machine the game is on: it is the one a friend has to reach.
-        if (ClientBoot.hostedAt().isPresent()) {
+        if (ClientBoot.isAtHome()) {
             Button invite = new Button(I18n.get("online.inviteButton"));
             invite.getStyleClass().add("gt-button");
             invite.setOnAction(_ -> InviteDialog.show(parent));
@@ -183,6 +183,11 @@ public class LobbyController implements MiniModelObserver, Initializable {
         for (int i = 1; i <= COUNTDOWN; i++) {
             int left = COUNTDOWN - i;
             seconds.getKeyFrames().add(new KeyFrame(Duration.seconds(i), _ -> {
+                if (mm.getCurrentLobby() == null) {
+                    // The connection went while it was counting, and with it what for.
+                    seconds.stop();
+                    return;
+                }
                 caption.setVisible(left > 0);
                 number.setText(left > 0 ? String.valueOf(left) : I18n.get("lobby.go"));
                 Animations.settle(number);

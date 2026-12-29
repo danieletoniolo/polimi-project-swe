@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client;
 
 import it.polimi.ingsw.Client;
+import it.polimi.ingsw.event.NetworkTransceiver;
 import it.polimi.ingsw.network.exceptions.BadHostException;
 import it.polimi.ingsw.network.exceptions.BadPortException;
 import it.polimi.ingsw.network.exceptions.ConnectionException;
@@ -11,11 +12,14 @@ import it.polimi.ingsw.network.Ports;
 import it.polimi.ingsw.network.rmi.RMIConnection;
 import it.polimi.ingsw.network.tcp.TCPConnection;
 import it.polimi.ingsw.server.GameServer;
+import it.polimi.ingsw.view.EventHandlerClient;
+import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 
 /**
@@ -49,7 +53,35 @@ public final class ClientBoot {
     /** Whether the game being played is the one this program is hosting. */
     private static volatile boolean atHome;
 
+    /** What hears from the server, new for each server. */
+    private static Supplier<Manager> listening;
+
     private ClientBoot() {
+    }
+
+    /**
+     * Gets ready to talk to a server. Before anything else here.
+     *
+     * @param ui makes what hears from the server: it is asked again every time the player starts over
+     */
+    public static void open(Supplier<Manager> ui) {
+        listening = ui;
+        startOver();
+    }
+
+    /**
+     * Leaves the server and forgets everything about it, as if the program had just been opened.
+     * Everything that belonged to that connection goes with it, rather than being put back in order
+     * a piece at a time: a listener left over would hear each thing twice.
+     */
+    public static synchronized void startOver() {
+        if (Client.transceiver != null) {
+            Client.transceiver.hangUp();
+        }
+        atHome = false;
+        MiniModel.getInstance().forget();
+        Client.transceiver = new NetworkTransceiver();
+        new EventHandlerClient(Client.transceiver, listening.get());
     }
 
     /** The address that last worked, in either interface: the best guess for this time. */
@@ -77,7 +109,12 @@ public final class ClientBoot {
     public static String dial(Transport transport, String address) {
         try {
             connect(transport, address);
-            return awaitUserId(HANDSHAKE) ? null : I18n.get("connect.noHandshake");
+            if (awaitUserId(HANDSHAKE)) {
+                return null;
+            }
+            // One that answers late would be there for the next attempt too, next to the good one.
+            startOver();
+            return I18n.get("connect.noHandshake");
         } catch (BadHostException e) {
             return I18n.get("connect.badHost", address);
         } catch (SocketCreationException e) {

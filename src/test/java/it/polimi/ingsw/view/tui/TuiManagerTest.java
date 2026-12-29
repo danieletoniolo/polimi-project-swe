@@ -1,8 +1,11 @@
 package it.polimi.ingsw.view.tui;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.view.tui.frame.Block;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.screens.lobbyScreens.Starting;
+import it.polimi.ingsw.view.tui.screens.Connect;
+import it.polimi.ingsw.view.tui.screens.ConnectionLost;
 import it.polimi.ingsw.view.tui.screens.TuiScreenView;
 import it.polimi.ingsw.view.tui.screens.TuiScreens;
 import org.jline.terminal.Terminal;
@@ -35,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TuiManagerTest {
     private Parser parser;
+    private PipedOutputStream keys;
 
     /** A screen whose answer takes as long as the test says, then leads to {@code next}. */
     private static final class Slow implements TuiScreenView {
@@ -85,7 +89,7 @@ class TuiManagerTest {
     @BeforeEach
     void keyboard() throws IOException {
         PipedInputStream in = new PipedInputStream();
-        new PipedOutputStream(in);
+        keys = new PipedOutputStream(in);
         Terminal terminal = TerminalBuilder.builder().system(false).streams(in, new ByteArrayOutputStream()).build();
         parser = new Parser(terminal);
     }
@@ -134,5 +138,23 @@ class TuiManagerTest {
 
         assertInstanceOf(Starting.class, ui.currentScreen(), "the countdown the event put up");
         assertNotSame(after, ui.currentScreen(), "not the screen the old answer led to");
+    }
+
+    @Test
+    @DisplayName("Losing the connection leads back to the first screen, not out of the program")
+    void aLostConnectionLeadsBack() throws Exception {
+        TuiManager ui = new TuiManager(parser, new Slow(TuiScreens.Game, null));
+        ClientBoot.open(() -> ui);
+        ui.notifyConnectionLost();
+        assertInstanceOf(ConnectionLost.class, ui.currentScreen());
+
+        // The news interrupts what was being asked; after that, Enter takes the first answer.
+        ui.step();
+        Thread answering = Thread.ofPlatform().start(ui::step);
+        Thread.sleep(200);
+        keys.write('\r');
+        keys.flush();
+        answering.join(5000);
+        assertInstanceOf(Connect.class, ui.currentScreen());
     }
 }

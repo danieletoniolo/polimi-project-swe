@@ -62,11 +62,7 @@ public class TuiPreview {
         String only = args.length > 1 ? args[1] : null;
 
         List<Target> targets = List.of(
-                new Target("connect", () -> {
-                    Connect connect = new Connect();
-                    connect.ask(I18n.get("connect.heading"));
-                    return connect;
-                }, _ -> new Parser.Choice(List.of(I18n.get("tui.joinTcp"), I18n.get("tui.joinRmi"),
+                new Target("connect", Connect::new, _ -> new Parser.Choice(List.of(I18n.get("tui.joinTcp"), I18n.get("tui.joinRmi"),
                         I18n.get("tui.closeProgram")), 0)),
                 new Target("login", LogIn::new,
                         _ -> new Parser.Field(I18n.get("tui.enterNickname"), "Danie", null)),
@@ -85,7 +81,8 @@ public class TuiPreview {
                 new Target("position", () -> new ChoosePosition(false), TuiPreview::options),
                 new Target("flight", NotClientTurnCards::new, TuiPreview::options),
                 new Target("reward", MainReward::new, TuiPreview::options),
-                new Target("connectionLost", ConnectionLost::new, _ -> new Parser.Nothing()));
+                new Target("connectionLost", ConnectionLost::new,
+                        _ -> new Parser.Choice(List.of(I18n.get("connect.backToStart"), I18n.get("connect.closeGame")), 0)));
 
         for (Target target : targets) {
             if (only != null && !only.equals(target.name())) {

@@ -144,6 +144,7 @@ public final class Online {
                 throw new Refusal(I18n.get("online.nobodyCame"));
             }
             if (!ClientBoot.awaitUserId(HANDSHAKE)) {
+                ClientBoot.startOver();
                 throw new Refusal(I18n.get("connect.noHandshake"));
             }
         }

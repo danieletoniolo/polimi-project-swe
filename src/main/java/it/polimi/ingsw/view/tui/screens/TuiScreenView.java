@@ -47,6 +47,7 @@ public interface TuiScreenView {
             case Lobby, StartingLobby -> "tui.title.lobby";
             case LogIn, Connect -> "tui.title.welcome";
             case ConfirmQuit -> "host.quitTitle";
+            case ConnectionLost -> "connect.lostTitle";
             case Menu, ChooseNumberPlayersTuiScreen, ChooseLevelTuiScreen -> "tui.title.menu";
             case OtherPlayer -> "tui.title.otherPlayer";
             case Reward -> "tui.title.reward";

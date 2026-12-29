@@ -43,6 +43,7 @@ public class MenuController implements MiniModelObserver, Initializable {
     @FXML private StackPane parent;
     @FXML private Group resizeGroup;
     @FXML private Button createLobbyButton;
+    @FXML private Button backButton;
     @FXML private ScrollPane lobbyBoxScrollPane;
     @FXML private VBox lobbyBoxVBox;
     @FXML private Label nobody;
@@ -54,6 +55,10 @@ public class MenuController implements MiniModelObserver, Initializable {
         Backdrop.apply(parent, Backdrop.DOCK);
         Scaling.attach(parent, resizeGroup);
         createLobbyButton.setOnAction(_ -> askForGame());
+        backButton.setOnAction(_ -> {
+            backButton.setDisable(true);
+            GuiManager.backToStart();
+        });
     }
 
     @Override

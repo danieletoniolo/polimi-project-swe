@@ -1,7 +1,5 @@
 package it.polimi.ingsw.client;
 
-import it.polimi.ingsw.Client;
-import it.polimi.ingsw.event.NetworkTransceiver;
 import it.polimi.ingsw.utils.Logger;
 import it.polimi.ingsw.view.gui.GuiManager;
 import javafx.application.Application;
@@ -28,7 +26,6 @@ public final class GuiEntry {
         // File only: there is no console to write to, and on a packaged app there is no terminal
         // at all. First call wins, so this decides it for everything that logs later.
         Logger.getInstance(false, true);
-        Client.transceiver = new NetworkTransceiver();
         Application.launch(GuiManager.class, args);
     }
 }

@@ -8,8 +8,7 @@ import javafx.scene.control.Button;
 import javafx.geometry.Pos;
 import it.polimi.ingsw.view.gui.controllers.misc.Dialogs;
 import it.polimi.ingsw.server.GameServer;
-import it.polimi.ingsw.view.EventHandlerClient;
-import it.polimi.ingsw.Client;
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.event.game.serverToClient.player.*;
 import it.polimi.ingsw.event.game.serverToClient.spaceship.*;
 import it.polimi.ingsw.event.lobby.serverToClient.*;
@@ -94,7 +93,7 @@ public class GuiManager extends Application {
     @Override
     public void init() {
         instance = this;
-        new EventHandlerClient(Client.transceiver, new GuiEvents(this));
+        ClientBoot.open(() -> new GuiEvents(this));
     }
 
     /** Asks before closing a window that is holding a game open for other people. */
@@ -131,6 +130,15 @@ public class GuiManager extends Application {
         if (instance != null) {
             instance.navigateTo(GuiScene.LOGIN);
         }
+    }
+
+    /** Leaves the server, if there is one still, and asks again where to play. */
+    public static void backToStart() {
+        // It waits for whatever is being drawn about the old game, so not on the thread that draws.
+        Thread.ofVirtual().name("gui-start-over").start(() -> {
+            ClientBoot.startOver();
+            instance.navigateTo(GuiScene.CONNECT);
+        });
     }
 
     /**

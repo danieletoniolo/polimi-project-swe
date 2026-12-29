@@ -15,11 +15,12 @@
            fx:controller="it.polimi.ingsw.view.gui.screens.MenuController">
    <Group fx:id="resizeGroup">
       <Pane maxHeight="900.0" maxWidth="1600.0" minHeight="900.0" minWidth="1600.0" prefHeight="900.0" prefWidth="1600.0">
-         <VBox alignment="CENTER" layoutX="120.0" layoutY="150.0" prefHeight="600.0" prefWidth="640.0" spacing="56.0">
+         <VBox alignment="CENTER" layoutX="120.0" layoutY="150.0" prefHeight="600.0" prefWidth="640.0" spacing="40.0">
             <ImageView fitWidth="620.0" preserveRatio="true">
                <Image url="@../../image/misc/title.png"/>
             </ImageView>
             <Button fx:id="createLobbyButton" minHeight="72.0" mnemonicParsing="false" prefWidth="360.0" styleClass="gt-button" text="%menu.newLobby"/>
+            <Button fx:id="backButton" mnemonicParsing="false" styleClass="gt-outline" text="%connect.backToStart"/>
          </VBox>
 
          <VBox layoutX="842.0" layoutY="100.0" prefHeight="700.0" prefWidth="720.0" spacing="16.0" styleClass="gt-stage">

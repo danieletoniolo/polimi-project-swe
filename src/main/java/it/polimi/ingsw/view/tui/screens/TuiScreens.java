@@ -21,6 +21,7 @@ public enum TuiScreens {
     ChoosePosition,
     Connect,
     ConfirmQuit,
+    ConnectionLost,
     ModifyCrew,
     Ending
 }

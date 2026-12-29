@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.miniModel;
 
+import it.polimi.ingsw.view.miniModel.components.ComponentView;
 import it.polimi.ingsw.view.miniModel.components.ViewablePileView;
 import org.javatuples.Pair;
 import it.polimi.ingsw.view.miniModel.board.BoardView;
@@ -66,6 +67,36 @@ public class MiniModel {
             instance = new MiniModel();
         }
         return instance;
+    }
+
+    /** The game is over, however it ended: what it was made of goes, and who is playing stays. */
+    public synchronized void endGame() {
+        clientPlayer = null;
+        currentPlayer = null;
+        boardView = null;
+        countDown = null;
+        dice = null;
+        otherPlayers.clear();
+        for (ComponentView tile : viewablePileView.getViewableComponents()) {
+            viewablePileView.removeComponent(tile);
+        }
+        shuffledDeckView.getDeck().clear();
+    }
+
+    /**
+     * As when the program was opened: no game, no server, nobody. Emptied and not replaced, because
+     * the screens keep hold of the one there is.
+     */
+    public synchronized void forget() {
+        endGame();
+        lobbiesView.clear();
+        currentLobby = null;
+        phase = null;
+        numberHiddenComponents = 0;
+        rewardPhase = 0;
+        combatZonePhase = 0;
+        nickname = null;
+        userID = null;
     }
 
     /**

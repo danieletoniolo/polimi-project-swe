@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
 import it.polimi.ingsw.event.lobby.clientToServer.JoinLobby;
@@ -55,6 +56,7 @@ public class Menu implements TuiScreenView {
         }
         options.add(I18n.get("tui.createLobby"));
         options.add(I18n.get("tui.reloadLobbies"));
+        options.add(I18n.get("connect.backToStart"));
         options.add(I18n.get("tui.closeProgram"));
     }
 
@@ -84,13 +86,18 @@ public class Menu implements TuiScreenView {
      */
     @Override
     public TuiScreenView setNewScreen() {
-        if (selected == options.size() - 3) {
+        if (selected == options.size() - 4) {
             return new ChooseNumberPlayers();
         }
 
-        if (selected == options.size() - 2) {
+        if (selected == options.size() - 3) {
             // Request refresh Lobbies
             return new Menu();
+        }
+
+        if (selected == options.size() - 2) {
+            ClientBoot.startOver();
+            return new Connect();
         }
 
         if (selected == options.size() - 1) {

@@ -252,6 +252,13 @@ public class TCPConnection implements Connection {
             disconnected = true;
             lock.notifyAll();
         }
+        // The thread that reads would close it, but only at the next beat: for that long the other
+        // side believed the player still there, and their name taken.
+        try {
+            socket.close();
+        } catch (IOException e) {
+            Logger.getInstance().logWarning("The socket did not close: " + e, true);
+        }
     }
 
 }
