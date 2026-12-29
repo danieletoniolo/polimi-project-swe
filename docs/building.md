@@ -143,8 +143,8 @@ its first question, and a window that stays open for fifteen seconds and closes 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main`, on every pull request, and by hand from the
-Actions page. It does three things:
+`.github/workflows/ci.yml` runs on every push, on every pull request, and by hand from the Actions
+page. It does three things:
 
 - the tests, on Ubuntu, macOS and Windows, with the same `./galaxytrucker.sh test` you run;
 - the generated sounds, which must come out identical to the committed ones;

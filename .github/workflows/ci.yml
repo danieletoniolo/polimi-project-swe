@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Any branch: what is not on main yet is what most needs trying. A tag is a release's business.
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
   # A release is this same run, with a version on it: see release.yml.

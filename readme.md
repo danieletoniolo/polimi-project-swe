@@ -99,7 +99,7 @@ Two commands. The first fetches Java, Maven and the libraries into the project's
 ./galaxytrucker.sh client
 ```
 
-The same script runs the tests (`test`, about 2500 of them), a server on its own (`server`) and the installer for your computer (`dist`). Every push to `main` is tested, packaged, installed and opened on Windows, Linux and both kinds of Mac.
+The same script runs the tests (`test`, about 2500 of them), a server on its own (`server`) and the installer for your computer (`dist`). Every push is tested, packaged, installed and opened on Windows, Linux and both kinds of Mac.
 
 - [Building it](docs/building.md): the tools, the tests, how a release is made
 - [How it is put together](docs/architecture.md): the client, the server, and what goes between them
