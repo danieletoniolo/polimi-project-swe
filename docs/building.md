@@ -129,8 +129,8 @@ Three things in this repository are built rather than authored, and each has its
 Each can only be made on its own system, and for its own processor: the game carries native libraries.
 The server uses none, so one jar does for everybody.
 
-The version is the POM's, without `-SNAPSHOT`, or the one given: `./galaxytrucker.sh dist 2.1.0`. An
-installer only takes numbers, so `2.1.0-rc1` is 2.1.0 to the system and keeps its name on the file.
+The version is the POM's, without `-SNAPSHOT`, or the one given: `./galaxytrucker.sh dist 1.1.0`. An
+installer only takes numbers, so `1.1.0-rc1` is 1.1.0 to the system and keeps its name on the file.
 
 None of them is signed with a paid certificate, which is why Windows and macOS warn the first time.
 
@@ -155,17 +155,17 @@ page. It does three things:
 ## Making a release
 
 ```bash
-git tag v2.0.0
+git tag v1.0.0
 ```
 
 ```bash
-git push origin v2.0.0
+git push origin v1.0.0
 ```
 
 `.github/workflows/release.yml` runs all of the above with that version on it. Only if everything passes
 does it put the installers, the server's jar and their checksums in a **draft** release, with
 `packaging/release-notes.md` at the top. Nobody sees it until it is published by hand. A tag with a dash,
-like `v2.1.0-rc1`, is marked as a pre-release.
+like `v1.1.0-rc1`, is marked as a pre-release.
 
 Raise the version in `pom.xml` afterwards. Nothing depends on it, but a build made from `main` would
 otherwise call itself the version already released.
