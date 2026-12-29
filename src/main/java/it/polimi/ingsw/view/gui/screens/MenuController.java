@@ -84,7 +84,7 @@ public class MenuController implements MiniModelObserver, Initializable {
     }
 
     /** What a new game is made of: two questions with a handful of answers, all of them in sight. */
-    private void askForGame() {
+    public void askForGame() {
         Label title = new Label(I18n.get("menu.createLobby"));
         title.getStyleClass().add("gt-title-small");
         ToggleGroup level = new ToggleGroup();

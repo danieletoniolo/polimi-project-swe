@@ -2,18 +2,21 @@ package it.polimi.ingsw.view.gui.screens;
 
 import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.utils.I18n;
+import it.polimi.ingsw.utils.LocalAddress;
 import it.polimi.ingsw.view.gui.GuiManager;
 import it.polimi.ingsw.view.gui.controllers.misc.CliCommandDialog;
-import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import it.polimi.ingsw.view.gui.controllers.misc.JoinDialog;
 import it.polimi.ingsw.view.gui.utils.Backdrop;
 import it.polimi.ingsw.view.gui.utils.Scaling;
 import it.polimi.ingsw.view.miniModel.MiniModelObserver;
 
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Group;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
@@ -21,17 +24,20 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
-import java.util.concurrent.ExecutorService;
 
 /**
- * The first screen: where do you want to play.
+ * The first screen: start a game, or come into a friend's.
  * <p>
- * This question used to be asked in a terminal before the window existed, which is why a packaged
- * app could not be opened by double-clicking it at all. It belongs here, where a game asks it.
+ * It used to ask where to play, with an address, two ways of getting there and a word for running
+ * a server, and whoever opened the game for the first time could not tell what it wanted. Those are
+ * still here, folded away: a game with friends needs none of them.
  *
  * @author Daniele Toniolo
  */
@@ -44,21 +50,21 @@ public class ConnectController implements MiniModelObserver, Initializable {
     });
 
     @FXML private StackPane parent;
-    @FXML private VBox connectBox;
 
     /** Everything drawn against the design canvas, scaled as one piece. */
-    @FXML private javafx.scene.Group resizeGroup;
-    @FXML private VBox panel;
+    @FXML private Group resizeGroup;
     @FXML private ImageView titleImage;
+    @FXML private HBox choices;
+    @FXML private Button createButton;
+    @FXML private Button invitedButton;
+    @FXML private ToggleButton advancedButton;
+    @FXML private SVGPath advancedArrow;
+    @FXML private VBox advanced;
     @FXML private TextField addressField;
-    @FXML private HBox transportRow;
     @FXML private ToggleButton tcpButton;
     @FXML private ToggleButton rmiButton;
-    @FXML private HBox actions;
     @FXML private Button joinButton;
-    @FXML private HBox friends;
-    @FXML private Button hostButton;
-    @FXML private Button invitedButton;
+    @FXML private ComboBox<String> announced;
     @FXML private Label status;
 
     @Override
@@ -67,6 +73,22 @@ public class ConnectController implements MiniModelObserver, Initializable {
 
         // One way of scaling, the same as every other screen.
         Scaling.attach(parent, resizeGroup);
+
+        createButton.setOnAction(_ -> {
+            String typed = announced.getEditor().getText().trim();
+            String address = typed.isEmpty() ? LocalAddress.best() : typed;
+            enter(() -> ClientBoot.host(address));
+        });
+
+        // From a friend on another network, whose machine has no address this one could dial.
+        invitedButton.setOnAction(_ -> JoinDialog.show(parent, GuiManager::showLogin));
+
+        advanced.visibleProperty().bind(advancedButton.selectedProperty());
+        advanced.managedProperty().bind(advancedButton.selectedProperty());
+        advancedArrow.rotateProperty().bind(Bindings.when(advancedButton.selectedProperty()).then(90).otherwise(0));
+        // Both do not fit: the name of the game makes room.
+        titleImage.fitWidthProperty().bind(Bindings.when(advancedButton.selectedProperty()).then(400).otherwise(610));
+        status.managedProperty().bind(status.textProperty().isNotEmpty());
 
         // What worked last time is the best guess for this time.
         addressField.setText(ClientBoot.lastAddress());
@@ -77,31 +99,22 @@ public class ConnectController implements MiniModelObserver, Initializable {
         // would leave no transport at all.
         tcpButton.setOnAction(_ -> tcpButton.setSelected(true));
         rmiButton.setOnAction(_ -> rmiButton.setSelected(true));
+        joinButton.setOnAction(_ -> join());
+        addressField.setOnAction(_ -> join());
 
-        joinButton.setOnAction(_ -> dial(addressField.getText().trim(), chosenTransport()));
-        addressField.setOnAction(_ -> dial(addressField.getText().trim(), chosenTransport()));
-
-        // Hosting is once per run and there is no way to stop a server, so once this game is
-        // holding one the offer is taken away rather than left there to fail.
-        hostButton.setOnAction(_ -> HostDialog.show(parent, advertised -> {
-            hostButton.setVisible(false);
-            hostButton.setManaged(false);
-            addressField.setText(advertised);
-            enter(ClientBoot::dialHome);
-        }));
-
-        // From a friend on another network, whose machine has no address this one could dial.
-        invitedButton.setOnAction(_ -> JoinDialog.show(parent, GuiManager::showLogin));
+        // Editable because only the host knows whether the others are on this network, on a
+        // tunnel, or somewhere that needs a public address. Once it has been given out it stays.
+        announced.getItems().addAll(LocalAddress.candidates());
+        announced.setValue(ClientBoot.hostedAt().orElseGet(LocalAddress::best));
+        announced.setDisable(ClientBoot.hostedAt().isPresent());
 
         // Asked once, on the first launch of an installed game, and never again.
         Platform.runLater(() -> CliCommandDialog.showIfDue(parent));
     }
 
-    private ClientBoot.Transport chosenTransport() {
-        return rmiButton.isSelected() ? ClientBoot.Transport.RMI : ClientBoot.Transport.TCP;
-    }
-
-    private void dial(String address, ClientBoot.Transport transport) {
+    private void join() {
+        String address = addressField.getText().trim();
+        ClientBoot.Transport transport = rmiButton.isSelected() ? ClientBoot.Transport.RMI : ClientBoot.Transport.TCP;
         if (address.isEmpty()) {
             status.setText(I18n.get("connect.noAddress"));
             return;
@@ -133,10 +146,8 @@ public class ConnectController implements MiniModelObserver, Initializable {
     }
 
     private void busy(boolean dialling) {
-        friends.setDisable(dialling);
-        addressField.setDisable(dialling);
-        transportRow.setDisable(dialling);
-        actions.setDisable(dialling);
+        choices.setDisable(dialling);
+        advanced.setDisable(dialling);
     }
 
     @Override

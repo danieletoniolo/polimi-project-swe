@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
 import it.polimi.ingsw.event.game.serverToClient.deck.PickedLeftDeck;
 import it.polimi.ingsw.event.game.serverToClient.dice.DiceRolled;
@@ -72,8 +73,11 @@ public class GuiEvents implements Manager {
      */
     @Override
     public void notifyNicknameSet(NicknameSet data) {
-        // Whoever was invited is on the way to their seat, and does not need the list.
-        if (mm.getInvitedTo() == null) {
+        if (ClientBoot.isAtHome()) {
+            // They asked to start a game: there is nothing in the list to choose yet.
+            window.newGame();
+        } else if (mm.getInvitedTo() == null) {
+            // Whoever was invited is on the way to their seat, and does not need the list.
             window.navigateTo(GuiScene.MENU);
         }
     }

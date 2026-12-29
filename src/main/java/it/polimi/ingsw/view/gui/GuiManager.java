@@ -14,6 +14,7 @@ import it.polimi.ingsw.event.game.serverToClient.spaceship.*;
 import it.polimi.ingsw.event.lobby.serverToClient.*;
 import it.polimi.ingsw.view.Manager;
 import it.polimi.ingsw.view.gui.controllers.misc.Options;
+import it.polimi.ingsw.view.gui.screens.MenuController;
 import it.polimi.ingsw.view.gui.sound.Music;
 import it.polimi.ingsw.view.gui.sound.Sound;
 import it.polimi.ingsw.view.gui.sound.Sounds;
@@ -130,6 +131,16 @@ public class GuiManager extends Application {
         if (instance != null) {
             instance.navigateTo(GuiScene.LOGIN);
         }
+    }
+
+    /** The list of games and, over it, the questions a new one starts from. */
+    void newGame() {
+        navigateTo(GuiScene.MENU);
+        Platform.runLater(() -> {
+            if (controller instanceof MenuController menu) {
+                menu.askForGame();
+            }
+        });
     }
 
     /** The games there are to choose from. */

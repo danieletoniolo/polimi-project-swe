@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.tui.screens;
 
+import it.polimi.ingsw.client.ClientBoot;
 import it.polimi.ingsw.client.Online;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.event.game.serverToClient.status.Pota;
@@ -9,6 +10,7 @@ import it.polimi.ingsw.Client;
 import it.polimi.ingsw.view.miniModel.MiniModel;
 import it.polimi.ingsw.view.miniModel.logIn.LogInView;
 import it.polimi.ingsw.view.tui.input.Parser;
+import it.polimi.ingsw.view.tui.screens.menuScreens.ChooseNumberPlayers;
 import it.polimi.ingsw.view.tui.frame.Block;
 
 import java.util.ArrayList;
@@ -43,7 +45,8 @@ public class LogIn implements TuiScreenView {
     /**
      * Handles the transition to a new screen after attempting to set the nickname.
      * If there is an error, displays the error message and stays on the login screen.
-     * Otherwise it is on to the game the player was invited to, or to the list if there is none.
+     * Otherwise it is on to a new game for whoever is hosting, to theirs for whoever was invited, and
+     * to the list for anybody else.
      *
      * @return the next TuiScreenView to display
      */
@@ -56,6 +59,10 @@ public class LogIn implements TuiScreenView {
             return this;
         }
         message = null;
+        if (ClientBoot.isAtHome()) {
+            // They asked to start a game: there is nothing in the list to choose yet.
+            return new ChooseNumberPlayers();
+        }
         StatusEvent seat = Online.takeSeat().orElse(null);
         if (seat == null) {
             return new Menu();

@@ -6,8 +6,8 @@ import it.polimi.ingsw.view.miniModel.board.BoardView;
 import it.polimi.ingsw.utils.I18n;
 import it.polimi.ingsw.view.gui.Nodes;
 import it.polimi.ingsw.view.gui.controllers.misc.ConnectionLostDialog;
-import it.polimi.ingsw.view.gui.controllers.misc.HostDialog;
 import javafx.scene.control.Button;
+import javafx.scene.control.ToggleButton;
 import it.polimi.ingsw.view.gui.screens.CardsGameController;
 import it.polimi.ingsw.view.miniModel.components.CabinView;
 import it.polimi.ingsw.view.miniModel.components.crewmembers.CrewView;
@@ -112,8 +112,8 @@ public class Preview {
 
         // Panels that exist only in code, opened over a screen.
         targets.add(new Target("options", () -> load("/fxml/screens/menu.fxml"), true, Options::show));
-        targets.add(new Target("host", () -> load("/fxml/screens/connect.fxml"), true,
-                pane -> HostDialog.show(pane, _ -> { })));
+        targets.add(new Target("connectAdvanced", () -> load("/fxml/screens/connect.fxml"), true,
+                pane -> ((ToggleButton) pane.lookup("#advancedButton")).fire()));
         targets.add(new Target("newGame", () -> load("/fxml/screens/menu.fxml"), true,
                 pane -> ((Button) pane.lookup("#createLobbyButton")).fire()));
         targets.add(new Target("positions", () -> load("/fxml/screens/validation.fxml"), true,

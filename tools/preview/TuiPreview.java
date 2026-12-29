@@ -62,7 +62,7 @@ public class TuiPreview {
         String only = args.length > 1 ? args[1] : null;
 
         List<Target> targets = List.of(
-                new Target("connect", Connect::new, _ -> new Parser.Choice(List.of(I18n.get("tui.joinTcp"), I18n.get("tui.joinRmi"),
+                new Target("connect", Connect::new, _ -> new Parser.Choice(List.of(I18n.get("connect.create"), I18n.get("online.button"), I18n.get("connect.advanced"),
                         I18n.get("tui.closeProgram")), 0)),
                 new Target("login", LogIn::new,
                         _ -> new Parser.Field(I18n.get("tui.enterNickname"), "Danie", null)),

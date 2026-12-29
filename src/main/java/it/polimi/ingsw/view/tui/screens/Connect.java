@@ -11,6 +11,7 @@ import it.polimi.ingsw.view.tui.screens.Panels;
 import it.polimi.ingsw.view.tui.input.Parser;
 import it.polimi.ingsw.view.tui.input.ScreenChanged;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -24,6 +25,7 @@ public class Connect implements TuiScreenView {
     private String question = I18n.get("connect.heading");
     private String message;
     private String code;
+    private String announced = LocalAddress.best();
     private TuiScreenView next = this;
 
     /**
@@ -34,55 +36,78 @@ public class Connect implements TuiScreenView {
     public void readCommand(Parser parser) {
         while (next == this) {
             question = I18n.get("connect.heading");
-            int choice = parser.getCommand(List.of(I18n.get("tui.joinTcp"), I18n.get("tui.joinRmi"),
-                    I18n.get("host.button"), I18n.get("online.button"), I18n.get("tui.closeProgram")));
+            int choice = parser.getCommand(List.of(I18n.get("connect.create"), I18n.get("online.button"),
+                    I18n.get("connect.advanced"), I18n.get("tui.closeProgram")));
             question = "";
-            boolean in = switch (choice) {
-                case 0 -> join(parser, ClientBoot.Transport.TCP);
-                case 1 -> join(parser, ClientBoot.Transport.RMI);
-                case 2 -> host(parser);
-                case 3 -> joinFriend(parser);
-                default -> false;
-            };
-            if (in) {
-                next = new LogIn();
-            } else if (choice == 4) {
-                next = ClosingProgram.leaving(this);
-                return;
+            switch (choice) {
+                case 0 -> host();
+                case 1 -> joinFriend(parser);
+                case 2 -> advanced(parser);
+                case 3 -> next = ClosingProgram.leaving(this);
+                default -> {
+                }
             }
         }
     }
 
-    private boolean join(Parser parser, ClientBoot.Transport transport) {
+    /** What a game with friends does not need: an address to type, the way there, one to give out. */
+    private void advanced(Parser parser) {
+        while (next == this) {
+            question = I18n.get("connect.advanced");
+            List<String> options = new ArrayList<>(List.of(I18n.get("tui.joinTcp"), I18n.get("tui.joinRmi")));
+            // Once it has been given out it stays.
+            if (ClientBoot.hostedAt().isEmpty()) {
+                options.add(I18n.get("tui.announced", announced));
+            }
+            options.add(I18n.get("common.back"));
+            int choice = parser.getCommand(options);
+            question = "";
+            if (choice == options.size() - 1) {
+                message = null;
+                return;
+            }
+            switch (choice) {
+                case 0 -> join(parser, ClientBoot.Transport.TCP);
+                case 1 -> join(parser, ClientBoot.Transport.RMI);
+                case 2 -> {
+                    message = I18n.get("host.addressExplain");
+                    announced = parser.readText(I18n.get("host.address") + ":", announced,
+                            typed -> !typed.isBlank(), I18n.get("connect.noAddress"));
+                    message = null;
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
+    /** @param failure why not, or nothing if the player is in */
+    private void arrived(String failure) {
+        message = failure;
+        if (failure == null) {
+            next = new LogIn();
+        }
+    }
+
+    private void host() {
+        say(I18n.get("connect.connecting"));
+        arrived(ClientBoot.host(announced));
+    }
+
+    private void join(Parser parser, ClientBoot.Transport transport) {
         message = null;
         String address = parser.readText(I18n.get("connect.addressPrompt") + ":", ClientBoot.lastAddress(),
                 typed -> !typed.isBlank(), I18n.get("connect.noAddress"));
         say(I18n.get("connect.connecting"));
-        message = ClientBoot.dial(transport, address);
-        if (message == null) {
+        String failure = ClientBoot.dial(transport, address);
+        if (failure == null) {
             ClientBoot.remember(address, transport);
         }
-        return message == null;
+        arrived(failure);
     }
 
-    private boolean host(Parser parser) {
-        message = I18n.get("host.addressExplain");
-        String address = parser.readText(I18n.get("host.address") + ":", LocalAddress.best(),
-                typed -> !typed.isBlank(), I18n.get("connect.noAddress"));
-        say(I18n.get("connect.connecting"));
-        message = ClientBoot.host(address);
-        if (message == null) {
-            message = ClientBoot.dialHome();
-        }
-        return message == null;
-    }
-
-    /**
-     * Comes in with an invitation from somebody on another network.
-     *
-     * @return whether the player is in. If not, the screen says why
-     */
-    private boolean joinFriend(Parser parser) {
+    /** Comes in with an invitation from somebody on another network. If it does not work, the screen says why. */
+    private void joinFriend(Parser parser) {
         message = I18n.get("online.pasteInvite");
         String invitation = parser.readText(I18n.get("tui.invitation") + ":", "", _ -> true, "");
         say(I18n.get("online.making"));
@@ -92,7 +117,7 @@ public class Connect implements TuiScreenView {
             answer = Online.answer(invitation);
         } catch (Online.Refusal e) {
             message = e.getMessage();
-            return false;
+            return;
         }
 
         // Whichever comes first: the host, who ends the question from outside, or a player who
@@ -130,10 +155,12 @@ public class Connect implements TuiScreenView {
                 if (outcome.get() == null) {
                     continue;
                 }
-                boolean in = !leaving && outcome.get().isEmpty();
                 code = null;
-                message = in || leaving ? null : outcome.get();
-                return in;
+                message = null;
+                if (!leaving) {
+                    arrived(outcome.get().isEmpty() ? null : outcome.get());
+                }
+                return;
             }
         }
     }
@@ -153,7 +180,15 @@ public class Connect implements TuiScreenView {
 
     @Override
     public Block body(int width, int height) {
-        return code == null ? Panels.banner(width) : Panels.code(I18n.get("online.sendReply"), code, width);
+        if (code != null) {
+            return Panels.code(I18n.get("online.sendReply"), code, width);
+        }
+        Block name = Panels.banner(width);
+        Block choices = Block.of(I18n.get("connect.create") + ". " + I18n.get("connect.createExplain"),
+                I18n.get("online.button") + ". " + I18n.get("connect.invitedExplain"));
+        // What the first two answers mean, while they are the ones on offer and there is room.
+        return question.equals(I18n.get("connect.heading")) && choices.width() <= width && name.height() + 1 + choices.height() <= height
+                ? Block.column(1, name, choices) : name;
     }
 
     @Override

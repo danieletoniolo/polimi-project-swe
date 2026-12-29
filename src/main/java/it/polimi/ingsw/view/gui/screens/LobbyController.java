@@ -54,6 +54,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
     @FXML private Label lobbyNameLabel;
     @FXML private Label about;
     @FXML private HBox seats;
+    @FXML private Label sameNetwork;
     @FXML private HBox lowerHBox;
 
     private final MiniModel mm = MiniModel.getInstance();
@@ -77,6 +78,7 @@ public class LobbyController implements MiniModelObserver, Initializable {
             Requests.send(() -> PlayerReady.requester(Client.transceiver, new Object()).request(new PlayerReady(mm.getUserID(), wanted)));
         });
         ActionBar.fill(lowerHBox, List.of(leave, ready));
+        sameNetwork.visibleProperty().bind(sameNetwork.textProperty().isNotEmpty());
     }
 
     private boolean amReady() {
@@ -97,6 +99,9 @@ public class LobbyController implements MiniModelObserver, Initializable {
 
                 ready.setText(I18n.get(amReady() ? "lobby.notReady" : "lobby.ready"));
                 ready.getStyleClass().setAll("button", amReady() ? "gt-outline" : "gt-button-confirm");
+
+                boolean room = ClientBoot.isAtHome() && lobby.getNumberOfPlayers() < lobby.getMaxPlayer();
+                sameNetwork.setText(room ? ClientBoot.hostedAt().filter(address -> !address.startsWith("127.")).map(address -> I18n.get("lobby.sameNetwork", address)).orElse("") : "");
 
                 seats.getChildren().clear();
                 for (Map.Entry<String, Boolean> player : lobby.getPlayers().entrySet()) {

@@ -2,6 +2,7 @@
 
 <?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
@@ -11,43 +12,54 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <StackPane fx:id="parent" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="900.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.view.gui.screens.ConnectController">
     <Group fx:id="resizeGroup">
       <StackPane prefHeight="900.0" prefWidth="1600.0">
-        <VBox fx:id="connectBox" alignment="CENTER" maxWidth="820.0" spacing="30.0" StackPane.alignment="CENTER">
+        <VBox alignment="CENTER" maxWidth="820.0" spacing="24.0" StackPane.alignment="CENTER">
         <ImageView fx:id="titleImage" fitWidth="610.0" preserveRatio="true">
             <Image url="@../../image/misc/title.png" />
         </ImageView>
 
-        <VBox fx:id="panel" alignment="CENTER" maxWidth="620.0" spacing="20.0" styleClass="gt-dialog">
+        <VBox alignment="CENTER" maxWidth="720.0" spacing="18.0" styleClass="gt-dialog">
             <Label styleClass="gt-heading" text="%connect.heading" />
 
-            <!-- A friend first: a server with an address is the rarer case. -->
-            <HBox fx:id="friends" alignment="CENTER" spacing="16.0">
-                <Button fx:id="hostButton" prefWidth="250.0" styleClass="gt-button" text="%host.button" />
-                <Button fx:id="invitedButton" prefWidth="250.0" styleClass="gt-button" text="%online.button" />
+            <!-- One for whoever starts, one for whoever follows. Nothing else is needed to play. -->
+            <HBox fx:id="choices" alignment="TOP_CENTER" spacing="36.0">
+                <VBox alignment="TOP_CENTER" prefWidth="310.0" spacing="12.0">
+                    <Button fx:id="createButton" prefHeight="64.0" prefWidth="310.0" styleClass="gt-button" text="%connect.create" />
+                    <Label styleClass="gt-label-dim" text="%connect.createExplain" minHeight="-Infinity" textAlignment="CENTER" wrapText="true" />
+                </VBox>
+                <VBox alignment="TOP_CENTER" prefWidth="310.0" spacing="12.0">
+                    <Button fx:id="invitedButton" prefHeight="64.0" prefWidth="310.0" styleClass="gt-button" text="%online.button" />
+                    <Label styleClass="gt-label-dim" text="%connect.invitedExplain" minHeight="-Infinity" textAlignment="CENTER" wrapText="true" />
+                </VBox>
             </HBox>
 
-            <Label styleClass="gt-label-dim" text="%connect.orServer" />
+            <ToggleButton fx:id="advancedButton" graphicTextGap="10.0" styleClass="gt-more" text="%connect.advanced">
+                <graphic>
+                    <SVGPath fx:id="advancedArrow" content="M0 0 L8 6 L0 12 Z" styleClass="gt-more-arrow" />
+                </graphic>
+            </ToggleButton>
 
-            <TextField fx:id="addressField" promptText="%connect.addressPrompt" styleClass="gt-field" />
+            <VBox fx:id="advanced" spacing="12.0">
+                <Label styleClass="gt-label" text="%connect.byAddress" minHeight="-Infinity" wrapText="true" />
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <TextField fx:id="addressField" promptText="%connect.addressPrompt" styleClass="gt-field" HBox.hgrow="ALWAYS" />
+                    <ToggleButton fx:id="tcpButton" selected="true" styleClass="gt-outline, gt-button-compact" text="%connect.tcp">
+                        <toggleGroup>
+                            <ToggleGroup fx:id="transport" />
+                        </toggleGroup>
+                    </ToggleButton>
+                    <ToggleButton fx:id="rmiButton" styleClass="gt-outline, gt-button-compact" text="%connect.rmi" toggleGroup="$transport" />
+                    <Button fx:id="joinButton" styleClass="gt-button-confirm" text="%connect.join" />
+                </HBox>
+                <Label styleClass="gt-label" text="%host.addressExplain" minHeight="-Infinity" wrapText="true" />
+                <ComboBox fx:id="announced" editable="true" maxWidth="Infinity" styleClass="gt-combo" />
+            </VBox>
 
-            <HBox fx:id="transportRow" alignment="CENTER" spacing="10.0">
-                <Label styleClass="gt-label" text="%connect.transport" />
-                <ToggleButton fx:id="tcpButton" selected="true" styleClass="gt-outline, gt-button-compact" text="%connect.tcp">
-                    <toggleGroup>
-                        <ToggleGroup fx:id="transport" />
-                    </toggleGroup>
-                </ToggleButton>
-                <ToggleButton fx:id="rmiButton" styleClass="gt-outline, gt-button-compact" text="%connect.rmi" toggleGroup="$transport" />
-            </HBox>
-
-            <HBox fx:id="actions" alignment="CENTER" spacing="12.0">
-                <Button fx:id="joinButton" defaultButton="true" prefWidth="160.0" styleClass="gt-button-confirm" text="%connect.join" />
-            </HBox>
-
-            <Label fx:id="status" styleClass="gt-label-dim" wrapText="true" />
+            <Label fx:id="status" minHeight="-Infinity" styleClass="gt-label-dim" textAlignment="CENTER" wrapText="true" />
         </VBox>
         </VBox>
       </StackPane>

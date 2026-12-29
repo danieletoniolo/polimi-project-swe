@@ -71,7 +71,7 @@ Take the file for your computer from the [latest release](../../releases/latest)
 
 ### With friends
 
-One of you presses **Host a game**. Whoever is on the same network types the address the game shows. Whoever is somewhere else gets an invitation, which is a message each way in any chat:
+One of you presses **Create a game** and invites the others from the empty seats. An invitation is a message each way in any chat, and it leads straight into the game:
 
 <p align="center">
   <img src="docs/readme/invitation.webp" width="100%" alt="You send a friend a code, the friend sends one back, and you are flying together">

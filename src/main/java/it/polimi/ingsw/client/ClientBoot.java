@@ -126,19 +126,6 @@ public final class ClientBoot {
         }
     }
 
-    /**
-     * Goes and plays on the server this program is running, without going through the network: it
-     * used to dial the address given to the others, and when the network that address belonged to
-     * went away, whoever was hosting was thrown out of their own game.
-     *
-     * @return {@code null} once connected, or the reason, ready to show
-     */
-    public static String dialHome() {
-        String failure = dial(Transport.TCP, HERE);
-        atHome = failure == null;
-        return failure;
-    }
-
     /** Whether the game being played is the one this program is hosting. */
     public static boolean isAtHome() {
         return atHome;
@@ -159,25 +146,29 @@ public final class ClientBoot {
     }
 
     /**
-     * Starts a server inside this program, for others to join at that address. Blocks while the
-     * ports are opened: never on a thread that draws. If there is one already it is as good, since
-     * it cannot be stopped.
+     * Opens a server inside this program, for others to come to, and goes and plays on it. Blocks:
+     * never on a thread that draws. If there is one already it is as good, since it cannot be stopped.
+     * <p>
+     * It goes in from inside the machine. It used to dial the address given to the others, and when
+     * the network that address belonged to went away, whoever was hosting was thrown out of their
+     * own game.
      *
-     * @param advertised the address the other players will type
-     * @return {@code null} once it is up, or the reason it is not, ready to show
+     * @param advertised the address the other players on this network will type
+     * @return {@code null} once in, or the reason, ready to show
      */
     public static String host(String advertised) {
-        if (hostedAt().isPresent()) {
-            return null;
+        if (hostedAt().isEmpty()) {
+            try {
+                GameServer.start(advertised);
+            } catch (ConnectionException e) {
+                return I18n.get("host.portInUse", String.valueOf(e.getMessage()));
+            } catch (Exception e) {
+                return I18n.get("host.failed", String.valueOf(e.getMessage()));
+            }
         }
-        try {
-            GameServer.start(advertised);
-            return null;
-        } catch (ConnectionException e) {
-            return I18n.get("host.portInUse", String.valueOf(e.getMessage()));
-        } catch (Exception e) {
-            return I18n.get("host.failed", String.valueOf(e.getMessage()));
-        }
+        String failure = dial(Transport.TCP, HERE);
+        atHome = failure == null;
+        return failure;
     }
 
     /** The address this program is hosting a game at, if it is hosting one. */

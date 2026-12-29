@@ -648,6 +648,10 @@ public class Trucker {
     private static String view() {
         MiniModel mm = MiniModel.getInstance();
         List<PlayerDataView> players = new ArrayList<>(mm.getOtherPlayers());
+        if (mm.getClientPlayer() == null) {
+            return "no game; " + mm.getNickname() + " " + mm.getUserID() + ", " + mm.getLobbiesView().size() + " in the list, "
+                    + players.size() + " others, " + mm.getBoardView() + " " + mm.getCurrentLobby() + " " + mm.getInvitedTo();
+        }
         players.add(mm.getClientPlayer());
         Map<String, String> lines = new TreeMap<>();
         for (PlayerDataView player : players) {

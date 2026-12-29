@@ -3,28 +3,33 @@
 ## Opening it
 
 Open the app and it opens — a window, no questions in a terminal, nothing to set up first. The
-first screen asks the only thing it has to: where you want to play.
+first screen has two answers, and a game with friends needs nothing else:
 
-**Host a game** holds one open on this machine. **I have an invitation** is for whoever was sent a
-code by a friend who is hosting. Under them, an address and a transport join a server, or a game
-on your own network.
+- **Create a game** opens one on this computer, asks how many players and which flight, and leaves
+  you in it with a seat to fill.
+- **I have an invitation** is for whoever was sent a code by the friend who did.
+
+**Advanced settings**, folded under them, are for coming in by address and for changing the one the
+game gives out. If the connection is lost, the game leads back here.
 
 ## Hosting
 
-Hosting runs a real server inside your own game, so nobody has to start a second program. It asks
-which address to advertise, and offers the ones this machine has, best guess first — a real
-network card ahead of a tunnel or a virtual adapter, with `127.0.0.1` at the end for when everyone
-is playing at the same keyboard.
+Creating a game runs a real server inside your own, so nobody has to start a second program. On
+your own network the others can come in by typing your address, which the game shows under the
+seats. It picks the best guess — a real network card ahead of a tunnel or a virtual adapter — and
+the advanced settings offer the others this machine has, with `127.0.0.1` at the end for when
+everyone is playing at the same keyboard.
 
 **The address matters more than it looks.** It is written into the stubs RMI hands out, so it has
-to be one the other players can reach. If in doubt, use the address the game suggests. Your own game
-does not go through it: a network that comes and goes does not throw you out of what you are hosting.
+to be one the other players can reach. Your own game does not go through it: a network that comes
+and goes does not throw you out of what you are hosting.
 
 Two things are worth knowing:
 
-- **You can host once per launch, and quitting ends the game for everyone.** Nothing underneath
-  can be taken down and started again — not the acceptor, not the socket, not the RMI registry —
-  so the honest shutdown is quitting the program. The window asks before it closes.
+- **Quitting ends the game for everyone.** Nothing underneath can be taken down and started again —
+  not the acceptor, not the socket, not the RMI registry — so the server lasts as long as the
+  program: create another game and it is on the same one, at the same address. The window asks
+  before it closes.
 - **If a port is taken** the game says which one. The usual reason is a dedicated server already
   running on the same machine.
 
@@ -39,8 +44,8 @@ each knows where to look. That takes a code each way, through any chat you both 
    and sends it.
 2. The friend presses **I have an invitation** on the first screen, pastes it, and gets a code to
    send back — and stays on that screen.
-3. Whoever hosts pastes that one and presses **Let them in**. The friend picks a name and finds the
-   game in the list.
+3. Whoever hosts pastes that one and presses **Let them in**. The friend picks a name and is sitting
+   in the game.
 
 A code is good for one friend and for half an hour. More friends take an invitation each, and
 somebody else on the host's own network can still come in with the address.
@@ -84,7 +89,8 @@ lobby, its own board and its own event queue.
 
 ## Joining
 
-An address and a transport:
+Without an invitation, from the advanced settings: an address, a transport, and then the list of
+the games on that server.
 
 - **Socket** is the one that works everywhere.
 - **RMI** needs the server reachable at the address it advertises, which a NAT or a hosting

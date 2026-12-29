@@ -151,6 +151,28 @@
     -fx-padding: 1 6 2 6;
 }
 
+/* What is folded away, for whoever goes looking for it. */
+.gt-more {
+    -fx-background-color: transparent;
+    -fx-font-size: 18px;
+    -fx-text-fill: -gt-text-dim;
+    -fx-cursor: hand;
+}
+
+.gt-more-arrow {
+    -fx-fill: -gt-text-dim;
+}
+
+.gt-more:hover,
+.gt-more:focus-visible {
+    -fx-text-fill: -gt-gold;
+}
+
+.gt-more:hover .gt-more-arrow,
+.gt-more:focus-visible .gt-more-arrow {
+    -fx-fill: -gt-gold;
+}
+
 /* A square one with a number on it. */
 .gt-button-large {
     -fx-font-family: "Lamiera";
@@ -214,6 +236,15 @@
 .gt-label-dim {
     -fx-font-size: 19px;
     -fx-text-fill: -gt-text-dim;
+}
+
+/* Something worth knowing, on ground of its own: under it there may be a planet. */
+.gt-note {
+    -fx-font-size: 18px;
+    -fx-text-fill: -gt-text;
+    -fx-background-color: rgba(6, 6, 24, 0.78);
+    -fx-background-radius: 10;
+    -fx-padding: 7 18 8 18;
 }
 
 /* What to do now, under whose turn it is. */
@@ -547,7 +578,8 @@
 .gt-combo .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -gt-text;
-    -fx-padding: 8 12 8 12;
+    -fx-font-size: 20px;
+    -fx-padding: 11 16 11 16;
 }
 
 .gt-combo .arrow-button {
