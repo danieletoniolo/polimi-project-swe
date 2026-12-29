@@ -36,9 +36,18 @@ public final class ClientBoot {
         RMI
     }
 
+    /** Long enough for a server across a slow link, short enough not to look like a hang. */
+    private static final Duration HANDSHAKE = Duration.ofSeconds(10);
+
+    /** This machine, from the inside: the one address that no network can take away. */
+    private static final String HERE = "127.0.0.1";
+
     private static final Preferences PREFS = Preferences.userNodeForPackage(ClientBoot.class);
     private static final String ADDRESS_KEY = "connect.address";
     private static final String TRANSPORT_KEY = "connect.transport";
+
+    /** Whether the game being played is the one this program is hosting. */
+    private static volatile boolean atHome;
 
     private ClientBoot() {
     }
@@ -65,10 +74,10 @@ public final class ClientBoot {
      *
      * @return {@code null} once connected, or the reason, ready to show
      */
-    public static String dial(Transport transport, String address, Duration handshake) {
+    public static String dial(Transport transport, String address) {
         try {
             connect(transport, address);
-            return awaitUserId(handshake) ? null : I18n.get("connect.noHandshake");
+            return awaitUserId(HANDSHAKE) ? null : I18n.get("connect.noHandshake");
         } catch (BadHostException e) {
             return I18n.get("connect.badHost", address);
         } catch (SocketCreationException e) {
@@ -78,6 +87,24 @@ public final class ClientBoot {
         } catch (Exception e) {
             return I18n.get("connect.failed", String.valueOf(e.getMessage()));
         }
+    }
+
+    /**
+     * Goes and plays on the server this program is running, without going through the network: it
+     * used to dial the address given to the others, and when the network that address belonged to
+     * went away, whoever was hosting was thrown out of their own game.
+     *
+     * @return {@code null} once connected, or the reason, ready to show
+     */
+    public static String dialHome() {
+        String failure = dial(Transport.TCP, HERE);
+        atHome = failure == null;
+        return failure;
+    }
+
+    /** Whether the game being played is the one this program is hosting. */
+    public static boolean isAtHome() {
+        return atHome;
     }
 
     /**
@@ -96,19 +123,21 @@ public final class ClientBoot {
 
     /**
      * Starts a server inside this program, for others to join at that address. Blocks while the
-     * ports are opened: never on a thread that draws.
+     * ports are opened: never on a thread that draws. If there is one already it is as good, since
+     * it cannot be stopped.
      *
      * @param advertised the address the other players will type
      * @return {@code null} once it is up, or the reason it is not, ready to show
      */
     public static String host(String advertised) {
+        if (hostedAt().isPresent()) {
+            return null;
+        }
         try {
             GameServer.start(advertised);
             return null;
         } catch (ConnectionException e) {
             return I18n.get("host.portInUse", String.valueOf(e.getMessage()));
-        } catch (IllegalStateException e) {
-            return I18n.get("host.alreadyHosting");
         } catch (Exception e) {
             return I18n.get("host.failed", String.valueOf(e.getMessage()));
         }

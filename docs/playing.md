@@ -17,8 +17,8 @@ network card ahead of a tunnel or a virtual adapter, with `127.0.0.1` at the end
 is playing at the same keyboard.
 
 **The address matters more than it looks.** It is written into the stubs RMI hands out, so it has
-to be one the other players can reach *and* one this machine can reach, because your own client
-dials the same string as everybody else. If in doubt, use the address the game suggests.
+to be one the other players can reach. If in doubt, use the address the game suggests. Your own game
+does not go through it: a network that comes and goes does not throw you out of what you are hosting.
 
 Two things are worth knowing:
 

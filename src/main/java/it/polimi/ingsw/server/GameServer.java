@@ -46,9 +46,7 @@ public final class GameServer {
      * Opens the ports and starts answering.
      *
      * @param advertisedAddress the address clients will be told to use. It is baked into the RMI
-     *                          stubs handed out, so it has to be an address they can reach — and
-     *                          one this machine can reach too, because the host's own client
-     *                          dials it like everybody else.
+     *                          stubs handed out, so it has to be an address they can reach
      * @return the running server
      * @throws IllegalStateException if one is already running in this program
      * @throws RemoteException       if RMI cannot export the acceptor

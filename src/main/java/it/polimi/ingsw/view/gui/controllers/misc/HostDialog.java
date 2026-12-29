@@ -21,8 +21,7 @@ import java.util.function.Consumer;
  * Choosing the address to hold a game open at.
  * <p>
  * The address matters more than it looks. It is written into the stubs RMI hands every client, so
- * it has to be one the others can reach — and one this machine can reach as well, because the
- * host's own client dials the same string as everybody else.
+ * it has to be one the others can reach.
  *
  * @author Daniele Toniolo
  */

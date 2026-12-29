@@ -15,7 +15,6 @@ import it.polimi.ingsw.view.tui.screens.Connect;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -30,9 +29,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author Daniele Toniolo
  */
 public final class TuiEntry {
-    /** Long enough for a server across a slow link, short enough not to look like a hang. */
-    private static final Duration HANDSHAKE = Duration.ofSeconds(10);
-
     private TuiEntry() {
     }
 
@@ -88,8 +84,6 @@ public final class TuiEntry {
             screen.ask("");
             String address;
             if (hosting) {
-                // The others type this address, and so does this player: RMI writes the address
-                // into everything it hands out, so loopback would not do even here.
                 screen.setMessage(I18n.get("host.addressExplain"));
                 address = parser.readText(I18n.get("host.address") + ":", LocalAddress.best(),
                         typed -> !typed.isBlank(), I18n.get("connect.noAddress"));
@@ -108,7 +102,7 @@ public final class TuiEntry {
 
             screen.setMessage(I18n.get("connect.connecting"));
             Frame.draw(screen);
-            String failure = ClientBoot.dial(transport, address, HANDSHAKE);
+            String failure = hosting ? ClientBoot.dialHome() : ClientBoot.dial(transport, address);
             if (failure == null) {
                 // Your own address is no guess for where to play next time.
                 if (!hosting) {

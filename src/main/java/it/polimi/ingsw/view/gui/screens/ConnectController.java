@@ -22,9 +22,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import java.net.URL;
-import java.time.Duration;
 import java.util.ResourceBundle;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -36,9 +36,6 @@ import java.util.concurrent.ExecutorService;
  * @author Daniele Toniolo
  */
 public class ConnectController implements MiniModelObserver, Initializable {
-    /** Long enough for a server across a slow link, short enough not to look like a hang. */
-    private static final Duration HANDSHAKE = Duration.ofSeconds(10);
-
     /** Dialling blocks; the interface thread must not. One at a time, and never on the FX thread. */
     private static final ExecutorService DIALLER = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "gui-connect");
@@ -90,9 +87,7 @@ public class ConnectController implements MiniModelObserver, Initializable {
             hostButton.setVisible(false);
             hostButton.setManaged(false);
             addressField.setText(advertised);
-            // The host dials the address it advertised, not loopback: that string is baked into
-            // the stubs RMI hands out, this client's included.
-            dial(advertised, chosenTransport());
+            enter(ClientBoot::dialHome);
         }));
 
         // From a friend on another network, whose machine has no address this one could dial.
@@ -111,13 +106,23 @@ public class ConnectController implements MiniModelObserver, Initializable {
             status.setText(I18n.get("connect.noAddress"));
             return;
         }
+        enter(() -> {
+            String failure = ClientBoot.dial(transport, address);
+            if (failure == null) {
+                ClientBoot.remember(address, transport);
+            }
+            return failure;
+        });
+    }
+
+    /** @param way what gets there, off the interface thread: it answers why not, or nothing */
+    private void enter(Supplier<String> way) {
         busy(true);
         status.setText(I18n.get("connect.connecting"));
         DIALLER.execute(() -> {
-            String failure = ClientBoot.dial(transport, address, HANDSHAKE);
+            String failure = way.get();
             Platform.runLater(() -> {
                 if (failure == null) {
-                    ClientBoot.remember(address, transport);
                     GuiManager.showLogin();
                 } else {
                     busy(false);
