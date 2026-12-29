@@ -55,9 +55,18 @@ else
     rm -rf "${JDK_DIR}"
     mkdir -p "${JDK_DIR}"
     URL="https://api.adoptium.net/v3/binary/latest/${JDK_FEATURE}/ga/${JDK_OS}/${JDK_ARCH}/jdk/hotspot/normal/eclipse"
-    curl -fL --progress-bar -o "${TOOLS_DIR}/jdk.tar.gz" "${URL}"
-    tar -xzf "${TOOLS_DIR}/jdk.tar.gz" -C "${JDK_DIR}" --strip-components=1
-    rm -f "${TOOLS_DIR}/jdk.tar.gz"
+    if [ "${JDK_OS}" = "windows" ]; then
+        # For Windows it comes as a zip, which the tar in Git Bash cannot open.
+        curl -fL --progress-bar -o "${TOOLS_DIR}/jdk.zip" "${URL}"
+        rm -rf "${TOOLS_DIR}/jdk.unpacked"
+        unzip -q "${TOOLS_DIR}/jdk.zip" -d "${TOOLS_DIR}/jdk.unpacked"
+        mv "${TOOLS_DIR}/jdk.unpacked"/*/* "${JDK_DIR}/"
+        rm -rf "${TOOLS_DIR}/jdk.zip" "${TOOLS_DIR}/jdk.unpacked"
+    else
+        curl -fL --progress-bar -o "${TOOLS_DIR}/jdk.tar.gz" "${URL}"
+        tar -xzf "${TOOLS_DIR}/jdk.tar.gz" -C "${JDK_DIR}" --strip-components=1
+        rm -f "${TOOLS_DIR}/jdk.tar.gz"
+    fi
     echo "JDK ${JDK_FEATURE} installed."
 fi
 
@@ -95,7 +104,7 @@ cd "${SCRIPT_DIR}"
 echo ""
 echo "=== Ready ==="
 echo "  ./galaxytrucker.sh server         run a server"
-echo "  ./galaxytrucker.sh client         run a client (asks for TUI/GUI and RMI/TCP)"
+echo "  ./galaxytrucker.sh client         run the game (add --tui for the terminal)"
 echo "  ./galaxytrucker.sh test           run the test suite"
 echo "  ./galaxytrucker.sh build          rebuild both jars"
 echo "  ./galaxytrucker.sh package        build a native app image for this platform"
